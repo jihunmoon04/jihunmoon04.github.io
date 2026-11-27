@@ -1,0 +1,71 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+
+const COURSE_META = {
+  'digital-logic': {
+    title: '디지털 회로개론',
+    desc: '불 대수, 카르노 맵, 조합·순차 논리 회로를 정리하고 직접 조작해 보는 노트 모음입니다.',
+  },
+  algorithms: {
+    title: '알고리즘 설계와 분석',
+    desc: '점화식 분석, 분할 정복, 탐욕법, 동적 계획법, 그래프 알고리즘을 단계별로 기록합니다.',
+  },
+  java: {
+    title: 'Java 프로그래밍',
+    desc: '객체지향 설계 원칙, 인터페이스, 예외 처리, 제네릭과 컬렉션 핵심 정리.',
+  },
+} as const;
+
+export async function getStaticPaths() {
+  return (['digital-logic', 'algorithms', 'java'] as const).map((course) => ({
+    params: { course },
+  }));
+}
+
+const { course } = Astro.params as { course: keyof typeof COURSE_META };
+const meta = COURSE_META[course];
+const notes = (await getCollection('study', ({ data }) => data.courseSlug === course)).sort(
+  (a, b) => b.data.updatedAt.valueOf() - a.data.updatedAt.valueOf()
+);
+---
+
+<BaseLayout title={`${meta.title} — Study | JIHUNMOON04.IO`} editionNote={`STUDY // ${meta.title}`}>
+  <section class="editorial-lead">
+    <div style="display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 10px;">
+      <div>
+        <span class="kicker">/study/{course}</span>
+        <h2 style="margin: 0 0 8px; font-family: var(--font-display); font-size: clamp(24px, 3vw, 34px);">
+          {meta.title}
+        </h2>
+      </div>
+      <a href="/study" class="btn-ui" style="text-decoration: none;">← 전체 과목 보기</a>
+    </div>
+    <p style="margin: 0; color: var(--muted);">{meta.desc}</p>
+  </section>
+
+  <div class="section-bar">
+    <span>LECTURE NOTES ({notes.length})</span>
+    <span>{course.toUpperCase()}</span>
+  </div>
+
+  <section class="card-grid">
+    {notes.map((note) => (
+      <a href={`/study/${note.id}`} class="card">
+        <div>
+          <div class="card-head">
+            <h3 class="card-title">{note.data.title}</h3>
+            <span class="badge">{note.data.week ?? 'NOTE'}</span>
+          </div>
+          <p class="card-desc">{note.data.summary}</p>
+        </div>
+        <div class="card-meta">
+          <span>{note.data.updatedAt.toISOString().slice(0, 10)}</span>
+          {note.data.tags.map((t) => (
+            <span class="tag">#{t}</span>
+          ))}
+        </div>
+      </a>
+    ))}
+  </section>
+</BaseLayout>

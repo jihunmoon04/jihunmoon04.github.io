@@ -1,0 +1,41 @@
+---
+title: '반가산기(Half Adder)와 전가산기(Full Adder)'
+course: '디지털 회로개론'
+courseSlug: 'digital-logic'
+week: 'WEEK 04'
+summary: 'XOR과 AND 게이트를 조합해 2진 덧셈을 수행하는 조합 논리 회로의 원리와 인터랙티브 실습.'
+updatedAt: 2026-11-27
+tags: ['조합논리회로', 'XOR', '가산기']
+---
+import LogicGateLab from '@/components/LogicGateLab';
+
+## 1. 반가산기(Half Adder)의 정의
+
+반가산기는 두 개의 1비트 2진수 $A$, $B$를 더하여 **합(Sum, $S$)** 과 **자리올림수(Carry, $C$)** 를 출력하는 가장 기본적인 조합 논리 회로입니다.
+
+$$
+S = A \oplus B, \qquad C = A \cdot B
+$$
+
+### 진리표 (Truth Table)
+
+| $A$ | $B$ | $C$ (Carry) | $S$ (Sum) |
+| :---: | :---: | :---: | :---: |
+| 0 | 0 | 0 | 0 |
+| 0 | 1 | 0 | 1 |
+| 1 | 0 | 0 | 1 |
+| 1 | 1 | 1 | 0 |
+
+## 2. 직접 눌러보는 회로 시뮬레이터
+
+아래 입력 버튼($A$, $B$)을 눌러보며 **Half Adder**, **XOR**, **NAND** 출력이 어떻게 변하는지 확인할 수 있습니다.
+
+<LogicGateLab client:visible />
+
+## 3. 전가산기(Full Adder)로의 확장
+
+반가산기는 하위 비트에서 올라온 캐리 $C_{\text{in}}$을 처리할 수 없으므로, 실제 다비트 덧셈기에서는 반가산기 두 개와 OR 게이트를 연결한 **전가산기(Full Adder)** 를 사용합니다.
+
+$$
+S = A \oplus B \oplus C_{\text{in}}, \qquad C_{\text{out}} = (A \cdot B) + C_{\text{in}}(A \oplus B)
+$$

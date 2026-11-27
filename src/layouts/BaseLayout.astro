@@ -1,0 +1,86 @@
+---
+import { ClientRouter } from 'astro:transitions';
+import InteractiveBackdrop from '@/components/InteractiveBackdrop';
+import ThemeToggle from '@/components/ThemeToggle';
+import 'katex/dist/katex.min.css';
+import '@/styles/global.css';
+
+interface Props {
+  title?: string;
+  description?: string;
+  editionNote?: string;
+}
+
+const {
+  title = 'JIHUNMOON04.IO — Portfolio & Knowledge Archive',
+  description = '컴퓨터공학 학습 정리, 프로젝트 아카이브, 인터랙티브 웹 슬라이드 공간',
+  editionNote = 'VOL. 2026 // BROADSHEET & CYBER EDITION',
+} = Astro.props;
+
+const pathname = Astro.url.pathname;
+const isActive = (prefix: string) => {
+  if (prefix === '/') return pathname === '/';
+  return pathname.startsWith(prefix);
+};
+---
+
+<!doctype html>
+<html lang="ko" data-theme="newspaper">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content={description} />
+    <title>{title}</title>
+    <ClientRouter />
+    <script is:inline>
+      (() => {
+        const applyTheme = () => {
+          const saved = localStorage.getItem('site-theme');
+          const theme = saved === 'cyberpunk' ? 'cyberpunk' : 'newspaper';
+          document.documentElement.setAttribute('data-theme', theme);
+        };
+        applyTheme();
+        document.addEventListener('astro:after-swap', applyTheme);
+      })();
+    </script>
+  </head>
+  <body>
+    <InteractiveBackdrop client:load transition:persist />
+    <div id="theme-wipe" class="theme-wipe" aria-hidden="true"></div>
+
+    <div class="site-shell">
+      <header class="masthead">
+        <div class="masthead-strip">
+          <span>{editionNote}</span>
+          <span>JIHUNMOON04.GITHUB.IO // ARCHIVE &amp; LAB</span>
+        </div>
+
+        <div class="masthead-main">
+          <a href="/" class="brand">
+            <h1 class="brand-title">JIHUNMOON04<span class="dot">.IO</span></h1>
+            <span class="brand-sub">PORTFOLIO · LECTURE NOTES · WEB SLIDES</span>
+          </a>
+
+          <div class="header-right">
+            <nav class="nav-links" aria-label="주 메뉴">
+              <a href="/" class={`nav-link ${isActive('/') ? 'active' : ''}`}>/HOME</a>
+              <a href="/projects" class={`nav-link ${isActive('/projects') ? 'active' : ''}`}>/PROJECTS</a>
+              <a href="/study" class={`nav-link ${isActive('/study') ? 'active' : ''}`}>/STUDY</a>
+              <a href="/logs" class={`nav-link ${isActive('/logs') ? 'active' : ''}`}>/LOGS</a>
+            </nav>
+            <ThemeToggle client:load />
+          </div>
+        </div>
+      </header>
+
+      <main>
+        <slot />
+      </main>
+
+      <footer class="site-footer">
+        <span>© {new Date().getFullYear()} JIHUNMOON04 — BUILT WITH ASTRO &amp; REACT ISLANDS</span>
+        <span>DEFAULT THEME: VINTAGE BROADSHEET (SWITCHABLE TO CYBERPUNK HUD)</span>
+      </footer>
+    </div>
+  </body>
+</html>

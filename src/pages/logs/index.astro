@@ -1,0 +1,45 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+
+const logs = (await getCollection('logs')).sort(
+  (a, b) => b.data.publishedAt.valueOf() - a.data.publishedAt.valueOf()
+);
+---
+
+<BaseLayout title="Logs & Lab — JIHUNMOON04.IO" editionNote="SECTION C // EXTENSIBLE LOGS & LAB">
+  <section class="editorial-lead">
+    <span class="kicker">LOGS &amp; LAB</span>
+    <h2 style="margin: 0 0 8px; font-family: var(--font-display); font-size: clamp(24px, 3vw, 34px);">
+      자유 기록, 회고, 그리고 작은 실험들
+    </h2>
+    <p style="margin: 0; color: var(--muted);">
+      학습 노트나 정식 프로젝트 외에도 개발 회고, 독서 메모, 인터랙티브 그래픽 실험 등을 자유롭게 쌓는 확장 공간입니다.
+    </p>
+  </section>
+
+  <div class="section-bar">
+    <span>ALL LOGS ({logs.length})</span>
+    <span>SRC/CONTENT/LOGS</span>
+  </div>
+
+  <section class="card-grid">
+    {logs.map((log) => (
+      <a href={`/logs/${log.id}`} class="card">
+        <div>
+          <div class="card-head">
+            <h3 class="card-title">{log.data.title}</h3>
+            <span class="badge alt">{log.data.category}</span>
+          </div>
+          <p class="card-desc">{log.data.summary}</p>
+        </div>
+        <div class="card-meta">
+          <span>{log.data.publishedAt.toISOString().slice(0, 10)}</span>
+          {log.data.tags.map((t) => (
+            <span class="tag">#{t}</span>
+          ))}
+        </div>
+      </a>
+    ))}
+  </section>
+</BaseLayout>
