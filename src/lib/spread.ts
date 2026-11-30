@@ -728,8 +728,28 @@ export function spreadZoomOut(): Promise<void> {
   }
   if (s.mode !== 'reading') return Promise.resolve();
   const i = s.cur;
-  const y = window.scrollY;
   mountMedia(null);
+  // 기사 아래쪽을 읽던 중이면 먼저 기사 머리까지 빠르게 되감은 뒤 물러남
+  // (지면 상자에는 기사 앞부분만 실려 있어, 읽던 자리에서 바로 물러나면 머리로 툭 튀어 보임)
+  const y0 = window.scrollY;
+  if (y0 > 40 && motionOK()) {
+    s.mode = 'zoom';
+    const dur = Math.min(560, 260 + y0 * 0.12);
+    s.root.style.setProperty('--hcur', `${Math.max(s.H + y0, s.arts[i].offsetHeight)}px`);
+    instantTop();
+    const from = `translate(${s.px}px, ${-y0}px)`;
+    const to = `translate(${s.px}px, 0px)`;
+    s.row.style.transform = from;
+    return s.row
+      .animate([{ transform: from }, { transform: to }], { duration: dur, easing: 'cubic-bezier(0.35, 0, 0.2, 1)' })
+      .finished.catch(() => {})
+      .then(() => {
+        s.row.style.transform = to;
+        s.mode = 'reading';
+        return spreadZoomOut();
+      });
+  }
+  const y = window.scrollY;
   s.root.classList.add('is-zoom');
   instantTop();
   const A = camBlock(i);
@@ -814,6 +834,13 @@ document.addEventListener(
   if (go && s.root.contains(go)) {
     e.preventDefault();
     panTo(Number(go.dataset.go));
+    return;
+  }
+  // 양옆 여백(세로 제목 바깥)을 눌러도 그쪽의 바로 옆 기사로
+  const side = t?.closest?.<HTMLElement>('.sp-peek');
+  if (side && s.root.contains(side) && !side.classList.contains('none')) {
+    e.preventDefault();
+    panTo(s.cur + (side.classList.contains('l') ? -1 : 1));
   }
   },
   true

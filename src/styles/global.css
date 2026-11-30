@@ -169,10 +169,6 @@ img {
 .muted {
   color: var(--muted);
 }
-.mono {
-  font-family: var(--f-mono);
-  font-variant-numeric: tabular-nums;
-}
 
 /* =====================================================================
    DESK · TABS · SHEET
@@ -250,16 +246,6 @@ img {
   text-transform: uppercase;
   white-space: nowrap;
   text-shadow: 0 0 0.7px currentColor;
-}
-.mh-sub {
-  margin: 6px 0 0;
-  padding: 6px 0;
-  border-top: 1px solid var(--rule);
-  font-family: var(--f-mono);
-  font-size: 11px;
-  letter-spacing: 0.22em;
-  text-align: center;
-  text-transform: uppercase;
 }
 
 .mh-ears {
@@ -854,9 +840,14 @@ a.card:hover,
 
 .card-head {
   display: flex;
+  flex-wrap: wrap;
   justify-content: space-between;
   align-items: center;
-  gap: 10px;
+  gap: 6px 10px;
+}
+/* 머리 표기(과목 코드·노트 수 등)는 중간에서 끊지 않고, 자리가 모자라면 통째로 다음 줄로 */
+.card-head > * {
+  white-space: nowrap;
 }
 .card-label {
   display: inline-flex;
@@ -1098,12 +1089,7 @@ a.card:hover .card-title {
   padding-top: 12px;
   border-top: 1.5px solid var(--ink);
 }
-.byline-card .who {
-  font-family: var(--f-display);
-  font-size: 19px;
-  font-weight: 900;
-  line-height: 1.1;
-}
+
 .byline-card .role {
   display: block;
   margin-top: 2px;
@@ -1248,44 +1234,6 @@ a.card:hover .card-title {
 }
 
 /* 노트 행 카드 */
-.note-row {
-  display: grid;
-  grid-template-columns: 74px minmax(0, 1fr) auto;
-  align-items: start;
-  gap: 16px;
-}
-.note-row .wk {
-  text-align: center;
-  line-height: 1;
-}
-.note-row .wk b {
-  display: block;
-  font-family: var(--f-head-en);
-  font-weight: 400;
-  font-size: 40px;
-}
-.note-row .wk span {
-  font-family: var(--f-mono);
-  font-size: 10px;
-  letter-spacing: 0.14em;
-}
-.note-row .date {
-  font-family: var(--f-mono);
-  font-size: 11.5px;
-  color: var(--muted);
-  white-space: nowrap;
-}
-@media (max-width: 640px) {
-  .note-row {
-    grid-template-columns: 52px minmax(0, 1fr);
-  }
-  .note-row .wk b {
-    font-size: 30px;
-  }
-  .note-row .date {
-    grid-column: 2;
-  }
-}
 
 /* 파일 목록 */
 .files {
@@ -1582,10 +1530,7 @@ a:hover .plate-frame img {
   text-decoration: none;
   transition: color 0.2s ease, background 0.2s ease;
 }
-.toc li.depth-3 a {
-  padding-left: 20px;
-  font-size: 12.5px;
-}
+
 .toc li a:hover,
 .nav-list li a:hover {
   color: var(--ink);
@@ -1596,13 +1541,7 @@ a:hover .plate-frame img {
   color: var(--paper);
   background: var(--ink);
 }
-.nav-list .wk {
-  display: block;
-  font-family: var(--f-mono);
-  font-size: 10px;
-  letter-spacing: 0.06em;
-  opacity: 0.7;
-}
+
 details.toc-mobile {
   display: none;
 }
@@ -1643,32 +1582,6 @@ details.toc-mobile {
   margin: 2px 0 0;
   font-size: 13.5px;
   line-height: 1.5;
-}
-
-.pager {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: var(--gap);
-  margin-top: 48px;
-}
-.pager .card {
-  gap: 4px;
-}
-.pager .next {
-  text-align: right;
-}
-.pager .label {
-  color: var(--muted);
-}
-.pager .t {
-  font-family: var(--f-serif);
-  font-size: 15.5px;
-  font-weight: 700;
-}
-@media (max-width: 560px) {
-  .pager {
-    grid-template-columns: 1fr;
-  }
 }
 
 /* =====================================================================
@@ -2028,15 +1941,6 @@ html[data-theme='night'] .astro-code {
   font-size: clamp(28px, 4vw, 48px);
 }
 
-.pdf-frame {
-  background: var(--paper-3);
-}
-.pdf-frame iframe {
-  display: block;
-  width: 100%;
-  height: min(82vh, 920px);
-  border: none;
-}
 .pdf-note {
   margin: 8px 0 0;
   font-size: 12px;
@@ -2195,14 +2099,6 @@ html.theme-flip::view-transition-new(root) {
 .book:not(.is-live) .page:not([data-current]) {
   display: none;
 }
-.book.is-live .page > .sheet {
-  height: 100%;
-  min-height: 0;
-  overflow: hidden;
-}
-.book.is-live .page {
-  background: var(--paper);
-}
 /* 면 번호 줄 — 넘김이 꺼진 상태(모바일 등)에서만 */
 .folio {
   display: none;
@@ -2250,57 +2146,18 @@ html[data-flip-zone='prev'] * {
 /* ---------- 이미 넘긴 면들 (펼친 신문의 왼쪽 면) ----------
    지면과 같은 크기의 종이가 지금 면 왼쪽에 뒤집혀 놓여 있고, 화면 밖으로 이어짐.
    보이는 부분: 접힌 쪽(오른쪽) 그림자, 앞면 인쇄가 거울처럼 비침, 아래로 어긋난 종이 두께 */
-.flip-stack {
-  position: absolute;
-  left: 0;
-  top: 0;
-  bottom: 0;
-  width: 0;
-  /* 라이브러리의 페이지 층(.stf__block)은 perspective 때문에 별도 층이 되어
-     z-index 0인 더미가 문서 순서상 그 위에 그려졌음 → 넘어가는 종이가 더미 '아래'로 들어가 보임.
-     음수로 내려서 항상 페이지 층 아래에 깔리게 함 */
-  z-index: -1;
-  pointer-events: none;
-}
-.book:not(.is-live) .flip-stack {
-  display: none;
-}
-.stack-sheet {
-  --d: 0; /* 0 = 맨 위(가장 최근에 넘긴 면) */
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  right: 0;
-  width: var(--book-w, 1184px);
-  overflow: hidden;
-  box-shadow: 0 10px 24px -14px rgba(0, 0, 0, 0.6);
-  visibility: hidden;
-  /* 아래 장일수록 살짝 어긋나 종이 두께가 보이게 (맨 위 장은 넘어온 종이와 정확히 같은 자리) */
-  transform: translate(calc(var(--d) * -2px), calc(var(--d) * 4px));
-}
+
 /* 넘어온 종이가 내려앉는 바로 그 프레임에 나타남(페이드 없음) → 이음새 없이 이어짐 */
-.stack-sheet[data-on] {
-  visibility: visible;
-}
-.stack-sheet > .stack-copy {
-  position: absolute;
-  inset: 0;
-  display: block;
-  width: 100%;
-  height: 100%;
-}
+
 /* 아래 장들은 가장자리만 보이면 되므로 내용은 숨김 */
-.stack-sheet:not([data-top]) > .stack-copy > * {
-  visibility: hidden;
-}
+
 /* ---------- 신문지 질감 (종이와 함께 움직이도록 지면 자체에 입힘) ----------
    grain: 미세한 입자 · fibers: 가로로 결이 진 섬유 · mottle: 넓은 얼룩(농담 차이) */
 :root {
   /* 신문지 질감: 미리 렌더링한 PNG 타일(입자·섬유결·얼룩). SVG 노이즈 필터보다 넘김 중 그리기 비용이 훨씬 낮음 */
   --tex-paper: url('/textures/paper-ink.png');
 }
-.sheet,
-.book .page.page-back {
+.sheet {
   background-image: linear-gradient(var(--paper-veil), var(--paper-veil)), var(--tex-paper);
   background-size: auto, 512px 512px;
 }
@@ -2309,168 +2166,6 @@ html[data-theme='night'] {
 }
 
 /* 카드도 종이 위에 인쇄된 것처럼 — 바탕을 비워 질감이 이어지게 */
-.book.is-live .page .card:not(.ink) {
-  background-color: transparent;
-}
-.book.is-live .page .card.tint {
-  background-color: var(--rule-faint);
-}
-.book.is-live .page .file {
-  background-color: var(--rule-faint);
-}
-
-/* 넘김 그림자: 일반 합성(곱하기 합성은 넘김 중 비용이 큼). 무광 그라데이션은 스크립트에서 지정 */
-
-/* ---------- 넘어가는 종이의 뒷면 ----------
-   ① 앞면 인쇄가 좌우 뒤집혀 옅게 비침(실제 종이처럼 들춘 부분의 인쇄가 거울 글씨로 보임)
-   ② 인쇄소 표식(맞춤표·재단선·농도 막대·판 정보) */
-.book .page.page-back {
-  --show-through: 0.14; /* 비침 정도: 0이면 빈 종이 */
-  background-color: var(--paper-2);
-}
-.book .page.page-back > .sheet {
-  opacity: var(--show-through);
-  transform: scaleX(-1);
-  filter: grayscale(1) blur(0.5px);
-  background: transparent;
-  box-shadow: none;
-}
-.book .page.page-back * {
-  animation: none !important;
-}
-
-.page > .back-face {
-  display: none;
-}
-.book .page.page-back > .back-face {
-  display: block;
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  color: var(--ink);
-  opacity: 0.6;
-}
-.back-face .reg {
-  position: absolute;
-  width: 26px;
-  height: 26px;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 1.1;
-}
-.back-face .reg .dot {
-  fill: currentColor;
-  stroke: none;
-}
-.back-face .reg-tl { left: 10px; top: 10px; }
-.back-face .reg-tr { right: 10px; top: 10px; }
-.back-face .reg-bl { left: 10px; bottom: 10px; }
-.back-face .reg-br { right: 10px; bottom: 10px; }
-.back-face .reg-ml { left: 10px; top: calc(50% - 13px); }
-.back-face .reg-mr { right: 10px; top: calc(50% - 13px); }
-.back-face .reg-tc { left: calc(50% - 13px); top: 10px; }
-.back-face .reg-bc { left: calc(50% - 13px); bottom: 10px; }
-.back-face .crop {
-  position: absolute;
-  width: 34px;
-  height: 34px;
-  border-color: currentColor;
-  border-style: solid;
-  border-width: 0;
-}
-.back-face .crop-tl { left: 44px; top: 44px; border-left-width: 1px; border-top-width: 1px; }
-.back-face .crop-tr { right: 44px; top: 44px; border-right-width: 1px; border-top-width: 1px; }
-.back-face .crop-bl { left: 44px; bottom: 44px; border-left-width: 1px; border-bottom-width: 1px; }
-.back-face .crop-br { right: 44px; bottom: 44px; border-right-width: 1px; border-bottom-width: 1px; }
-/* 회색 농도 막대 (인쇄 품질 확인용) — 왼쪽 가장자리 */
-.back-face .density {
-  position: absolute;
-  left: 16px;
-  top: 90px;
-  display: flex;
-  flex-direction: column;
-  gap: 0;
-  border: 1px solid currentColor;
-}
-.back-face .density span {
-  position: relative;
-  display: block;
-  width: 18px;
-  height: 18px;
-  background: color-mix(in srgb, currentColor calc(var(--k) * 100%), transparent);
-}
-.back-face .density b {
-  position: absolute;
-  left: 24px;
-  top: 3px;
-  font-family: var(--f-mono);
-  font-size: 8px;
-  font-weight: 400;
-  letter-spacing: 0.04em;
-}
-.back-face .slug {
-  position: absolute;
-  margin: 0;
-  font-family: var(--f-mono);
-  font-size: 9px;
-  letter-spacing: 0.18em;
-  white-space: nowrap;
-}
-.back-face .slug-v {
-  left: 18px;
-  bottom: 90px;
-  writing-mode: vertical-rl;
-  transform: rotate(180deg);
-}
-.back-face .slug-h {
-  left: 50%;
-  bottom: 16px;
-  transform: translateX(-50%);
-}
-.back-face .plate-no {
-  position: absolute;
-  left: 52px;
-  bottom: 84px;
-  margin: 0;
-  font-family: var(--f-head-en);
-  font-size: 42px;
-  line-height: 1;
-  opacity: 0.5;
-}
-
-/* StPageFlip 기본 스타일 (라이브러리 CSS의 필수 부분) */
-.stf__parent {
-  position: relative;
-  display: block;
-  box-sizing: border-box;
-  transform: translateZ(0);
-  touch-action: pan-y;
-}
-.stf__wrapper {
-  position: relative;
-  width: 100%;
-  box-sizing: border-box;
-}
-.stf__block {
-  position: absolute;
-  width: 100%;
-  height: 100%;
-  box-sizing: border-box;
-  perspective: 2000px;
-}
-.stf__item {
-  display: none;
-  position: absolute;
-  transform-style: preserve-3d;
-}
-.stf__outerShadow,
-.stf__innerShadow,
-.stf__hardShadow,
-.stf__hardInnerShadow {
-  position: absolute;
-  left: 0;
-  top: 0;
-}
 
 /* ---------- 발표자료 도판 (원본 HTML을 신문 틀 안에) ---------- */
 .slide-plate {
@@ -3372,9 +3067,13 @@ html:has(.sheet.is-scroll)::-webkit-scrollbar {
   }
 }
 /* 야간판: 원본(PDF 쪽·발표자료)이 어두운 지면에서 튀지 않게 조금 어둡게 — 색은 그대로 */
-html[data-theme='night'] .pdf-page,
+/* 야간판: PDF 쪽은 밝기를 뒤집어 어두운 종이에 밝은 글씨로(색상은 hue-rotate로 원래 색 계열 유지),
+   자체 테마가 있는 원본 발표자료는 뒤집지 않고 어둡게만 */
+html[data-theme='night'] .pdf-page {
+  filter: invert(0.9) hue-rotate(180deg) contrast(0.92);
+}
 html[data-theme='night'] .slide-plate-frame iframe {
-  filter: brightness(0.82);
+  filter: brightness(0.7) contrast(1.05);
 }
 
 /* 논리 회로 실험: 입력 → 출력. 좁으면 세로로 쌓고 화살표가 아래를 가리킴 */
@@ -3411,8 +3110,23 @@ html[data-theme='night'] .slide-plate-frame iframe {
   text-align: center;
 }
 
-/* 표 칸: 한글은 어절 단위로 줄바꿈 (Phase 1 · 진행 중이 둘로 갈라지지 않게) */
+/* 표 칸: 한글은 어절 단위로 줄바꿈. 세 칸 이상인 표의 첫 칸·끝 칸(단계·상태처럼 짧은 이름)은 한 줄로
+   — 표는 넘치면 가로로 스크롤됨 */
 .prose td,
 .prose th {
   word-break: keep-all;
+}
+.prose tr > :first-child:not(:only-child),
+.prose tr > :last-child:nth-child(n + 3) {
+  white-space: nowrap;
+}
+/* 속지 양옆 여백도 누르면 그쪽 기사로 */
+.sp-peek.on:not(.none) {
+  cursor: pointer;
+}
+/* 폰: 흐린 세로 제목이 상단 줄(돌아가기·주간/야간 단추)과 붙지 않게 조금 아래에서 시작 */
+@media (max-width: 640px) {
+  .sp-peek {
+    padding-top: 64px;
+  }
 }

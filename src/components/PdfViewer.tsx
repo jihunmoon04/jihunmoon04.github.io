@@ -27,7 +27,8 @@ export default function PdfViewer({ src, title = '첨부 PDF 문서' }: Props) {
         const pdfjs = await import('pdfjs-dist');
         const worker = (await import('pdfjs-dist/build/pdf.worker.min.mjs?url')).default;
         pdfjs.GlobalWorkerOptions.workerSrc = worker;
-        const d = await pdfjs.getDocument({ url: new URL(src, location.href).href }).promise;
+        // verbosity 0 = 오류만 (파일 구조를 다시 읽는다는 등의 경고는 콘솔에 남기지 않음)
+        const d = await pdfjs.getDocument({ url: new URL(src, location.href).href, verbosity: 0 }).promise;
         if (dead) return void d.destroy();
         doc.current = d;
         setPages(d.numPages);
