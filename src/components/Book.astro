@@ -1,0 +1,54 @@
+---
+/**
+ * 1~4면 표지 한 장. 면을 넘기는 연출은 모든 이동이 함께 쓰는 넘김 엔진(src/lib/pageturn.ts)이 맡습니다.
+ * 지면 양옆 가장자리를 누르거나 끌어도, ←/→ 키를 눌러도 이웃한 면으로 넘어갑니다.
+ */
+import MastheadFull from '@/components/MastheadFull.astro';
+import MastheadCompact from '@/components/MastheadCompact.astro';
+import FrontPage from '@/components/fronts/FrontPage.astro';
+import ProjectsFront from '@/components/fronts/ProjectsFront.astro';
+import StudyFront from '@/components/fronts/StudyFront.astro';
+import LogsFront from '@/components/fronts/LogsFront.astro';
+import { SECTIONS, type SectionKey } from '@/lib/site';
+
+interface Props {
+  current: SectionKey;
+}
+
+const { current } = Astro.props;
+const i = SECTIONS.findIndex((s) => s.key === current);
+const s = SECTIONS[i];
+const prev = SECTIONS[i - 1];
+const next = SECTIONS[i + 1];
+---
+
+<div class="book">
+  <section class="page" data-current aria-label={`${s.no}면 ${s.label}`}>
+    <div class="sheet">
+      {s.key === 'front' ? <MastheadFull /> : <MastheadCompact section={s.key} />}
+      {s.key === 'front' && <FrontPage />}
+      {s.key === 'projects' && <ProjectsFront />}
+      {s.key === 'study' && <StudyFront />}
+      {s.key === 'logs' && <LogsFront />}
+      <nav class="folio" aria-label="지면 이동">
+        {prev ? <a href={prev.href}>← {prev.no}면 {prev.label}</a> : <span />}
+        <span class="folio-no">— {s.no} —</span>
+        {next ? <a href={next.href}>{next.no}면 {next.label} →</a> : <span />}
+      </nav>
+    </div>
+  </section>
+</div>
+
+<script>
+  import { fitCover } from '@/lib/fit';
+
+  // 종이는 화면 전체 — 표지 카드는 화면 높이에 맞춰 덜어 내거나 되살림 (src/lib/fit.ts)
+  let t = 0;
+  document.addEventListener('astro:page-load', () => fitCover());
+  // 글꼴이 바뀌면 글자 크기가 달라지므로 다시 맞춤
+  document.fonts?.ready.then(() => fitCover(true));
+  addEventListener('resize', () => {
+    clearTimeout(t);
+    t = window.setTimeout(() => fitCover(), 120);
+  });
+</script>

@@ -40,14 +40,15 @@ export default function SortStepper() {
         </div>
       </div>
 
-      <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'flex-end', minHeight: 96, paddingTop: 10 }}>
+      <div style={{ display: 'flex', gap: 'clamp(3px, 1.2vw, 8px)', alignItems: 'flex-end', minHeight: 96, paddingTop: 10 }}>
         {current.array.map((val, idx) => {
           const active = idx >= current.highlight[0] && idx <= current.highlight[1];
           return (
             <div
               key={`${stepIdx}-${idx}`}
               style={{
-                width: 44,
+                flex: '0 1 44px',
+                minWidth: 0,
                 height: 28 + val * 0.72,
                 display: 'flex',
                 alignItems: 'flex-end',

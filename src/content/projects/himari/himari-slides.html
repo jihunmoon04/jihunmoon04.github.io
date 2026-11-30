@@ -4,6 +4,7 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Himari — Standalone HTML Web Slides</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
   <style>
     :root {
       --bg: #f3ede0;
@@ -14,6 +15,7 @@
     }
     * { box-sizing: border-box; }
     body {
+      word-break: keep-all;
       margin: 0;
       min-height: 100vh;
       background: var(--bg);
@@ -75,8 +77,24 @@
       background: var(--ink);
       color: var(--bg);
     }
+    footer a { white-space: nowrap; }
+    code { overflow-wrap: anywhere; }
+    footer div { display: flex; gap: 6px; }
     .slide { display: none; }
     .slide.active { display: block; }
+    /* 기사 속 작은 틀이나 폰 화면 */
+    @media (max-width: 560px) {
+      body { padding: 14px 16px; }
+      header { flex-wrap: wrap; gap: 4px 12px; font-size: 11px; }
+      main { padding: 14px 0; }
+      .kicker { font-size: 11px; }
+      p, li { font-size: 15px; line-height: 1.6; }
+      footer { flex-wrap: wrap; gap: 8px; font-size: 12px; }
+      button { padding: 6px 10px; }
+    }
+    /* 기사 안에 실렸을 때는 '돌아가기'가 필요 없음 */
+    .in-frame footer a { display: none; }
+    .in-frame footer { justify-content: flex-end; }
   </style>
 </head>
 <body>
@@ -89,7 +107,7 @@
     <section class="slide active">
       <div class="kicker">SLIDE 01 // INTRODUCTION</div>
       <h1>Himari 프로젝트 발표 (독립 HTML 버전)</h1>
-      <p>이 파일은 <code>public/slides/himari-demo.html</code>에 위치한 순수 HTML 발표자료 예시입니다. PPT 대신 HTML·Reveal.js·Slidev 등으로 만든 발표자료를 그대로 호스팅할 수 있습니다.</p>
+      <p>이 파일은 프로젝트 폴더(<code>src/content/projects/himari/himari-slides.html</code>)에 함께 둔 순수 HTML 발표자료 예시입니다. PPT 대신 HTML·Reveal.js·Slidev 등으로 만든 발표자료를 그대로 호스팅할 수 있습니다.</p>
     </section>
 
     <section class="slide">
@@ -110,7 +128,7 @@
   </main>
 
   <footer>
-    <a href="/projects/himari" style="color:inherit;">← 프로젝트 페이지로 돌아가기</a>
+    <a href="/projects/himari" target="_top" style="color:inherit;">← 프로젝트 페이지로 돌아가기</a>
     <div>
       <button onclick="move(-1)">◀ PREV</button>
       <button onclick="move(1)">NEXT ▶</button>
@@ -118,6 +136,7 @@
   </footer>
 
   <script>
+    if (window.top !== window) document.documentElement.classList.add('in-frame');
     const slides = document.querySelectorAll('.slide');
     const counter = document.getElementById('counter');
     let idx = 0;

@@ -1,0 +1,86 @@
+---
+import { getCollection, render } from 'astro:content';
+import Banner from '@/components/Banner.astro';
+import HalftonePlate from '@/components/HalftonePlate.astro';
+import FileList, { type FileRow } from '@/components/FileList.astro';
+import { getProjectAttachments } from '@/lib/workspace';
+import { resolveFolderUrl } from '@/lib/site';
+import { paperNumbers } from '@/lib/paper';
+
+const allProjects = await getCollection('projects');
+const projects = allProjects.filter((p) => !p.id.includes('/')).sort((a, b) => a.data.order - b.data.order);
+
+const rows = await Promise.all(
+  projects.map(async (p) => ({
+    entry: p,
+    base: `/projects/${p.id}`,
+    docs: allProjects.filter((d) => d.id.startsWith(`${p.id}/`)).length,
+    sections: (await render(p)).headings.filter((h) => h.depth === 2).length,
+    files: getProjectAttachments(p.id),
+  }))
+);
+
+const paperNo = await paperNumbers();
+const allFiles: FileRow[] = rows.flatMap((r) => r.files.map((f) => ({ ...f, owner: r.entry.data.title })));
+---
+
+<Banner
+  no={2}
+  en="Projects"
+  title="프로젝트"
+  desc="무엇을 왜 만들었고, 어떤 결정을 거쳐 어디까지 왔는지. 소개 · 연재 · 발표자료로 이어집니다."
+/>
+
+<div class="card-grid wide">
+  {
+    rows.map(({ entry, base, docs, sections, files }, i) => (
+      <a class="card deal" style={`--i:${i}`} href={base}>
+        <div class="card-head">
+          <span class="card-label">
+            <span class="no">{String(i + 1).padStart(2, '0')}</span>
+            {entry.data.period}
+          </span>
+          <span class:list={['stamp', { solid: entry.data.status === 'SHIPPED' }]}>{entry.data.status}</span>
+        </div>
+        <HalftonePlate
+          seed={entry.id}
+          cover={resolveFolderUrl(entry.data.cover, base)}
+          fig={`FIG.${String(i + 1).padStart(2, '0')}`}
+          ratio="16 / 4.8"
+        />
+        <h2 class="lead-title">{entry.data.title}</h2>
+        {entry.data.tagline && <p class="card-desc">{entry.data.tagline}</p>}
+        <div class="chips">
+          {entry.data.role && (
+            <span class="chip">
+              역할 <b>{entry.data.role}</b>
+            </span>
+          )}
+          {entry.data.stack.map((s) => (
+            <span class="chip">{s}</span>
+          ))}
+        </div>
+        <div class="card-foot">
+          <span class="label muted">
+            기사 {sections}절 · 연재 {docs}편 · 자료 {files.length}개
+          </span>
+          <span class="jump">▶ {paperNo.get(base) ?? '속지'}면에 계속</span>
+        </div>
+      </a>
+    ))
+  }
+</div>
+
+{
+  allFiles.length > 0 && (
+    <section id="files" class="card tint section-gap" aria-labelledby="files-title">
+      <div class="card-head">
+        <h2 class="card-label" id="files-title" style="margin:0">
+          <span class="no">2</span>발표 · 자료실
+        </h2>
+        <span class="label muted">{allFiles.length} FILES</span>
+      </div>
+      <FileList files={allFiles} />
+    </section>
+  )
+}

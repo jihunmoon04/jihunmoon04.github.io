@@ -8,6 +8,7 @@ updatedAt: 2026-11-27
 tags: ['조합논리회로', 'XOR', '가산기']
 ---
 import LogicGateLab from '@/components/LogicGateLab';
+import PdfViewer from '@/components/PdfViewer';
 
 ## 1. 반가산기(Half Adder)의 정의
 
@@ -32,7 +33,13 @@ $$
 
 <LogicGateLab client:visible />
 
-## 3. 전가산기(Full Adder)로의 확장
+## 3. 같은 폴더의 첨부 PDF 예시
+
+과목 폴더(`src/content/study/digital-logic/`) 안에 PDF를 넣고 본문에서 [샘플 강의 요약 PDF](./half-adder-notes.pdf)처럼 링크하거나, 아래처럼 바로 미리보기 뷰어로 띄울 수 있습니다.
+
+<PdfViewer client:visible src="./half-adder-notes.pdf" title="Half Adder 요약 PDF (샘플)" />
+
+## 4. 전가산기(Full Adder)로의 확장
 
 반가산기는 하위 비트에서 올라온 캐리 $C_{\text{in}}$을 처리할 수 없으므로, 실제 다비트 덧셈기에서는 반가산기 두 개와 OR 게이트를 연결한 **전가산기(Full Adder)** 를 사용합니다.
 

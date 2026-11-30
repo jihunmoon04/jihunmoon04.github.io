@@ -1,86 +1,142 @@
 ---
 import { ClientRouter } from 'astro:transitions';
-import InteractiveBackdrop from '@/components/InteractiveBackdrop';
-import ThemeToggle from '@/components/ThemeToggle';
 import 'katex/dist/katex.min.css';
 import '@/styles/global.css';
+import MastheadFull from '@/components/MastheadFull.astro';
+import MastheadCompact from '@/components/MastheadCompact.astro';
+import { SITE, type SectionKey } from '@/lib/site';
+import { paperEntryOf } from '@/lib/paper';
 
 interface Props {
   title?: string;
   description?: string;
-  editionNote?: string;
+  section?: SectionKey;
+  /** 긴 글 페이지에서 상단 읽기 진행 막대 표시 */
+  progress?: boolean;
+  /** 1~4면 표지 모드: 페이지가 직접 지면(.sheet)을 렌더링 */
+  book?: boolean;
+  /** 속지(펼친 지면) 모드: 화면 전체가 종이 — 책상·지면 틀 없이 페이지가 직접 그림 */
+  spread?: boolean;
 }
 
-const {
-  title = 'JIHUNMOON04.IO — Portfolio & Knowledge Archive',
-  description = '컴퓨터공학 학습 정리, 프로젝트 아카이브, 인터랙티브 웹 슬라이드 공간',
-  editionNote = 'VOL. 2026 // BROADSHEET & CYBER EDITION',
-} = Astro.props;
+const { title, description = SITE.motto, section = 'front', progress = false, book = false, spread = false } = Astro.props;
 
-const pathname = Astro.url.pathname;
-const isActive = (prefix: string) => {
-  if (prefix === '/') return pathname === '/';
-  return pathname.startsWith(prefix);
-};
+const isFront = Astro.url.pathname === '/';
+const pageTitle = title ? `${title} — ${SITE.nameplate}` : `${SITE.nameplate} — ${SITE.motto}`;
+
+// 신문 한 부의 면 순서 — 넘김 엔진이 '몇 장, 어느 쪽으로' 넘길지 계산하는 데 씀
+const { paper } = await paperEntryOf(Astro.url.pathname);
+const paperJson = JSON.stringify(paper.map((p) => ({ h: p.hrefs, k: p.kind })));
 ---
 
 <!doctype html>
-<html lang="ko" data-theme="newspaper">
+<html lang="ko" data-theme="paper">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="description" content={description} />
-    <title>{title}</title>
-    <ClientRouter />
+    <meta property="og:title" content={pageTitle} />
+    <meta property="og:description" content={description} />
+    <title>{pageTitle}</title>
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Anton&family=Black+Han+Sans&family=JetBrains+Mono:wght@400;500;700&family=Noto+Sans+KR:wght@400;500;700&family=Noto+Serif+KR:wght@400;700;900&family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400;1,700&display=swap"
+    />
+    <script is:inline>
+      // 면 이동은 넘김 엔진(src/lib/pageturn.ts)이 그림. 브라우저 기본 화면 전환(View Transitions)은
+      // 문서를 바꾸는 동안 화면 그리기를 멈춰 넘김이 뚝 끊기므로, 라우터에는 숨기고 바로 바꾸게 함(fallback="swap").
+      // 주간/야간 원형 전환에서만 원래 기능을 씀(window.__vt).
+      if (document.startViewTransition && !window.__vt) {
+        window.__vt = document.startViewTransition.bind(document);
+        document.startViewTransition = undefined;
+      }
+    </script>
+    <ClientRouter fallback="swap" />
     <script is:inline>
       (() => {
-        const applyTheme = () => {
-          const saved = localStorage.getItem('site-theme');
-          const theme = saved === 'cyberpunk' ? 'cyberpunk' : 'newspaper';
-          document.documentElement.setAttribute('data-theme', theme);
+        const pick = () => {
+          let saved = null;
+          try {
+            saved = localStorage.getItem('site-theme');
+          } catch {}
+          return saved === 'night' || saved === 'cyberpunk' ? 'night' : 'paper';
         };
-        applyTheme();
-        document.addEventListener('astro:after-swap', applyTheme);
+        document.documentElement.dataset.theme = pick();
+        document.addEventListener('astro:before-swap', (e) => {
+          e.newDocument.documentElement.dataset.theme = document.documentElement.dataset.theme || pick();
+        });
       })();
     </script>
   </head>
   <body>
-    <InteractiveBackdrop client:load transition:persist />
-    <div id="theme-wipe" class="theme-wipe" aria-hidden="true"></div>
+    <a class="skip-link" href="#content">본문 바로가기</a>
+    {progress && <div class="reading-progress" aria-hidden="true" />}
 
-    <div class="site-shell">
-      <header class="masthead">
-        <div class="masthead-strip">
-          <span>{editionNote}</span>
-          <span>JIHUNMOON04.GITHUB.IO // ARCHIVE &amp; LAB</span>
+    {
+      spread ? (
+        <main id="content">
+          <slot />
+        </main>
+      ) : (
+        <div class="desk">
+          {book ? (
+            <main id="content">
+              <slot />
+            </main>
+          ) : (
+            <div class="sheet">
+              {isFront ? <MastheadFull /> : <MastheadCompact section={section} />}
+              <main id="content">
+                <slot />
+              </main>
+            </div>
+          )}
         </div>
+      )
+    }
 
-        <div class="masthead-main">
-          <a href="/" class="brand">
-            <h1 class="brand-title">JIHUNMOON04<span class="dot">.IO</span></h1>
-            <span class="brand-sub">PORTFOLIO · LECTURE NOTES · WEB SLIDES</span>
-          </a>
+    <script type="application/json" id="paper-order" set:html={paperJson} />
 
-          <div class="header-right">
-            <nav class="nav-links" aria-label="주 메뉴">
-              <a href="/" class={`nav-link ${isActive('/') ? 'active' : ''}`}>/HOME</a>
-              <a href="/projects" class={`nav-link ${isActive('/projects') ? 'active' : ''}`}>/PROJECTS</a>
-              <a href="/study" class={`nav-link ${isActive('/study') ? 'active' : ''}`}>/STUDY</a>
-              <a href="/logs" class={`nav-link ${isActive('/logs') ? 'active' : ''}`}>/LOGS</a>
-            </nav>
-            <ThemeToggle client:load />
-          </div>
-        </div>
-      </header>
+    <script>
+      import { turnBeforePreparation, turnAfterSwap } from '@/lib/pageturn';
 
-      <main>
-        <slot />
-      </main>
+      // 모든 면 이동(표지 ↔ 표지, 표지 ↔ 속지, 속지 ↔ 속지)은 종이 넘김으로 — src/lib/pageturn.ts
+      document.addEventListener('astro:before-preparation', turnBeforePreparation);
+      document.addEventListener('astro:after-swap', turnAfterSwap);
 
-      <footer class="site-footer">
-        <span>© {new Date().getFullYear()} JIHUNMOON04 — BUILT WITH ASTRO &amp; REACT ISLANDS</span>
-        <span>DEFAULT THEME: VINTAGE BROADSHEET (SWITCHABLE TO CYBERPUNK HUD)</span>
-      </footer>
-    </div>
+      // ---------- 목차(TOC)에서 지금 읽고 있는 절을 강조 ----------
+      let observer: IntersectionObserver | undefined;
+
+      function initToc() {
+        observer?.disconnect();
+        const links = new Map<string, HTMLAnchorElement>();
+        document.querySelectorAll<HTMLAnchorElement>('.toc a[href^="#"]').forEach((a) => {
+          links.set(decodeURIComponent(a.hash.slice(1)), a);
+        });
+        if (links.size === 0) return;
+
+        const headings = [...links.keys()]
+          .map((id) => document.getElementById(id))
+          .filter((el): el is HTMLElement => !!el);
+
+        const setActive = (id: string) => {
+          links.forEach((a, key) => a.classList.toggle('is-active', key === id));
+        };
+
+        observer = new IntersectionObserver(
+          (entries) => {
+            const visible = entries.filter((e) => e.isIntersecting);
+            if (visible.length > 0) setActive(visible[0].target.id);
+          },
+          { rootMargin: '0px 0px -70% 0px', threshold: 0 }
+        );
+        headings.forEach((h) => observer!.observe(h));
+      }
+
+      document.addEventListener('astro:page-load', initToc);
+    </script>
   </body>
 </html>

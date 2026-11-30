@@ -1,0 +1,25 @@
+---
+interface Props {
+  /** 면 번호 */
+  no: number;
+  /** 큰 영문 제목 */
+  en: string;
+  /** 한글 제목 (h1) */
+  title: string;
+  desc?: string;
+}
+
+const { no, en, title, desc } = Astro.props;
+---
+
+<header class="banner">
+  <div class="banner-no ink-in" aria-hidden="true">
+    <b>{no}</b>
+    <span>면</span>
+  </div>
+  <div>
+    <p class="banner-en ink-in" style="--i:1" aria-hidden="true">{en}</p>
+    <h1 class="ink-in" style="--i:2">{title}</h1>
+  </div>
+  {desc && <p class="banner-desc ink-in" style="--i:3" data-fit="1">{desc}</p>}
+</header>

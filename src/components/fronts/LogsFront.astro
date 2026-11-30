@@ -1,0 +1,42 @@
+---
+import { getCollection } from 'astro:content';
+import Banner from '@/components/Banner.astro';
+import { isoDate, shortDate } from '@/lib/site';
+
+const logs = (await getCollection('logs')).sort((a, b) => b.data.publishedAt.valueOf() - a.data.publishedAt.valueOf());
+---
+
+<Banner
+  no={4}
+  en="Logs"
+  title="기록"
+  desc="프로젝트나 강의 노트로 묶이지 않는 회고, 운영 노트, 작은 실험을 시간 순서로 남깁니다."
+/>
+
+<div class="card-grid">
+  {
+    logs.map((l, i) => (
+      <a class="card deal" style={`--i:${i}`} href={`/logs/${l.id}`}>
+        <div class="card-head">
+          <span class="card-label">{l.data.category}</span>
+          <time class="label muted" datetime={isoDate(l.data.publishedAt)}>
+            {shortDate(l.data.publishedAt)}
+          </time>
+        </div>
+        <h2 class="card-title">{l.data.title}</h2>
+        {l.data.summary && <p class="card-desc">{l.data.summary}</p>}
+        {l.data.tags.length > 0 && (
+          <div class="chips">
+            {l.data.tags.map((t) => (
+              <span class="tag">#{t}</span>
+            ))}
+          </div>
+        )}
+        <div class="card-foot">
+          <span />
+          <span class="jump">읽기 →</span>
+        </div>
+      </a>
+    ))
+  }
+</div>

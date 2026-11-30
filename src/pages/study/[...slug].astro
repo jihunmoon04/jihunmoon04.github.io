@@ -1,63 +1,19 @@
 ---
-import { getCollection, render } from 'astro:content';
+/** 3면 속지 — 과목 하나(과목 소개 + 노트) = 펼친 지면 하나. 이 주소는 노트 한 편 */
+import { getCollection } from 'astro:content';
 import BaseLayout from '@/layouts/BaseLayout.astro';
+import Spread from '@/components/Spread.astro';
+import { spreadOf } from '@/lib/paper';
 
 export async function getStaticPaths() {
   const notes = await getCollection('study');
-  return notes.map((entry) => ({
-    params: { slug: entry.id },
-    props: { entry },
-  }));
+  return notes.map((entry) => ({ params: { slug: entry.id }, props: { entry } }));
 }
 
 const { entry } = Astro.props;
-const { Content, headings } = await render(entry);
-const tocHeadings = headings.filter((h) => h.depth === 2 || h.depth === 3);
+const { spread, current } = await spreadOf(`/study/${entry.id}`);
 ---
 
-<BaseLayout
-  title={`${entry.data.title} — ${entry.data.course} | JIHUNMOON04.IO`}
-  description={entry.data.summary}
-  editionNote={`STUDY NOTE // ${entry.data.course}`}
->
-  <section class="editorial-lead" style="margin-bottom: 24px;">
-    <div style="display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 10px;">
-      <div>
-        <span class="kicker">
-          {entry.data.course} {entry.data.week ? `· ${entry.data.week}` : ''} · {entry.data.updatedAt.toISOString().slice(0, 10)}
-        </span>
-        <h2 style="margin: 0 0 8px; font-family: var(--font-display); font-size: clamp(24px, 3.2vw, 34px);">
-          {entry.data.title}
-        </h2>
-      </div>
-      <a href={`/study/${entry.data.courseSlug}`} class="btn-ui" style="text-decoration: none;">
-        ← {entry.data.course} 목록
-      </a>
-    </div>
-    <p style="margin: 4px 0 12px; color: var(--muted);">{entry.data.summary}</p>
-    <div style="display: flex; flex-wrap: wrap; gap: 6px;">
-      {entry.data.tags.map((tag) => (
-        <span class="tag">#{tag}</span>
-      ))}
-    </div>
-  </section>
-
-  <div class="article-wrap">
-    <article class="prose">
-      <Content />
-    </article>
-
-    {tocHeadings.length > 0 && (
-      <aside class="toc-box" aria-label="목차">
-        <h3>Contents</h3>
-        <ul>
-          {tocHeadings.map((h) => (
-            <li class={`depth-${h.depth}`}>
-              <a href={`#${h.slug}`}>{h.text}</a>
-            </li>
-          ))}
-        </ul>
-      </aside>
-    )}
-  </div>
+<BaseLayout title={`${entry.data.title} — ${spread.title}`} description={entry.data.summary} section="study" spread>
+  <Spread spread={spread} current={current} />
 </BaseLayout>

@@ -1,11 +1,11 @@
 ---
 title: 'Himari'
-tagline: '진행상황, 설계 아키텍처, 그리고 내장 웹 슬라이드로 소개하는 프로젝트 아카이브'
+tagline: '진행상황, 설계 아키텍처, 세부 개발 로그, 그리고 내장 웹 슬라이드로 소개하는 프로젝트 아카이브'
 status: 'IN PROGRESS'
 period: '2026.09 — 진행 중'
 stack: ['TypeScript', 'Architecture', 'HTML Slides']
 repoUrl: 'https://github.com/jihunmoon04'
-slideUrl: '/slides/himari-demo.html'
+slideUrl: './himari-slides.html'
 featured: true
 order: 1
 ---
@@ -13,25 +13,25 @@ import WebSlideDeck from '@/components/WebSlideDeck';
 
 ## 1. 프로젝트 개요
 
-`Himari`는 외부 레포지토리 링크 하나만 덜렁 걸어두는 대신, **기획 배경 → 핵심 설계 결정 → 현재 진행상황 → 트러블슈팅 → 발표자료**를 한 흐름으로 볼 수 있도록 구성한 프로젝트 페이지입니다.
+`Himari`는 외부 레포지토리 링크 하나만 걸어두는 대신, **기획 배경 → 핵심 설계 결정 → 세부 개발 로그 → 발표자료**를 프로젝트 폴더(`src/content/projects/himari/`) 안에서 한 번에 관리하도록 구성했습니다.
 
-> 이 페이지는 `src/content/projects/himari.mdx` 파일에서 관리되며, 프로젝트가 진행됨에 따라 마일스톤과 회고를 계속 덧붙일 수 있습니다.
+> 같은 폴더에 `.mdx` 세부 문서를 추가하면 아래 **세부 문서 목록**에 자동으로 연결되며, `.pdf`나 `.html` 슬라이드도 이 폴더에 바로 넣어 상대경로(`./파일명`)로 열 수 있습니다.
 
 ## 2. 현재 진행상황 (Milestones)
 
-- [x] 핵심 도메인 모델 및 프로젝트 구조 정의
-- [x] 웹 기반 발표자료(내장 슬라이드 + 독립 HTML 슬라이드) 연동 구조 구축
+- [x] 핵심 도메인 모델 및 폴더 기반 문서 구조 정의
+- [x] 웹 기반 발표자료(내장 슬라이드 + 폴더 내 독립 HTML 슬라이드) 연동
 - [ ] 주요 기능 모듈 구현 및 벤치마크 데이터 추가
 - [ ] 데모 영상 / 인터랙티브 프리뷰 삽입
 
 ## 3. 내장 웹 발표자료 (Web Slide Deck)
 
-PPT 파일을 내려받지 않고도 페이지 안에서 바로 발표자료를 넘겨보거나 전체화면(`전체화면 발표 ⛶`)으로 전환할 수 있습니다. 독립 HTML 슬라이드 예시(`/slides/himari-demo.html`)도 함께 연결되어 있습니다.
+PPT 파일을 내려받지 않고도 페이지 안에서 바로 발표자료를 넘겨보거나 전체화면(`전체화면 발표 ⛶`)으로 전환할 수 있습니다. 같은 폴더 안의 [독립 HTML 슬라이드](./himari-slides.html)도 바로 열립니다.
 
 <WebSlideDeck
   client:visible
   deckTitle="Himari — 프로젝트 중간 발표 슬라이드"
-  standaloneUrl="/slides/himari-demo.html"
+  standaloneUrl="./himari-slides.html"
   slides={[
     {
       kicker: '01 // PROBLEM & GOAL',
@@ -39,7 +39,7 @@ PPT 파일을 내려받지 않고도 페이지 안에서 바로 발표자료를 
       body: '단순 코드 저장소를 넘어, 해결하려는 문제와 설계 맥락을 명확하게 전달하는 데 초점을 맞추었습니다.',
       bullets: [
         '문제 정의와 사용자 시나리오를 최우선으로 배치',
-        '모듈 단위의 점진적 확장 구조 확보',
+        '프로젝트 폴더 내 세부 문서·PDF·슬라이드 통합 보관',
         'HTML/웹 기반 발표자료로 즉시 시연 가능',
       ],
     },
@@ -47,7 +47,7 @@ PPT 파일을 내려받지 않고도 페이지 안에서 바로 발표자료를 
       kicker: '02 // ARCHITECTURE',
       title: '시스템 구조 및 기술 스택',
       body: '핵심 로직과 프레젠테이션 레이어를 분리하여 유지보수성과 테스트 가능성을 확보했습니다.',
-      code: `src/\n├── core/       # 비즈니스 로직\n├── adapters/   # 외부 인터페이스\n└── ui/         # 인터랙티브 뷰`,
+      code: `src/content/projects/himari/\n├── index.mdx          # 메인 소개\n├── devlog-01.mdx      # 세부 개발 일지\n└── himari-slides.html # HTML 발표자료`,
     },
     {
       kicker: '03 // NEXT STEP',

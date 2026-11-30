@@ -1,0 +1,40 @@
+---
+import { moonPlate } from '@/lib/halftone';
+
+interface Props {
+  /** 표지 이미지가 없을 때 망점 그림을 만드는 시드(보통 슬러그) */
+  seed: string;
+  /** 표지 이미지 URL — 있으면 흑백 망점 처리된 사진으로 표시 */
+  cover?: string;
+  alt?: string;
+  caption?: string;
+  /** 오른쪽 위 라벨 (예: 'FIG. 01') */
+  fig?: string;
+  /** 가로/세로 비율 (예: '16 / 9'). 기본은 원본 비율 */
+  ratio?: string;
+}
+
+const { seed, cover, alt = '', caption, fig, ratio } = Astro.props;
+const plate = cover ? null : moonPlate(seed);
+const paths = plate?.layers.map((l) => `<path stroke-width="${l.size}" d="${l.d}"/>`).join('') ?? '';
+---
+
+<figure class="plate">
+  <div class:list={['plate-frame', { photo: !!cover }]} style={ratio ? `--ratio:${ratio}` : undefined}>
+    {
+      cover ? (
+        <img src={cover} alt={alt} loading="lazy" decoding="async" />
+      ) : (
+        <svg
+          viewBox={`0 0 ${plate!.cols} ${plate!.rows}`}
+          preserveAspectRatio="xMidYMid slice"
+          role="img"
+          aria-label={alt || '프로젝트를 상징하는 하프톤 달 일러스트'}
+          set:html={paths}
+        />
+      )
+    }
+  </div>
+  {fig && <span class="fig">{fig}</span>}
+  {caption && <figcaption>{caption}</figcaption>}
+</figure>

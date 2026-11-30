@@ -1,43 +1,8 @@
 ---
-import { getCollection } from 'astro:content';
 import BaseLayout from '@/layouts/BaseLayout.astro';
-
-const projects = (await getCollection('projects')).sort((a, b) => a.data.order - b.data.order);
+import Book from '@/components/Book.astro';
 ---
 
-<BaseLayout title="Projects — JIHUNMOON04.IO" editionNote="SECTION A // PROJECTS & CASE STUDIES">
-  <section class="editorial-lead">
-    <span class="kicker">PROJECTS ARCHIVE</span>
-    <h2 style="margin: 0 0 8px; font-family: var(--font-display); font-size: clamp(24px, 3vw, 34px);">
-      단순 링크가 아닌, 설계와 과정이 담긴 프로젝트 기록
-    </h2>
-    <p style="margin: 0; color: var(--muted);">
-      각 프로젝트 페이지 안에 기획 배경, 현재 진행상황, 트러블슈팅, 그리고 브라우저에서 바로 넘겨보는 HTML 웹 슬라이드가 포함됩니다.
-    </p>
-  </section>
-
-  <div class="section-bar">
-    <span>ALL PROJECTS ({projects.length})</span>
-    <span>CLICK TO READ STORY &amp; SLIDES</span>
-  </div>
-
-  <section class="card-grid">
-    {projects.map((project) => (
-      <a href={`/projects/${project.id}`} class="card">
-        <div>
-          <div class="card-head">
-            <h3 class="card-title">{project.data.title}</h3>
-            <span class="badge">{project.data.status}</span>
-          </div>
-          <p class="card-desc">{project.data.tagline}</p>
-        </div>
-        <div class="card-meta">
-          <span>{project.data.period}</span>
-          {project.data.stack.map((tech) => (
-            <span class="tag">{tech}</span>
-          ))}
-        </div>
-      </a>
-    ))}
-  </section>
+<BaseLayout title="프로젝트" section="projects" description="직접 설계하고 만든 프로젝트의 기록과 발표자료" book>
+  <Book current="projects" />
 </BaseLayout>

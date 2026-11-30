@@ -1,0 +1,28 @@
+---
+import { SITE, sectionOf, shortDate, type SectionKey } from '@/lib/site';
+import { getEdition } from '@/lib/edition';
+import ThemeToggle from '@/components/ThemeToggle';
+
+interface Props {
+  section: SectionKey;
+}
+
+const edition = await getEdition();
+const issue = String(edition.issueNo).padStart(2, '0');
+const current = sectionOf(Astro.props.section);
+---
+
+<header class="mh-compact">
+  <a class="nameplate" href="/" aria-label={`${SITE.nameplate} 대문`}>
+    <span class="the">{SITE.nameplateSmall}</span>
+    <span class="name">{SITE.nameplateMain}</span>
+  </a>
+  <div class="mh-compact-right">
+    <div class="meta">
+      <a href={current.href}><b>{current.no}면 · {current.label}</b></a>
+      <br />
+      No. {issue} · {shortDate(edition.latest)}
+    </div>
+    <ThemeToggle client:load variant="mini" />
+  </div>
+</header>

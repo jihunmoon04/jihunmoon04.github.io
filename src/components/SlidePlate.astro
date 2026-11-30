@@ -1,0 +1,47 @@
+---
+/**
+ * 자체 테마가 있는 HTML 발표자료를 신문 틀(괘선·FIG 번호·캡션) 안에 원본 그대로 싣습니다.
+ * 원본은 '지금 읽는 기사'일 때만 실행합니다(src/lib/spread.ts가 data-src → src).
+ * 넘기거나 확대·축소하는 동안, 옆 기사일 때는 같은 자리에 표지(제목)만 보입니다.
+ */
+interface Props {
+  src: string;
+  title: string;
+  fig?: string;
+}
+
+const { src, title, fig = 'FIG' } = Astro.props;
+const file = decodeURIComponent(src.split('/').pop() ?? '').toUpperCase();
+---
+
+<figure class="slide-plate">
+  <div class="slide-plate-head">
+    <span class="k">{fig} · 발표자료 · 원본 HTML</span>
+    <span class="r">{file}</span>
+  </div>
+  <div class="slide-plate-frame">
+    <div class="slide-plate-poster" aria-hidden="true">
+      <span>발표자료</span>
+      <b>{title}</b>
+      <i>{file}</i>
+    </div>
+    <iframe data-src={src} title={title}></iframe>
+    <noscript><iframe src={src} title={title} loading="lazy"></iframe></noscript>
+  </div>
+  <figcaption class="slide-plate-cap">
+    <span>{title}</span>
+    <span class="acts">
+      <a href={src} target="_blank" rel="noreferrer">새 창 ↗</a>
+      <button type="button" data-plate-fullscreen>전체화면</button>
+    </span>
+  </figcaption>
+</figure>
+
+<script>
+  document.addEventListener('click', (e) => {
+    const btn = (e.target as Element | null)?.closest?.('[data-plate-fullscreen]');
+    if (!btn) return;
+    const frame = btn.closest('.slide-plate')?.querySelector<HTMLElement>('.slide-plate-frame');
+    frame?.requestFullscreen?.().catch(() => {});
+  });
+</script>

@@ -1,72 +1,21 @@
 ---
-import { getCollection, render } from 'astro:content';
+/** 2면 속지 — 프로젝트 하나(소개 + 세부 문서) = 펼친 지면 하나. 주소마다 그 기사가 화면을 채움 */
+import { getCollection } from 'astro:content';
 import BaseLayout from '@/layouts/BaseLayout.astro';
+import Spread from '@/components/Spread.astro';
+import { spreadOf } from '@/lib/paper';
 
 export async function getStaticPaths() {
   const projects = await getCollection('projects');
-  return projects.map((entry) => ({
-    params: { slug: entry.id },
-    props: { entry },
-  }));
+  return projects.map((entry) => ({ params: { slug: entry.id }, props: { entry } }));
 }
 
 const { entry } = Astro.props;
-const { Content, headings } = await render(entry);
-const tocHeadings = headings.filter((h) => h.depth === 2 || h.depth === 3);
+const { spread, current } = await spreadOf(`/projects/${entry.id}`);
+const root = spread.articles[0];
+const title = current === 0 ? entry.data.title : `${entry.data.title} — ${root.title}`;
 ---
 
-<BaseLayout
-  title={`${entry.data.title} — Projects | JIHUNMOON04.IO`}
-  description={entry.data.tagline}
-  editionNote={`PROJECT CASE STUDY // ${entry.data.title.toUpperCase()}`}
->
-  <section class="editorial-lead" style="margin-bottom: 24px;">
-    <div style="display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 10px;">
-      <div>
-        <span class="kicker">PROJECT // {entry.data.status} · {entry.data.period}</span>
-        <h2 style="margin: 0 0 8px; font-family: var(--font-display); font-size: clamp(26px, 3.4vw, 36px);">
-          {entry.data.title}
-        </h2>
-      </div>
-      <div style="display: flex; gap: 8px; flex-wrap: wrap;">
-        {entry.data.slideUrl && (
-          <a href={entry.data.slideUrl} target="_blank" rel="noreferrer" class="btn-ui" style="text-decoration: none;">
-            독립 HTML 슬라이드 ↗
-          </a>
-        )}
-        {entry.data.repoUrl && (
-          <a href={entry.data.repoUrl} target="_blank" rel="noreferrer" class="btn-ui" style="text-decoration: none;">
-            GitHub ↗
-          </a>
-        )}
-        <a href="/projects" class="btn-ui" style="text-decoration: none;">← 목록으로</a>
-      </div>
-    </div>
-
-    <p style="margin: 8px 0 12px; color: var(--muted);">{entry.data.tagline}</p>
-    <div style="display: flex; flex-wrap: wrap; gap: 6px;">
-      {entry.data.stack.map((tech) => (
-        <span class="tag">{tech}</span>
-      ))}
-    </div>
-  </section>
-
-  <div class="article-wrap">
-    <article class="prose">
-      <Content />
-    </article>
-
-    {tocHeadings.length > 0 && (
-      <aside class="toc-box" aria-label="목차">
-        <h3>On This Page</h3>
-        <ul>
-          {tocHeadings.map((h) => (
-            <li class={`depth-${h.depth}`}>
-              <a href={`#${h.slug}`}>{h.text}</a>
-            </li>
-          ))}
-        </ul>
-      </aside>
-    )}
-  </div>
+<BaseLayout title={title} description={entry.data.tagline} section="projects" spread>
+  <Spread spread={spread} current={current} />
 </BaseLayout>

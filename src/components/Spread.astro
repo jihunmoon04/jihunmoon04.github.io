@@ -1,0 +1,310 @@
+---
+/**
+ * 속지 = 펼친 지면 하나. 같은 지면의 기사를 모두 싣고, 그중 이 주소의 기사가 화면을 채웁니다.
+ *
+ * - 읽기: 기사들이 옆으로 나란히 붙은 띠. 왼쪽 가장자리엔 지나간 기사, 오른쪽엔 앞으로의 기사 제목이
+ *   세로로 여러 개 — 멀수록 흐리게. 제목(또는 ←/→, 아래 이전·다음 단추)을 누르면 옆으로 미끄러져 옮겨 감.
+ * - 지면(개관): 화면 전체를 쓰는 신문 지면. 크기가 다른 기사 상자로 짜임. 표지에서 들어오거나 표지로 돌아갈 때만 보임.
+ *   상자 배치와 카메라는 화면 크기에 맞춰 src/lib/spread.ts가 그립니다.
+ * JS가 없으면 이 주소의 기사만 보입니다.
+ */
+import { render } from 'astro:content';
+import FileList from '@/components/FileList.astro';
+import SlidePlate from '@/components/SlidePlate.astro';
+import HalftonePlate from '@/components/HalftonePlate.astro';
+import PdfViewer from '@/components/PdfViewer';
+import { getProjectAttachments, type AttachmentItem } from '@/lib/workspace';
+import { getEdition } from '@/lib/edition';
+import { readingMinutes } from '@/lib/reading';
+import { SECTIONS, SITE, resolveFolderUrl, ro, sectionOf, shortDate } from '@/lib/site';
+import type { Spread, SpreadArticle } from '@/lib/paper';
+
+interface Props {
+  spread: Spread;
+  current: number;
+}
+
+const { spread, current } = Astro.props;
+const cover = sectionOf(spread.section);
+
+interface Item {
+  href: string;
+  title: string;
+  docTitle: string;
+  kicker: string;
+  deck?: string;
+  meta: { k: string; v: string }[];
+  tags: string[];
+  Content?: Awaited<ReturnType<typeof render>>['Content'];
+  slide?: { src: string; title: string };
+  pdfs: AttachmentItem[];
+  files: AttachmentItem[];
+  empty?: string;
+}
+
+async function toItem(a: SpreadArticle): Promise<Item> {
+  if (a.type === 'project') {
+    const d = a.entry.data;
+    const isMain = a.entry.id === a.root.id;
+    const base = `/projects/${a.root.id}`;
+    return {
+      href: a.href,
+      title: d.title,
+      docTitle: isMain ? d.title : `${d.title} — ${a.root.data.title}`,
+      kicker: isMain ? `프로젝트 · ${d.status}` : `${a.root.data.title} · ${d.docType ?? '문서'}`,
+      deck: d.tagline,
+      meta: [{ k: '기간', v: d.period }, ...(isMain && d.role ? [{ k: '역할', v: d.role }] : [])],
+      tags: isMain ? d.stack : [],
+      Content: (await render(a.entry)).Content,
+      slide: isMain && d.slideUrl ? { src: resolveFolderUrl(d.slideUrl, base)!, title: `${d.title} 발표자료` } : undefined,
+      pdfs: isMain ? getProjectAttachments(a.root.id).filter((f) => f.kind === 'pdf') : [],
+      files: [],
+    };
+  }
+  if (a.type === 'course') {
+    const c = a.course;
+    return {
+      href: a.href,
+      title: c.title,
+      docTitle: c.title,
+      kicker: c.code,
+      deck: c.desc,
+      meta: [
+        { k: '노트', v: `${a.notes}편` },
+        { k: '자료', v: `${c.attachments.length}개` },
+      ],
+      tags: [],
+      pdfs: c.attachments.filter((f) => f.kind === 'pdf'),
+      files: c.attachments,
+      empty: c.attachments.length === 0 ? '이 과목의 노트는 오른쪽으로 이어집니다.' : undefined,
+    };
+  }
+  if (a.type === 'note') {
+    const d = a.entry.data;
+    return {
+      href: a.href,
+      title: d.title,
+      docTitle: `${d.title} — ${a.courseTitle}`,
+      kicker: [a.courseTitle, d.week].filter(Boolean).join(' · '),
+      deck: d.summary,
+      meta: [
+        { k: '업데이트', v: shortDate(d.updatedAt) },
+        { k: '읽는 시간', v: `약 ${readingMinutes(a.entry.body)}분` },
+      ],
+      tags: d.tags,
+      Content: (await render(a.entry)).Content,
+      pdfs: [],
+      files: [],
+    };
+  }
+  const d = a.entry.data;
+  return {
+    href: a.href,
+    title: d.title,
+    docTitle: d.title,
+    kicker: d.category,
+    deck: d.summary,
+    meta: [
+      { k: '발행', v: shortDate(d.publishedAt) },
+      { k: '읽는 시간', v: `약 ${readingMinutes(a.entry.body)}분` },
+    ],
+    tags: d.tags,
+    Content: (await render(a.entry)).Content,
+    pdfs: [],
+    files: [],
+  };
+}
+
+const items = await Promise.all(spread.articles.map(toItem));
+
+// 지면의 남는 칸을 채울 장식 — 누를 수 없는 단신·광고·발행 정보
+const edition = await getEdition();
+const own = new Set(items.map((i) => i.href));
+const briefs = edition.dispatches.filter((d) => !own.has(d.href)).slice(0, 9);
+const briefChunks = [0, 3, 6].map((k) => briefs.slice(k, k + 3)).filter((c) => c.length > 0);
+const issue = String(edition.issueNo).padStart(2, '0');
+// '돌아가기'는 들어온 표지로 — 표지 목록을 넘겨 두고 src/lib/spread.ts가 들어온 곳에 맞춰 고쳐 씀
+const covers = JSON.stringify(SECTIONS.map((c) => ({ h: c.href, no: c.no, label: c.label })));
+---
+
+<div class="sp" data-spread data-current={current} data-cover={spread.coverHref} data-no={spread.no} data-title={spread.title} data-covers={covers}>
+  <div class="sp-ov" aria-hidden="true"></div>
+
+  <div class="sp-strip">
+    <div class="sp-row">
+      {
+        items.map((it, i) => {
+          const prev = items[i - 1];
+          const next = items[i + 1];
+          return (
+            <article
+              class:list={['sp-art', { 'is-cur': i === current }]}
+              data-i={i}
+              data-href={it.href}
+              data-title={it.title}
+              data-doc-title={`${it.docTitle} — ${SITE.nameplate}`}
+            >
+              <div class="sp-head">
+                <div class="a-top">
+                  <a class="a-cover" href={spread.coverHref} data-back>
+                    ◀ <span>{`${cover.no}면 ${cover.label}${ro(cover.label)}`}</span>
+                  </a>
+                  <a class="a-mast" href="/" aria-label={`${SITE.nameplate} 1면으로`}>
+                    <i>{SITE.nameplateSmall}</i> {SITE.nameplateMain}
+                  </a>
+                  <span class="a-tools">
+                    <span class="a-no">{spread.no}면</span>
+                    <button type="button" class="wx wx-mini a-wx" data-theme-flip aria-label="야간판(어두운 화면)" aria-pressed="false">
+                      <span class="wx-body">
+                        <svg class="wx-icon" viewBox="0 0 40 40" aria-hidden="true">
+                          <g class="wx-rays">
+                            {Array.from({ length: 8 }, (_, k) => (
+                              <line x1="20" y1="3" x2="20" y2="8" transform={`rotate(${k * 45} 20 20)`} />
+                            ))}
+                          </g>
+                          <g class="wx-stars">
+                            <circle cx="6" cy="9" r="1.1" />
+                            <circle cx="33" cy="6" r="0.9" />
+                            <circle cx="34" cy="31" r="1" />
+                          </g>
+                          <circle class="wx-disc" cx="20" cy="20" r="9" />
+                          <circle class="wx-bite" cx="20" cy="20" r="8.2" />
+                        </svg>
+                        <span class="wx-v">
+                          <b><span class="day">맑음</span><span class="night">맑은 밤</span></b>
+                          <small><span class="day">주간판</span><span class="night">야간판</span></small>
+                        </span>
+                      </span>
+                    </button>
+                  </span>
+                </div>
+                <header class="a-head">
+                  <span class="kicker">{it.kicker}</span>
+                  {i === current ? <h1 class="a-title">{it.title}</h1> : <h2 class="a-title">{it.title}</h2>}
+                </header>
+              </div>
+              <div class="a-body">
+                {it.deck && <p class="a-deck">{it.deck}</p>}
+                {(it.meta.length > 0 || it.tags.length > 0) && (
+                  <div class="chips">
+                    {it.meta.map((m) => (
+                      <span class="chip">
+                        {m.k} <b>{m.v}</b>
+                      </span>
+                    ))}
+                    {it.tags.map((t) => (
+                      <span class="tag">#{t}</span>
+                    ))}
+                  </div>
+                )}
+                <div class="prose">
+                  {it.Content && <it.Content />}
+                  {it.empty && <p>{it.empty}</p>}
+                </div>
+                {it.slide && <SlidePlate src={it.slide.src} title={it.slide.title} fig="FIG" />}
+                {it.files.length > 0 && (
+                  <section class="card tint a-files">
+                    <h2 class="card-label" style="margin:0">
+                      자료
+                    </h2>
+                    <FileList files={it.files} />
+                  </section>
+                )}
+                {it.pdfs.map((pdf) => (
+                  <PdfViewer client:visible src={pdf.url} title={`${pdf.name} (${pdf.sizeLabel})`} />
+                ))}
+                <nav class="a-nav" aria-label="같은 지면의 기사">
+                  {prev ? (
+                    <a href={prev.href} data-go={i - 1}>
+                      <small>← 이전 기사</small>
+                      {prev.title}
+                    </a>
+                  ) : (
+                    <span />
+                  )}
+                  <a class="a-nav-cover" href={spread.coverHref} data-back>
+                    <span>{`${cover.no}면 ${cover.label}${ro(cover.label)}`}</span>
+                  </a>
+                  {next ? (
+                    <a class="next" href={next.href} data-go={i + 1}>
+                      <small>다음 기사 →</small>
+                      {next.title}
+                    </a>
+                  ) : (
+                    <span />
+                  )}
+                </nav>
+              </div>
+            </article>
+          );
+        })
+      }
+    </div>
+  </div>
+
+  <nav class="sp-peek l" aria-label="지나간 기사"></nav>
+  <nav class="sp-peek r" aria-label="앞으로의 기사"></nav>
+
+  <template class="sp-deco">
+    {/* 지면의 남는 칸에 하나씩 — 서로 다른 장식이 먼저, 그래도 칸이 남으면 조용한 글자 무늬(.deco-fill) */}
+    {
+      briefChunks.map((chunk, k) => (
+        <div class="deco-box deco-briefs">
+          <span class="deco-lab">{['단신', '지난 소식', '짧은 소식'][k] ?? '소식'}</span>
+          {chunk.map((b) => (
+            <p>
+              <b>{b.title}</b>
+              <span>
+                {b.section} · {shortDate(b.date)}
+              </span>
+            </p>
+          ))}
+        </div>
+      ))
+    }
+    <div class="deco-box deco-ad">
+      <span class="deco-lab">광고</span>
+      <HalftonePlate seed={`ad-${spread.id}`} ratio="16 / 7" />
+      <b>{SITE.nameplate}</b>
+      <p>{SITE.motto}. 새 호가 나오면 1면이 바뀝니다.</p>
+    </div>
+    <div class="deco-box deco-ink">
+      <span class="deco-lab">이번 호</span>
+      <b>No. {issue} · {shortDate(edition.latest)}</b>
+      <table>
+        <tr><td>프로젝트</td><td>{edition.counts.projects}</td></tr>
+        <tr><td>학습 노트</td><td>{edition.counts.notes}</td></tr>
+        <tr><td>기록</td><td>{edition.counts.logs}</td></tr>
+        <tr><td>자료</td><td>{edition.counts.files}</td></tr>
+      </table>
+    </div>
+    <div class="deco-box deco-index">
+      <span class="deco-lab">지면 안내</span>
+      {
+        SECTIONS.map((c) => (
+          <p>
+            <b>{c.no}면</b>
+            <span>{c.label}</span>
+            <i>{c.en}</i>
+          </p>
+        ))
+      }
+    </div>
+    <div class="deco-box deco-quote">
+      <span class="deco-lab">오늘의 표어</span>
+      <b>{SITE.headline.join(' ')}</b>
+      <i>{SITE.headlineEn}</i>
+    </div>
+    <div class="deco-box deco-ad deco-ad2">
+      <span class="deco-lab">구독 안내</span>
+      <HalftonePlate seed={`sub-${spread.id}`} ratio="16 / 9" />
+      <b>{SITE.domain}</b>
+      <p>{SITE.city} · 창간 {SITE.founded.slice(0, 4)}</p>
+    </div>
+  </template>
+</div>
+
+<script>
+  import { initSpread } from '@/lib/spread';
+  document.addEventListener('astro:page-load', initSpread);
+</script>

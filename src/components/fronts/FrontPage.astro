@@ -1,0 +1,211 @@
+---
+import { getCollection, render } from 'astro:content';
+import HalftonePlate from '@/components/HalftonePlate.astro';
+import { getEdition } from '@/lib/edition';
+import { getProjectAttachments, getStudyCourses } from '@/lib/workspace';
+import { SITE, isoDate, resolveFolderUrl, shortDate } from '@/lib/site';
+import { paperNumbers } from '@/lib/paper';
+
+const allProjects = await getCollection('projects');
+const projects = allProjects.filter((p) => !p.id.includes('/')).sort((a, b) => a.data.order - b.data.order);
+const [lead, ...otherProjects] = projects;
+
+const leadDocs = lead ? allProjects.filter((p) => p.id.startsWith(`${lead.id}/`)).length : 0;
+const leadSections = lead ? (await render(lead)).headings.filter((h) => h.depth === 2).length : 0;
+
+const courses = getStudyCourses();
+const notes = await getCollection('study');
+const noteCount = (slug: string) =>
+  notes.filter((n) => (n.data.courseSlug ?? n.id.split('/')[0]) === slug).length;
+
+const presentations = projects.flatMap((p) =>
+  getProjectAttachments(p.id)
+    .filter((f) => f.kind === 'slide' || f.kind === 'pdf')
+    .map((f) => ({ ...f, project: p.data.title }))
+);
+
+const edition = await getEdition();
+const paperNo = await paperNumbers();
+const lastLine = SITE.headline.length - 1;
+---
+
+<div class="front">
+  <!-- 1단: 헤드라인 -->
+  <div class="col c1">
+    <section class="card hero grow deal" style="--i:0" aria-labelledby="headline">
+      <div class="card-head">
+        <span class="card-label">오늘의 헤드라인</span>
+      </div>
+      <h2 class="hero-title" id="headline">
+        {
+          SITE.headline.map((line, i) => (
+            <span class="ink-in" style={`--i:${i + 2}`}>
+              {i === lastLine ? <span class="hl">{line}</span> : line}
+            </span>
+          ))
+        }
+      </h2>
+      <p class="hero-en" data-fit="2">{SITE.headlineEn}</p>
+      <p class="hero-deck" data-fit="3">{SITE.owner.bio}</p>
+      <div class="byline-card">
+        <span class="script" style="font-size: 18px;">by {SITE.owner.name}</span>
+        <div class="btn-row">
+          {
+            SITE.links.map((l) => (
+              <a class="btn-ui" href={l.href} target="_blank" rel="noreferrer">
+                {l.label} ↗
+              </a>
+            ))
+          }
+        </div>
+      </div>
+    </section>
+
+  </div>
+
+  <!-- 2단: 톱기사(대표 프로젝트) + 다른 프로젝트 -->
+  <div class="col c2">
+    {
+      lead && (
+        <a class="card grow deal" style="--i:1" href={`/projects/${lead.id}`}>
+          <div class="card-head">
+            <span class="card-label">
+              <span class="no">2</span>톱기사 · 프로젝트
+            </span>
+            <span class:list={['stamp', { solid: lead.data.status === 'SHIPPED' }]}>{lead.data.status}</span>
+          </div>
+          <HalftonePlate
+            seed={lead.id}
+            cover={resolveFolderUrl(lead.data.cover, `/projects/${lead.id}`)}
+            alt={`${lead.data.title} 대표 이미지`}
+            fig="PLATE // FIG.01"
+            ratio="16 / 5"
+          />
+          <h2 class="lead-title">{lead.data.title}</h2>
+          {lead.data.tagline && <p class="card-desc">{lead.data.tagline}</p>}
+          <div class="card-foot">
+            <span class="label muted">
+              {lead.data.period} · 기사 {leadSections}절 · 연재 {leadDocs}편
+            </span>
+            <span class="jump">{paperNo.get(`/projects/${lead.id}`) ?? 2}면에서 계속 →</span>
+          </div>
+        </a>
+      )
+    }
+
+    {
+      (otherProjects.length > 0 || presentations.length > 0) && (
+        <section class="card deal" style="--i:4" aria-labelledby="more-projects">
+          <div class="card-head">
+            <h2 class="card-label" id="more-projects" style="margin:0">
+              <span class="no">2</span>프로젝트 · 발표 자료
+            </h2>
+            <a class="jump" href="/projects">
+              전체 보기 →
+            </a>
+          </div>
+          <ul class="items">
+            {otherProjects.slice(0, 6).map((p, i) => (
+              <li>
+                <a href={`/projects/${p.id}`}>
+                  <span class="num">{String(i + 2).padStart(2, '0')}</span>
+                  <span class="body">
+                    <span class="t">{p.data.title}</span>
+                    <span class="m">{p.data.tagline}</span>
+                  </span>
+                  <span class="end">{p.data.status}</span>
+                </a>
+              </li>
+            ))}
+            {presentations.slice(0, 1).map((f) => (
+              <li>
+                <a href={f.url} target="_blank" rel="noreferrer">
+                  <span class="num">{f.kind === 'slide' ? '▶' : '¶'}</span>
+                  <span class="body">
+                    <span class="t">{f.project} 발표자료 ↗</span>
+                    <span class="m">{f.name} · {f.sizeLabel}</span>
+                  </span>
+                  <span class="end">{f.kind === 'slide' ? 'SLIDE' : 'PDF'}</span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )
+    }
+  </div>
+
+  <!-- 3단: 지표 + 학습 + 최근 업데이트 -->
+  <div class="col c3">
+    <section class="card ink deal" style="--i:2" aria-labelledby="stats-title">
+      <div class="card-head">
+        <h2 class="card-label" id="stats-title" style="margin:0">이번 호 지표</h2>
+      </div>
+      <dl class="stats row4">
+        <div>
+          <dt>프로젝트</dt>
+          <dd>{edition.counts.projects}<small>건</small></dd>
+        </div>
+        <div>
+          <dt>강의 노트</dt>
+          <dd>{edition.counts.notes}<small>편</small></dd>
+        </div>
+        <div>
+          <dt>과목</dt>
+          <dd>{edition.counts.courses}<small>개</small></dd>
+        </div>
+        <div>
+          <dt>첨부 자료</dt>
+          <dd>{edition.counts.files}<small>개</small></dd>
+        </div>
+      </dl>
+    </section>
+
+    <section class="card deal" style="--i:5" aria-labelledby="study-title">
+      <div class="card-head">
+        <h2 class="card-label" id="study-title" style="margin:0">
+          <span class="no">3</span>학습
+        </h2>
+        <a class="jump" href="/study">
+          3면 →
+        </a>
+      </div>
+      <ul class="items">
+        {
+          courses.slice(0, 8).map((c) => (
+            <li>
+              <a href={`/study/${c.slug}`}>
+                <span class="body">
+                  <span class="t">{c.title}</span>
+                </span>
+                <span class="end">노트 {noteCount(c.slug)}</span>
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </section>
+
+    <section class="card tint grow deal" style="--i:6" aria-labelledby="latest-title">
+      <div class="card-head">
+        <h2 class="card-label" id="latest-title" style="margin:0">최근 업데이트</h2>
+      </div>
+      <ul class="items" data-trim="건">
+        {
+          edition.dispatches.slice(0, 8).map((d) => (
+            <li>
+              <a href={d.href}>
+                <span class="body">
+                  <span class="t">{d.title}</span>
+                  <span class="m">
+                    {d.section} · <time datetime={isoDate(d.date)}>{shortDate(d.date)}</time>
+                  </span>
+                </span>
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </section>
+  </div>
+</div>

@@ -1,0 +1,10 @@
+# 바이너리 파일은 줄바꿈을 바꾸지 않음 (PDF 등이 깨지지 않게)
+*.pdf binary
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.webp binary
+*.ico binary
+*.woff binary
+*.woff2 binary

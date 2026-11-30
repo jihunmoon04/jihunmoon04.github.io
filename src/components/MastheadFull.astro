@@ -1,0 +1,69 @@
+---
+import { SITE, daysSince, fullDate, isoDate } from '@/lib/site';
+import { getEdition } from '@/lib/edition';
+import ThemeToggle from '@/components/ThemeToggle';
+
+const edition = await getEdition();
+const issue = String(edition.issueNo).padStart(2, '0');
+---
+
+<header class="masthead">
+  <div class="mh-strip">
+    <span>
+      No. {issue} · <time datetime={isoDate(edition.latest)}>{fullDate(edition.latest)}</time>
+    </span>
+    <span class="mid hide-sm">Portfolio · Lecture Notes · Web Slides</span>
+    <span class="hide-sm">
+      {SITE.city} · 창간 {daysSince(SITE.founded, new Date())}일째
+    </span>
+  </div>
+  <div class="mh-plate-row">
+    <div class="mh-ear-left" aria-hidden="true">
+        <svg class="seal" viewBox="0 0 100 100" aria-hidden="true">
+          <defs>
+            <path id="seal-path" d="M50,50 m-38,0 a38,38 0 1,1 76,0 a38,38 0 1,1 -76,0" />
+          </defs>
+          <g class="ring">
+            <text>
+              <textPath href="#seal-path">THE MOON LEDGER · EST. 2026 · SEOUL ·</textPath>
+            </text>
+          </g>
+          <circle cx="50" cy="50" r="21" fill="currentColor" />
+          <circle cx="59" cy="44" r="18" fill="var(--paper)" />
+        </svg>
+      <span>EST. 2026<br />{SITE.city}</span>
+    </div>
+    <a class="nameplate ink-in" href="/" aria-label={`${SITE.nameplate} 대문`}>
+      <span class="the">{SITE.nameplateSmall}</span>
+      <span class="name">{SITE.nameplateMain}</span>
+    </a>
+    <div class="mh-ear-right">
+      <ThemeToggle client:load variant="box" />
+    </div>
+  </div>
+  <div class="mh-ears">
+    <div>
+      <div class="ear-body">
+        <span class="k">이번 호</span>
+        <span class="v">
+          프로젝트 {edition.counts.projects} · 노트 {edition.counts.notes} · 자료 {edition.counts.files}
+        </span>
+      </div>
+    </div>
+    <div>
+      <div class="ear-body">
+        <span class="k">발행인</span>
+        <span class="v">
+          {SITE.owner.name} · {SITE.owner.role}
+        </span>
+      </div>
+    </div>
+    <div class="script">
+
+      Learn &amp; Record
+    </div>
+    <div class="vol">
+      <span class="vol-badge" title={`제 ${edition.issueNo}호`}>{issue}</span>
+    </div>
+  </div>
+</header>

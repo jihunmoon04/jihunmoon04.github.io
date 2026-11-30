@@ -1,0 +1,43 @@
+---
+import type { AttachmentItem } from '@/lib/workspace';
+
+export type FileRow = AttachmentItem & { owner?: string };
+
+interface Props {
+  files: FileRow[];
+}
+
+const { files } = Astro.props;
+
+const KIND_LABEL: Record<AttachmentItem['kind'], string> = {
+  pdf: 'PDF 문서',
+  slide: '웹 발표자료',
+  image: '이미지',
+  file: '첨부 파일',
+};
+---
+
+<ul class="files">
+  {
+    files.map((f) => (
+      <li class="file">
+        <span class="ext" aria-hidden="true">
+          {f.ext}
+        </span>
+        <div style="min-width: 0;">
+          <a class="name" href={f.url} target="_blank" rel="noreferrer">
+            {f.name}
+          </a>
+          <span class="desc">
+            {f.owner ? `${f.owner} · ` : ''}
+            {KIND_LABEL[f.kind]}
+          </span>
+        </div>
+        <span class="size">{f.sizeLabel}</span>
+        <a class="btn-ui" href={f.url} target="_blank" rel="noreferrer" aria-label={`${f.name} 열기`}>
+          열기 ↗
+        </a>
+      </li>
+    ))
+  }
+</ul>

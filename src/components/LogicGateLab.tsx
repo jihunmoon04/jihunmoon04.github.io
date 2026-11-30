@@ -27,14 +27,17 @@ export default function LogicGateLab() {
         </div>
       </div>
 
-      <div style={{ display: 'flex', flexWrap: 'wrap', gap: 12, alignItems: 'center', fontFamily: 'var(--font-mono)' }}>
+      <div className="gate-io">
+        <div className="gate-in">
         <button type="button" className={`btn-ui ${a === 1 ? 'active' : ''}`} onClick={() => setA(a === 1 ? 0 : 1)}>
           INPUT A = {a}
         </button>
         <button type="button" className={`btn-ui ${b === 1 ? 'active' : ''}`} onClick={() => setB(b === 1 ? 0 : 1)}>
           INPUT B = {b}
         </button>
-        <span>→</span>
+        </div>
+        <span className="gate-arrow" aria-hidden="true">→</span>
+        <div className="gate-out">
 
         {mode === 'HALF_ADDER' && (
           <>
@@ -56,6 +59,7 @@ export default function LogicGateLab() {
             OUT ¬(A · B) = {nand}
           </span>
         )}
+        </div>
       </div>
     </div>
   );

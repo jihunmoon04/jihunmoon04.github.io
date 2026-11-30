@@ -1,0 +1,94 @@
+---
+import { getCollection } from 'astro:content';
+import Banner from '@/components/Banner.astro';
+import { getStudyCourses } from '@/lib/workspace';
+import { isoDate, shortDate, weekNumber } from '@/lib/site';
+
+const courses = getStudyCourses();
+const courseTitle = new Map(courses.map((c) => [c.slug, c.title]));
+const notes = (await getCollection('study')).sort((a, b) => b.data.updatedAt.valueOf() - a.data.updatedAt.valueOf());
+const slugOf = (n: (typeof notes)[number]) => n.data.courseSlug ?? n.id.split('/')[0];
+const byWeek = (a: (typeof notes)[number], b: (typeof notes)[number]) =>
+  weekNumber(a.data.week) - weekNumber(b.data.week);
+---
+
+<Banner
+  no={3}
+  en="Study"
+  title="학습"
+  desc="과목별로 정리한 강의 노트와 PDF 자료. 노트는 주차 순서로, 자료는 과목 자료실에서 바로 열람합니다."
+/>
+
+<div class="card-grid">
+  {
+    courses.map((c, i) => {
+      const courseNotes = notes.filter((n) => slugOf(n) === c.slug).sort(byWeek);
+      return (
+        <section class="card lift deal" style={`--i:${i}`} aria-labelledby={`course-${c.slug}`}>
+          <div class="card-head">
+            <span class="card-label">{c.code}</span>
+            <span class="label muted">
+              노트 {courseNotes.length} · 자료 {c.attachments.length}
+            </span>
+          </div>
+          <h2 class="card-title" id={`course-${c.slug}`}>
+            <a href={`/study/${c.slug}`} style="text-decoration: none;">
+              {c.title}
+            </a>
+          </h2>
+          <p class="card-desc">{c.desc}</p>
+          {courseNotes.length > 0 && (
+            <ul class="items" data-trim="편">
+              {courseNotes.slice(0, 8).map((n) => (
+                <li>
+                  <a href={`/study/${n.id}`}>
+                    <span class="num">{n.data.week?.match(/\d+/)?.[0] ?? '·'}</span>
+                    <span class="body">
+                      <span class="t">{n.data.title}</span>
+                    </span>
+                  </a>
+                </li>
+              ))}
+            </ul>
+          )}
+          <div class="card-foot">
+            <span />
+            <a class="jump" href={`/study/${c.slug}`}>
+              과목 페이지 →
+            </a>
+          </div>
+        </section>
+      );
+    })
+  }
+</div>
+
+<section class="card tint section-gap" aria-labelledby="recent-notes">
+  <div class="card-head">
+    <h2 class="card-label" id="recent-notes" style="margin:0">
+      <span class="no">3</span>최근 정리한 노트
+    </h2>
+    <span class="label muted">{notes.length} NOTES</span>
+  </div>
+  <ul class="items" data-trim="편">
+    {
+      notes.slice(0, 14).map((n) => (
+        <li>
+          <a href={`/study/${n.id}`}>
+            <span class="body">
+              <span class="t">{n.data.title}</span>
+              <span class="m">
+                {n.data.course ?? courseTitle.get(slugOf(n)) ?? slugOf(n)}
+                {n.data.week && ` · ${n.data.week}`}
+                {n.data.summary && ` — ${n.data.summary}`}
+              </span>
+            </span>
+            <time class="end" datetime={isoDate(n.data.updatedAt)}>
+              {shortDate(n.data.updatedAt)}
+            </time>
+          </a>
+        </li>
+      ))
+    }
+  </ul>
+</section>
