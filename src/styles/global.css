@@ -2739,51 +2739,55 @@ html[data-theme='night'] .a-wx .night {
 .ix-box {
   max-width: 230px;
   margin-left: auto;
+  padding: 14px 16px 10px;
+  background: var(--ink);
+  color: var(--paper);
+  --ix-dim: color-mix(in srgb, var(--paper) 55%, transparent);
+  --ix-line: color-mix(in srgb, var(--paper) 22%, transparent);
 }
 .ix-lab {
   display: block;
-  padding: 7px 0 6px;
-  border-top: 2px solid var(--rule);
-  border-bottom: 1px solid var(--rule);
-  font: 700 11px var(--f-mono);
-  letter-spacing: 0.14em;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--paper);
+  font: 400 21px/1.1 var(--f-head-ko);
+  letter-spacing: -0.01em;
 }
 .sp-index ol {
   margin: 0;
   padding: 0;
   list-style: none;
 }
-.ix-box > ol {
-  border-bottom: 1px solid var(--rule);
-}
 .ix-sec + .ix-sec {
-  border-top: 1px dotted var(--rule-soft);
+  border-top: 1px solid var(--ix-line);
 }
 .ix-sec > a,
 .ix-sec li > a,
 .ix-sec li.is-cur {
   display: grid;
-  grid-template-columns: 2.6em 1fr auto;
+  grid-template-columns: 2.2em 1fr auto;
   align-items: baseline;
   gap: 6px;
-  padding: 6px 0;
-  color: var(--ink-2);
+  padding: 7px 0;
+  color: var(--paper);
   text-decoration: none;
 }
 .ix-sec > a b {
-  font: 900 15px var(--f-serif);
-  color: var(--ink);
+  font: 400 18px/1 var(--f-head-en);
 }
 .ix-sec > a span {
-  font: 600 14px var(--f-serif);
+  font: 400 16px/1.2 var(--f-head-ko);
 }
 .ix-sec small {
-  font: 11px var(--f-mono);
-  color: var(--muted);
+  font: 10px var(--f-mono);
+  letter-spacing: 0.04em;
+  color: var(--ix-dim);
 }
-.ix-sec.is-here > a span {
-  color: var(--ink);
-  font-weight: 800;
+.ix-sec:not(.is-here) > a {
+  color: var(--ix-dim);
+}
+.ix-sec:not(.is-here) > a b {
+  color: var(--paper);
+  opacity: 0.7;
 }
 .ix-sec ol {
   padding-bottom: 6px;
@@ -2791,10 +2795,10 @@ html[data-theme='night'] .a-wx .night {
 .ix-sec li > a,
 .ix-sec li.is-cur {
   padding: 3px 0;
+  color: var(--ix-dim);
 }
 .ix-sec li b {
-  font: 600 11px var(--f-mono);
-  color: var(--muted);
+  font: 500 10px var(--f-mono);
   text-align: right;
 }
 .ix-sec li span {
@@ -2802,26 +2806,26 @@ html[data-theme='night'] .a-wx .night {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  font: 13px var(--f-serif);
+  font: 400 14px/1.3 var(--f-head-ko);
 }
-.ix-sec li.is-cur span {
-  color: var(--ink);
-  font-weight: 800;
+.ix-sec li.is-cur {
+  color: var(--paper);
 }
 .ix-sec li.is-cur span::before {
   content: '▸ ';
 }
-.ix-sec li.is-cur b {
-  color: var(--ink);
+.sp-index a:hover,
+.sp-index a:hover b {
+  color: var(--paper);
+  opacity: 1;
 }
 .sp-index a:hover span {
-  color: var(--ink);
   text-decoration: underline;
   text-underline-offset: 3px;
 }
 .sp-index a:focus-visible {
-  outline: 2px solid var(--ink);
-  outline-offset: 2px;
+  outline: 2px solid var(--paper);
+  outline-offset: -2px;
 }
 
 /* ---------- 지면(개관): 크기가 다른 기사 상자로 짠 신문 지면 ---------- */
