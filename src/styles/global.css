@@ -2669,9 +2669,12 @@ html[data-theme='night'] .a-wx .night {
 .sp-peek.l {
   left: 0;
   flex-direction: row-reverse;
+  /* 기사 쪽으로 조금 띄움 */
+  padding-right: clamp(12px, 2vw, 28px);
 }
 .sp-peek.r {
   right: 0;
+  padding-left: clamp(12px, 2vw, 28px);
 }
 .sp-peek.on {
   pointer-events: auto;

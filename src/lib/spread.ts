@@ -216,7 +216,7 @@ function layout() {
   // 화면 고정 요소가 쓰는 폭 = 지면 폭 (스크롤바 자리는 뺌. documentElement.clientWidth는 비워 둔 스크롤바 자리를 못 뺌)
   s.W = s.root.clientWidth || document.documentElement.clientWidth;
   s.H = window.innerHeight;
-  const pmin = s.W < 640 ? 34 : 64;
+  const pmin = s.W < 640 ? 42 : 72;
   s.C = Math.min(s.W - 2 * pmin, MAX_COL);
   s.pw = (s.W - s.C) / 2;
   s.colX = s.arts.map((_, i) => i * (s.C + GUTTER));
@@ -501,7 +501,8 @@ const FADE = [0.62, 0.4, 0.26, 0.16, 0.1, 0.06];
 function peekState(i: number, animate = false) {
   const s = S!;
   const slot = s.W < 640 ? 26 : 44;
-  const fits = Math.max(1, Math.min(FADE.length, Math.floor((s.pw - 8) / slot)));
+  const gap = s.W < 640 ? 12 : Math.min(28, Math.max(12, s.W * 0.02));
+  const fits = Math.max(1, Math.min(FADE.length, Math.floor((s.pw - 8 - gap) / slot)));
   const sides: [HTMLElement, -1 | 1, string][] = [
     [s.peekL, -1, '지나간 기사'],
     [s.peekR, 1, '앞으로의 기사'],
@@ -698,7 +699,8 @@ export function spreadZoomIn() {
     [
       { el: s.sheet!, frame: (p) => ({ transform: camTransform(zoomCam(A, B, at(p).e)) }) },
       { el: s.row, frame: (p) => ({ transform: glueTransform(i, 0, zoomCam(A, B, at(p).e)) }) },
-      { el: s.strip, frame: (p) => ({ opacity: clamp((at(p).e - 0.7) / 0.3) }) },
+      // 지면 상자(여러 단) → 읽기 띠(한 단): 확대 후반 절반에 걸쳐 서서히 겹쳐 바꿈
+      { el: s.strip, frame: (p) => ({ opacity: clamp((at(p).e - 0.42) / 0.5) }) },
       { el: s.peekL, frame: (p) => ({ opacity: clamp((at(p).e - 0.78) / 0.22) }) },
       { el: s.peekR, frame: (p) => ({ opacity: clamp((at(p).e - 0.78) / 0.22) }) },
       {
@@ -776,7 +778,7 @@ export function spreadZoomOut(): Promise<void> {
       [
         { el: s.sheet!, frame: (p) => ({ transform: camTransform(zoomCam(A, O, E(p))) }) },
         { el: s.row, frame: (p) => ({ transform: glueTransform(i, y, zoomCam(A, O, E(p))) }) },
-        { el: s.strip, frame: (p) => ({ opacity: 1 - clamp(E(p) / 0.3) }) },
+        { el: s.strip, frame: (p) => ({ opacity: 1 - clamp(E(p) / 0.5) }) },
         { el: s.peekL, frame: (p) => ({ opacity: 1 - clamp(E(p) / 0.2) }) },
         { el: s.peekR, frame: (p) => ({ opacity: 1 - clamp(E(p) / 0.2) }) },
       ],

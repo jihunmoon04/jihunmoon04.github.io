@@ -1,0 +1,205 @@
+# The Moon Ledger
+
+배운 것과 만든 것을 기록하는 개인 신문 — https://jihunmoon04.github.io
+
+Astro로 만든 정적 사이트입니다. 1~4면 표지(대문·프로젝트·학습·기록)에서 시작해 면을 넘기며 이동하고, 프로젝트나 과목 하나가 **펼친 지면 하나**가 되어 그 안의 기사들을 옆으로 넘겨 읽습니다.
+
+---
+
+## 기사 올리기 — 요약
+
+**웹 코드는 건드리지 않습니다.** `src/content/` 아래 알맞은 폴더에 파일을 넣고 `main`에 푸시하면 끝입니다.
+
+1. 파일 추가 (아래 [어디에 무엇을](#어디에-무엇을))
+2. 로컬에서 확인 (선택): `npm run dev` → http://localhost:4321
+3. 커밋하고 `main`에 푸시 → GitHub Actions가 빌드·배포 (1~2분)
+
+파일을 넣으면 아래가 **자동으로** 바뀝니다.
+
+- 1~4면 표지의 목록·카드, "최근 업데이트", 이번 호 지표(개수·호수)
+- 면 번호(2-A, 3-B …)와 넘김 순서, 펼친 지면의 기사 순서
+- 기사 양옆의 흐린 세로 제목, 이전/다음 기사 링크
+- 같은 폴더의 첨부 파일(PDF·HTML 슬라이드·이미지) 목록과 주소
+
+---
+
+## 어디에 무엇을
+
+```
+src/content/
+├─ projects/            2면 프로젝트 — 폴더 하나 = 펼친 지면 하나
+│  └─ himari/
+│     ├─ index.mdx      프로젝트 소개 (지면의 첫 기사, 머리기사)
+│     ├─ devlog-01.mdx  세부 문서 (같은 지면의 다음 기사들)
+│     └─ slides.html    첨부 파일 (자동으로 자료 목록에 올라감)
+├─ study/               3면 학습 — 과목 폴더 하나 = 펼친 지면 하나
+│  └─ digital-logic/
+│     ├─ _course.json   과목 정보 (필수)
+│     ├─ karnaugh-map.md 노트 (주차 순서로 정렬)
+│     └─ notes.pdf      첨부 파일 (과목 자료실에 올라감)
+└─ logs/                4면 기록 — 한 달치가 펼친 지면 하나
+   └─ 2026-11-site-architecture.mdx
+```
+
+파일 이름이 곧 주소가 됩니다. `study/digital-logic/karnaugh-map.md` → `/study/digital-logic/karnaugh-map`. 영문 소문자와 `-`를 쓰세요.
+
+### `.md`와 `.mdx`
+
+- **`.md`**: 글·표·수식만 있을 때. 수식이 많은 노트는 `.md`가 안전합니다.
+- **`.mdx`**: 본문에 컴포넌트(PDF 뷰어, 슬라이드, 실습 위젯)를 넣을 때. 단, 본문의 `{ }`는 코드로 해석되므로 글에 중괄호가 필요하면 `` `{}` ``처럼 코드로 감싸세요.
+
+---
+
+## 2면 · 프로젝트
+
+### 새 프로젝트
+
+`src/content/projects/<이름>/index.mdx`
+
+```yaml
+---
+title: 'Himari'                       # 필수
+tagline: '한 줄 소개'                  # 카드·기사 머리 아래 문구
+status: 'IN PROGRESS'                 # IN PROGRESS | ACTIVE | SHIPPED | ARCHIVED
+period: '2026.09 — 진행 중'
+role: '기획 · 백엔드'                   # 선택
+stack: ['TypeScript', 'React']
+cover: './cover.png'                  # 선택. 없으면 하프톤 달 그림을 자동으로 그림
+slideUrl: './himari-slides.html'      # 선택. 같은 폴더의 HTML 발표자료를 기사에 실음
+order: 1                              # 작을수록 앞. 1면 톱기사 = order가 가장 작은 프로젝트
+---
+
+본문 (마크다운)
+```
+
+### 프로젝트의 세부 문서 (같은 지면의 다음 기사)
+
+같은 폴더에 `.md`/`.mdx`를 더 넣으면 됩니다. `order` 순서로 소개 기사 오른쪽에 이어 붙습니다.
+
+```yaml
+---
+title: 'DevLog #01 — 구조 결정'
+tagline: '설계 과정 기록'
+docType: 'DEVLOG'          # 기사 머리의 꼬리표
+period: '2026.11.27'
+order: 1
+updatedAt: 2026-11-27      # 넣으면 1면 "최근 업데이트"에 올라감
+---
+```
+
+### 첨부 파일
+
+프로젝트 폴더에 넣은 `.md`/`.mdx`가 아닌 파일은 모두 2면 "발표 · 자료실"에 자동으로 올라가고, 본문에서는 `./파일명`으로 링크합니다. 소개 기사에는 폴더의 PDF가 자동으로 미리보기로 붙습니다.
+
+---
+
+## 3면 · 학습
+
+### 새 과목
+
+`src/content/study/<과목폴더>/_course.json`
+
+```json
+{
+  "title": "디지털 회로개론",
+  "code": "CS-101 // LOGIC",
+  "desc": "과목 소개 한두 문장",
+  "order": 1
+}
+```
+
+과목 폴더에 넣은 PDF 등 첨부 파일은 과목 소개 기사(지면의 첫 기사)의 자료실에 자동으로 올라가고 PDF는 미리보기로 붙습니다.
+
+### 새 노트
+
+`src/content/study/<과목폴더>/<노트이름>.md`
+
+```yaml
+---
+title: '카르노 맵으로 최소 SOP 구하기'   # 필수
+course: '디지털 회로개론'
+week: 'WEEK 07'                       # 숫자로 정렬 (WEEK 07 → 7). 없으면 맨 뒤
+summary: '한두 문장 요약'
+updatedAt: 2026-11-30                 # 3면 "최근 정리한 노트" 순서
+tags: ['카르노맵', '최소화']
+---
+```
+
+- 지면 안의 순서: 과목 소개 → 노트(주차 순).
+- 수식은 `$a+b$`(문장 안), `$$ ... $$`(따로 한 줄)로 씁니다. (KaTeX)
+- 강의 PDF·교재처럼 **저작권이 다른 사람에게 있는 자료는 올리지 마세요.** 이 저장소는 공개입니다.
+
+---
+
+## 4면 · 기록
+
+`src/content/logs/<이름>.mdx` (또는 `.md`)
+
+```yaml
+---
+title: '개인 사이트 설계 노트'
+category: 'SITE LOG'
+summary: '한두 문장 요약'
+publishedAt: 2026-11-27     # 이 날짜의 달 지면(2026년 11월 기록)에 실림
+tags: ['Astro']
+---
+```
+
+같은 달의 기록은 한 지면에 최신순으로 실리고, 달이 바뀌면 새 지면(4-B …)이 생깁니다.
+
+---
+
+## 본문에 넣을 수 있는 것 (`.mdx`)
+
+```mdx
+import PdfViewer from '@/components/PdfViewer';
+import WebSlideDeck from '@/components/WebSlideDeck';
+import LogicGateLab from '@/components/LogicGateLab';
+import SortStepper from '@/components/SortStepper';
+
+<PdfViewer client:visible src="./notes.pdf" title="요약 PDF" />
+
+<WebSlideDeck
+  client:visible
+  deckTitle="발표 제목"
+  slides={[{ kicker: '01 // 문제', title: '왜 만들었나', body: '설명', bullets: ['항목'] }]}
+/>
+
+<LogicGateLab client:visible />
+<SortStepper client:visible />
+```
+
+이미지는 같은 폴더에 넣고 `![설명](./그림.png)`. 원본 색 그대로 실립니다.
+
+---
+
+## 사이트 설정
+
+제호·헤드라인·소개·링크 등은 `src/lib/site.ts`의 `SITE` 한 곳에서 고칩니다.
+
+## 로컬 실행
+
+```bash
+npm install
+npm run dev       # 개발 서버 (http://localhost:4321)
+npm run build     # dist/에 정적 사이트 생성
+npm run preview   # 빌드 결과 미리보기
+```
+
+Node 22 이상을 권장합니다.
+
+## 배포
+
+`main`에 푸시하면 `.github/workflows/deploy.yml`이 빌드해 GitHub Pages에 올립니다. 진행 상황은 GitHub 저장소의 **Actions** 탭에서 볼 수 있습니다.
+
+## 구조 (코드를 고칠 때)
+
+| 파일 | 역할 |
+| :--- | :--- |
+| `src/lib/paper.ts` | 면 순서와 펼친 지면 구성 (어떤 기사가 어느 지면에 몇 번째로) |
+| `src/lib/pageturn.ts` | 면 넘김 (화면 가운데를 접어 넘기는 종이) |
+| `src/lib/spread.ts` | 펼친 지면: 개관 지면 · 확대 · 기사 옆으로 넘기기 |
+| `src/lib/fit.ts` | 표지를 화면 높이에 맞춤 |
+| `src/components/fronts/` | 1~4면 표지 |
+| `src/components/Spread.astro` | 펼친 지면(속지) 마크업 |
+| `src/styles/global.css` | 전체 스타일 |
