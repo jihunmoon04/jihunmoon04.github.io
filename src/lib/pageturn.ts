@@ -20,7 +20,7 @@
 import { navigate } from 'astro:transitions/client';
 import { prefetch } from 'astro:prefetch';
 import { fitCover } from '@/lib/fit';
-import { ensureSpread, rememberEntry, spreadActive, spreadArrive, spreadReadNow, spreadSnapshot, spreadZoomIn, spreadZoomOut } from '@/lib/spread';
+import { ensureSpread, rememberEntry, spreadActive, spreadArrive, spreadPan, spreadReadNow, spreadReadState, spreadSnapshot, spreadZoomIn, spreadZoomOut } from '@/lib/spread';
 
 type Kind = 'cover' | 'inner';
 
@@ -377,10 +377,24 @@ function fade(el: HTMLElement, from: number, to: number, ms: number) {
 }
 
 /* ------------------------------------------------------------------ 한 번의 이동 */
-type Tx = { box: HTMLElement; base: number; path: string; swapped: boolean; onSwap: (() => void)[] };
+type Tx = {
+  box: HTMLElement;
+  base: number;
+  path: string;
+  swapped: boolean;
+  onSwap: (() => void)[];
+  /** 다른 이동에 밀려 문서가 끝내 바뀌지 않음 */
+  aborted?: boolean;
+  /** 종이가 다 내려앉음 */
+  landed?: boolean;
+  /** 넘김을 걷고 정리 (한 번만) */
+  cleanup?: () => void;
+};
 let seq = 0;
 /** 아직 문서가 바뀌지 않은 이동들 (빠르게 연달아 넘기면 여러 개가 동시에 진행됨) */
 const pending: Tx[] = [];
+/** 화면에서 넘어가고 있는 이동 수 (↓/↑ 읽기는 넘김이 끝난 뒤에 다음 입력을 받음) */
+let turning = 0;
 
 function newTx(path: string, box?: HTMLElement): Tx {
   if (!box) {
@@ -550,16 +564,28 @@ function buildTurn(tx: Tx, o: TurnOpts) {
 
   return () => {
     tx.box.style.opacity = '';
+    turning++;
     let lastReal = false;
     const landed = leaves.map((l, i) => animateLeaf(l, forward ? 0 : -180, forward ? -180 : 0, i * STAG, zFor(tx, i, forward)));
-    Promise.all(landed).then(() =>
+    let cleaned = false;
+    tx.cleanup = () => {
+      if (cleaned) return;
+      cleaned = true;
+      // 종이에 그린 면과 실제 면은 같지만, 기울어진 층과 평평한 면은 글자 가장자리 그림이 아주 조금 달라
+      // 바로 걷지 않고 짧게 겹쳐 사라지게 함
+      fade(tx.box, 1, 0, lastReal ? 120 : 180).then(() => {
+        tx.box.remove();
+        turning = Math.max(0, turning - 1);
+      });
+    };
+    Promise.all(landed).then(() => {
+      tx.landed = true;
+      if (tx.aborted) return tx.cleanup!();
       whenSwapped(tx, () => {
         if (arrived) spreadZoomIn();
-        // 종이에 그린 면과 실제 면은 같지만, 기울어진 층과 평평한 면은 글자 가장자리 그림이 아주 조금 달라
-        // 바로 걷지 않고 짧게 겹쳐 사라지게 함
-        fade(tx.box, 1, 0, lastReal ? 120 : 180).then(() => tx.box.remove());
-      })
-    );
+        tx.cleanup!();
+      });
+    });
 
     // 문서가 바뀌면: 밑에 깔린 '빼곡한 면'을 걷어 실제 면이 드러나게 하고, 마지막 장의 도착 쪽 면도 실제 모습으로
     whenSwapped(tx, () => {
@@ -594,7 +620,12 @@ export function turnAfterSwap() {
     return;
   }
   // 이번 문서보다 먼저 시작했는데 끝내 바뀌지 못한 이동(중간에 취소됨)은 깔아 둔 면만 걷음
-  pending.splice(0, i).forEach((old) => old.box.querySelectorAll('.pt-base').forEach((n) => n.remove()));
+  pending.splice(0, i).forEach((old) => {
+    old.aborted = true;
+    old.box.querySelectorAll('.pt-base').forEach((n) => n.remove());
+    // 이미 내려앉았으면 지금 걷고, 아니면 내려앉는 대로 걷음
+    if (old.landed) old.cleanup?.();
+  });
   const tx = pending.shift()!;
   tx.swapped = true;
   tx.onSwap.splice(0).forEach((f) => f());
@@ -687,6 +718,45 @@ addEventListener('keydown', (e) => {
   if (!neighbour(e.key === 'ArrowRight' ? 1 : -1)) return;
   e.preventDefault();
   go(e.key === 'ArrowRight' ? 1 : -1);
+});
+
+/* ------------------------------------------------------------------ ↓/↑ 하나로 신문 전체를 읽어 감
+ * ↓: 화면 높이의 4/5씩 내려 읽고, 끝에 닿은 뒤 한 번 더 누르면
+ *    같은 지면의 다음 기사로 → 지면의 마지막 기사면 신문의 다음 면으로(다음 지면 · 다음 표지).
+ *    표지에서는 그 면의 첫 지면으로(1면 → 2면 → 2-A …). 마지막 면 끝에서는 멈춤.
+ * ↑: 거꾸로. 맨 위에서 한 번 더 누르면 이전 기사 → 이전 면.
+ * (←/→는 그대로: 표지끼리 · 같은 지면의 기사끼리 옆으로) */
+const READ_STEP = 0.8;
+addEventListener('keydown', (e) => {
+  if (e.defaultPrevented || e.altKey || e.metaKey || e.ctrlKey || e.shiftKey) return;
+  if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return;
+  const t = e.target as HTMLElement | null;
+  if (t?.closest?.('input, textarea, select, [contenteditable="true"], .slide-deck, iframe') || document.fullscreenElement) return;
+  e.preventDefault();
+  // 넘기는 중이면 무시 — 누르고 있어도 한 면씩, 막 붙고 있는 화면 부품을 곧바로 다시 갈아엎지 않게
+  if (pending.length || turning) return;
+  const dir = e.key === 'ArrowDown' ? 1 : -1;
+  const max = document.documentElement.scrollHeight - window.innerHeight;
+  const y = window.scrollY;
+  // 아직 끝이 아니면 4/5 화면씩 스크롤
+  if (dir > 0 ? y < max - 2 : y > 2) {
+    window.scrollBy({ top: dir * Math.round(window.innerHeight * READ_STEP), behavior: motionOK() ? 'smooth' : 'auto' });
+    return;
+  }
+  // 끝에 닿음: 같은 지면의 이웃 기사 → 없으면 신문의 이웃 면
+  const st = onSpread() ? spreadReadState() : null;
+  if (st) {
+    if (st.mode !== 'reading') return;
+    const j = st.cur + dir;
+    if (j >= 0 && j < st.count) {
+      spreadPan(j);
+      return;
+    }
+  }
+  readOrder();
+  const next = order[indexOf(logical) + dir];
+  // 거꾸로 읽을 때는 이전 지면의 마지막 기사로
+  if (next) navigate(dir > 0 ? next.h[0] : next.h[next.h.length - 1]);
 });
 
 /* ------------------------------------------------------------------ 이웃한 면을 미리 받아 둠 (넘기자마자 바뀌도록) */

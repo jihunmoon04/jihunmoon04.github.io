@@ -645,6 +645,17 @@ export function spreadReadNow(): boolean {
   return true;
 }
 
+/** ↓/↑ 읽기 키(src/lib/pageturn.ts)가 쓰는 지금 상태: 몇 번째 기사인지, 기사가 몇 편인지 */
+export function spreadReadState() {
+  const s = S;
+  if (!s || !s.root.isConnected) return null;
+  return { cur: s.cur, count: s.arts.length, mode: s.mode };
+}
+/** 같은 지면의 j번째 기사로 옆으로 옮겨 감 */
+export function spreadPan(j: number) {
+  panTo(j);
+}
+
 /** 읽는 중(또는 이웃 기사로 옮겨 가는 중)인 펼친 지면이 있는지 */
 export function spreadActive() {
   return !!S && S.root.isConnected && (S.mode === 'reading' || S.mode === 'pan');
