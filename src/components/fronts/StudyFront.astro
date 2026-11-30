@@ -3,6 +3,7 @@ import { getCollection } from 'astro:content';
 import Banner from '@/components/Banner.astro';
 import { getStudyCourses } from '@/lib/workspace';
 import { isoDate, shortDate, weekNumber } from '@/lib/site';
+import { getPaper } from '@/lib/paper';
 
 const courses = getStudyCourses();
 const courseTitle = new Map(courses.map((c) => [c.slug, c.title]));
@@ -10,6 +11,10 @@ const notes = (await getCollection('study')).sort((a, b) => b.data.updatedAt.val
 const slugOf = (n: (typeof notes)[number]) => n.data.courseSlug ?? n.id.split('/')[0];
 const byWeek = (a: (typeof notes)[number], b: (typeof notes)[number]) =>
   weekNumber(a.data.week) - weekNumber(b.data.week);
+// 단원 폴더로 나눈 과목: 카드에 노트 대신 단원(연재 지면)을 실음
+const paper = await getPaper();
+const unitsOf = (slug: string) =>
+  paper.filter((p) => p.spread?.group.id === `study/${slug}` && p.spread.unit).map((p) => ({ no: p.no, title: p.spread!.short, href: p.hrefs[0], n: p.hrefs.length }));
 ---
 
 <Banner
@@ -37,7 +42,21 @@ const byWeek = (a: (typeof notes)[number], b: (typeof notes)[number]) =>
             </a>
           </h2>
           <p class="card-desc">{c.desc}</p>
-          {courseNotes.length > 0 && (
+          {unitsOf(c.slug).length > 0 ? (
+            <ul class="items" data-trim="단원">
+              {unitsOf(c.slug).map((u) => (
+                <li>
+                  <a href={u.href}>
+                    <span class="num">{u.no.replace(/^\d+-[A-Z]+/, '')}</span>
+                    <span class="body">
+                      <span class="t">{u.title}</span>
+                    </span>
+                    <span class="end">{u.n}편</span>
+                  </a>
+                </li>
+              ))}
+            </ul>
+          ) : courseNotes.length > 0 && (
             <ul class="items" data-trim="편">
               {courseNotes.slice(0, 8).map((n) => (
                 <li>

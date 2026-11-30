@@ -381,9 +381,10 @@ function buildOverview() {
   sheet.style.setProperty('--C', `${s.C}px`);
   const no = s.root.dataset.no ?? '';
   const title = s.root.dataset.title ?? '';
+  const series = s.root.dataset.series ? `${s.root.dataset.series} · ` : '';
   sheet.innerHTML = `
     <div class="ov-head" style="left:${padX}px;width:${fw - padX * 2}px;height:${head}px;--hh:${head}px"><b class="ov-mast">THE MOON LEDGER</b><small>${no}면</small></div>
-    <div class="ov-head r" style="left:${fw + padX}px;width:${fw - padX * 2}px;height:${head}px;--hh:${head}px"><b class="ov-banner"></b><small>기사 ${n}편</small></div>
+    <div class="ov-head r" style="left:${fw + padX}px;width:${fw - padX * 2}px;height:${head}px;--hh:${head}px"><b class="ov-banner"></b><small>${series}기사 ${n}편</small></div>
     <div class="ov-foot" style="left:${padX}px;width:${fw - padX * 2}px;height:${foot}px;--fh:${foot}px"><span>THE MOON LEDGER</span><span>— ${no} —</span></div>
     <div class="ov-foot" style="left:${fw + padX}px;width:${fw - padX * 2}px;height:${foot}px;--fh:${foot}px"><span></span><span>— ${no} —</span></div>
     <div class="ov-fold" style="left:${fw}px"></div><div class="ov-mark"></div>`;

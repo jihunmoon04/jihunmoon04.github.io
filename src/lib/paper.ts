@@ -8,17 +8,19 @@
  *     · 2면 프로젝트: 프로젝트 하나(소개 + 세부 문서들)가 펼친 지면 하나
  *     · 3면 학습:     과목 하나(과목 소개 + 노트들)가 펼친 지면 하나
  *     · 4면 기록:     한 달치 기록이 펼친 지면 하나
+ *   프로젝트·과목 폴더 안에 하위 폴더(단원)를 두면 단원 하나가 지면 하나가 됨 (연재 지면):
+ *     3-A 과목 개요(소개 + 폴더 밖 노트) → 3-A1 첫 단원 → 3-A2 … — 한 단계까지만, 더 깊은 폴더는 그 단원에 합침
  *   기사마다 주소는 따로 있고(/projects/himari/devlog-01 …), 같은 지면의 기사끼리는 넘기지 않고 옆으로 옮겨 갑니다.
  * 두 면 사이의 거리만큼 종이가 넘어갑니다(이웃한 면 = 한 장).
  */
 import { getCollection, type CollectionEntry } from 'astro:content';
-import { getStudyCourses, type CourseInfo } from '@/lib/workspace';
+import { getStudyCourses, getUnitInfo, type CourseInfo, type UnitInfo } from '@/lib/workspace';
 import { SECTIONS, weekNumber, type SectionKey } from '@/lib/site';
 
 export type SpreadArticle =
-  | { type: 'project'; href: string; title: string; entry: CollectionEntry<'projects'>; root: CollectionEntry<'projects'> }
-  | { type: 'course'; href: string; title: string; course: CourseInfo; notes: number }
-  | { type: 'note'; href: string; title: string; entry: CollectionEntry<'study'>; courseTitle: string }
+  | { type: 'project'; href: string; title: string; entry: CollectionEntry<'projects'>; root: CollectionEntry<'projects'>; unit?: string }
+  | { type: 'course'; href: string; title: string; course: CourseInfo; notes: number; units: string[] }
+  | { type: 'note'; href: string; title: string; entry: CollectionEntry<'study'>; courseTitle: string; unit?: string }
   | { type: 'log'; href: string; title: string; entry: CollectionEntry<'logs'> };
 
 export interface Spread {
@@ -27,8 +29,14 @@ export interface Spread {
   section: SectionKey;
   /** 면 번호: '2-A' … */
   no: string;
-  /** 지면 이름(기사 머리 줄 · 지면 머리에 씀) */
+  /** 지면 이름(기사 머리 줄 · 지면 머리에 씀). 단원 지면은 '과목 · 단원' */
   title: string;
+  /** 같은 프로젝트·과목의 지면 묶음 (단원이 있으면 여러 지면) */
+  group: { id: string; title: string };
+  /** 단원 지면이면 단원 이름과 연재 위치 (n/of — 개요 지면 포함) */
+  unit?: { title: string; n: number; of: number };
+  /** 오늘의 지면 카드에 쓰는 짧은 이름 (단원 이름 · 개요) */
+  short: string;
   /** 돌아갈 표지 */
   coverHref: string;
   articles: SpreadArticle[];
@@ -69,29 +77,45 @@ export function getPaper(): Promise<PaperEntry[]> {
 async function build(): Promise<PaperEntry[]> {
   const [projects, study, logs] = await Promise.all([getCollection('projects'), getCollection('study'), getCollection('logs')]);
   const byOrder = <T extends { id: string; data: { order: number } }>(a: T, b: T) => a.data.order - b.data.order || a.id.localeCompare(b.id);
-  const spreads: Record<SectionKey, Omit<Spread, 'no' | 'coverHref' | 'section'>[]> = { front: [], projects: [], study: [], logs: [] };
+  // 지면 묶음: 하나의 프로젝트·과목. 묶음 안의 지면에는 같은 글자(2-A)를 쓰고 단원은 뒤에 번호(2-A1 …)
+  const groups: Record<SectionKey, Draft[][]> = { front: [], projects: [], study: [], logs: [] };
 
   for (const root of projects.filter((p) => !p.id.includes('/')).sort(byOrder)) {
-    const docs = projects.filter((p) => p.id.startsWith(`${root.id}/`)).sort(byOrder);
-    spreads.projects.push({
-      id: `projects/${root.id}`,
-      title: root.data.title,
-      articles: [root, ...docs].map((entry) => ({ type: 'project', href: `/projects/${entry.id}`, title: entry.data.title, entry, root })),
+    const docs = projects.filter((p) => p.id.startsWith(`${root.id}/`));
+    const { base, units } = splitUnits('projects', root.id, docs, byOrder);
+    const art = (entry: CollectionEntry<'projects'>, unit?: string): SpreadArticle => ({
+      type: 'project',
+      href: `/projects/${entry.id}`,
+      title: entry.data.title,
+      entry,
+      root,
+      unit,
     });
+    groups.projects.push(series(`projects/${root.id}`, root.data.title, [art(root), ...base.map((e) => art(e))], units, art));
   }
 
+  const byWeek = (a: CollectionEntry<'study'>, b: CollectionEntry<'study'>) =>
+    weekNumber(a.data.week) - weekNumber(b.data.week) || a.data.updatedAt.valueOf() - b.data.updatedAt.valueOf();
   for (const course of getStudyCourses()) {
-    const notes = study
-      .filter((n) => (n.data.courseSlug ?? n.id.split('/')[0]) === course.slug)
-      .sort((a, b) => weekNumber(a.data.week) - weekNumber(b.data.week) || a.data.updatedAt.valueOf() - b.data.updatedAt.valueOf());
-    spreads.study.push({
-      id: `study/${course.slug}`,
-      title: course.title,
-      articles: [
-        { type: 'course', href: `/study/${course.slug}`, title: course.title, course, notes: notes.length },
-        ...notes.map((entry) => ({ type: 'note' as const, href: `/study/${entry.id}`, title: entry.data.title, entry, courseTitle: entry.data.course ?? course.title })),
-      ],
+    const notes = study.filter((n) => (n.data.courseSlug ?? n.id.split('/')[0]) === course.slug);
+    const { base, units } = splitUnits('study', course.slug, notes, byWeek);
+    const note = (entry: CollectionEntry<'study'>, unit?: string): SpreadArticle => ({
+      type: 'note',
+      href: `/study/${entry.id}`,
+      title: entry.data.title,
+      entry,
+      courseTitle: entry.data.course ?? course.title,
+      unit,
     });
+    const intro: SpreadArticle = {
+      type: 'course',
+      href: `/study/${course.slug}`,
+      title: course.title,
+      course,
+      notes: notes.length,
+      units: units.map((u) => u.info.title),
+    };
+    groups.study.push(series(`study/${course.slug}`, course.title, [intro, ...base.map((e) => note(e))], units, note));
   }
 
   // 기록: 한 달치가 한 지면 (최근 달이 앞, 달 안에서는 최근 글이 앞)
@@ -102,22 +126,79 @@ async function build(): Promise<PaperEntry[]> {
   }
   for (const [key, list] of months) {
     const [y, m] = key.split('-');
-    spreads.logs.push({
-      id: `logs/${key}`,
-      title: `${y}년 ${Number(m)}월 기록`,
-      articles: list.map((entry) => ({ type: 'log', href: `/logs/${entry.id}`, title: entry.data.title, entry })),
-    });
+    const title = `${y}년 ${Number(m)}월 기록`;
+    const id = `logs/${key}`;
+    groups.logs.push([
+      {
+        id,
+        title,
+        short: title,
+        group: { id, title },
+        articles: list.map((entry) => ({ type: 'log', href: `/logs/${entry.id}`, title: entry.data.title, entry })),
+      },
+    ]);
   }
 
   const paper: PaperEntry[] = [];
   for (const s of SECTIONS) {
     paper.push({ kind: 'cover', section: s.key, no: `${s.no}면`, title: s.label, hrefs: [s.href] });
-    spreads[s.key].forEach((sp, i) => {
-      const spread: Spread = { ...sp, section: s.key, no: `${s.no}-${letters(i)}`, coverHref: s.href };
-      paper.push({ kind: 'inner', section: s.key, no: spread.no, title: spread.title, hrefs: spread.articles.map((a) => a.href), spread });
+    groups[s.key].forEach((g, i) => {
+      g.forEach((sp, k) => {
+        const spread: Spread = { ...sp, section: s.key, no: `${s.no}-${letters(i)}${k ? k : ''}`, coverHref: s.href };
+        if (spread.articles.length > MANY) {
+          console.warn(`[paper] ${spread.no} '${spread.title}'에 기사가 ${spread.articles.length}편 — 단원 폴더로 나누면 지면이 덜 빽빽해집니다.`);
+        }
+        paper.push({ kind: 'inner', section: s.key, no: spread.no, title: spread.title, hrefs: spread.articles.map((a) => a.href), spread });
+      });
     });
   }
   return paper;
+}
+
+type Draft = Omit<Spread, 'no' | 'coverHref' | 'section'>;
+
+/** 한 지면에 이보다 많이 실리면 빌드할 때 알려 줌 (나누는 건 직접 — 폴더로) */
+const MANY = 10;
+
+type Unit<E> = { info: UnitInfo; entries: E[] };
+
+/** 프로젝트·과목 폴더의 글을 '폴더 밖(개요 지면)'과 '단원 폴더별'로 나눔. 더 깊은 폴더는 첫 단계 단원에 합침 */
+function splitUnits<E extends { id: string; filePath?: string }>(
+  collection: 'projects' | 'study',
+  root: string,
+  entries: E[],
+  sort: (a: E, b: E) => number
+) {
+  const base: E[] = [];
+  const byFolder = new Map<string, E[]>();
+  for (const e of entries) {
+    const rel = (e.filePath ?? '').replaceAll('\\', '/').split(`content/${collection}/${root}/`)[1] ?? '';
+    const parts = rel.split('/');
+    const folder = parts.length > 1 ? parts[0] : null;
+    if (!folder) base.push(e);
+    else byFolder.set(folder, [...(byFolder.get(folder) ?? []), e]);
+  }
+  const units: Unit<E>[] = [...byFolder]
+    .map(([folder, list]) => ({ info: getUnitInfo(collection, root, folder), entries: list.sort(sort) }))
+    .sort((a, b) => a.info.order - b.info.order || a.info.folder.localeCompare(b.info.folder));
+  return { base: base.sort(sort), units };
+}
+
+/** 지면 묶음: 개요 지면(소개 + 폴더 밖 글) 다음에 단원마다 지면 하나 */
+function series<E>(id: string, title: string, first: SpreadArticle[], units: Unit<E>[], art: (e: E, unit: string) => SpreadArticle): Draft[] {
+  const group = { id, title };
+  const of = units.length + 1;
+  return [
+    { id, title, short: units.length ? '개요' : title, group, articles: first },
+    ...units.map((u, k) => ({
+      id: `${id}/${u.info.folder}`,
+      title: `${title} · ${u.info.title}`,
+      short: u.info.title,
+      group,
+      unit: { title: u.info.title, n: k + 2, of },
+      articles: u.entries.map((e) => art(e, u.info.title)),
+    })),
+  ];
 }
 
 /** 이 주소가 실린 면과 그 안에서 몇 번째 기사인지 */

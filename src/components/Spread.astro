@@ -51,7 +51,7 @@ async function toItem(a: SpreadArticle): Promise<Item> {
       href: a.href,
       title: d.title,
       docTitle: isMain ? d.title : `${d.title} — ${a.root.data.title}`,
-      kicker: isMain ? `프로젝트 · ${d.status}` : `${a.root.data.title} · ${d.docType ?? '문서'}`,
+      kicker: isMain ? `프로젝트 · ${d.status}` : [a.root.data.title, a.unit, d.docType ?? '문서'].filter(Boolean).join(' · '),
       deck: d.tagline,
       meta: [{ k: '기간', v: d.period }, ...(isMain && d.role ? [{ k: '역할', v: d.role }] : [])],
       tags: isMain ? d.stack : [],
@@ -76,7 +76,14 @@ async function toItem(a: SpreadArticle): Promise<Item> {
       tags: [],
       pdfs: c.attachments.filter((f) => f.kind === 'pdf'),
       files: c.attachments,
-      empty: c.attachments.length === 0 ? '이 과목의 노트는 오른쪽으로 이어집니다.' : undefined,
+      empty:
+        c.attachments.length > 0
+          ? undefined
+          : spread.articles.length > 1
+            ? '이 과목의 노트는 오른쪽으로 이어집니다.'
+            : a.units.length > 0
+              ? `노트는 다음 지면부터 단원별로 이어집니다 — ${a.units.join(' · ')}.`
+              : '아직 정리한 노트가 없습니다.',
     };
   }
   if (a.type === 'note') {
@@ -85,7 +92,7 @@ async function toItem(a: SpreadArticle): Promise<Item> {
       href: a.href,
       title: d.title,
       docTitle: `${d.title} — ${a.courseTitle}`,
-      kicker: [a.courseTitle, d.week].filter(Boolean).join(' · '),
+      kicker: [a.courseTitle, a.unit, d.week].filter(Boolean).join(' · '),
       deck: d.summary,
       meta: [
         { k: '업데이트', v: shortDate(d.updatedAt) },
@@ -129,19 +136,40 @@ const covers = JSON.stringify(SECTIONS.map((c) => ({ h: c.href, no: c.no, label:
 // 오늘의 지면: 신문 전체에서 지금 어디인지 (옆 기사는 흐린 세로 제목이 맡고, 이 카드는 그 위 단계를 맡음)
 // 지금 면만 펼쳐 지면을 늘어놓고, 다른 면은 한 줄로 접음. 누르면 그 면·지면으로 넘어감
 const paper = await getPaper();
+const COUNT: Record<string, (n: number) => string> = {
+  projects: (n) => `${n}개 프로젝트`,
+  study: (n) => `${n}개 과목`,
+  logs: (n) => `${n}개 지면`,
+};
 const index = SECTIONS.map((c) => {
-  const inner = paper.filter((p) => p.kind === 'inner' && p.section === c.key);
+  const groups: { no: string; title: string; href: string; cur: boolean; units: { no: string; title: string; href: string; cur: boolean }[] }[] = [];
+  const byGroup = new Map<string, (typeof groups)[number]>();
+  for (const p of paper) {
+    if (p.kind !== 'inner' || p.section !== c.key || !p.spread) continue;
+    const sp = p.spread;
+    let g = byGroup.get(sp.group.id);
+    if (!g) {
+      g = { no: p.no, title: sp.group.title, href: p.hrefs[0], cur: false, units: [] };
+      byGroup.set(sp.group.id, g);
+      groups.push(g);
+    }
+    const cur = sp.id === spread.id;
+    g.cur ||= cur;
+    g.units.push({ no: p.no.replace(/^\d+-/, ''), title: sp.short, href: p.hrefs[0], cur });
+  }
   return {
     no: c.no,
     label: c.label,
     href: c.href,
     here: c.key === spread.section,
-    spreads: inner.map((p) => ({ no: p.no, title: p.title, href: p.hrefs[0], cur: p.spread?.id === spread.id })),
+    count: groups.length ? (COUNT[c.key]?.(groups.length) ?? '') : '',
+    groups,
   };
 });
+const series = spread.unit ? `연재 ${spread.unit.n}/${spread.unit.of}` : '';
 ---
 
-<div class="sp" data-spread data-current={current} data-cover={spread.coverHref} data-no={spread.no} data-title={spread.title} data-covers={covers}>
+<div class="sp" data-spread data-current={current} data-cover={spread.coverHref} data-no={spread.no} data-title={spread.title} data-series={series} data-covers={covers}>
   <div class="sp-ov" aria-hidden="true"></div>
 
   <div class="sp-strip">
@@ -266,25 +294,50 @@ const index = SECTIONS.map((c) => {
             <a href={sec.href}>
               <b>{sec.no}</b>
               <span>{sec.label}</span>
-              {!sec.here && sec.spreads.length > 0 && <small>{sec.spreads.length}개 지면</small>}
+              {!sec.here && sec.count && <small>{sec.count}</small>}
             </a>
-            {sec.here && sec.spreads.length > 0 && (
+            {sec.here && sec.groups.length > 0 && (
               <ol>
-                {sec.spreads.map((p) =>
-                  p.cur ? (
-                    <li class="is-cur" aria-current="page">
-                      <b>{p.no}</b>
-                      <span>{p.title}</span>
+                {sec.groups.map((g) => {
+                  // 단원이 있는 묶음을 읽는 중이면 그 단원들을 펼침
+                  const open = g.cur && g.units.length > 1;
+                  const row = (
+                    <>
+                      <b>{g.no}</b>
+                      <span>{g.title}</span>
+                    </>
+                  );
+                  return (
+                    <li class:list={{ 'is-open': open }}>
+                      {g.cur ? (
+                        <div class:list={['ix-row', { 'is-cur': !open }]} aria-current={open ? undefined : 'page'}>
+                          {row}
+                        </div>
+                      ) : (
+                        <a href={g.href}>{row}</a>
+                      )}
+                      {open && (
+                        <ol class="ix-units">
+                          {g.units.map((u) =>
+                            u.cur ? (
+                              <li class="is-cur" aria-current="page">
+                                <b>{u.no}</b>
+                                <span>{u.title}</span>
+                              </li>
+                            ) : (
+                              <li>
+                                <a href={u.href}>
+                                  <b>{u.no}</b>
+                                  <span>{u.title}</span>
+                                </a>
+                              </li>
+                            )
+                          )}
+                        </ol>
+                      )}
                     </li>
-                  ) : (
-                    <li>
-                      <a href={p.href}>
-                        <b>{p.no}</b>
-                        <span>{p.title}</span>
-                      </a>
-                    </li>
-                  )
-                )}
+                  );
+                })}
               </ol>
             )}
           </li>

@@ -2762,6 +2762,7 @@ html[data-theme='night'] .a-wx .night {
 }
 .ix-sec > a,
 .ix-sec li > a,
+.ix-sec li > .ix-row,
 .ix-sec li.is-cur {
   display: grid;
   grid-template-columns: 2.2em 1fr auto;
@@ -2793,9 +2794,31 @@ html[data-theme='night'] .a-wx .night {
   padding-bottom: 6px;
 }
 .ix-sec li > a,
+.ix-sec li > .ix-row,
 .ix-sec li.is-cur {
   padding: 3px 0;
   color: var(--ix-dim);
+}
+.ix-sec li > .ix-row {
+  color: var(--paper);
+}
+.ix-row.is-cur span::before {
+  content: '▸ ';
+}
+.ix-units {
+  margin-left: 2.2em !important;
+  padding: 0 0 2px !important;
+}
+.ix-units li > a,
+.ix-units li.is-cur {
+  grid-template-columns: 2em 1fr;
+  padding: 2px 0;
+}
+.ix-units li b {
+  text-align: left;
+}
+.ix-units li span {
+  font-size: 13px;
 }
 .ix-sec li b {
   font: 500 10px var(--f-mono);

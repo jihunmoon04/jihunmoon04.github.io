@@ -3,7 +3,7 @@ import path from 'node:path';
 
 const CONTENT_ROOT = path.resolve(process.cwd(), 'src', 'content');
 const CONTENT_EXTS = new Set(['.md', '.mdx']);
-const IGNORED_FILES = new Set(['_course.json', '_project.json', '.DS_Store', 'Thumbs.db']);
+const IGNORED_FILES = new Set(['_course.json', '_project.json', '_unit.json', '.DS_Store', 'Thumbs.db']);
 
 export interface AttachmentItem {
   name: string;
@@ -95,6 +95,28 @@ export function getStudyCourses(): CourseInfo[] {
   }
 
   return courses.sort((a, b) => a.order - b.order || a.slug.localeCompare(b.slug));
+}
+
+export interface UnitInfo {
+  /** 폴더 이름 ('01-combinational') */
+  folder: string;
+  title: string;
+  order: number;
+}
+
+/**
+ * 단원 폴더 정보 — 프로젝트·과목 폴더 안의 하위 폴더 하나가 단원(= 지면 하나).
+ * 이름·순서는 `_unit.json`({ "title", "order" })에서, 없으면 폴더 이름에서 ('01-조합회로' → 1번째, '조합회로').
+ */
+export function getUnitInfo(collection: 'projects' | 'study', root: string, folder: string): UnitInfo {
+  const meta = readJsonIfExists<{ title: string; order: number }>(path.join(CONTENT_ROOT, collection, root, folder, '_unit.json'));
+  const m = folder.match(/^(\d+)[-_.\s]*(.*)$/);
+  const bare = (m ? m[2] : folder) || folder;
+  return {
+    folder,
+    title: meta.title ?? bare.replace(/[-_]+/g, ' '),
+    order: meta.order ?? (m ? Number(m[1]) : 999),
+  };
 }
 
 export function getProjectAttachments(projectSlug: string): AttachmentItem[] {
