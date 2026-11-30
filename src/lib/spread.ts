@@ -47,6 +47,7 @@ interface State {
   arts: HTMLElement[];
   peekL: HTMLElement;
   peekR: HTMLElement;
+  index: HTMLElement | null;
   cur: number;
   mode: 'reading' | 'pan' | 'ov' | 'zoom';
   // 읽기 띠
@@ -144,6 +145,7 @@ function setup(root: HTMLElement): State {
     arts: [...root.querySelectorAll<HTMLElement>('.sp-art')],
     peekL: root.querySelector('.sp-peek.l')!,
     peekR: root.querySelector('.sp-peek.r')!,
+    index: root.querySelector('.sp-index'),
     cur: Number(root.dataset.current) || 0,
     mode: 'reading',
     W: 0,
@@ -177,6 +179,14 @@ function setup(root: HTMLElement): State {
   syncThemeButtons();
   layout();
   st.arts.forEach((a) => st.ro.observe(a));
+  // 글꼴이 늦게 들어와 카드 높이가 바뀌면 왼쪽 세로 제목의 시작 높이도 맞춤
+  if (st.index) {
+    const ixo = new ResizeObserver(() => {
+      if (!st.root.isConnected) return ixo.disconnect();
+      if (S === st) placeIndex();
+    });
+    ixo.observe(st.index);
+  }
   // 세로 스크롤바가 생기거나 없어져 화면 폭이 바뀌면 다시 짬 (resize 이벤트로는 알 수 없음)
   st.ro.observe(document.documentElement);
   return st;
@@ -223,10 +233,23 @@ function layout() {
   s.rowW = s.arts.length * (s.C + GUTTER) - GUTTER;
   s.root.style.setProperty('--C', `${s.C}px`);
   s.root.style.setProperty('--pw', `${s.pw}px`);
+  placeIndex();
   s.row.style.width = `${s.rowW}px`;
   s.arts.forEach((a, i) => (a.style.left = `${s.colX[i]}px`));
   s.rect = anchorRect();
   buildOverview();
+}
+
+/** 오늘의 지면 카드: 왼쪽 여백이 넉넉하고 화면이 충분히 높을 때만. 왼쪽 세로 제목은 카드 아래부터 */
+const IX_MIN_W = 210;
+const IX_MIN_H = 620;
+function placeIndex() {
+  const s = S!;
+  const ix = s.index;
+  const on = !!ix && s.pw >= IX_MIN_W && s.H >= IX_MIN_H;
+  s.root.classList.toggle('has-index', on);
+  if (!on) return s.root.style.removeProperty('--ixh');
+  s.root.style.setProperty('--ixh', `${Math.ceil(ix!.getBoundingClientRect().height)}px`);
 }
 
 /** 지면 = 화면 전체. 가운데 선을 기준으로 왼쪽 면 | 오른쪽 면 (rect = 오른쪽 면 자리) */
@@ -491,7 +514,8 @@ function glue(k: number, sTop: number, op: number) {
 /* ================================================================ 가장자리 · 도판 */
 function setPeeks(op: number) {
   const s = S!;
-  [s.peekL, s.peekR].forEach((p) => {
+  [s.peekL, s.peekR, s.index].forEach((p) => {
+    if (!p) return;
     p.style.opacity = String(op);
     p.classList.toggle('on', op > 0.99);
   });
@@ -712,8 +736,7 @@ export function spreadZoomIn() {
       { el: s.row, frame: (p) => ({ transform: glueTransform(i, 0, zoomCam(A, B, at(p).e)) }) },
       // 지면 상자(여러 단) → 읽기 띠(한 단): 확대 후반 절반에 걸쳐 서서히 겹쳐 바꿈
       { el: s.strip, frame: (p) => ({ opacity: clamp((at(p).e - 0.42) / 0.5) }) },
-      { el: s.peekL, frame: (p) => ({ opacity: clamp((at(p).e - 0.78) / 0.22) }) },
-      { el: s.peekR, frame: (p) => ({ opacity: clamp((at(p).e - 0.78) / 0.22) }) },
+      ...[s.peekL, s.peekR, s.index].filter((el): el is HTMLElement => !!el).map((el) => ({ el, frame: (p: number) => ({ opacity: clamp((at(p).e - 0.78) / 0.22) }) })),
       {
         el: mark,
         frame: (p) => {
@@ -790,8 +813,7 @@ export function spreadZoomOut(): Promise<void> {
         { el: s.sheet!, frame: (p) => ({ transform: camTransform(zoomCam(A, O, E(p))) }) },
         { el: s.row, frame: (p) => ({ transform: glueTransform(i, y, zoomCam(A, O, E(p))) }) },
         { el: s.strip, frame: (p) => ({ opacity: 1 - clamp(E(p) / 0.5) }) },
-        { el: s.peekL, frame: (p) => ({ opacity: 1 - clamp(E(p) / 0.2) }) },
-        { el: s.peekR, frame: (p) => ({ opacity: 1 - clamp(E(p) / 0.2) }) },
+        ...[s.peekL, s.peekR, s.index].filter((el): el is HTMLElement => !!el).map((el) => ({ el, frame: (p: number) => ({ opacity: 1 - clamp(E(p) / 0.2) }) })),
       ],
       () => {
         finish();

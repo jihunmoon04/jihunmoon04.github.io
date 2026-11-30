@@ -17,7 +17,7 @@ import { getProjectAttachments, type AttachmentItem } from '@/lib/workspace';
 import { getEdition } from '@/lib/edition';
 import { readingMinutes } from '@/lib/reading';
 import { SECTIONS, SITE, resolveFolderUrl, ro, sectionOf, shortDate } from '@/lib/site';
-import type { Spread, SpreadArticle } from '@/lib/paper';
+import { getPaper, type Spread, type SpreadArticle } from '@/lib/paper';
 
 interface Props {
   spread: Spread;
@@ -125,6 +125,20 @@ const briefChunks = [0, 3, 6].map((k) => briefs.slice(k, k + 3)).filter((c) => c
 const issue = String(edition.issueNo).padStart(2, '0');
 // '돌아가기'는 들어온 표지로 — 표지 목록을 넘겨 두고 src/lib/spread.ts가 들어온 곳에 맞춰 고쳐 씀
 const covers = JSON.stringify(SECTIONS.map((c) => ({ h: c.href, no: c.no, label: c.label })));
+
+// 오늘의 지면: 신문 전체에서 지금 어디인지 (옆 기사는 흐린 세로 제목이 맡고, 이 카드는 그 위 단계를 맡음)
+// 지금 면만 펼쳐 지면을 늘어놓고, 다른 면은 한 줄로 접음. 누르면 그 면·지면으로 넘어감
+const paper = await getPaper();
+const index = SECTIONS.map((c) => {
+  const inner = paper.filter((p) => p.kind === 'inner' && p.section === c.key);
+  return {
+    no: c.no,
+    label: c.label,
+    href: c.href,
+    here: c.key === spread.section,
+    spreads: inner.map((p) => ({ no: p.no, title: p.title, href: p.hrefs[0], cur: p.spread?.id === spread.id })),
+  };
+});
 ---
 
 <div class="sp" data-spread data-current={current} data-cover={spread.coverHref} data-no={spread.no} data-title={spread.title} data-covers={covers}>
@@ -242,6 +256,43 @@ const covers = JSON.stringify(SECTIONS.map((c) => ({ h: c.href, no: c.no, label:
     </div>
   </div>
 
+  <nav class="sp-index" aria-label="오늘의 지면">
+    <div class="ix-box">
+    <span class="ix-lab">오늘의 지면</span>
+    <ol>
+      {
+        index.map((sec) => (
+          <li class:list={['ix-sec', { 'is-here': sec.here }]}>
+            <a href={sec.href}>
+              <b>{sec.no}</b>
+              <span>{sec.label}</span>
+              {!sec.here && sec.spreads.length > 0 && <small>{sec.spreads.length}개 지면</small>}
+            </a>
+            {sec.here && sec.spreads.length > 0 && (
+              <ol>
+                {sec.spreads.map((p) =>
+                  p.cur ? (
+                    <li class="is-cur" aria-current="page">
+                      <b>{p.no}</b>
+                      <span>{p.title}</span>
+                    </li>
+                  ) : (
+                    <li>
+                      <a href={p.href}>
+                        <b>{p.no}</b>
+                        <span>{p.title}</span>
+                      </a>
+                    </li>
+                  )
+                )}
+              </ol>
+            )}
+          </li>
+        ))
+      }
+    </ol>
+    </div>
+  </nav>
   <nav class="sp-peek l" aria-label="지나간 기사"></nav>
   <nav class="sp-peek r" aria-label="앞으로의 기사"></nav>
 

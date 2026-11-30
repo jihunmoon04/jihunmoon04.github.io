@@ -651,7 +651,7 @@ function zoneAt(x: number): 1 | -1 | 0 {
   if (x <= EDGE) return -1;
   return 0;
 }
-const canFlip = () => wide() && motionOK() && !onSpread() && !!document.querySelector('.desk .sheet');
+const canFlip = () => wide() && !onSpread() && !!document.querySelector('.desk .sheet');
 
 // 가장자리에서 누르면(끌어도) 손을 떼는 순간 같은 모양으로 한 장 넘김
 addEventListener(

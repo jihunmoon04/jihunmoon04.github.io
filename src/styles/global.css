@@ -2715,6 +2715,115 @@ html[data-theme='night'] .a-wx .night {
   outline-offset: 2px;
 }
 
+/* 오늘의 지면: 왼쪽 여백 위의 작은 안내 상자. 왼쪽 세로 제목은 이 아래에서 시작 */
+.sp-index {
+  display: none;
+  position: fixed;
+  top: 26px;
+  left: 0;
+  z-index: 31;
+  width: var(--pw);
+  padding: 0 clamp(12px, 2vw, 28px) 0 clamp(6px, 1.2vw, 18px);
+  opacity: 0;
+  pointer-events: none;
+}
+.sp.is-live.has-index .sp-index {
+  display: block;
+}
+.sp.has-index .sp-peek.l {
+  padding-top: calc(26px + var(--ixh, 0px) + 22px);
+}
+.sp-index.on {
+  pointer-events: auto;
+}
+.ix-box {
+  max-width: 230px;
+  margin-left: auto;
+}
+.ix-lab {
+  display: block;
+  padding: 7px 0 6px;
+  border-top: 2px solid var(--rule);
+  border-bottom: 1px solid var(--rule);
+  font: 700 11px var(--f-mono);
+  letter-spacing: 0.14em;
+}
+.sp-index ol {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.ix-box > ol {
+  border-bottom: 1px solid var(--rule);
+}
+.ix-sec + .ix-sec {
+  border-top: 1px dotted var(--rule-soft);
+}
+.ix-sec > a,
+.ix-sec li > a,
+.ix-sec li.is-cur {
+  display: grid;
+  grid-template-columns: 2.6em 1fr auto;
+  align-items: baseline;
+  gap: 6px;
+  padding: 6px 0;
+  color: var(--ink-2);
+  text-decoration: none;
+}
+.ix-sec > a b {
+  font: 900 15px var(--f-serif);
+  color: var(--ink);
+}
+.ix-sec > a span {
+  font: 600 14px var(--f-serif);
+}
+.ix-sec small {
+  font: 11px var(--f-mono);
+  color: var(--muted);
+}
+.ix-sec.is-here > a span {
+  color: var(--ink);
+  font-weight: 800;
+}
+.ix-sec ol {
+  padding-bottom: 6px;
+}
+.ix-sec li > a,
+.ix-sec li.is-cur {
+  padding: 3px 0;
+}
+.ix-sec li b {
+  font: 600 11px var(--f-mono);
+  color: var(--muted);
+  text-align: right;
+}
+.ix-sec li span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font: 13px var(--f-serif);
+}
+.ix-sec li.is-cur span {
+  color: var(--ink);
+  font-weight: 800;
+}
+.ix-sec li.is-cur span::before {
+  content: '▸ ';
+}
+.ix-sec li.is-cur b {
+  color: var(--ink);
+}
+.sp-index a:hover span {
+  color: var(--ink);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.sp-index a:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}
+
 /* ---------- 지면(개관): 크기가 다른 기사 상자로 짠 신문 지면 ---------- */
 .sp-ov,
 .pt-ov {
