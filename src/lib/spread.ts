@@ -352,7 +352,7 @@ function leadVisual(art: HTMLElement): HTMLElement | null {
     i.alt = '';
     return i;
   }
-  const deck = body.querySelector<HTMLElement>('.slide-deck, .slide-plate-frame');
+  const deck = body.querySelector<HTMLElement>('.slide-deck, .slide-plate-frame, .viz-frame');
   if (deck) return staticCopy(deck);
   const pdf = body.querySelector<HTMLCanvasElement>('canvas.pdf-page[data-rendered]');
   if (pdf?.width) {
@@ -561,9 +561,12 @@ function mountMedia(i: number | null) {
   const s = S!;
   s.arts.forEach((a, k) => {
     a.querySelectorAll<HTMLIFrameElement>('iframe[data-src]').forEach((f) => {
-      const frame = f.closest('.slide-plate-frame');
+      const frame = f.closest('.slide-plate-frame, .viz-frame');
       if (k === i) {
-        if (f.getAttribute('src') !== f.dataset.src) f.src = f.dataset.src!;
+        if (f.getAttribute('src') !== f.dataset.src) {
+          if (frame?.classList.contains('viz-frame')) wireViz(f, frame as HTMLElement);
+          f.src = f.dataset.src!;
+        }
         frame?.classList.add('is-live');
       } else if (f.hasAttribute('src')) {
         const blank = f.cloneNode(false) as HTMLIFrameElement;
@@ -574,6 +577,51 @@ function mountMedia(i: number | null) {
     });
   });
 }
+
+/**
+ * 본문 그림(원본 HTML): 같은 사이트의 파일이라 안을 들여다볼 수 있음
+ * - 높이를 내용에 맞춤 (크기를 정해 둔 그림은 그대로)
+ * - 주간/야간을 <html data-theme>으로 알려 줌. <meta name="color-scheme" content="light dark">가 있는 그림은
+ *   스스로 야간 색을 맞춘다고 보고 어둡게 덮지 않음
+ */
+function wireViz(f: HTMLIFrameElement, frame: HTMLElement) {
+  f.addEventListener(
+    'load',
+    () => {
+      let doc: Document | null = null;
+      try {
+        doc = f.contentDocument;
+      } catch {
+        doc = null;
+      }
+      if (!doc?.documentElement) return;
+      syncVizTheme(doc);
+      frame.classList.toggle('is-themed', !!doc.querySelector('meta[name="color-scheme"][content*="dark"]'));
+      if (frame.hasAttribute('data-fixed')) return;
+      const root = doc.documentElement;
+      const fitH = () => {
+        const hgt = Math.ceil(root.getBoundingClientRect().height);
+        if (hgt > 40) frame.style.height = `${Math.min(hgt, 2400)}px`;
+      };
+      fitH();
+      const W = f.contentWindow as (Window & typeof globalThis) | null;
+      if (W?.ResizeObserver) new W.ResizeObserver(fitH).observe(doc.body ?? root);
+    },
+    { once: true }
+  );
+}
+function syncVizTheme(doc: Document) {
+  doc.documentElement.dataset.theme = document.documentElement.dataset.theme === 'night' ? 'night' : 'paper';
+}
+new MutationObserver(() => {
+  document.querySelectorAll<HTMLIFrameElement>('.viz-frame iframe[src]').forEach((f) => {
+    try {
+      if (f.contentDocument?.documentElement) syncVizTheme(f.contentDocument);
+    } catch {
+      /* 다른 사이트의 그림은 건드리지 않음 */
+    }
+  });
+}).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
 
 /* ================================================================ 상태 */
 function fit() {

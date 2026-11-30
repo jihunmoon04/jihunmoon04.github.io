@@ -2235,6 +2235,93 @@ html[data-theme='night'] {
   color: var(--paper);
 }
 
+/* ---------- 본문 그림 (개념을 보여 주는 원본 HTML) — 그림 번호는 기사마다 1부터 ---------- */
+.prose {
+  counter-reset: viz;
+}
+.viz-plate {
+  margin: 2em 0;
+  counter-increment: viz;
+}
+.viz-frame {
+  position: relative;
+  height: 360px;
+  border-top: 1.5px solid var(--ink);
+  border-bottom: 1px solid var(--rule-soft);
+  background: var(--paper-2);
+}
+.viz-frame iframe {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  background: transparent;
+  color-scheme: normal;
+}
+.viz-frame iframe:not([src]) {
+  visibility: hidden;
+}
+.viz-poster {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 6px;
+  padding: 6%;
+  text-align: center;
+  color: var(--muted);
+}
+.viz-poster span {
+  font: 700 11px var(--f-mono);
+  letter-spacing: 0.14em;
+}
+.viz-poster b {
+  font: 700 clamp(15px, 2vw, 20px) / 1.35 var(--f-serif);
+  color: var(--ink-2);
+}
+.viz-frame.is-live .viz-poster {
+  visibility: hidden;
+}
+.viz-cap {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  padding-top: 7px;
+  font: 13px/1.5 var(--f-sans);
+  color: var(--ink-2);
+}
+.viz-no::before {
+  content: '그림 ' counter(viz);
+  font: 700 11px var(--f-mono);
+  letter-spacing: 0.06em;
+  color: var(--ink);
+  white-space: nowrap;
+}
+.viz-t {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+.viz-cap a {
+  flex: none;
+  font: 11px var(--f-mono);
+  color: var(--muted);
+  text-decoration: none;
+}
+.viz-cap a:hover {
+  color: var(--ink);
+  text-decoration: underline;
+}
+html[data-theme='night'] .viz-frame:not(.is-themed) iframe {
+  filter: brightness(0.8) contrast(1.05);
+}
+.ob-fig .viz-frame {
+  height: auto !important;
+  aspect-ratio: 16 / 9;
+}
+
 /* =====================================================================
    종이 넘김 엔진 (src/lib/pageturn.ts)
    ===================================================================== */

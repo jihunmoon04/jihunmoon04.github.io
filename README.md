@@ -198,6 +198,25 @@ import SortStepper from '@/components/SortStepper';
 
 이미지는 같은 폴더에 넣고 `![설명](./그림.png)`. 원본 색 그대로 실립니다.
 
+### 개념을 보여 주는 HTML 그림 (`.md`·`.mdx` 모두)
+
+글 중간, 빈 줄로 띄운 한 줄에 이미지처럼 쓰면 그 자리에 **움직이는 그림**이 들어갑니다. 글을 나눌 필요가 없습니다.
+
+```md
+본문 …
+
+![D 래치와 상승 에지 D 플립플롭 — 캡션으로 쓰일 설명](./figures/latch-vs-edge.html)
+
+본문 계속 …
+```
+
+- 그림 번호(그림 1, 2 …)는 기사마다 자동. 설명은 캡션이 됩니다.
+- 높이는 그림 내용에 맞춰 자동. 고정하려면 `![설명](./x.html "480")`(px) 또는 `"4:3"`(비율).
+- 지금 읽는 기사일 때만 실행되고, 넘기는 동안·옆 기사일 때는 제목만 보입니다.
+- **`figures/` 같은 하위 폴더에 두세요.** 과목·프로젝트 폴더 바로 아래 둔 HTML은 자료실 목록에도 올라갑니다. (`.md`가 없는 폴더는 단원으로 치지 않습니다.)
+- 야간판: 신문이 그림의 `<html>`에 `data-theme="paper"` / `"night"`를 달아 줍니다. 그림에 `<meta name="color-scheme" content="light dark">`를 넣고 `:root[data-theme='night'] { … }`로 색을 바꾸면 그대로 쓰고, 없으면 신문이 살짝 어둡게 덮습니다. 배경은 투명(`html { background: transparent }`)으로 두면 지면 색과 이어집니다.
+- 예시: `src/content/study/digital-logic/figures/latch-vs-edge.html` (파형을 눌러 바꿔 보는 그림).
+
 ---
 
 ## 읽는 법 (키보드)

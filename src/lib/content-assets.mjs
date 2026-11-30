@@ -123,6 +123,61 @@ function rewriteRelativeUrl(url, relDir) {
   return normalized;
 }
 
+/**
+ * 문단에 홀로 놓인 `![설명](./그림.html "높이")` → 본문 그림 틀(.viz-plate).
+ * 원본 HTML은 지금 읽는 기사일 때만 실행되고(src/lib/spread.ts), 높이는 내용에 맞춰 자동.
+ * 따옴표 안에 '480'(px) 또는 '4:3'(비율)을 쓰면 그 크기로 고정.
+ */
+const HTML_RE = /\.html?(?:[?#].*)?$/i;
+const h = (tagName, properties = {}, children = []) => ({ type: 'element', tagName, properties, children });
+const t = (value) => ({ type: 'text', value });
+
+function vizNode(img) {
+  const src = img.url;
+  const label = img.alt || '';
+  const size = (img.title || '').trim();
+  const frameProps = { className: ['viz-frame'] };
+  if (/^\d+(?:px)?$/.test(size)) {
+    frameProps.style = `height:${parseInt(size, 10)}px`;
+    frameProps.dataFixed = '';
+  } else if (/^\d+(?:\.\d+)?\s*[:/]\s*\d+(?:\.\d+)?$/.test(size)) {
+    frameProps.style = `aspect-ratio:${size.replace(':', '/')}`;
+    frameProps.dataFixed = '';
+  }
+  const file = decodeURIComponent(src.split(/[?#]/)[0].split('/').pop() || '');
+  return {
+    type: 'vizFigure',
+    data: {
+      hName: 'figure',
+      hProperties: { className: ['viz-plate'] },
+      hChildren: [
+        h('div', frameProps, [
+          h('div', { className: ['viz-poster'], ariaHidden: 'true' }, [h('span', {}, [t('그림')]), h('b', {}, [t(label || file)])]),
+          h('iframe', { dataSrc: src, title: label || file }),
+          h('noscript', {}, [h('iframe', { src, title: label || file, loading: 'lazy' })]),
+        ]),
+        h('figcaption', { className: ['viz-cap'] }, [
+          h('span', { className: ['viz-no'] }),
+          h('span', { className: ['viz-t'] }, [t(label)]),
+          h('a', { href: src, target: '_blank', rel: ['noreferrer'] }, [t('새 창 ↗')]),
+        ]),
+      ],
+    },
+  };
+}
+
+function embedFigures(node) {
+  if (!Array.isArray(node.children)) return;
+  node.children = node.children.map((c) => {
+    if (c.type === 'paragraph') {
+      const kids = c.children.filter((k) => !(k.type === 'text' && !k.value.trim()));
+      if (kids.length === 1 && kids[0].type === 'image' && HTML_RE.test(kids[0].url || '')) return vizNode(kids[0]);
+    }
+    embedFigures(c);
+    return c;
+  });
+}
+
 function visitTree(node, fn) {
   fn(node);
   if (Array.isArray(node.children)) {
@@ -168,5 +223,6 @@ export function remarkContentAssets() {
         }
       }
     });
+    embedFigures(tree);
   };
 }
