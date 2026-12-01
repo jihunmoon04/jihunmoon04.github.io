@@ -2559,6 +2559,8 @@ html[data-astro-transition='turn']::view-transition-new(root) {
 .sp {
   position: relative;
   min-height: 100vh;
+  /* 왼쪽 목차 상자의 폭 — 오른쪽 세로 제목 띠도 이 폭에 맞춤 */
+  --ix-w: 230px;
   background-color: var(--paper);
   background-image: linear-gradient(var(--paper-veil), var(--paper-veil)), var(--tex-paper);
   background-size: auto, 512px 512px;
@@ -2780,6 +2782,12 @@ html[data-theme='night'] .a-wx .night {
   /* 기사 쪽으로 조금 띄움 */
   padding-left: clamp(12px, 2vw, 28px);
 }
+/* 넓은 화면: 목차 상자와 거울처럼 — 기사 바로 오른쪽에서 시작해 목차 상자 폭만큼만 펼침 (여백 끝까지 퍼지면 띄엄띄엄해짐) */
+.sp:not(.is-split) .sp-peek.r {
+  right: auto;
+  left: calc(var(--pw) + var(--C));
+  width: min(var(--pw), calc(var(--ix-w) + clamp(12px, 2vw, 28px) + clamp(6px, 1.2vw, 18px)));
+}
 .sp-peek.l {
   left: 0;
   display: none;
@@ -2879,7 +2887,7 @@ html[data-theme='night'] .a-wx .night {
   pointer-events: auto;
 }
 .ix-box {
-  max-width: 230px;
+  max-width: var(--ix-w);
   margin-left: auto;
   padding: 14px 16px 10px;
   background: var(--ink);

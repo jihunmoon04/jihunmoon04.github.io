@@ -526,7 +526,9 @@ function peekState(i: number, animate = false) {
   s.root.classList.toggle('is-split', split);
   const slot = split ? 26 : 44;
   const pad = split ? 12 : Math.min(28, Math.max(12, s.W * 0.02));
-  const room = Math.max(1, Math.floor((s.pw - 8 - pad) / slot));
+  // 넓은 화면의 제목 띠는 목차 상자 폭(--ix-w)만큼만 펼침 (global.css .sp-peek.r)
+  const ixW = parseFloat(getComputedStyle(s.root).getPropertyValue('--ix-w')) || 230;
+  const room = Math.max(1, Math.floor(((split ? s.pw : Math.min(s.pw, ixW + 8 + pad)) - 8 - pad) / slot));
   const title = (j: number) => {
     const a = s.arts[j];
     const d = Math.abs(j - i);
