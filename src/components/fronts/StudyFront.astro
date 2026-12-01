@@ -15,7 +15,7 @@ const byWeek = (a: (typeof notes)[number], b: (typeof notes)[number]) =>
 const paper = await getPaper();
 const firstOf = (slug: string) => paper.find((p) => p.spread?.group.id === `study/${slug}`)?.hrefs[0] ?? `/study/${slug}`;
 const unitsOf = (slug: string) =>
-  paper.filter((p) => p.spread?.group.id === `study/${slug}` && p.spread.unit).map((p) => ({ no: p.no, title: p.spread!.short, href: p.hrefs[0], n: p.hrefs.length }));
+  paper.filter((p) => p.spread?.group.id === `study/${slug}` && p.spread.unit).map((p) => ({ no: p.no, title: p.spread!.unit!.title, href: p.hrefs[0], n: p.hrefs.length }));
 ---
 
 <Banner

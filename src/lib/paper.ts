@@ -9,12 +9,13 @@
  *     · 3면 학습:     과목 하나(과목 소개 + 노트들)가 펼친 지면 하나
  *     · 4면 기록:     한 달치 기록이 펼친 지면 하나
  *   프로젝트·과목 폴더 안에 하위 폴더(단원)를 두면 단원 하나가 지면 하나가 됨 (연재 지면):
- *     3-A 과목 개요(소개 + 폴더 밖 노트) → 3-A1 첫 단원 → 3-A2 … — 한 단계까지만, 더 깊은 폴더는 그 단원에 합침
+ *     3-A 과목 개요(소개 + 폴더 밖 노트) → 3-A1 첫 단원 → 3-A2 … — 더 깊은 폴더는 그 단원에 합침
+ *   단원 폴더 여러 개를 장 폴더(`_part.json`)로 묶을 수 있음: 지면은 그대로 단원마다 하나, 장은 묶음 이름일 뿐
  *   기사마다 주소는 따로 있고(/projects/himari/devlog-01 …), 같은 지면의 기사끼리는 넘기지 않고 옆으로 옮겨 갑니다.
  * 두 면 사이의 거리만큼 종이가 넘어갑니다(이웃한 면 = 한 장).
  */
 import { getCollection, type CollectionEntry } from 'astro:content';
-import { getStudyCourses, getUnitInfo, type CourseInfo, type UnitInfo } from '@/lib/workspace';
+import { getPartInfo, getStudyCourses, getUnitInfo, type CourseInfo, type PartInfo, type UnitInfo } from '@/lib/workspace';
 import { SECTIONS, weekNumber, type SectionKey } from '@/lib/site';
 
 export type SpreadArticle =
@@ -33,8 +34,10 @@ export interface Spread {
   title: string;
   /** 같은 프로젝트·과목의 지면 묶음 (단원이 있으면 여러 지면) */
   group: { id: string; title: string };
-  /** 단원 지면이면 단원 이름과 연재 위치 (n/of — 개요 지면 포함) */
+  /** 단원 지면이면 단원 이름과 연재 위치 (n/of — 개요 지면 포함). 장 안의 단원이면 이름이 '4장 · 단원' */
   unit?: { title: string; n: number; of: number };
+  /** 장 폴더(`_part.json`) 안의 단원이면 장 이름 — 오늘의 지면 카드에서 단원들을 장별로 묶음 */
+  part?: string;
   /** 오늘의 지면 카드에 쓰는 짧은 이름 (단원 이름 · 개요) */
   short: string;
   /** 돌아갈 표지 */
@@ -113,7 +116,7 @@ async function build(): Promise<PaperEntry[]> {
       title: course.title,
       course,
       notes: notes.length,
-      units: units.map((u) => u.info.title),
+      units: units.map(unitTitle),
     };
     // 과목 소개 기사는 실을 것(자료실)이 있을 때만 — 노트가 하나도 없으면 빈 과목이라도 보이게 둠
     const withIntro = course.attachments.length > 0 || notes.length === 0;
@@ -162,9 +165,14 @@ type Draft = Omit<Spread, 'no' | 'coverHref' | 'section'>;
 /** 한 지면에 이보다 많이 실리면 빌드할 때 알려 줌 (나누는 건 직접 — 폴더로) */
 const MANY = 10;
 
-type Unit<E> = { info: UnitInfo; entries: E[] };
+type Unit<E> = { info: UnitInfo; part: PartInfo | null; entries: E[] };
+/** 기사 머리·지면 이름에 쓰는 단원의 온전한 이름 — 장 안의 단원이면 '4장 · 단원 이름' */
+const unitTitle = (u: { info: UnitInfo; part: PartInfo | null }) => (u.part ? `${u.part.label} · ${u.info.title}` : u.info.title);
 
-/** 프로젝트·과목 폴더의 글을 '폴더 밖(개요 지면)'과 '단원 폴더별'로 나눔. 더 깊은 폴더는 첫 단계 단원에 합침 */
+/**
+ * 프로젝트·과목 폴더의 글을 '폴더 밖(개요 지면)'과 '단원 폴더별'로 나눔.
+ * 단원 폴더는 바로 아래 폴더, 또는 장 폴더(`_part.json`) 안의 폴더. 그보다 깊은 폴더는 그 단원에 합침
+ */
 function splitUnits<E extends { id: string; filePath?: string }>(
   collection: 'projects' | 'study',
   root: string,
@@ -172,17 +180,31 @@ function splitUnits<E extends { id: string; filePath?: string }>(
   sort: (a: E, b: E) => number
 ) {
   const base: E[] = [];
-  const byFolder = new Map<string, E[]>();
+  const byFolder = new Map<string, { part: PartInfo | null; list: E[] }>();
+  const partOf = new Map<string, PartInfo | null>();
   for (const e of entries) {
     const rel = (e.filePath ?? '').replaceAll('\\', '/').split(`content/${collection}/${root}/`)[1] ?? '';
     const parts = rel.split('/');
-    const folder = parts.length > 1 ? parts[0] : null;
-    if (!folder) base.push(e);
-    else byFolder.set(folder, [...(byFolder.get(folder) ?? []), e]);
+    if (parts.length < 2) {
+      base.push(e);
+      continue;
+    }
+    if (!partOf.has(parts[0])) partOf.set(parts[0], getPartInfo(collection, root, parts[0]));
+    const part = parts.length > 2 ? partOf.get(parts[0])! : null;
+    const folder = part ? `${parts[0]}/${parts[1]}` : parts[0];
+    const slot = byFolder.get(folder) ?? { part, list: [] };
+    slot.list.push(e);
+    byFolder.set(folder, slot);
   }
+  // 장은 장의 순서로, 장 안의 단원은 단원의 순서로 (장 밖의 단원과 장은 같은 줄에서 order로 섞임)
+  const key = (u: Unit<E>) => [u.part ? u.part.order : u.info.order, u.part ? u.info.order : 0];
   const units: Unit<E>[] = [...byFolder]
-    .map(([folder, list]) => ({ info: getUnitInfo(collection, root, folder), entries: list.sort(sort) }))
-    .sort((a, b) => a.info.order - b.info.order || a.info.folder.localeCompare(b.info.folder));
+    .map(([folder, { part, list }]) => ({ info: getUnitInfo(collection, root, folder), part, entries: list.sort(sort) }))
+    .sort((a, b) => {
+      const [a1, a2] = key(a);
+      const [b1, b2] = key(b);
+      return a1 - b1 || a2 - b2 || a.info.folder.localeCompare(b.info.folder);
+    });
   return { base: base.sort(sort), units };
 }
 
@@ -194,11 +216,13 @@ function series<E>(id: string, title: string, first: SpreadArticle[], units: Uni
     ...(first.length ? [{ id, title, short: units.length ? '개요' : title, group, articles: first }] : []),
     ...units.map((u, k) => ({
       id: `${id}/${u.info.folder}`,
-      title: `${title} · ${u.info.title}`,
+      title: `${title} · ${unitTitle(u)}`,
+      // 오늘의 지면 카드에서는 장 이름 아래 단원 이름만
       short: u.info.title,
       group,
-      unit: { title: u.info.title, n: k + 1, of },
-      articles: u.entries.map((e) => art(e, u.info.title)),
+      ...(u.part ? { part: u.part.title } : {}),
+      unit: { title: unitTitle(u), n: k + 1, of },
+      articles: u.entries.map((e) => art(e, unitTitle(u))),
     })),
   ];
 }

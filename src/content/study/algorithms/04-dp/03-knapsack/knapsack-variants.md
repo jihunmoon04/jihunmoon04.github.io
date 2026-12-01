@@ -17,7 +17,7 @@ tags: ['동적 계획법', '다항 시간 환원', '0-1 Knapsack', 'Fractional K
 병렬 프로세서(예: GPU)에서는 외부 DRAM의 접근 지연이 큰 대신, 코어 내부에 용량 $W\text{ KB}$인 빠르지만 작은 **공유 메모리(shared memory)**가 있다. 자주 실행되는 커널이 $n$개의 읽기 전용 데이터 블록 $D_0, \dots, D_{n-1}$을 쓰고 있고, 블록 $D_i$를 통째로 공유 메모리에 올리면 메모리 $w_i\text{ KB}$를 차지하는 대신 전체 실행 시간이 $v_i\;\mu\text{s}$ 단축된다(일부만 분할 적재 불가).
 
 - **대응 관계**: 공유 메모리 용량 $W \leftrightarrow$ 배낭 용량 $W$, 블록 크기 $w_i \leftrightarrow$ 무게 $w_i$, 단축 시간 $v_i \leftrightarrow$ 이득 $p_i$.
-- **해법**: [4.9 0-1 배낭 문제](/study/algorithms/04-dp-knapsack/knapsack-01)의 $O(nW)$ DP 테이블 $P[i][w]$를 채워 최대 단축 시간 $P[n][W]$를 구한 뒤, 역추적으로 적재할 데이터 블록 집합을 복원한다.
+- **해법**: [4.9 0-1 배낭 문제](/study/algorithms/04-dp/03-knapsack/knapsack-01)의 $O(nW)$ DP 테이블 $P[i][w]$를 채워 최대 단축 시간 $P[n][W]$를 구한 뒤, 역추적으로 적재할 데이터 블록 집합을 복원한다.
 
 ### 응용 2: 듀얼 코어 작업 분할(종료 시간 최소화)
 
@@ -29,7 +29,7 @@ $$
 \max(T_A, T_B) = \frac{S + |T_A - T_B|}{2}.
 $$
 
-$|T_A - T_B|$를 줄이려면 두 코어 중 작업량이 적은 쪽(예: Core A)이 **절반인 $\lfloor S / 2 \rfloor$를 넘지 않으면서 최대한 크게** 채워야 한다. 따라서 이 문제는 용량 **$W = \lfloor S/2 \rfloor$**, 물건 무게 $w_i = t_i$인 [4.10 Subset Sum(최적화 버전)](/study/algorithms/04-dp-knapsack/subset-sum)으로 정확히 바뀐다!
+$|T_A - T_B|$를 줄이려면 두 코어 중 작업량이 적은 쪽(예: Core A)이 **절반인 $\lfloor S / 2 \rfloor$를 넘지 않으면서 최대한 크게** 채워야 한다. 따라서 이 문제는 용량 **$W = \lfloor S/2 \rfloor$**, 물건 무게 $w_i = t_i$인 [4.10 Subset Sum(최적화 버전)](/study/algorithms/04-dp/03-knapsack/subset-sum)으로 정확히 바뀐다!
 
 - 예컨대 $t = \{2, 3, 5, 6\}$이면 $S = 16$, $W = 8$이다. Subset Sum으로 합 $8$($\{2, 6\}$)을 찾으면 Core A에 $\{2, 6\}$, 나머지 $\{3, 5\}$를 Core B에 배정해 양쪽 모두 $8\;\mu\text{s}$에 끝난다.
 - $t = \{3, 4, 5\}$이면 $S = 12$, $W = 6$이며, $6$ 이하 최대 부분합은 $5$($\{5\}$)이므로 $T_A = 5$, $T_B = 7$로 최소 종료 시간 $7\;\mu\text{s}$(차이 $2$)를 얻는다.

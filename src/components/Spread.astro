@@ -142,7 +142,7 @@ const COUNT: Record<string, (n: number) => string> = {
   logs: (n) => `${n}개 지면`,
 };
 const index = SECTIONS.map((c) => {
-  const groups: { no: string; title: string; href: string; cur: boolean; units: { no: string; title: string; href: string; cur: boolean }[] }[] = [];
+  const groups: { no: string; title: string; href: string; cur: boolean; units: { no: string; title: string; href: string; cur: boolean; part?: string }[] }[] = [];
   const byGroup = new Map<string, (typeof groups)[number]>();
   for (const p of paper) {
     if (p.kind !== 'inner' || p.section !== c.key || !p.spread) continue;
@@ -155,7 +155,7 @@ const index = SECTIONS.map((c) => {
     }
     const cur = sp.id === spread.id;
     g.cur ||= cur;
-    g.units.push({ no: p.no.replace(/^\d+-/, ''), title: sp.short, href: p.hrefs[0], cur });
+    g.units.push({ no: p.no.replace(/^\d+-/, ''), title: sp.short, href: p.hrefs[0], cur, part: sp.part });
   }
   return {
     no: c.no,
@@ -319,7 +319,9 @@ const series = spread.unit ? `연재 ${spread.unit.n}/${spread.unit.of}` : '';
                       )}
                       {open && (
                         <ol class="ix-units">
-                          {g.units.map((u) =>
+                          {g.units.flatMap((u, k) => [
+                            // 장 폴더로 묶인 단원: 장이 바뀌는 자리에 장 이름
+                            ...(u.part && u.part !== g.units[k - 1]?.part ? [<li class="ix-part">{u.part}</li>] : []),
                             u.cur ? (
                               <li class="is-cur" aria-current="page">
                                 <b>{u.no}</b>
@@ -332,8 +334,8 @@ const series = spread.unit ? `연재 ${spread.unit.n}/${spread.unit.of}` : '';
                                   <span>{u.title}</span>
                                 </a>
                               </li>
-                            )
-                          )}
+                            ),
+                          ])}
                         </ol>
                       )}
                     </li>

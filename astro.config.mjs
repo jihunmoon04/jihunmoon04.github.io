@@ -6,11 +6,33 @@ import remarkMath from 'remark-math';
 import remarkGfm from 'remark-gfm';
 import remarkCjkFriendly from 'remark-cjk-friendly';
 import rehypeKatex from 'rehype-katex';
+import fs from 'node:fs';
 import { contentAssetsIntegration, remarkContentAssets } from './src/lib/content-assets.mjs';
+
+// 옮긴 단원 폴더의 예전 주소 → 새 주소 (2026-12-01, 알고리즘 4·5장 단원을 장 폴더로 묶음). 예전 링크도 그 글로 감
+const MOVED = {
+  'algorithms/04-dp-foundations': 'algorithms/04-dp/01-foundations',
+  'algorithms/04-dp-sequences': 'algorithms/04-dp/02-sequences',
+  'algorithms/04-dp-knapsack': 'algorithms/04-dp/03-knapsack',
+  'algorithms/05-greedy-basics': 'algorithms/05-greedy/01-basics',
+  'algorithms/05-greedy-scheduling': 'algorithms/05-greedy/02-scheduling',
+};
+const redirects = Object.fromEntries(
+  Object.entries(MOVED).flatMap(([from, to]) => {
+    const dir = new URL(`./src/content/study/${to}/`, import.meta.url);
+    if (!fs.existsSync(dir)) return [];
+    return fs
+      .readdirSync(dir)
+      .filter((f) => /\.mdx?$/.test(f))
+      .map((f) => f.replace(/\.mdx?$/, ''))
+      .map((slug) => [`/study/${from}/${slug}`, `/study/${to}/${slug}`]);
+  })
+);
 
 export default defineConfig({
   site: 'https://jihunmoon04.github.io',
   output: 'static',
+  redirects,
   // 이웃한 면을 미리 받아 두어, 넘기자마자 면이 바뀌도록 (src/lib/pageturn.ts)
   prefetch: { prefetchAll: true, defaultStrategy: 'hover' },
   integrations: [contentAssetsIntegration(), react(), mdx()],

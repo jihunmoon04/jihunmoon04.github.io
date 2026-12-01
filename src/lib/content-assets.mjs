@@ -3,7 +3,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const CONTENT_EXTS = new Set(['.md', '.mdx']);
-const IGNORED_FILES = new Set(['_course.json', '_project.json', '_unit.json', '.DS_Store', 'Thumbs.db']);
+const IGNORED_FILES = new Set(['_course.json', '_project.json', '_unit.json', '_part.json', '.DS_Store', 'Thumbs.db']);
 
 const MIME_TYPES = {
   '.pdf': 'application/pdf',

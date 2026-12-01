@@ -2938,6 +2938,19 @@ html[data-theme='night'] .a-wx .night {
 .ix-units li span {
   font-size: 13px;
 }
+/* 장 폴더 이름: 그 아래 단원들의 머리 (누를 수 없는 작은 제목) */
+.ix-units li.ix-part {
+  padding: 5px 0 1px;
+  font: 500 10px var(--f-mono);
+  letter-spacing: 0.04em;
+  color: var(--ix-dim);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.ix-units li.ix-part:first-child {
+  padding-top: 1px;
+}
 .ix-sec li b {
   font: 500 10px var(--f-mono);
   text-align: right;

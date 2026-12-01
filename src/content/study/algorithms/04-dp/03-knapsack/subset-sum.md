@@ -8,7 +8,7 @@ updatedAt: 2026-12-01
 tags: ['동적 계획법', 'Subset Sum', 'NP-완전']
 ---
 
-[4.9 0-1 배낭 문제](/study/algorithms/04-dp-knapsack/knapsack-01)에서 물건마다 별도의 가치 $p_i$를 없애고 길이(또는 무게)만 남기면 **부분합 문제(Subset Sum)**가 된다. 강의자료에서는 이를 **결정 문제(Decision)** 형태와 **최적화 문제(Optimization)** 형태 두 가지로 차례로 다룬다.
+[4.9 0-1 배낭 문제](/study/algorithms/04-dp/03-knapsack/knapsack-01)에서 물건마다 별도의 가치 $p_i$를 없애고 길이(또는 무게)만 남기면 **부분합 문제(Subset Sum)**가 된다. 강의자료에서는 이를 **결정 문제(Decision)** 형태와 **최적화 문제(Optimization)** 형태 두 가지로 차례로 다룬다.
 
 ## 1. 결정 문제 버전: 정확히 합 $L$을 만들 수 있는가?
 

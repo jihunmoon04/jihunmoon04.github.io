@@ -45,7 +45,7 @@ s_{0,j-1} + w^{\rightarrow}_{0,j}, & i = 0,\; j \ge 1 \\
 \end{cases}
 $$
 
-[4.1 월드 시리즈 우승 확률](/study/algorithms/04-dp-foundations/world-series)에서는 두 분기의 확률을 더했지만, 여기서는 두 방향 중 하나의 실제 경로를 택해야 하므로 $\max$를 취한다.
+[4.1 월드 시리즈 우승 확률](/study/algorithms/04-dp/01-foundations/world-series)에서는 두 분기의 확률을 더했지만, 여기서는 두 방향 중 하나의 실제 경로를 택해야 하므로 $\max$를 취한다.
 
 ## 테이블 채우기와 실제 경로 복원
 

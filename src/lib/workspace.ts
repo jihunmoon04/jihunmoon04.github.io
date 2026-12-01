@@ -3,7 +3,7 @@ import path from 'node:path';
 
 const CONTENT_ROOT = path.resolve(process.cwd(), 'src', 'content');
 const CONTENT_EXTS = new Set(['.md', '.mdx']);
-const IGNORED_FILES = new Set(['_course.json', '_project.json', '_unit.json', '.DS_Store', 'Thumbs.db']);
+const IGNORED_FILES = new Set(['_course.json', '_project.json', '_unit.json', '_part.json', '.DS_Store', 'Thumbs.db']);
 
 export interface AttachmentItem {
   name: string;
@@ -110,13 +110,37 @@ export interface UnitInfo {
  */
 export function getUnitInfo(collection: 'projects' | 'study', root: string, folder: string): UnitInfo {
   const meta = readJsonIfExists<{ title: string; order: number }>(path.join(CONTENT_ROOT, collection, root, folder, '_unit.json'));
-  const m = folder.match(/^(\d+)[-_.\s]*(.*)$/);
-  const bare = (m ? m[2] : folder) || folder;
-  return {
-    folder,
-    title: meta.title ?? bare.replace(/[-_]+/g, ' '),
-    order: meta.order ?? (m ? Number(m[1]) : 999),
-  };
+  return { folder, ...nameFromFolder(folder, meta) };
+}
+
+/** 폴더 이름에서 이름·순서 ('01-조합회로' → 1번째, '조합회로'). 장 폴더 안의 단원은 마지막 폴더 이름으로 */
+function nameFromFolder(folder: string, meta: Partial<{ title: string; order: number }>) {
+  const last = folder.split('/').pop() ?? folder;
+  const m = last.match(/^(\d+)[-_.\s]*(.*)$/);
+  const bare = (m ? m[2] : last) || last;
+  return { title: meta.title ?? bare.replace(/[-_]+/g, ' '), order: meta.order ?? (m ? Number(m[1]) : 999) };
+}
+
+export interface PartInfo {
+  /** 폴더 이름 ('04-dp') */
+  folder: string;
+  /** '4장 · 다이내믹 프로그래밍' */
+  title: string;
+  /** 단원 이름 앞에 붙는 짧은 이름 ('4장') — 없으면 title */
+  label: string;
+  order: number;
+}
+
+/**
+ * 장 폴더 — 단원 폴더 여러 개를 묶는 한 단계 위 폴더. `_part.json`이 있어야 장 폴더로 봄
+ * ({ "title", "label", "order" }). 장 폴더는 지면이 아니라 묶음일 뿐이고, 그 안의 단원 폴더가 각각 지면 하나.
+ */
+export function getPartInfo(collection: 'projects' | 'study', root: string, folder: string): PartInfo | null {
+  const file = path.join(CONTENT_ROOT, collection, root, folder, '_part.json');
+  if (!fs.existsSync(file)) return null;
+  const meta = readJsonIfExists<{ title: string; label: string; order: number }>(file);
+  const { title, order } = nameFromFolder(folder, meta);
+  return { folder, title, label: meta.label ?? title, order };
 }
 
 export function getProjectAttachments(projectSlug: string): AttachmentItem[] {

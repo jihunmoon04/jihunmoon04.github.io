@@ -23,7 +23,7 @@ tags: ['그리디', '탐욕 선택 속성', '최적 부분 구조']
 
 ## 다이내믹 프로그래밍(DP)과는 어떻게 다른가?
 
-4장에서 다룬 [다이내믹 프로그래밍](/study/algorithms/04-dp-foundations/dp-overview)과 그리디 방법은 둘 다 **최적 부분 구조**를 활용하지만, 부분 문제를 다루는 방식이 근본적으로 다르다.
+4장에서 다룬 [다이내믹 프로그래밍](/study/algorithms/04-dp/01-foundations/dp-overview)과 그리디 방법은 둘 다 **최적 부분 구조**를 활용하지만, 부분 문제를 다루는 방식이 근본적으로 다르다.
 
 | 비교 항목 | 다이내믹 프로그래밍 (DP) | 그리디 방법 (Greedy) |
 | :--- | :--- | :--- |
@@ -55,14 +55,14 @@ tags: ['그리디', '탐욕 선택 속성', '최적 부분 구조']
 | 단원 | 번호 | 주제 | 강의자료 범위 |
 | :--- | :--- | :--- | :--- |
 | **그리디 원리와 허프만 코드** | 5 | 그리디 방법의 개요와 증명 전략 | 강의 5 p.3–5, 9 |
-| | 5.1 | [분수 배낭 문제](/study/algorithms/05-greedy-basics/fractional-knapsack) | 강의 5 p.6–8 |
-| | 5.2 | [허프만 코드](/study/algorithms/05-greedy-basics/huffman) | 강의 5 p.10–18 |
-| | 5.3 | [겹치지 않는 구간 최대 선택](/study/algorithms/05-greedy-basics/interval-selection) | 강의 5 p.19–22 |
-| **스케줄링과 서로소 집합** | 5.4 | [시스템 내 총 시간 최소화](/study/algorithms/05-greedy-scheduling/min-total-time) | 강의 5 p.23–24 |
-| | 5.5 | [최대 지연 시간 최소화 (EDF)](/study/algorithms/05-greedy-scheduling/min-lateness) | 강의 5 p.25–27 + EDF 보충 |
-| | 5.6 | [마감 시간이 있는 작업 스케줄링](/study/algorithms/05-greedy-scheduling/deadline-scheduling) | 강의 5 p.28–33 |
-| | 5.7 | [서로소 집합 (Union-Find)](/study/algorithms/05-greedy-scheduling/disjoint-sets) | 강의 5 p.34–41 |
-| | 5.8 | [서로소 집합으로 구현한 마감 스케줄링](/study/algorithms/05-greedy-scheduling/deadline-disjoint-sets) | 강의 5 p.42–45 |
+| | 5.1 | [분수 배낭 문제](/study/algorithms/05-greedy/01-basics/fractional-knapsack) | 강의 5 p.6–8 |
+| | 5.2 | [허프만 코드](/study/algorithms/05-greedy/01-basics/huffman) | 강의 5 p.10–18 |
+| | 5.3 | [겹치지 않는 구간 최대 선택](/study/algorithms/05-greedy/01-basics/interval-selection) | 강의 5 p.19–22 |
+| **스케줄링과 서로소 집합** | 5.4 | [시스템 내 총 시간 최소화](/study/algorithms/05-greedy/02-scheduling/min-total-time) | 강의 5 p.23–24 |
+| | 5.5 | [최대 지연 시간 최소화 (EDF)](/study/algorithms/05-greedy/02-scheduling/min-lateness) | 강의 5 p.25–27 + EDF 보충 |
+| | 5.6 | [마감 시간이 있는 작업 스케줄링](/study/algorithms/05-greedy/02-scheduling/deadline-scheduling) | 강의 5 p.28–33 |
+| | 5.7 | [서로소 집합 (Union-Find)](/study/algorithms/05-greedy/02-scheduling/disjoint-sets) | 강의 5 p.34–41 |
+| | 5.8 | [서로소 집합으로 구현한 마감 스케줄링](/study/algorithms/05-greedy/02-scheduling/deadline-disjoint-sets) | 강의 5 p.42–45 |
 
 ---
 
