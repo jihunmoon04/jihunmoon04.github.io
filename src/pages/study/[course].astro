@@ -3,7 +3,7 @@
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import Spread from '@/components/Spread.astro';
 import { getStudyCourses, type CourseInfo } from '@/lib/workspace';
-import { spreadOf } from '@/lib/paper';
+import { groupFirstHref, paperEntryOf, spreadOf } from '@/lib/paper';
 
 export async function getStaticPaths() {
   return getStudyCourses().map((course) => ({ params: { course: course.slug }, props: { courseInfo: course } }));
@@ -14,6 +14,10 @@ interface Props {
 }
 
 const { courseInfo } = Astro.props;
+// 소개 기사가 지면에 없으면(자료실이 빈 과목) 이 주소는 과목의 첫 기사로 넘겨 줌
+const here = await paperEntryOf(`/study/${courseInfo.slug}`);
+const first = here.entry ? null : await groupFirstHref(`study/${courseInfo.slug}`);
+if (first) return Astro.redirect(first);
 const { spread, current } = await spreadOf(`/study/${courseInfo.slug}`);
 ---
 

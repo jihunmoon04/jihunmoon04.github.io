@@ -13,6 +13,7 @@ const byWeek = (a: (typeof notes)[number], b: (typeof notes)[number]) =>
   weekNumber(a.data.week) - weekNumber(b.data.week);
 // 단원 폴더로 나눈 과목: 카드에 노트 대신 단원(연재 지면)을 실음
 const paper = await getPaper();
+const firstOf = (slug: string) => paper.find((p) => p.spread?.group.id === `study/${slug}`)?.hrefs[0] ?? `/study/${slug}`;
 const unitsOf = (slug: string) =>
   paper.filter((p) => p.spread?.group.id === `study/${slug}` && p.spread.unit).map((p) => ({ no: p.no, title: p.spread!.short, href: p.hrefs[0], n: p.hrefs.length }));
 ---
@@ -37,7 +38,7 @@ const unitsOf = (slug: string) =>
             </span>
           </div>
           <h2 class="card-title" id={`course-${c.slug}`}>
-            <a href={`/study/${c.slug}`} style="text-decoration: none;">
+            <a href={firstOf(c.slug)} style="text-decoration: none;">
               {c.title}
             </a>
           </h2>
@@ -72,7 +73,7 @@ const unitsOf = (slug: string) =>
           )}
           <div class="card-foot">
             <span />
-            <a class="jump" href={`/study/${c.slug}`}>
+            <a class="jump" href={firstOf(c.slug)}>
               과목 페이지 →
             </a>
           </div>

@@ -115,7 +115,9 @@ async function build(): Promise<PaperEntry[]> {
       notes: notes.length,
       units: units.map((u) => u.info.title),
     };
-    groups.study.push(series(`study/${course.slug}`, course.title, [intro, ...base.map((e) => note(e))], units, note));
+    // 과목 소개 기사는 실을 것(자료실)이 있을 때만 — 노트가 하나도 없으면 빈 과목이라도 보이게 둠
+    const withIntro = course.attachments.length > 0 || notes.length === 0;
+    groups.study.push(series(`study/${course.slug}`, course.title, [...(withIntro ? [intro] : []), ...base.map((e) => note(e))], units, note));
   }
 
   // 기록: 한 달치가 한 지면 (최근 달이 앞, 달 안에서는 최근 글이 앞)
@@ -144,7 +146,7 @@ async function build(): Promise<PaperEntry[]> {
     paper.push({ kind: 'cover', section: s.key, no: `${s.no}면`, title: s.label, hrefs: [s.href] });
     groups[s.key].forEach((g, i) => {
       g.forEach((sp, k) => {
-        const spread: Spread = { ...sp, section: s.key, no: `${s.no}-${letters(i)}${k ? k : ''}`, coverHref: s.href };
+        const spread: Spread = { ...sp, section: s.key, no: `${s.no}-${letters(i)}${sp.unit ? sp.unit.n : ''}`, coverHref: s.href };
         if (spread.articles.length > MANY) {
           console.warn(`[paper] ${spread.no} '${spread.title}'에 기사가 ${spread.articles.length}편 — 단원 폴더로 나누면 지면이 덜 빽빽해집니다.`);
         }
@@ -184,21 +186,26 @@ function splitUnits<E extends { id: string; filePath?: string }>(
   return { base: base.sort(sort), units };
 }
 
-/** 지면 묶음: 개요 지면(소개 + 폴더 밖 글) 다음에 단원마다 지면 하나 */
+/** 지면 묶음: 개요 지면(소개 + 폴더 밖 글 — 실을 게 있을 때만) 다음에 단원마다 지면 하나 (2-A1, 2-A2 …) */
 function series<E>(id: string, title: string, first: SpreadArticle[], units: Unit<E>[], art: (e: E, unit: string) => SpreadArticle): Draft[] {
   const group = { id, title };
-  const of = units.length + 1;
+  const of = units.length;
   return [
-    { id, title, short: units.length ? '개요' : title, group, articles: first },
+    ...(first.length ? [{ id, title, short: units.length ? '개요' : title, group, articles: first }] : []),
     ...units.map((u, k) => ({
       id: `${id}/${u.info.folder}`,
       title: `${title} · ${u.info.title}`,
       short: u.info.title,
       group,
-      unit: { title: u.info.title, n: k + 2, of },
+      unit: { title: u.info.title, n: k + 1, of },
       articles: u.entries.map((e) => art(e, u.info.title)),
     })),
   ];
+}
+
+/** 프로젝트·과목 묶음의 첫 기사 주소 ('study/algorithms' → 첫 지면의 첫 기사) */
+export async function groupFirstHref(groupId: string) {
+  return (await getPaper()).find((p) => p.spread?.group.id === groupId)?.hrefs[0];
 }
 
 /** 이 주소가 실린 면과 그 안에서 몇 번째 기사인지 */

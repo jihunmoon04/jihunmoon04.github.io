@@ -4,7 +4,7 @@ import HalftonePlate from '@/components/HalftonePlate.astro';
 import { getEdition } from '@/lib/edition';
 import { getProjectAttachments, getStudyCourses } from '@/lib/workspace';
 import { SITE, isoDate, resolveFolderUrl, shortDate } from '@/lib/site';
-import { paperNumbers } from '@/lib/paper';
+import { getPaper, paperNumbers } from '@/lib/paper';
 
 const allProjects = await getCollection('projects');
 const projects = allProjects.filter((p) => !p.id.includes('/')).sort((a, b) => a.data.order - b.data.order);
@@ -26,6 +26,8 @@ const presentations = projects.flatMap((p) =>
 
 const edition = await getEdition();
 const paperNo = await paperNumbers();
+const paperAll = await getPaper();
+const courseFirst = (slug: string) => paperAll.find((p) => p.spread?.group.id === `study/${slug}`)?.hrefs[0] ?? `/study/${slug}`;
 const lastLine = SITE.headline.length - 1;
 ---
 
@@ -174,7 +176,7 @@ const lastLine = SITE.headline.length - 1;
         {
           courses.slice(0, 8).map((c) => (
             <li>
-              <a href={`/study/${c.slug}`}>
+              <a href={courseFirst(c.slug)}>
                 <span class="body">
                   <span class="t">{c.title}</span>
                 </span>
