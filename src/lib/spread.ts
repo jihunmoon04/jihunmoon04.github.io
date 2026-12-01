@@ -3,7 +3,8 @@
  *
  * 두 가지 배치를 오갑니다.
  *  - 읽기 띠(1배): 같은 지면의 기사들이 옆으로 붙어 있고, 지금 기사가 화면 가운데 단을 채움.
- *    양옆 가장자리는 종이로 가려 이웃 기사의 제목만 세로로 흐릿하게 보임. 스크롤은 문서 스크롤 그대로.
+ *    왼쪽 여백엔 목차(오늘의 지면), 오른쪽 여백엔 같은 지면의 기사 제목이 세로로 — 지금 기사는 뚜렷하게,
+ *    멀수록 흐리게. 스크롤은 문서 스크롤 그대로.
  *  - 지면(개관): 크기가 다른 기사 상자로 짠 신문 지면. 상자 = 기사 머리(읽기 화면과 같은 마크업을 축소)
  *    + 첫 도판 + 본문 앞부분(여러 단). 표지에서 들어올 때와 표지로 돌아갈 때만 보임.
  * 확대가 끝나는 순간 상자의 머리가 읽기 화면의 머리와 같은 크기·자리에 오도록 카메라를 맞추고,
@@ -45,8 +46,9 @@ interface State {
   row: HTMLElement;
   ov: HTMLElement;
   arts: HTMLElement[];
+  /** 세로 제목: 오른쪽 여백(넓은 화면에선 이것 하나) · 왼쪽 여백(폰에서 이전 기사) */
+  peek: HTMLElement;
   peekL: HTMLElement;
-  peekR: HTMLElement;
   index: HTMLElement | null;
   cur: number;
   mode: 'reading' | 'pan' | 'ov' | 'zoom';
@@ -141,8 +143,8 @@ function setup(root: HTMLElement): State {
     row: root.querySelector('.sp-row')!,
     ov: root.querySelector('.sp-ov')!,
     arts: [...root.querySelectorAll<HTMLElement>('.sp-art')],
+    peek: root.querySelector('.sp-peek.r')!,
     peekL: root.querySelector('.sp-peek.l')!,
-    peekR: root.querySelector('.sp-peek.r')!,
     index: root.querySelector('.sp-index'),
     cur: Number(root.dataset.current) || 0,
     mode: 'reading',
@@ -178,14 +180,6 @@ function setup(root: HTMLElement): State {
   syncThemeButtons();
   layout();
   st.arts.forEach((a) => st.ro.observe(a));
-  // 글꼴이 늦게 들어와 카드 높이가 바뀌면 왼쪽 세로 제목의 시작 높이도 맞춤
-  if (st.index) {
-    const ixo = new ResizeObserver(() => {
-      if (!st.root.isConnected) return ixo.disconnect();
-      if (S === st) placeIndex();
-    });
-    ixo.observe(st.index);
-  }
   // 세로 스크롤바가 생기거나 없어져 화면 폭이 바뀌면 다시 짬 (resize 이벤트로는 알 수 없음)
   st.ro.observe(document.documentElement);
   return st;
@@ -239,16 +233,12 @@ function layout() {
   buildOverview();
 }
 
-/** 오늘의 지면 카드: 왼쪽 여백이 넉넉하고 화면이 충분히 높을 때만. 왼쪽 세로 제목은 카드 아래부터 */
+/** 오늘의 지면 카드(왼쪽 여백): 여백이 넉넉하고 화면이 충분히 높을 때만 */
 const IX_MIN_W = 210;
 const IX_MIN_H = 620;
 function placeIndex() {
   const s = S!;
-  const ix = s.index;
-  const on = !!ix && s.pw >= IX_MIN_W && s.H >= IX_MIN_H;
-  s.root.classList.toggle('has-index', on);
-  if (!on) return s.root.style.removeProperty('--ixh');
-  s.root.style.setProperty('--ixh', `${Math.ceil(ix!.getBoundingClientRect().height)}px`);
+  s.root.classList.toggle('has-index', !!s.index && s.pw >= IX_MIN_W && s.H >= IX_MIN_H);
 }
 
 /** 지면 = 화면 전체. 가운데 선을 기준으로 왼쪽 면 | 오른쪽 면 (rect = 오른쪽 면 자리) */
@@ -514,46 +504,70 @@ function glue(k: number, sTop: number, op: number) {
 /* ================================================================ 가장자리 · 도판 */
 function setPeeks(op: number) {
   const s = S!;
-  [s.peekL, s.peekR, s.index].forEach((p) => {
+  [s.peek, s.peekL, s.index].forEach((p) => {
     if (!p) return;
     p.style.opacity = String(op);
     p.classList.toggle('on', op > 0.99);
   });
 }
-/** 양옆 세로 제목: 왼쪽엔 지나간 기사, 오른쪽엔 앞으로의 기사. 가까운 것이 기사 쪽에, 멀수록 흐리게 */
-const FADE = [0.62, 0.4, 0.26, 0.16, 0.1, 0.06];
+/**
+ * 같은 지면의 기사 제목(세로) — 지금 기사는 뚜렷하게, 멀어질수록 흐리게.
+ * - 넓은 화면: 오른쪽 여백 하나에 기사 순서대로 고르게 펼침(첫 제목 = 왼쪽 끝, 마지막 = 오른쪽 끝).
+ *   제목 자리는 기사를 옮겨 가도 그대로이고 강조만 옮겨 감. 기사가 들어갈 칸보다 많으면 지금 기사를 가운데 둔
+ *   만큼만 싣되(양 끝에 닿으면 끝에 붙임), 그래도 첫 기사는 왼쪽 끝 · 마지막 기사는 오른쪽 끝
+ * - 폰: 예전처럼 왼쪽 여백엔 이전 기사, 오른쪽 여백엔 이후 기사 (기사 쪽에 가까운 것부터)
+ */
+const FADE = [0.62, 0.4, 0.26, 0.16, 0.1, 0.06, 0.045, 0.035];
+const MAX_SLOTS = 9;
 function peekState(i: number, animate = false) {
   const s = S!;
-  const slot = s.W < 640 ? 26 : 44;
-  const gap = s.W < 640 ? 12 : Math.min(28, Math.max(12, s.W * 0.02));
-  const fits = Math.max(1, Math.min(FADE.length, Math.floor((s.pw - 8 - gap) / slot)));
-  const sides: [HTMLElement, -1 | 1, string][] = [
-    [s.peekL, -1, '지나간 기사'],
-    [s.peekR, 1, '앞으로의 기사'],
-  ];
-  for (const [p, dir, lab] of sides) {
-    const items: HTMLAnchorElement[] = [];
-    for (let d = 1; d <= fits; d++) {
-      const j = i + dir * d;
-      const a = s.arts[j];
-      if (!a) break;
-      const link = document.createElement('a');
-      link.className = 'ttl';
-      link.href = a.dataset.href!;
-      link.dataset.go = String(j);
-      link.setAttribute('aria-label', `${lab}: ${a.dataset.title}`);
-      link.style.setProperty('--o', String(FADE[d - 1]));
-      link.style.setProperty('--b', `${(1 + d * 0.55).toFixed(2)}px`);
-      const span = document.createElement('span');
-      span.textContent = a.dataset.title ?? '';
-      link.append(span);
-      items.push(link);
+  const n = s.arts.length;
+  const split = s.W < 640;
+  s.root.classList.toggle('is-split', split);
+  const slot = split ? 26 : 44;
+  const pad = split ? 12 : Math.min(28, Math.max(12, s.W * 0.02));
+  const room = Math.max(1, Math.floor((s.pw - 8 - pad) / slot));
+  const title = (j: number) => {
+    const a = s.arts[j];
+    const d = Math.abs(j - i);
+    const span = document.createElement('span');
+    span.textContent = a.dataset.title ?? '';
+    if (d === 0) {
+      const el = document.createElement('span');
+      el.className = 'ttl is-cur';
+      el.setAttribute('aria-current', 'true');
+      el.append(span);
+      return el;
     }
-    p.replaceChildren(...items);
-    p.setAttribute('aria-label', lab);
-    p.classList.toggle('none', items.length === 0);
-    if (animate && items.length) p.animate([{ opacity: 0.2 }, { opacity: 1 }], { duration: 300, easing: 'ease' });
+    const link = document.createElement('a');
+    link.className = 'ttl';
+    link.href = a.dataset.href!;
+    link.dataset.go = String(j);
+    link.setAttribute('aria-label', `${j < i ? '이전 기사' : '다음 기사'}: ${a.dataset.title}`);
+    link.style.setProperty('--o', String(FADE[Math.min(d, FADE.length) - 1]));
+    link.style.setProperty('--b', `${(1 + d * 0.55).toFixed(2)}px`);
+    link.append(span);
+    return link;
+  };
+  const range = (a: number, b: number) => Array.from({ length: Math.max(0, b - a + 1) }, (_, k) => a + k);
+  let left: number[] = [];
+  let right: number[];
+  if (split) {
+    const fits = Math.min(FADE.length, room);
+    left = range(Math.max(0, i - fits), i - 1).reverse();
+    right = range(i + 1, Math.min(n - 1, i + fits));
+  } else {
+    const cols = Math.min(n, room, MAX_SLOTS);
+    const start = clamp(i - Math.floor((cols - 1) / 2), 0, n - cols);
+    right = range(start, start + cols - 1);
   }
+  const fill = (p: HTMLElement, js: number[]) => {
+    p.replaceChildren(...js.map(title));
+    p.classList.toggle('none', js.length === 0);
+    if (animate && js.length) p.animate([{ opacity: 0.2 }, { opacity: 1 }], { duration: 300, easing: 'ease' });
+  };
+  fill(s.peekL, left);
+  fill(s.peek, right);
 }
 /** 원본 발표자료는 지금 읽는 기사에서만 실행 */
 function mountMedia(i: number | null) {
@@ -807,7 +821,7 @@ export function spreadZoomIn() {
       { el: s.row, frame: (p) => ({ transform: glueTransform(i, 0, zoomCam(A, B, at(p).e)) }) },
       // 지면 상자(여러 단) → 읽기 띠(한 단): 확대 후반 절반에 걸쳐 서서히 겹쳐 바꿈
       { el: s.strip, frame: (p) => ({ opacity: clamp((at(p).e - 0.42) / 0.5) }) },
-      ...[s.peekL, s.peekR, s.index].filter((el): el is HTMLElement => !!el).map((el) => ({ el, frame: (p: number) => ({ opacity: clamp((at(p).e - 0.78) / 0.22) }) })),
+      ...[s.peek, s.peekL, s.index].filter((el): el is HTMLElement => !!el).map((el) => ({ el, frame: (p: number) => ({ opacity: clamp((at(p).e - 0.78) / 0.22) }) })),
       {
         el: mark,
         frame: (p) => {
@@ -884,7 +898,7 @@ export function spreadZoomOut(): Promise<void> {
         { el: s.sheet!, frame: (p) => ({ transform: camTransform(zoomCam(A, O, E(p))) }) },
         { el: s.row, frame: (p) => ({ transform: glueTransform(i, y, zoomCam(A, O, E(p))) }) },
         { el: s.strip, frame: (p) => ({ opacity: 1 - clamp(E(p) / 0.5) }) },
-        ...[s.peekL, s.peekR, s.index].filter((el): el is HTMLElement => !!el).map((el) => ({ el, frame: (p: number) => ({ opacity: 1 - clamp(E(p) / 0.2) }) })),
+        ...[s.peek, s.peekL, s.index].filter((el): el is HTMLElement => !!el).map((el) => ({ el, frame: (p: number) => ({ opacity: 1 - clamp(E(p) / 0.2) }) })),
       ],
       () => {
         finish();
@@ -942,11 +956,17 @@ document.addEventListener(
     panTo(Number(go.dataset.go));
     return;
   }
-  // 양옆 여백(세로 제목 바깥)을 눌러도 그쪽의 바로 옆 기사로
+  // 세로 제목 여백의 빈 곳을 눌러도 옆 기사로 — 넓은 화면: 지금 기사 제목보다 왼쪽이면 이전, 오른쪽이면 다음 /
+  // 폰: 왼쪽 여백이면 이전, 오른쪽 여백이면 다음
   const side = t?.closest?.<HTMLElement>('.sp-peek');
   if (side && s.root.contains(side) && !side.classList.contains('none')) {
-    e.preventDefault();
-    panTo(s.cur + (side.classList.contains('l') ? -1 : 1));
+    const cur = side.querySelector<HTMLElement>('.ttl.is-cur');
+    const r = cur?.getBoundingClientRect();
+    const dir = r ? (e.clientX < r.left ? -1 : e.clientX > r.right ? 1 : 0) : side.classList.contains('l') ? -1 : 1;
+    if (dir) {
+      e.preventDefault();
+      panTo(s.cur + dir);
+    }
   }
   },
   true

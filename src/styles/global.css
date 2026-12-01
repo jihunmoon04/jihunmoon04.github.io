@@ -2756,7 +2756,10 @@ html[data-theme='night'] .a-wx .night {
   border-bottom: 1px solid var(--rule);
 }
 
-/* ---------- 양옆 가장자리: 왼쪽엔 지나간 기사, 오른쪽엔 앞으로의 기사 제목을 세로로 여러 개 — 멀수록 흐리게 ---------- */
+/* ---------- 같은 지면의 기사 제목을 세로로 — 지금 기사는 뚜렷하게, 멀수록 흐리게 (src/lib/spread.ts peekState) ----------
+   넓은 화면: 오른쪽 여백(.r) 하나에 기사 순서대로 고르게 펼침 — 첫 제목은 왼쪽 끝, 마지막은 오른쪽 끝이라
+     기사를 옮겨 가도 제목 자리는 그대로이고 강조만 옮겨 감 (기사가 칸보다 많으면 지금 기사 둘레만)
+   폰(.sp.is-split): 예전처럼 왼쪽(.l)엔 이전 기사, 오른쪽(.r)엔 이후 기사 */
 .sp-peek {
   position: fixed;
   top: 0;
@@ -2766,22 +2769,30 @@ html[data-theme='night'] .a-wx .night {
   display: flex;
   gap: clamp(2px, 0.6vw, 10px);
   padding: 26px clamp(6px, 1.2vw, 18px);
-  /* 종이는 깔지 않음 — 본문과 같은 한 장의 종이 위에 흐린 제목만 떠 있음 */
+  /* 종이는 깔지 않음 — 본문과 같은 한 장의 종이 위에 제목만 떠 있음 */
   background: none;
   opacity: 0;
   pointer-events: none;
 }
-.sp-peek.l {
-  left: 0;
-  flex-direction: row-reverse;
-  /* 기사 쪽으로 조금 띄움 */
-  padding-right: clamp(12px, 2vw, 28px);
-}
 .sp-peek.r {
   right: 0;
+  justify-content: space-between;
+  /* 기사 쪽으로 조금 띄움 */
   padding-left: clamp(12px, 2vw, 28px);
 }
-.sp-peek.on {
+.sp-peek.l {
+  left: 0;
+  display: none;
+  flex-direction: row-reverse;
+  padding-right: clamp(12px, 2vw, 28px);
+}
+.sp.is-split .sp-peek.l {
+  display: flex;
+}
+.sp.is-split .sp-peek.r {
+  justify-content: flex-start;
+}
+.sp-peek.on:not(.none) {
   pointer-events: auto;
 }
 .sp-peek .ttl {
@@ -2800,6 +2811,10 @@ html[data-theme='night'] .a-wx .night {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+  /* 잘라 내는 상자(overflow)에 번진 그림자까지 들어가도록 둘레에 여유를 두고, 그만큼 바깥 여백을 당겨 자리는 그대로
+     (여유가 없으면 흐린 글자가 글자 상자 경계에서 칼같이 잘려 종이와 따로 노는 것처럼 보임) */
+  padding: 14px 16px 26px;
+  margin: -14px -16px -26px;
   font: 900 clamp(15px, 1.5vw, 24px) / 1 var(--f-serif);
   letter-spacing: -0.01em;
   opacity: var(--o, 0.4);
@@ -2821,11 +2836,23 @@ html[data-theme='night'] .a-wx .night {
     0 0 0.6px var(--ink),
     0 10px 12px rgba(0, 0, 0, 0.22);
 }
+/* 지금 읽는 기사: 흐리지 않은 진한 글자 (누를 수 없음) */
+.sp-peek .ttl.is-cur {
+  cursor: default;
+}
+.sp-peek .ttl.is-cur span {
+  opacity: 1;
+  color: var(--ink);
+  text-shadow: 0 10px 12px rgba(0, 0, 0, 0.22);
+}
 /* 고대비 모드는 그림자를 지우므로 글자를 그대로 */
 @media (forced-colors: active) {
   .sp-peek .ttl span {
     color: LinkText;
     text-shadow: none;
+  }
+  .sp-peek .ttl.is-cur span {
+    color: CanvasText;
   }
 }
 .sp-peek .ttl:focus-visible {
@@ -2833,7 +2860,7 @@ html[data-theme='night'] .a-wx .night {
   outline-offset: 2px;
 }
 
-/* 오늘의 지면: 왼쪽 여백 위의 작은 안내 상자. 왼쪽 세로 제목은 이 아래에서 시작 */
+/* 오늘의 지면: 왼쪽 여백 위의 작은 안내 상자 (세로 제목은 오른쪽 여백) */
 .sp-index {
   display: none;
   position: fixed;
@@ -2847,9 +2874,6 @@ html[data-theme='night'] .a-wx .night {
 }
 .sp.is-live.has-index .sp-index {
   display: block;
-}
-.sp.has-index .sp-peek.l {
-  padding-top: calc(26px + var(--ixh, 0px) + 22px);
 }
 .sp-index.on {
   pointer-events: auto;
@@ -3390,7 +3414,7 @@ html[data-theme='night'] .slide-plate-frame iframe {
 .prose tr > :last-child:nth-child(n + 3) {
   white-space: nowrap;
 }
-/* 속지 양옆 여백도 누르면 그쪽 기사로 */
+/* 세로 제목 여백의 빈 곳도 누르면 옆 기사로 (src/lib/spread.ts) */
 .sp-peek.on:not(.none) {
   cursor: pointer;
 }
