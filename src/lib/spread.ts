@@ -70,28 +70,26 @@ interface State {
 let S: State | null = null;
 
 /* ================================================================ 재생기 */
-type Anim = { kind: 'pan' | 'zoom'; T: number; t0: number; raf: number; render: (t: number) => void; done: () => void };
-let anim: Anim | null = null;
-function run(kind: Anim['kind'], T: number, render: (t: number) => void, done: () => void) {
-  stop();
-  const a: Anim = { kind, T, t0: performance.now(), raf: 0, render, done };
-  anim = a;
-  const step = (now: number) => {
-    if (anim !== a) return;
-    const t = Math.min(T, now - a.t0);
-    render(t);
-    if (t < T) a.raf = requestAnimationFrame(step);
-    else {
-      anim = null;
-      done();
-    }
-  };
-  render(0);
-  a.raf = requestAnimationFrame(step);
+/**
+ * 옆 이동도 확대·축소처럼 미리 계산한 장면을 합성 단계(Web Animations)에 맡김 —
+ * 이동을 시작하는 순간 세로 제목·발표자료를 갈아 끼우느라 스크립트가 바빠도 끊기지 않음
+ */
+type PanPlay = { a: Animation; x0: number; y0: number; x1: number };
+let panPlay: PanPlay | null = null;
+const PAN_SAMPLES = 40;
+const panAt = (p: PanPlay, t: number) => {
+  const e = ease(t);
+  return { x: lerp(p.x0, p.x1, e), y: lerp(p.y0, 0, e) };
+};
+/** 옆으로 옮겨 가는 중인 지금 자리 */
+const panNow = (p: PanPlay) => panAt(p, clamp(p.a.effect?.getComputedTiming().progress ?? 0));
+function stopPan() {
+  const p = panPlay;
+  panPlay = null;
+  p?.a.cancel();
 }
 function stop() {
-  if (anim) cancelAnimationFrame(anim.raf);
-  anim = null;
+  stopPan();
   if (zoomPlay) {
     const z = zoomPlay;
     zoomPlay = null;
@@ -174,6 +172,7 @@ function setup(root: HTMLElement): State {
   const i = st.arts.findIndex((a) => a.dataset.href === location.pathname.replace(/\/+$/, ''));
   if (i >= 0) st.cur = i;
   S = st;
+  markFar(st.cur);
   root.classList.add('is-live');
   backToEntry(root);
   syncThemeButtons();
@@ -624,6 +623,15 @@ new MutationObserver(() => {
 }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
 
 /* ================================================================ 상태 */
+/**
+ * 읽는 기사에서 둘 이상 떨어진 기사는 배치·그리기를 건너뜀(content-visibility) — 어차피 화면 밖이고 inert.
+ * 지면 하나에 수식이 많은 기사가 여러 편이라, 문서가 바뀔 때·화면 크기가 바뀔 때의 레이아웃이 크게 줄어듦.
+ * 바로 옆 기사는 그려 둬서 옆으로 옮겨 갈 때 늦게 그려지지 않음
+ */
+function markFar(i: number) {
+  S!.arts.forEach((a, k) => a.classList.toggle('is-far', Math.abs(k - i) > 1));
+}
+
 function fit() {
   const s = S!;
   s.root.style.setProperty('--hcur', `${Math.max(s.H, s.arts[s.cur].offsetHeight)}px`);
@@ -644,6 +652,7 @@ function enterReading(i: number, scroll: number | null = 0) {
     a.classList.toggle('is-cur', k === i);
     a.inert = k !== i;
   });
+  markFar(i);
   fit();
   if (scroll !== null) window.scrollTo({ top: scroll, left: 0, behavior: 'instant' as ScrollBehavior });
   peekState(i);
@@ -660,6 +669,8 @@ function enterReading(i: number, scroll: number | null = 0) {
 function panTo(j: number) {
   const s = S;
   if (!s || j < 0 || j >= s.arts.length) return;
+  // 지나갈 기사와 도착할 기사는 미리 그려 둠 (멀리 떨어진 기사는 평소에 그리지 않음 — markFar)
+  for (let k = Math.max(0, Math.min(s.cur, j) - 1); k <= Math.min(s.arts.length - 1, Math.max(s.cur, j) + 1); k++) s.arts[k].classList.remove('is-far');
   if (s.mode === 'reading') {
     if (j === s.cur) return;
     const y = window.scrollY;
@@ -671,24 +682,35 @@ function panTo(j: number) {
     instantTop();
   } else if (s.mode !== 'pan' || j === s.cur) return;
   if (!motionOK()) return enterReading(j);
+  // 옆으로 옮겨 가는 중이면 지금 자리에서 이어받음 (자리를 먼저 적고 걷어 같은 프레임 안에서 바뀜)
+  if (panPlay) {
+    const at = panNow(panPlay);
+    s.px = at.x;
+    s.py = at.y;
+    s.row.style.transform = `translate(${s.px}px, ${s.py}px)`;
+    stopPan();
+  }
   const dur = PAN * Math.min(2.2, 1 + 0.3 * (Math.abs(j - s.cur) - 1));
-  const x0 = s.px;
-  const y0 = s.py;
-  const x1 = s.pw - s.colX[j];
+  const play: PanPlay = { a: null!, x0: s.px, y0: s.py, x1: s.pw - s.colX[j] };
   s.cur = j;
   s.arts.forEach((a, k) => (a.inert = k !== j));
   peekState(j, true);
   s.mode = 'pan';
-  run(
-    'pan',
-    dur,
-    (t) => {
-      const e = ease(t / dur);
-      s.px = lerp(x0, x1, e);
-      s.py = lerp(y0, 0, e);
-      s.row.style.transform = `translate(${s.px}px, ${s.py}px)`;
+  const frames: Keyframe[] = [];
+  for (let k = 0; k <= PAN_SAMPLES; k++) {
+    const { x, y } = panAt(play, k / PAN_SAMPLES);
+    frames.push({ offset: k / PAN_SAMPLES, transform: `translate(${x}px, ${y}px)` });
+  }
+  play.a = s.row.animate(frames, { duration: dur, easing: 'linear', fill: 'both' });
+  panPlay = play;
+  play.a.finished.then(
+    () => {
+      if (panPlay !== play) return;
+      panPlay = null;
+      enterReading(j); // 마지막 자리를 인라인 스타일로 적은 뒤
+      play.a.cancel(); // 애니메이션을 걷음
     },
-    () => enterReading(j)
+    () => {}
   );
 }
 

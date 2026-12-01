@@ -2168,14 +2168,14 @@ html[data-flip-zone='prev'] * {
    grain: 미세한 입자 · fibers: 가로로 결이 진 섬유 · mottle: 넓은 얼룩(농담 차이) */
 :root {
   /* 신문지 질감: 미리 렌더링한 PNG 타일(입자·섬유결·얼룩). SVG 노이즈 필터보다 넘김 중 그리기 비용이 훨씬 낮음 */
-  --tex-paper: url('/textures/paper-ink.png');
+  --tex-paper: url('/textures/paper-ink.webp');
 }
 .sheet {
   background-image: linear-gradient(var(--paper-veil), var(--paper-veil)), var(--tex-paper);
   background-size: auto, 512px 512px;
 }
 html[data-theme='night'] {
-  --tex-paper: url('/textures/paper-light.png');
+  --tex-paper: url('/textures/paper-light.webp');
 }
 
 /* 카드도 종이 위에 인쇄된 것처럼 — 바탕을 비워 질감이 이어지게 */
@@ -2594,6 +2594,11 @@ html[data-astro-transition='turn']::view-transition-new(root) {
   width: var(--C);
   padding-bottom: 72px;
 }
+/* 읽는 기사에서 둘 이상 떨어진 기사: 배치·그리기를 건너뜀 (화면 밖 · inert. 옆으로 옮겨 가기 직전에 풀림 — src/lib/spread.ts markFar) */
+.sp.is-live .sp-art.is-far {
+  content-visibility: hidden;
+  contain-intrinsic-height: auto 2000px;
+}
 /* 읽는 동안 옆 기사의 내용은 가운데 칸 밖으로 잘라 냄 (양옆엔 종이와 흐린 제목만). 옆으로 옮겨 갈 때도 칸 안에서만 미끄러짐 */
 .sp.is-live:not(.is-zoom) .sp-strip {
   clip-path: inset(0 var(--pw));
@@ -2798,17 +2803,30 @@ html[data-theme='night'] .a-wx .night {
   font: 900 clamp(15px, 1.5vw, 24px) / 1 var(--f-serif);
   letter-spacing: -0.01em;
   opacity: var(--o, 0.4);
-  filter: blur(var(--b, 1.4px));
-  /* 종이 위에 살짝 떠 있는 그림자 */
-  text-shadow: 0 10px 12px rgba(0, 0, 0, 0.22);
+  /* 흐린 글자 = 글자는 비우고 흐린 그림자로만 그림. filter: blur()는 제목마다 따로 합성하는 층이 생겨
+     확대 끝·옆 이동 때마다 비용이 드는데, 그림자는 한 번 그리면 끝 (그림자 반경 = blur 값의 2배)
+     + 종이 위에 살짝 떠 있는 그림자 */
+  color: transparent;
+  text-shadow:
+    0 0 calc(var(--b, 1.4px) * 2) var(--ink),
+    0 10px 12px rgba(0, 0, 0, 0.22);
   transition:
     opacity 0.2s,
-    filter 0.2s;
+    text-shadow 0.2s;
 }
 .sp-peek .ttl:hover span,
 .sp-peek .ttl:focus-visible span {
   opacity: 0.85;
-  filter: blur(0.3px);
+  text-shadow:
+    0 0 0.6px var(--ink),
+    0 10px 12px rgba(0, 0, 0, 0.22);
+}
+/* 고대비 모드는 그림자를 지우므로 글자를 그대로 */
+@media (forced-colors: active) {
+  .sp-peek .ttl span {
+    color: LinkText;
+    text-shadow: none;
+  }
 }
 .sp-peek .ttl:focus-visible {
   outline: 2px solid var(--ink);

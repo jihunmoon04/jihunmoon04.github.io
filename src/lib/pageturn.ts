@@ -28,7 +28,8 @@ const LEAF = 860; // 한 장이 넘어가는 시간
 const STAG = 90; // 여러 장일 때 다음 장이 뒤따르는 간격
 const MAX_LEAVES = 6;
 const EDGE = 48; // 표지 양옆 가장자리 띠(px)
-const SEGS = 8; // 한 장을 나누는 세로 띠 수
+const SEGS_WIDE = 8; // 한 장을 나누는 세로 띠 수
+const SEGS_NARROW = 4; // 좁은 화면(절반 폭이 360px 미만): 띠가 좁아 4개로도 휘어 보임 — 복제·레이어가 절반
 const BEND = 52; // 끝단이 접히는 선보다 앞서 도는 최대 각도
 const SAMPLES = 36; // 움직임을 미리 계산해 두는 장면 수
 
@@ -114,9 +115,33 @@ function wrapPage(el: HTMLElement) {
   return box;
 }
 
-/** 화면에 그대로 보이되 움직이지 않는 복제본 */
-function staticClone(el: HTMLElement) {
-  const c = el.cloneNode(true) as HTMLElement;
+/**
+ * root를 깊게 복제하되 skip에 든 요소(와 그 안)는 뺌 — 빼는 요소의 조상만 한 겹씩 복제하고
+ * 나머지 가지는 통째로(브라우저의 깊은 복제) 복제해, 크기가 큰 문서도 필요한 만큼만 만듦
+ */
+function cloneExcept<T extends Element>(root: T, skip: Set<Element>): T {
+  if (!skip.size) return root.cloneNode(true) as T;
+  const path = new Set<Element>();
+  skip.forEach((n) => {
+    for (let p = n.parentElement; p && !path.has(p); p = p.parentElement) {
+      path.add(p);
+      if (p === root) break;
+    }
+  });
+  const rec = (el: Element): Element => {
+    const c = el.cloneNode(false) as Element;
+    el.childNodes.forEach((ch) => {
+      if (ch.nodeType !== 1) c.appendChild(ch.cloneNode(true));
+      else if (!skip.has(ch as Element)) c.appendChild(path.has(ch as Element) ? rec(ch as Element) : ch.cloneNode(true));
+    });
+    return c;
+  };
+  return rec(root) as T;
+}
+
+/** 화면에 그대로 보이되 움직이지 않는 복제본 (skip: 빼고 복제할 요소) */
+function staticClone(el: HTMLElement, skip?: Set<Element>) {
+  const c = skip ? cloneExcept(el, skip) : (el.cloneNode(true) as HTMLElement);
   c.querySelectorAll('iframe, video, audio, canvas').forEach((n) => {
     const d = document.createElement('div');
     d.className = 'pt-ph';
@@ -173,7 +198,14 @@ function readingFace() {
   const sp = document.querySelector<HTMLElement>('[data-spread]');
   if (!sp) return greekFace('inner');
   const r = sp.getBoundingClientRect();
-  const c = staticClone(sp);
+  // 보이는 것만 복제: 지면에는 기사 여러 편(수식 포함, 태그 수만 개)이 다 들어 있지만 화면엔 지금 기사뿐.
+  // 옆 기사 · 숨은 지면(개관) · 지금 기사에서 화면 아래로 벗어난 덩어리는 뺌 (뒤쪽만 빼므로 남은 것의 자리는 같음)
+  const skip = new Set<Element>(sp.querySelectorAll('.sp-art:not(.is-cur), .sp-ov'));
+  const bottom = window.innerHeight;
+  sp.querySelectorAll('.sp-art.is-cur > .a-body > *, .sp-art.is-cur .prose > *').forEach((n) => {
+    if (n.getBoundingClientRect().top > bottom) skip.add(n);
+  });
+  const c = staticClone(sp, skip);
   // 복제본이 실제 지면으로 오인되지 않게 (지면 찾기는 [data-spread]로 함)
   c.removeAttribute('data-spread');
   Object.assign(c.style, { position: 'absolute', left: `${r.left}px`, top: `${r.top}px`, width: `${r.width}px`, margin: '0' });
@@ -236,6 +268,7 @@ function makeFace(cls: string) {
  */
 function makeLeaf(front: () => HTMLElement, back: () => HTMLElement) {
   const w = W() / 2;
+  const SEGS = w < 360 ? SEGS_NARROW : SEGS_WIDE;
   const sw = w / SEGS;
   const el = document.createElement('div');
   el.className = 'pt-leaf';
@@ -269,18 +302,40 @@ function setFace(el: HTMLElement, which: 'front' | 'back', make: () => HTMLEleme
   const leaf = leafOf.get(el);
   if (!leaf) return;
   const w = W() / 2;
-  const sw = w / SEGS;
+  const n = leaf.segs.length;
+  const sw = w / n;
   const first = make();
-  // 모두 복제한 다음에 띠마다 걷어 냄 (걷어 낸 것을 다시 복제하면 다른 띠에 필요한 상자까지 빠짐)
-  const pages = leaf.segs.map((_, i) => (i === 0 ? first : (first.cloneNode(true) as HTMLElement)));
-  leaf.segs.forEach((s, i) => {
-    const page = pages[i];
+  // 띠마다 원본(first)에서 그 띠에 걸치는 것만 복제하고, 원본은 마지막 띠가 그대로 씀
+  // (원본을 먼저 걷어 내면 다른 띠에 필요한 상자까지 빠지므로 마지막에)
+  const ranges = leaf.segs.map((_, i) => {
     // 띠는 이웃과 1px씩 겹쳐 이음매가 보이지 않게(.pt-face가 양옆으로 1px 넓음)
     const x0 = (which === 'front' ? w + i * sw : w - (i + 1) * sw) - 1;
-    prune(page, x0 - 4, x0 + sw + 6);
-    (which === 'front' ? s.front : s.back).replaceChildren(windowOf(page, x0));
+    return [x0, x0 - 4, x0 + sw + 6] as const;
+  });
+  const pages = ranges.map(([, a, b], i) => (i === n - 1 ? first : stripCopy(first, a, b)));
+  leaf.segs.forEach((s, i) => {
+    const [x0, a, b] = ranges[i];
+    prune(pages[i], a, b);
+    (which === 'front' ? s.front : s.back).replaceChildren(windowOf(pages[i], x0));
   });
 }
+
+/**
+ * 띠 하나에 담을 면 복제본 — 펼친 지면(개관)은 상자가 모두 제자리(px)에 놓여 있어,
+ * 띠에 걸치지 않는 상자는 아예 복제하지 않음 (지면 전체를 띠 수만큼 복제한 뒤 걷어 내는 것보다 훨씬 가벼움)
+ */
+function stripCopy(page: HTMLElement, x0: number, x1: number) {
+  const sheet = page.querySelector<HTMLElement>('.ov-sheet');
+  if (!sheet) return page.cloneNode(true) as HTMLElement;
+  const skip = new Set<Element>();
+  for (const el of sheet.children as HTMLCollectionOf<HTMLElement>) if (outside(el, x0, x1)) skip.add(el);
+  return cloneExcept(page, skip);
+}
+const outside = (el: HTMLElement, x0: number, x1: number) => {
+  const l = parseFloat(el.style.left);
+  const w = parseFloat(el.style.width) || 0;
+  return !Number.isNaN(l) && (l + w < x0 || l > x1);
+};
 
 /**
  * 띠 하나에 담을 면에서 그 띠에 걸치지 않는 상자를 걷어 냄 — 펼친 지면은 상자가 모두 제자리(px)에 놓여 있어
@@ -288,10 +343,7 @@ function setFace(el: HTMLElement, which: 'front' | 'back', make: () => HTMLEleme
  */
 function prune(page: HTMLElement, x0: number, x1: number) {
   page.querySelectorAll<HTMLElement>('.ov-sheet > *').forEach((el) => {
-    const l = parseFloat(el.style.left);
-    const w = parseFloat(el.style.width) || 0;
-    if (Number.isNaN(l)) return;
-    if (l + w < x0 || l > x1) el.remove();
+    if (outside(el, x0, x1)) el.remove();
   });
   // 표지는 흐름 배치라 걷어 내면 자리가 바뀜 — 대신 띠 밖의 덩어리는 그리지만 않음(visibility)
   page.querySelectorAll<HTMLElement>('[data-ptx]').forEach((el) => {
@@ -301,14 +353,14 @@ function prune(page: HTMLElement, x0: number, x1: number) {
 }
 
 /** 진행도 p(0~1)에서 띠마다의 절대 각도 — 끝단일수록 앞서 돌고, 바닥(0° / -180°)을 넘지 않음 */
-function segAngles(a0: number, a1: number, p: number) {
+function segAngles(a0: number, a1: number, p: number, n: number) {
   const e = easeTurn(p);
   const base = a0 + (a1 - a0) * e;
   const lift = Math.sin(Math.PI * e) * BEND;
   const dir = a1 < a0 ? -1 : 1;
   const out: number[] = [];
-  for (let i = 0; i < SEGS; i++) {
-    const prof = Math.pow((i + 1) / SEGS, 1.7);
+  for (let i = 0; i < n; i++) {
+    const prof = Math.pow((i + 1) / n, 1.7);
     const a = base + dir * lift * prof;
     out.push(dir < 0 ? Math.max(-180, a) : Math.min(0, a));
   }
@@ -321,6 +373,7 @@ const shadeBack = (a: number) => (Math.abs(a) > 90 ? 0.3 * Math.sin(rad(Math.abs
 /** 미리 계산한 장면으로 한 장을 넘김. 끝나면 resolve */
 function animateLeaf(el: HTMLElement, a0: number, a1: number, delay: number, z: (a: number) => number) {
   const leaf = leafOf.get(el)!;
+  const n = leaf.segs.length;
   const persp = Math.round((W() / 2) * 3.2);
   const segFrames: Keyframe[][] = leaf.segs.map(() => []);
   // [띠][fl, fr, bl, br] 그늘 장면
@@ -329,7 +382,7 @@ function animateLeaf(el: HTMLElement, a0: number, a1: number, delay: number, z: 
   let prevBase = a0;
   for (let k = 0; k <= SAMPLES; k++) {
     const p = k / SAMPLES;
-    const { base, angles } = segAngles(a0, a1, p);
+    const { base, angles } = segAngles(a0, a1, p, n);
     if ((prevBase + 90) * (base + 90) <= 0 && k > 0) p90 = p;
     prevBase = base;
     angles.forEach((a, i) => {
@@ -337,7 +390,7 @@ function animateLeaf(el: HTMLElement, a0: number, a1: number, delay: number, z: 
       segFrames[i].push({ offset: p, transform: i === 0 ? `perspective(${persp}px) rotateY(${a.toFixed(2)}deg)` : `rotateY(${rel.toFixed(2)}deg)` });
       // 띠 양끝의 기울기 = 이웃 띠와의 평균 (접히는 선 쪽 끝은 첫 띠 그대로)
       const aL = i === 0 ? a : (a + angles[i - 1]) / 2;
-      const aR = i === SEGS - 1 ? a : (a + angles[i + 1]) / 2;
+      const aR = i === n - 1 ? a : (a + angles[i + 1]) / 2;
       [shadeFront(aL), shadeFront(aR), shadeBack(aL), shadeBack(aR)].forEach((v, j) => sh[i][j].push({ offset: p, opacity: v.toFixed(3) }));
     });
   }
@@ -370,7 +423,7 @@ function angleOf(el: HTMLElement) {
   const leaf = leafOf.get(el);
   if (!leaf) return 0;
   const p = leaf.anims[0]?.effect?.getComputedTiming().progress ?? 0;
-  return segAngles(leaf.a0, leaf.a1, clamp(p)).base;
+  return segAngles(leaf.a0, leaf.a1, clamp(p), leaf.segs.length).base;
 }
 function fade(el: HTMLElement, from: number, to: number, ms: number) {
   return el.animate([{ opacity: from }, { opacity: to }], { duration: ms, easing: 'ease', fill: 'forwards' }).finished.catch(() => {});
