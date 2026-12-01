@@ -2559,8 +2559,6 @@ html[data-astro-transition='turn']::view-transition-new(root) {
 .sp {
   position: relative;
   min-height: 100vh;
-  /* 왼쪽 목차 상자의 폭 — 오른쪽 세로 제목 띠도 이 폭에 맞춤 */
-  --ix-w: 230px;
   background-color: var(--paper);
   background-image: linear-gradient(var(--paper-veil), var(--paper-veil)), var(--tex-paper);
   background-size: auto, 512px 512px;
@@ -2759,8 +2757,8 @@ html[data-theme='night'] .a-wx .night {
 }
 
 /* ---------- 같은 지면의 기사 제목을 세로로 — 지금 기사는 뚜렷하게, 멀수록 흐리게 (src/lib/spread.ts peekState) ----------
-   넓은 화면: 오른쪽 여백(.r) 하나에 기사 순서대로 고르게 펼침 — 첫 제목은 왼쪽 끝, 마지막은 오른쪽 끝이라
-     기사를 옮겨 가도 제목 자리는 그대로이고 강조만 옮겨 감 (기사가 칸보다 많으면 지금 기사 둘레만)
+   넓은 화면: 오른쪽 여백(.r) 하나에 기사 순서대로, 기사 쪽부터 촘촘히 — 기사를 옮겨 가도 제목 자리는 그대로이고
+     강조만 옮겨 감 (기사가 들어갈 자리보다 많으면 지금 기사 둘레만)
    폰(.sp.is-split): 예전처럼 왼쪽(.l)엔 이전 기사, 오른쪽(.r)엔 이후 기사 */
 .sp-peek {
   position: fixed;
@@ -2778,15 +2776,13 @@ html[data-theme='night'] .a-wx .night {
 }
 .sp-peek.r {
   right: 0;
-  justify-content: space-between;
+  /* 기사 쪽부터 좁은 간격으로 촘촘히 (첫 제목이 기사 바로 옆) */
+  justify-content: flex-start;
   /* 기사 쪽으로 조금 띄움 */
   padding-left: clamp(12px, 2vw, 28px);
 }
-/* 넓은 화면: 목차 상자와 거울처럼 — 기사 바로 오른쪽에서 시작해 목차 상자 폭만큼만 펼침 (여백 끝까지 퍼지면 띄엄띄엄해짐) */
 .sp:not(.is-split) .sp-peek.r {
-  right: auto;
-  left: calc(var(--pw) + var(--C));
-  width: min(var(--pw), calc(var(--ix-w) + clamp(12px, 2vw, 28px) + clamp(6px, 1.2vw, 18px)));
+  gap: clamp(4px, 0.6vw, 12px);
 }
 .sp-peek.l {
   left: 0;
@@ -2887,7 +2883,7 @@ html[data-theme='night'] .a-wx .night {
   pointer-events: auto;
 }
 .ix-box {
-  max-width: var(--ix-w);
+  max-width: 230px;
   margin-left: auto;
   padding: 14px 16px 10px;
   background: var(--ink);

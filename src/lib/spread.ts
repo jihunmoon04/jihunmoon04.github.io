@@ -512,9 +512,8 @@ function setPeeks(op: number) {
 }
 /**
  * 같은 지면의 기사 제목(세로) — 지금 기사는 뚜렷하게, 멀어질수록 흐리게.
- * - 넓은 화면: 오른쪽 여백 하나에 기사 순서대로 고르게 펼침(첫 제목 = 왼쪽 끝, 마지막 = 오른쪽 끝).
- *   제목 자리는 기사를 옮겨 가도 그대로이고 강조만 옮겨 감. 기사가 들어갈 칸보다 많으면 지금 기사를 가운데 둔
- *   만큼만 싣되(양 끝에 닿으면 끝에 붙임), 그래도 첫 기사는 왼쪽 끝 · 마지막 기사는 오른쪽 끝
+ * - 넓은 화면: 오른쪽 여백 하나에 기사 순서대로, 기사 쪽부터 촘촘히. 제목 자리는 기사를 옮겨 가도 그대로이고
+ *   강조만 옮겨 감. 기사가 들어갈 자리보다 많으면 지금 기사를 가운데 둔 만큼만 실음(양 끝에 닿으면 끝에 붙임)
  * - 폰: 예전처럼 왼쪽 여백엔 이전 기사, 오른쪽 여백엔 이후 기사 (기사 쪽에 가까운 것부터)
  */
 const FADE = [0.62, 0.4, 0.26, 0.16, 0.1, 0.06, 0.045, 0.035];
@@ -524,11 +523,10 @@ function peekState(i: number, animate = false) {
   const n = s.arts.length;
   const split = s.W < 640;
   s.root.classList.toggle('is-split', split);
-  const slot = split ? 26 : 44;
+  // 제목 하나가 차지하는 폭(글자 폭 + 간격) — 넓은 화면은 촘촘히 붙임 (global.css .sp-peek.r)
+  const slot = split ? 26 : 36;
   const pad = split ? 12 : Math.min(28, Math.max(12, s.W * 0.02));
-  // 넓은 화면의 제목 띠는 목차 상자 폭(--ix-w)만큼만 펼침 (global.css .sp-peek.r)
-  const ixW = parseFloat(getComputedStyle(s.root).getPropertyValue('--ix-w')) || 230;
-  const room = Math.max(1, Math.floor(((split ? s.pw : Math.min(s.pw, ixW + 8 + pad)) - 8 - pad) / slot));
+  const room = Math.max(1, Math.floor((s.pw - 8 - pad) / slot));
   const title = (j: number) => {
     const a = s.arts[j];
     const d = Math.abs(j - i);
