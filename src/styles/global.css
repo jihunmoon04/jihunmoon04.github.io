@@ -1707,6 +1707,19 @@ details.toc-mobile {
   font-size: 12.5px;
   font-weight: 700;
 }
+.prose th[align='right'],
+.prose td[align='right'] {
+  text-align: right;
+}
+.prose th[align='center'],
+.prose td[align='center'] {
+  text-align: center;
+}
+/* 오른쪽 정렬 칸은 오른쪽 여백 대신 왼쪽 여백 (숫자 열이 칸 끝에 맞도록) */
+.prose th[align='right'],
+.prose td[align='right'] {
+  padding: 8px 0 8px 16px;
+}
 /* 본문 이미지는 원본 색 그대로 (신문다움은 틀이 맡음) */
 .prose img {
   display: block;
