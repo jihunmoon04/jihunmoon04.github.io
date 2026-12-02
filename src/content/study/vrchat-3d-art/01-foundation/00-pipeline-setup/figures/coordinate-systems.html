@@ -1,0 +1,386 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="color-scheme" content="light dark" />
+<title>Blender(Z-up)와 Unity(Y-up) 3D 좌표계 · 스케일 변환 비교</title>
+<style>
+  :root {
+    --ink: #141312;
+    --ink-2: #3a3835;
+    --muted: #6e6a63;
+    --rule: rgba(20, 19, 18, 0.16);
+    --panel: rgba(20, 19, 18, 0.04);
+    --bg: #f4f1ea;
+    --x: #c6382b;
+    --y: #2e7d32;
+    --z: #1f5fa8;
+    --warn: #b3261e;
+    --ok: #1f5fa8;
+  }
+  :root[data-theme='night'] {
+    --ink: #ece9e2;
+    --ink-2: #c8c4bc;
+    --muted: #9a958d;
+    --rule: rgba(236, 233, 226, 0.18);
+    --panel: rgba(236, 233, 226, 0.05);
+    --bg: #171716;
+    --x: #ff7b6b;
+    --y: #6fd175;
+    --z: #7ab3ff;
+    --warn: #ff8a7a;
+    --ok: #7ab3ff;
+  }
+  html { background: transparent; }
+  body {
+    margin: 0;
+    padding: 12px 12px 10px;
+    color: var(--ink);
+    font: 13px/1.5 'Noto Sans KR', system-ui, sans-serif;
+  }
+  .grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+  @media (max-width: 620px) {
+    .grid { grid-template-columns: 1fr; }
+  }
+  .card {
+    border: 1px solid var(--rule);
+    background: var(--panel);
+    padding: 10px;
+  }
+  .card-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 8px;
+    margin-bottom: 6px;
+    border-bottom: 1px solid var(--rule);
+    padding-bottom: 5px;
+  }
+  .card-title {
+    font: 700 13px/1.3 'Noto Sans KR', system-ui, sans-serif;
+  }
+  .mono {
+    font: 11px/1.4 ui-monospace, 'JetBrains Mono', monospace;
+    color: var(--muted);
+  }
+  canvas {
+    display: block;
+    width: 100%;
+    height: 220px;
+    cursor: grab;
+    touch-action: none;
+  }
+  canvas:active { cursor: grabbing; }
+  .stats {
+    margin-top: 6px;
+    padding-top: 6px;
+    border-top: 1px dashed var(--rule);
+    font: 11.5px/1.55 ui-monospace, 'JetBrains Mono', monospace;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+  .status-ok { color: var(--ok); font-weight: 700; }
+  .status-warn { color: var(--warn); font-weight: 700; }
+  .controls {
+    margin-top: 10px;
+    padding: 10px;
+    border: 1px solid var(--rule);
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 14px;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .btn-group {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    align-items: center;
+  }
+  button {
+    appearance: none;
+    border: 1px solid var(--ink);
+    background: transparent;
+    color: var(--ink);
+    padding: 4px 10px;
+    font: 12px/1.3 'Noto Sans KR', system-ui, sans-serif;
+    cursor: pointer;
+  }
+  button:hover { background: var(--panel); }
+  button.active {
+    background: var(--ink);
+    color: var(--bg);
+    font-weight: 700;
+  }
+  .legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    font: 11px ui-monospace, 'JetBrains Mono', monospace;
+    color: var(--muted);
+  }
+  .dot {
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+    margin-right: 4px;
+    vertical-align: middle;
+  }
+</style>
+</head>
+<body>
+  <div class="grid">
+    <div class="card">
+      <div class="card-head">
+        <span class="card-title">1. Blender (출발지)</span>
+        <span class="mono">Z-Up · 오른손 좌표계</span>
+      </div>
+      <canvas id="cBlender" width="360" height="220" aria-label="Blender Z-up 좌표계 3D 뷰"></canvas>
+      <div class="stats" id="statBlender"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <span class="card-title">2. Unity (도착지)</span>
+        <span class="mono">Y-Up · 왼손 좌표계</span>
+      </div>
+      <canvas id="cUnity" width="360" height="220" aria-label="Unity Y-up 좌표계 3D 뷰"></canvas>
+      <div class="stats" id="statUnity"></div>
+    </div>
+  </div>
+
+  <div class="controls">
+    <div class="btn-group">
+      <button id="btnScale" type="button" class="active">1) Apply Scale (Ctrl+A): ON</button>
+      <button id="btnAxis" type="button" class="active">2) FBX 축 변환: ON</button>
+      <button id="btnReset" type="button">시점 초기화</button>
+    </div>
+    <div class="legend">
+      <span><i class="dot" style="background:var(--x)"></i>X축</span>
+      <span><i class="dot" style="background:var(--y)"></i>Y축</span>
+      <span><i class="dot" style="background:var(--z)"></i>Z축</span>
+      <span>드래그: 3D 회전</span>
+    </div>
+  </div>
+
+<script>
+(() => {
+  let applyScale = true;
+  let convertAxis = true;
+  let yaw = 0.62;
+  let pitch = 0.42;
+
+  const cB = document.getElementById('cBlender');
+  const cU = document.getElementById('cUnity');
+  const sB = document.getElementById('statBlender');
+  const sU = document.getElementById('statUnity');
+  const btnScale = document.getElementById('btnScale');
+  const btnAxis = document.getElementById('btnAxis');
+  const btnReset = document.getElementById('btnReset');
+
+  function cssVar(name) {
+    return getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+  }
+
+  // 내부 공통 3D 공간: (x: 오른쪽, y: 위, z: 화면 앞) — 화면 투영용
+  function project(p, w, h) {
+    const cy = Math.cos(yaw), sy = Math.sin(yaw);
+    const cp = Math.cos(pitch), sp = Math.sin(pitch);
+    // Y축 회전 (yaw)
+    const x1 = p[0] * cy - p[2] * sy;
+    const z1 = p[0] * sy + p[2] * cy;
+    // X축 회전 (pitch)
+    const y2 = p[1] * cp - z1 * sp;
+    const z2 = p[1] * sp + z1 * cp;
+    const dist = 4.6;
+    const scale = (Math.min(w, h) * 0.56) / (dist - z2 * 0.38);
+    return [w * 0.5 + x1 * scale, h * 0.54 - y2 * scale, z2];
+  }
+
+  function drawArrow(ctx, w, h, a, b, color, label) {
+    const pa = project(a, w, h);
+    const pb = project(b, w, h);
+    ctx.strokeStyle = color;
+    ctx.fillStyle = color;
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(pa[0], pa[1]);
+    ctx.lineTo(pb[0], pb[1]);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.arc(pb[0], pb[1], 3, 0, Math.PI * 2);
+    ctx.fill();
+    if (label) {
+      ctx.font = '700 11px ui-monospace, JetBrains Mono, monospace';
+      ctx.fillText(label, pb[0] + 5, pb[1] - 4);
+    }
+  }
+
+  function drawGrid(ctx, w, h, color) {
+    ctx.strokeStyle = color;
+    ctx.lineWidth = 1;
+    for (let i = -1.5; i <= 1.5; i += 0.5) {
+      const a = project([i, 0, -1.5], w, h);
+      const b = project([i, 0, 1.5], w, h);
+      ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.stroke();
+      const c = project([-1.5, 0, i], w, h);
+      const d = project([1.5, 0, i], w, h);
+      ctx.beginPath(); ctx.moveTo(c[0], c[1]); ctx.lineTo(d[0], d[1]); ctx.stroke();
+    }
+  }
+
+  // 바닥(0) 위에 놓인 1m x 1m x 1m 물약병 모양(또는 뚜껑 표시가 있는 직육면체) 생성
+  // 로컬 좌표: x, z in [-w/2, w/2], y(위) in [0, h]
+  function makeBottleBox(sizeScale, lieFlat) {
+    const s = 0.5 * sizeScale;
+    const h = 1.0 * sizeScale;
+    const pts = [
+      [-s, 0, -s], [s, 0, -s], [s, 0, s], [-s, 0, s], // 0..3 바닥
+      [-s, h, -s], [s, h, -s], [s, h, s], [-s, h, s], // 4..7 윗면
+      [-s*0.35, h, -s*0.35], [s*0.35, h, -s*0.35], [s*0.35, h, s*0.35], [-s*0.35, h, s*0.35], // 8..11 마개 바닥
+      [-s*0.35, h*1.28, -s*0.35], [s*0.35, h*1.28, -s*0.35], [s*0.35, h*1.28, s*0.35], [-s*0.35, h*1.28, s*0.35] // 12..15 마개 위
+    ];
+    const mapped = pts.map(([x, y, z]) => {
+      if (!lieFlat) return [x, y, z];
+      // 축 변환 실패 시 Z-up 물체가 Unity Y-up에서 앞으로 90도 눕는 모습
+      return [x, z, -y];
+    });
+    const edges = [
+      [0,1],[1,2],[2,3],[3,0],
+      [4,5],[5,6],[6,7],[7,4],
+      [0,4],[1,5],[2,6],[3,7],
+      [8,9],[9,10],[10,11],[11,8],
+      [12,13],[13,14],[14,15],[15,12],
+      [8,12],[9,13],[10,14],[11,15]
+    ];
+    return { pts: mapped, edges };
+  }
+
+  function drawScene(canvas, mode) {
+    const dpr = window.devicePixelRatio || 1;
+    const rect = canvas.getBoundingClientRect();
+    const w = Math.max(240, Math.round(rect.width));
+    const h = 220;
+    if (canvas.width !== w * dpr || canvas.height !== h * dpr) {
+      canvas.width = w * dpr;
+      canvas.height = h * dpr;
+    }
+    const ctx = canvas.getContext('2d');
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, w, h);
+
+    const cInk = cssVar('--ink');
+    const cMuted = cssVar('--muted');
+    const cRule = cssVar('--rule');
+    const cX = cssVar('--x');
+    const cY = cssVar('--y');
+    const cZ = cssVar('--z');
+
+    drawGrid(ctx, w, h, cRule);
+
+    if (mode === 'blender') {
+      // 화면 공간 기준: 위가 Z, 오른쪽이 X, 안쪽이 Y
+      drawArrow(ctx, w, h, [0,0,0], [1.45, 0, 0], cX, 'X');
+      drawArrow(ctx, w, h, [0,0,0], [0, 0, -1.45], cY, 'Y (앞/뒤)');
+      drawArrow(ctx, w, h, [0,0,0], [0, 1.45, 0], cZ, 'Z (위)');
+    } else {
+      // Unity: 위가 Y, 오른쪽이 X, 앞이 Z
+      drawArrow(ctx, w, h, [0,0,0], [1.45, 0, 0], cX, 'X');
+      drawArrow(ctx, w, h, [0,0,0], [0, 1.45, 0], cY, 'Y (위)');
+      drawArrow(ctx, w, h, [0,0,0], [0, 0, 1.45], cZ, 'Z (앞)');
+    }
+
+    // 모델 크기: Blender에서는 사용자가 보기에 1m짜리 물체로 보임.
+    // Apply Scale 미적용 시: Blender에서는 0.5배 줄여서 1m로 만들었으나, Unity로 넘길 때 Scale이 꼬이거나(또는 -90도 X회전 잔류) 비율이 틀어지는 예시
+    const modelScale = mode === 'unity' && !applyScale ? 0.55 : 1.0;
+    const lieFlat = mode === 'unity' && !convertAxis;
+    const { pts, edges } = makeBottleBox(modelScale, lieFlat);
+
+    const proj = pts.map((p) => project(p, w, h));
+    ctx.strokeStyle = cInk;
+    ctx.lineWidth = 1.8;
+    for (const [i, j] of edges) {
+      ctx.beginPath();
+      ctx.moveTo(proj[i][0], proj[i][1]);
+      ctx.lineTo(proj[j][0], proj[j][1]);
+      ctx.stroke();
+    }
+
+    // 위쪽 마개 방향 표시 라벨
+    const topIdx = 14;
+    ctx.fillStyle = mode === 'unity' && (lieFlat || !applyScale) ? cssVar('--warn') : cMuted;
+    ctx.font = '700 11px Noto Sans KR, sans-serif';
+    ctx.fillText('▲ 윗면(마개)', proj[topIdx][0] + 6, proj[topIdx][1] + 3);
+  }
+
+  function updateStats() {
+    if (applyScale) {
+      sB.innerHTML = `
+        <span>Blender Transform Scale: <strong>(1.0, 1.0, 1.0)</strong></span>
+        <span>실제 높이: <strong>1.0m</strong> (Ctrl+A 적용됨)</span>
+      `;
+    } else {
+      sB.innerHTML = `
+        <span>Blender Transform Scale: <strong class="status-warn">(0.5, 0.5, 0.5)</strong></span>
+        <span>눈에는 1.0m로 보이지만 실제 메쉬 데이터는 2.0m!</span>
+      `;
+    }
+
+    const rotText = convertAxis
+      ? `<span class="status-ok">Rotation (0, 0, 0) · 똑바로 서 있음</span>`
+      : `<span class="status-warn">Rotation (-90, 0, 0) 또는 옆으로 90° 누움!</span>`;
+    const scaleText = applyScale
+      ? `<span class="status-ok">Unity Scale (1, 1, 1) · 실제 1.0m 일치</span>`
+      : `<span class="status-warn">Unity Scale (0.5, 0.5, 0.5) · 스케일·물리 기준 어긋남</span>`;
+
+    sU.innerHTML = `<span>${scaleText}</span><span>${rotText}</span>`;
+
+    btnScale.textContent = `1) Apply Scale (Ctrl+A): ${applyScale ? 'ON' : 'OFF'}`;
+    btnScale.classList.toggle('active', applyScale);
+    btnAxis.textContent = `2) FBX 축 변환: ${convertAxis ? 'ON' : 'OFF'}`;
+    btnAxis.classList.toggle('active', convertAxis);
+  }
+
+  function render() {
+    drawScene(cB, 'blender');
+    drawScene(cU, 'unity');
+    updateStats();
+  }
+
+  // 드래그 회전 (두 캔버스 동기화)
+  let dragging = false, lx = 0, ly = 0;
+  function attachDrag(el) {
+    el.addEventListener('pointerdown', (e) => {
+      dragging = true; lx = e.clientX; ly = e.clientY;
+      el.setPointerCapture(e.pointerId);
+    });
+    el.addEventListener('pointermove', (e) => {
+      if (!dragging) return;
+      yaw += (e.clientX - lx) * 0.01;
+      pitch = Math.max(-1.2, Math.min(1.2, pitch + (e.clientY - ly) * 0.01));
+      lx = e.clientX; ly = e.clientY;
+      render();
+    });
+    el.addEventListener('pointerup', () => { dragging = false; });
+    el.addEventListener('pointercancel', () => { dragging = false; });
+  }
+  attachDrag(cB);
+  attachDrag(cU);
+
+  btnScale.addEventListener('click', () => { applyScale = !applyScale; render(); });
+  btnAxis.addEventListener('click', () => { convertAxis = !convertAxis; render(); });
+  btnReset.addEventListener('click', () => { yaw = 0.62; pitch = 0.42; render(); });
+
+  new MutationObserver(render).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+  window.addEventListener('resize', render);
+  render();
+})();
+</script>
+</body>
+</html>
