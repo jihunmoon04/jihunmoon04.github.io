@@ -2515,10 +2515,22 @@ html[data-theme='night'] .a-comments-box {
   color: var(--muted);
 }
 .a-comments .utterances {
+  position: relative;
+  box-sizing: border-box;
+  width: 100%;
   max-width: none;
+  margin: 0 auto;
 }
-html[data-theme='night'] .a-comments .utterances-frame {
-  color-scheme: dark;
+.a-comments .utterances-frame {
+  position: absolute;
+  left: 0;
+  right: 0;
+  width: 1px;
+  min-width: 100%;
+  max-width: 100%;
+  height: 100%;
+  border: 0;
+  color-scheme: light;
 }
 
 /* ---------- 같은 지면의 기사 제목을 세로로 — 지금 기사는 뚜렷하게, 멀수록 흐리게 (src/lib/spread.ts peekState) ----------
@@ -2563,6 +2575,7 @@ html[data-theme='night'] .a-comments .utterances-frame {
 }
 .sp-peek.on:not(.none) {
   pointer-events: auto;
+  cursor: pointer;
 }
 /* 준비되면(src/lib/spread.ts) 보임 — 표지에서 들어올 때는 종이 캔버스가 위를 덮고 있다가 걷힘 */
 .sp-peek.on,
@@ -2610,6 +2623,9 @@ html[data-theme='night'] .a-comments .utterances-frame {
     0 0 0.6px var(--ink),
     0 10px 12px rgba(0, 0, 0, 0.22);
 }
+.sp-peek .ttl:focus-visible span {
+  color: var(--ink);
+}
 /* 지금 읽는 기사: 흐리지 않은 진한 글자 (누를 수 없음) */
 .sp-peek .ttl.is-cur {
   cursor: default;
@@ -2654,6 +2670,8 @@ html[data-theme='night'] .a-comments .utterances-frame {
 }
 .ix-box {
   max-width: 230px;
+  max-height: calc(100dvh - 52px);
+  overflow-y: auto;
   margin-left: auto;
   padding: 14px 16px 10px;
   background: var(--ink);
@@ -2896,12 +2914,8 @@ html[data-theme='night'] .slide-plate-frame iframe {
 .prose tr > :last-child:nth-child(n + 3) {
   white-space: nowrap;
 }
-/* 세로 제목 여백의 빈 곳도 누르면 옆 기사로 (src/lib/spread.ts) */
-.sp-peek.on:not(.none) {
-  cursor: pointer;
-}
 /* 폰: 흐린 세로 제목이 상단 줄(돌아가기·주간/야간 단추)과 붙지 않게 조금 아래에서 시작 */
-@media (max-width: 640px) {
+@media (max-width: 639px) {
   .sp-peek {
     padding-top: 64px;
   }

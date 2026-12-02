@@ -290,17 +290,43 @@
       drawArrow(ctx, w, h, [0,0,0], [0, 0, -1.45], cY, 'Y (앞/뒤)');
       drawArrow(ctx, w, h, [0,0,0], [0, 1.45, 0], cZ, 'Z (위)');
     } else {
-      // Unity: 위가 Y, 오른쪽이 X, 앞이 Z
+      // Unity: 위가 Y, 오른쪽이 X, 화면 안쪽이 +Z (Y-Up 왼손 좌표계)
       drawArrow(ctx, w, h, [0,0,0], [1.45, 0, 0], cX, 'X');
       drawArrow(ctx, w, h, [0,0,0], [0, 1.45, 0], cY, 'Y (위)');
-      drawArrow(ctx, w, h, [0,0,0], [0, 0, 1.45], cZ, 'Z (앞)');
+      drawArrow(ctx, w, h, [0,0,0], [0, 0, -1.45], cZ, 'Z (앞)');
     }
 
-    // 모델 크기: Blender에서는 사용자가 보기에 1m짜리 물체로 보임.
-    // Apply Scale 미적용 시: Blender에서는 0.5배 줄여서 1m로 만들었으나, Unity로 넘길 때 Scale이 꼬이거나(또는 -90도 X회전 잔류) 비율이 틀어지는 예시
-    const modelScale = mode === 'unity' && !applyScale ? 0.55 : 1.0;
+    // 모델 크기: Apply Scale ON/OFF 모두 화면에 보이는 크기는 1.0m로 동일.
+    // Apply Scale OFF일 때는 실제 메쉬 데이터가 2.0m이고 Transform Scale 0.5가 곱해져 1.0m로 보임을 점선 박스로 표시
     const lieFlat = mode === 'unity' && !convertAxis;
-    const { pts, edges } = makeBottleBox(modelScale, lieFlat);
+    if (!applyScale) {
+      const rawPts = [
+        [-1, 0, -1], [1, 0, -1], [1, 0, 1], [-1, 0, 1],
+        [-1, 2, -1], [1, 2, -1], [1, 2, 1], [-1, 2, 1],
+      ].map(([x, y, z]) => (lieFlat ? [x, z, -y] : [x, y, z]));
+      const rawEdges = [
+        [0,1],[1,2],[2,3],[3,0],
+        [4,5],[5,6],[6,7],[7,4],
+        [0,4],[1,5],[2,6],[3,7],
+      ];
+      const rawProj = rawPts.map((p) => project(p, w, h));
+      ctx.save();
+      ctx.setLineDash([4, 3]);
+      ctx.strokeStyle = cssVar('--warn');
+      ctx.lineWidth = 1.2;
+      for (const [i, j] of rawEdges) {
+        ctx.beginPath();
+        ctx.moveTo(rawProj[i][0], rawProj[i][1]);
+        ctx.lineTo(rawProj[j][0], rawProj[j][1]);
+        ctx.stroke();
+      }
+      ctx.restore();
+      ctx.fillStyle = cssVar('--warn');
+      ctx.font = '700 10px Noto Sans KR, sans-serif';
+      ctx.fillText('원본 메쉬 2.0m (Scale 0.5 전)', rawProj[6][0] + 6, rawProj[6][1] + 2);
+    }
+
+    const { pts, edges } = makeBottleBox(1.0, lieFlat);
 
     const proj = pts.map((p) => project(p, w, h));
     ctx.strokeStyle = cInk;
@@ -323,7 +349,7 @@
     if (applyScale) {
       sB.innerHTML = `
         <span>Blender Transform Scale: <strong>(1.0, 1.0, 1.0)</strong></span>
-        <span>실제 높이: <strong>1.0m</strong> (Ctrl+A 적용됨)</span>
+        <span>본체 높이: <strong>1.0m</strong> (Ctrl+A 적용됨)</span>
       `;
     } else {
       sB.innerHTML = `
@@ -334,10 +360,10 @@
 
     const rotText = convertAxis
       ? `<span class="status-ok">Rotation (0, 0, 0) · 똑바로 서 있음</span>`
-      : `<span class="status-warn">Rotation (-90, 0, 0) 또는 옆으로 90° 누움!</span>`;
+      : `<span class="status-warn">Rotation (-90, 0, 0) 잔류 (축 오설정 시 90° 누움)</span>`;
     const scaleText = applyScale
       ? `<span class="status-ok">Unity Scale (1, 1, 1) · 실제 1.0m 일치</span>`
-      : `<span class="status-warn">Unity Scale (0.5, 0.5, 0.5) · 스케일·물리 기준 어긋남</span>`;
+      : `<span class="status-warn">Unity Scale (0.5, 0.5, 0.5) · 눈엔 1.0m지만 메쉬는 2.0m</span>`;
 
     sU.innerHTML = `<span>${scaleText}</span><span>${rotText}</span>`;
 

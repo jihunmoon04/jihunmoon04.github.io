@@ -316,13 +316,19 @@ function bars(g: CanvasRenderingContext2D, x: number, y: number, w: number, h: n
   for (let i = 0; i < n; i++) g.fillRect(x, y + i * step + step * 0.18, w * (i === n - 1 && n > 1 ? 0.45 + r() * 0.35 : 0.82 + r() * 0.18), step * 0.62);
 }
 
-/** 그림 캐시 (같은 화면 크기 · 같은 색에서 다시 그리지 않음) */
+/** 그림 캐시 (같은 화면 크기 · 같은 색에서 다시 그리지 않음, LRU 최대 6장) */
+const CACHE_MAX = 6;
 const cache = new Map<string, HTMLCanvasElement>();
+if (typeof document !== 'undefined') document.fonts?.ready.then(() => cache.clear());
+if (typeof addEventListener !== 'undefined') addEventListener('resize', () => cache.clear(), { passive: true });
 function cached(key: string, make: () => HTMLCanvasElement) {
   const k = `${key}|${P().paper}`;
   let c = cache.get(k);
-  if (!c) {
-    if (cache.size > 16) cache.delete(cache.keys().next().value!);
+  if (c) {
+    cache.delete(k);
+    cache.set(k, c);
+  } else {
+    if (cache.size >= CACHE_MAX) cache.delete(cache.keys().next().value!);
     cache.set(k, (c = make()));
   }
   return c;

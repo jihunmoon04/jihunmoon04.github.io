@@ -14,6 +14,7 @@
 import { navigate } from 'astro:transitions/client';
 import { prefetch } from 'astro:prefetch';
 import { fitCover } from '@/lib/fit';
+import { commentsRecentlyResized } from '@/lib/comments';
 import { rememberEntry, setPendingSlide, spreadReadState } from '@/lib/spread';
 import * as P from '@/lib/paper-canvas';
 
@@ -61,6 +62,7 @@ const swapped = (tx: Tx) => (tx.swapped ? Promise.resolve() : new Promise<void>(
 
 export function turnBeforePreparation(e: any) {
   readOrder();
+  const traverse = e.navigationType === 'traverse';
   const to = norm(e.to.pathname);
   const from = logical;
   const fi = indexOf(from);
@@ -134,7 +136,7 @@ export function turnBeforePreparation(e: any) {
     if (!(await P.turn(run, { forward, faces, leaf, fadeIn: out ? 0 : P.FADE_COVER }))) return;
     await swapped(tx);
     if (!P.alive(run)) return;
-    if (toInner && wideNow) {
+    if (toInner && wideNow && !traverse) {
       const box = boxOf(ti, toArt, W, H);
       await P.zoom(run, {
         face: dest,
@@ -165,7 +167,9 @@ export function turnAfterSwap() {
 /* ------------------------------------------------------------------ 가장자리 누르기·끌기, 키보드 (표지에서) */
 /** 이웃한 표지 (사이에 낀 속지는 건너뜀 — 넘기는 장수에는 들어감) */
 const neighbour = (dir: 1 | -1) => {
-  for (let i = indexOf(logical) + dir; i >= 0 && i < order.length; i += dir) if (order[i].k === 'cover') return order[i];
+  const cur = indexOf(logical);
+  if (cur < 0) return undefined;
+  for (let i = cur + dir; i >= 0 && i < order.length; i += dir) if (order[i].k === 'cover') return order[i];
   return undefined;
 };
 const go = (dir: 1 | -1) => {
@@ -231,12 +235,27 @@ addEventListener(
   true
 );
 
+function canScrollAxis(t: EventTarget | null, axis: 'x' | 'y') {
+  let el = t instanceof Element ? t : (t as Node | null)?.parentElement ?? null;
+  while (el && el !== document.body && el !== document.documentElement) {
+    const st = getComputedStyle(el);
+    if (axis === 'x') {
+      if (el.scrollWidth > el.clientWidth + 1 && (st.overflowX === 'auto' || st.overflowX === 'scroll')) return true;
+    } else {
+      if (el.scrollHeight > el.clientHeight + 1 && (st.overflowY === 'auto' || st.overflowY === 'scroll')) return true;
+    }
+    el = el.parentElement;
+  }
+  return false;
+}
+
 addEventListener('keydown', (e) => {
-  if (e.defaultPrevented || e.altKey || e.metaKey || e.ctrlKey || e.shiftKey) return;
+  if (e.defaultPrevented || e.repeat || e.altKey || e.metaKey || e.ctrlKey || e.shiftKey) return;
   if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
   if (onSpread()) return; // 속지에서는 ←/→가 같은 지면의 이웃 기사로 (src/lib/spread.ts)
   const t = e.target as HTMLElement | null;
-  if (t?.closest?.('input, textarea, select, [contenteditable="true"], .slide-deck') || document.fullscreenElement) return;
+  if (t?.closest?.('input, textarea, select, [contenteditable="true"], .slide-deck, iframe') || document.fullscreenElement) return;
+  if (canScrollAxis(e.target, 'x')) return;
   readOrder();
   if (!neighbour(e.key === 'ArrowRight' ? 1 : -1)) return;
   e.preventDefault();
@@ -250,11 +269,14 @@ addEventListener('keydown', (e) => {
  * ↑: 거꾸로. 맨 위에서 한 번 더 누르면 이전 기사 → 이전 면(이전 지면의 마지막 기사).
  * (←/→는 그대로: 표지끼리 · 같은 지면의 기사끼리 옆으로) */
 const READ_STEP = 0.8;
+let lastEdgeAt = 0;
+let lastMax = -1;
 addEventListener('keydown', (e) => {
   if (e.defaultPrevented || e.altKey || e.metaKey || e.ctrlKey || e.shiftKey) return;
   if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return;
   const t = e.target as HTMLElement | null;
   if (t?.closest?.('input, textarea, select, [contenteditable="true"], .slide-deck, iframe') || document.fullscreenElement) return;
+  if (canScrollAxis(e.target, 'y')) return;
   e.preventDefault();
   // 넘기는 중이면 무시 — 누르고 있어도 한 면씩
   if (pending.length || P.busy()) return;
@@ -263,10 +285,31 @@ addEventListener('keydown', (e) => {
   const y = window.scrollY;
   // 아직 끝이 아니면 4/5 화면씩 스크롤
   if (dir > 0 ? y < max - 2 : y > 2) {
+    lastEdgeAt = 0;
+    lastMax = max;
     window.scrollBy({ top: dir * Math.round(window.innerHeight * READ_STEP), behavior: motionOK() ? 'smooth' : 'auto' });
     return;
   }
-  // 끝에 닿음: 같은 지면의 이웃 기사 → 없으면 신문의 이웃 면
+  // 끝에 닿음: 연타·코멘트 지연 로드 직후의 높이 변동에는 즉시 넘어가지 않음
+  if (e.repeat) return;
+  const now = performance.now();
+  if (commentsRecentlyResized(450)) {
+    lastEdgeAt = now;
+    lastMax = max;
+    return;
+  }
+  if (max !== lastMax) {
+    lastMax = max;
+    lastEdgeAt = now;
+    return;
+  }
+  if (!lastEdgeAt || now - lastEdgeAt < 350) {
+    if (!lastEdgeAt) lastEdgeAt = now;
+    return;
+  }
+  lastEdgeAt = 0;
+  lastMax = -1;
+  // 같은 지면의 이웃 기사 → 없으면 신문의 이웃 면
   const st = onSpread() ? spreadReadState() : null;
   const href = st && (dir > 0 ? st.nextHref : st.prevHref);
   if (href) {
@@ -275,7 +318,9 @@ addEventListener('keydown', (e) => {
     return;
   }
   readOrder();
-  const next = order[indexOf(logical) + dir];
+  const cur = indexOf(logical);
+  if (cur < 0) return;
+  const next = order[cur + dir];
   if (next) navigate(dir > 0 ? next.h[0] : next.h[next.h.length - 1]);
 });
 
@@ -288,6 +333,8 @@ function prefetchNeighbours() {
   [order[i - 1]?.h[0], order[i + 1]?.h[0], cover?.h[0], neighbour(-1)?.h[0], neighbour(1)?.h[0]].forEach((h) => h && prefetch(h, { ignoreSlowConnection: true }));
 }
 document.addEventListener('astro:page-load', () => {
+  lastEdgeAt = 0;
+  lastMax = -1;
   if (pending.length === 0) logical = norm(location.pathname);
   delete document.documentElement.dataset.flipZone;
   prefetchNeighbours();

@@ -132,7 +132,7 @@ g.fillPolygon(x, y, x.length-1);
 
 컴포넌트의 배경색은 `setBackground`로 정하고, 그 배경 위에 이어서 그릴 도형이나 문자의 색은 `Graphics.setColor`로 바꿉니다. 한 번 그린 사각형의 색은 나중에 `setColor`를 호출해도 소급해서 바뀌지 않습니다.
 
-`grColor`는 노란 배경에 먼저 빨간 사각형 테두리를 그리고, 다음 호출 전 그래픽 색을 `new Color(150, 200, 250)`으로 바꿔 아래 사각형을 채웁니다. RGB는 빨강, 초록, 파랑 성분의 순서이며 각 성분은 0~255입니다. AWT가 제공하는 색 상수로는 `BLACK`, `BLUE`, `CYAN`, `DARK_GRAY`, `GRAY`, `LIGHT_GRAY`, `MAGENTA`, `ORANGE`, `PINK`, `RED`, `WHITE`, `YELLOW`가 있습니다. 강의 예제의 `Color.red`와 실습의 `Color.RED`는 같은 색을 가리킵니다.
+`grColor`는 노란 배경에 먼저 빨간 사각형 테두리를 그리고, 다음 호출 전 그래픽 색을 `new Color(150, 200, 250)`으로 바꿔 아래 사각형을 채웁니다. RGB는 빨강, 초록, 파랑 성분의 순서이며 각 성분은 0~255입니다. AWT가 제공하는 색 상수로는 `BLACK`, `BLUE`, `CYAN`, `DARK_GRAY`, `GRAY`, `GREEN`, `LIGHT_GRAY`, `MAGENTA`, `ORANGE`, `PINK`, `RED`, `WHITE`, `YELLOW`가 있습니다. 강의 예제의 `Color.red`와 실습의 `Color.RED`는 같은 색을 가리킵니다.
 
 **[`grColor.java`](./lecture-code/grColor.java)** — 노란 배경 위에서 현재 색을 빨강에서 RGB `(150, 200, 250)`으로 바꾸고, 각 시점에 그린 사각형을 비교합니다.
 

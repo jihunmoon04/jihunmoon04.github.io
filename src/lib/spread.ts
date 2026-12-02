@@ -200,6 +200,7 @@ function peekState() {
     if (!p) return;
     p.replaceChildren(...js.map(title));
     p.classList.toggle('none', js.length === 0);
+    p.hidden = js.length === 0;
   };
   fill(s.peekL, left);
   fill(s.peek, right);
@@ -308,17 +309,30 @@ document.addEventListener(
 addEventListener('pointerdown', () => isZooming() && skipZoom(), true);
 addEventListener('wheel', () => isZooming() && skipZoom(), { passive: true });
 
+function canScrollX(t: EventTarget | null) {
+  let el = t instanceof Element ? t : (t as Node | null)?.parentElement ?? null;
+  while (el && el !== document.body && el !== document.documentElement) {
+    const st = getComputedStyle(el);
+    if (el.scrollWidth > el.clientWidth + 1 && (st.overflowX === 'auto' || st.overflowX === 'scroll')) return true;
+    el = el.parentElement;
+  }
+  return false;
+}
+
 addEventListener('keydown', (e) => {
   if (isZooming()) {
     skipZoom();
     return;
   }
   const s = S;
-  if (!s || !s.root.isConnected || e.defaultPrevented || e.altKey || e.metaKey || e.ctrlKey) return;
+  if (!s || !s.root.isConnected || e.defaultPrevented || e.repeat || e.altKey || e.metaKey || e.ctrlKey) return;
   if (typing(e.target) || document.fullscreenElement) return;
   if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
+    if (canScrollX(e.target)) return;
+    const j = s.cur + (e.key === 'ArrowRight' ? 1 : -1);
+    if (j < 0 || j >= s.arts.length) return;
     e.preventDefault();
-    go(s.cur + (e.key === 'ArrowRight' ? 1 : -1));
+    go(j);
   } else if (e.key === 'Escape' && s.root.dataset.cover) {
     navigate(s.root.dataset.cover);
   }

@@ -125,7 +125,7 @@ async function toItem(a: SpreadArticle): Promise<Item> {
 const it = await toItem(spread.articles[current]);
 const prev = spread.articles[current - 1];
 const next = spread.articles[current + 1];
-const articlesJson = JSON.stringify(spread.articles.map((a, i) => ({ i, href: a.href, title: a.title })));
+const articlesJson = JSON.stringify(spread.articles.map((a, i) => ({ i, href: a.href, title: a.title }))).replace(/</g, '\\u003c');
 // '돌아가기'는 들어온 표지로 — 표지 목록을 넘겨 두고 src/lib/spread.ts가 들어온 곳에 맞춰 고쳐 씀
 const covers = JSON.stringify(SECTIONS.map((c) => ({ h: c.href, no: c.no, label: c.label })));
 

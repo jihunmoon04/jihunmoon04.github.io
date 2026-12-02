@@ -51,6 +51,8 @@ function apply(next: Theme) {
   }
 }
 
+let flipGen = 0;
+
 export function flipTheme(from: Element) {
   const next: Theme = readTheme() === 'paper' ? 'night' : 'paper';
   const root = document.documentElement;
@@ -58,6 +60,7 @@ export function flipTheme(from: Element) {
     apply(next);
     return;
   }
+  const gen = ++flipGen;
   const r = from.getBoundingClientRect();
   const x = r.left + r.width / 2;
   const y = r.top + r.height / 2;
@@ -72,7 +75,9 @@ export function flipTheme(from: Element) {
       );
     })
     .catch(() => {});
-  t.finished.finally(() => root.classList.remove('theme-flip'));
+  t.finished.catch(() => {}).finally(() => {
+    if (gen === flipGen) root.classList.remove('theme-flip');
+  });
 }
 
 let wired = false;
