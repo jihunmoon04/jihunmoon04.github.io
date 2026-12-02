@@ -2467,6 +2467,60 @@ html[data-theme='night'] .wx .night {
   border-bottom: 1px solid var(--rule);
 }
 
+/* ---------- 기사 하단 코멘트 · 메모 (Utterances / GitHub Issues) ---------- */
+.a-comments {
+  margin-top: 36px;
+  padding-top: 18px;
+  border-top: 1px solid var(--rule-soft);
+}
+.a-comments-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px 14px;
+  margin-bottom: 12px;
+}
+.a-comments-head h2 {
+  margin: 0;
+}
+.a-comments-meta {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font: 11px/1.4 var(--f-mono);
+  color: var(--muted);
+}
+.a-comments-meta a {
+  color: var(--ink-2);
+  text-decoration: none;
+  border-bottom: 1px solid var(--rule-soft);
+}
+.a-comments-meta a:hover {
+  color: var(--ink);
+  border-bottom-color: currentColor;
+}
+.a-comments-box {
+  border: 1px solid var(--rule-soft);
+  background: #fff;
+  padding: 4px 10px;
+  min-height: 120px;
+}
+html[data-theme='night'] .a-comments-box {
+  background: #181818;
+}
+.a-comments-noscript {
+  margin: 14px 4px;
+  font: 13px/1.6 var(--f-sans);
+  color: var(--muted);
+}
+.a-comments .utterances {
+  max-width: none;
+}
+html[data-theme='night'] .a-comments .utterances-frame {
+  color-scheme: dark;
+}
+
 /* ---------- 같은 지면의 기사 제목을 세로로 — 지금 기사는 뚜렷하게, 멀수록 흐리게 (src/lib/spread.ts peekState) ----------
    넓은 화면: 오른쪽 여백(.r) 하나에 기사 순서대로, 기사 쪽부터 촘촘히 — 기사를 옮겨 가도 제목 자리는 그대로이고
      강조만 옮겨 감 (기사가 들어갈 자리보다 많으면 지금 기사 둘레만)

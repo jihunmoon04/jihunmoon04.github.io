@@ -25,6 +25,11 @@ export const SITE = {
     { label: 'GitHub', href: 'https://github.com/jihunmoon04' },
     // { label: 'Email', href: 'mailto:you@example.com' },
   ],
+  comments: {
+    repo: 'jihunmoon04/jihunmoon04.github.io',
+    /** 이슈에 라벨을 붙이려면 GitHub 저장소에 같은 이름의 라벨을 먼저 만든 뒤 여기에 적으세요 */
+    label: '',
+  },
 } as const;
 
 export type SectionKey = 'front' | 'projects' | 'study' | 'logs';

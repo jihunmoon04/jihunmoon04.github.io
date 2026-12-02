@@ -1,0 +1,62 @@
+---
+/**
+ * 기사 하단 코멘트 · 메모 (Utterances · GitHub Issues).
+ *
+ * - 끝 슬래시 제거 후 경로 + 32비트 FNV-1a 해시 태그를 issue-term으로 써서
+ *   접두사 충돌(/projects/himari vs /projects/himari/devlog-01)과 슬래시 유무 분리를 막음.
+ */
+import { SITE } from '@/lib/site';
+
+interface Props {
+  href: string;
+}
+
+const { href } = Astro.props;
+const { repo, label } = SITE.comments;
+
+/** 끝 슬래시 정규화 후 FNV-1a 32비트 해시 태그를 붙여 GitHub 검색 접두사 충돌 방지 */
+function issueTerm(raw: string) {
+  const path = raw.length > 1 ? raw.replace(/\/+$/, '') : raw;
+  let h = 0x811c9dc5;
+  for (let i = 0; i < path.length; i++) {
+    h ^= path.charCodeAt(i);
+    h = Math.imul(h, 0x01000193);
+  }
+  const tag = (h >>> 0).toString(16).padStart(8, '0');
+  return `${path} (u${tag})`;
+}
+
+const term = issueTerm(href);
+const issuesUrl = `https://github.com/${repo}/issues`;
+---
+
+{
+  repo && (
+    <section class="a-comments" id="comments" aria-label="코멘트와 메모">
+      <div class="a-comments-head">
+        <h2 class="card-label">코멘트 · 메모</h2>
+        <div class="a-comments-meta">
+          <span>GitHub Issues</span>
+          <a href={issuesUrl} target="_blank" rel="noopener noreferrer">
+            전체 메모 ↗
+          </a>
+        </div>
+      </div>
+      <div class="a-comments-box" data-comments-box data-repo={repo} data-term={term} data-label={label || undefined}>
+        <noscript>
+          <p class="a-comments-noscript">
+            코멘트를 보거나 남기려면 JavaScript가 필요합니다.{' '}
+            <a href={issuesUrl} target="_blank" rel="noopener noreferrer">
+              GitHub Issues에서 보기 ↗
+            </a>
+          </p>
+        </noscript>
+      </div>
+    </section>
+  )
+}
+
+<script>
+  import { initComments } from '@/lib/comments';
+  document.addEventListener('astro:page-load', initComments);
+</script>

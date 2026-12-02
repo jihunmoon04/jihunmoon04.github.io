@@ -12,6 +12,7 @@ import { render } from 'astro:content';
 import FileList from '@/components/FileList.astro';
 import SlidePlate from '@/components/SlidePlate.astro';
 import PdfViewer from '@/components/PdfViewer';
+import Comments from '@/components/Comments.astro';
 import { getProjectAttachments, type AttachmentItem } from '@/lib/workspace';
 import { readingMinutes } from '@/lib/reading';
 import { SECTIONS, SITE, resolveFolderUrl, ro, sectionOf, shortDate } from '@/lib/site';
@@ -257,6 +258,7 @@ const index = SECTIONS.map((c) => {
                     <span />
                   )}
                 </nav>
+                <Comments href={it.href} />
               </div>
             </article>
     </div>
