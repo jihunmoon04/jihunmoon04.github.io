@@ -1,0 +1,1689 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>11주차 RS·D·JK 래치와 플립플롭 | 컴퓨터공학실험2 코드</title><style>
+:root{color-scheme:light dark;--paper:#faf8f0;--ink:#20201f;--dim:#595650;--line:#c6beb0;--well:#f0ebe1;--accent:#8a3025}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.65 system-ui,sans-serif}
+main{max-width:990px;margin:auto;padding:32px 18px 60px}h1{font-size:clamp(1.8rem,5vw,3rem);line-height:1.12;margin:.7em 0 .4em}
+h2{border-bottom:1px solid var(--line);padding-bottom:3px}p{max-width:75ch}a{color:var(--accent)}
+nav{display:flex;flex-wrap:wrap;gap:.35rem;margin:0 0 1.4rem}nav a{padding:.18em .5em;border:1px solid var(--line);border-radius:4px;text-decoration:none}
+a[aria-current]{background:var(--accent);color:var(--paper);border-color:var(--accent)}label{display:block;margin-top:18px}
+input,button{font:inherit}input{width:min(100%,35rem);padding:.5rem .65rem;background:var(--paper);color:var(--ink);border:1px solid var(--line);border-radius:4px}
+details{margin:.5rem 0;border:1px solid var(--line);border-radius:5px;overflow:hidden}details:target{border-color:var(--accent)}
+summary{cursor:pointer;padding:.45rem .8rem;overflow-wrap:anywhere}small{font-size:.8rem;color:var(--dim);margin-left:.55rem;font-weight:normal}
+.path,.aliases{font-size:.85rem;color:var(--dim);padding:0 .8rem;overflow-wrap:anywhere}
+.toolbar{display:flex;gap:1rem;align-items:center;padding:0 .8rem .55rem;font-size:.83rem}.toolbar button{cursor:pointer}
+pre{margin:0;padding:.9rem;overflow:auto;background:var(--well);font-size:.87rem;line-height:1.5;tab-size:4}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+@media(prefers-color-scheme:dark){:root{--paper:#211f1b;--ink:#f0ece2;--dim:#c0b7a8;--line:#625a4f;--well:#171613;--accent:#f4a994}}
+</style></head>
+<body><main>
+<p><a href="../code-library">전체 코드 목록</a> · <a href="/study/computer-engineering-lab-2/04-sequential/11-storage">11주차 실습 해설</a></p>
+<h1>11주차 · RS·D·JK 래치와 플립플롭</h1>
+<nav aria-label="주차별 코드"><a href="w01.html">1주</a> <a href="w02.html">2주</a> <a href="w03.html">3주</a> <a href="w04.html">4주</a> <a href="w05.html">5주</a> <a href="w06.html">6주</a> <a href="w07.html">7주</a> <a href="w08.html">8주</a> <a href="w09.html">9주</a> <a href="w10.html">10주</a> <a href="w11.html" aria-current="page">11주</a> <a href="w12.html">12주</a> <a href="w13.html">13주</a></nav>
+<p>파일명을 눌러 코드를 펼칩니다. 같은 내용이 여러 위치에 있으면 한 번 표시하고 원래 파일명을 함께 표시합니다.</p>
+<p><a href="week-11-code.zip" download>이 주차 코드 ZIP 다운로드</a></p>
+<label for="search">파일명 또는 경로 검색</label><input type="search" id="search" placeholder="예: _tb.v, constraints">
+<p id="result" aria-live="polite">70개 표시</p>
+<section><h2>RTL·보드 래퍼 <small data-count>27</small></h2><details id="src-387ccbf688e8" data-search="original/11주차_실습제출/d_ff.v original/11주차_실습제출_3종/d_ff.v"><summary><code>d_ff.v</code> <small>주차 실습·제출 폴더</small></summary><p class="path">original/11주차_실습제출/d_ff.v</p><p class="aliases">같은 코드를 확인한 위치<br>original/11주차_실습제출_3종/d_ff.v</p><div class="toolbar"><button type="button" class="copy">코드 복사</button><a href="#src-387ccbf688e8">이 파일 링크</a></div><pre><code>`timescale 1ns / 1ps
+
+module d_ff (
+    input wire D, CLK,
+    output wire Q, Q_bar
+);
+    wire CLK_bar, E_master, E_slave, Q_master;
+
+    not inv_clk (CLK_bar, CLK);
+    nor enable_master (E_master, CLK, E_slave);
+    nor enable_slave (E_slave, CLK_bar, E_master);
+
+    d_ff_d_stage master (.D(D), .E(E_master),
+                           .Q(Q_master), .Q_bar());
+    d_ff_d_stage slave  (.D(Q_master), .E(E_slave),
+                           .Q(Q), .Q_bar(Q_bar));
+endmodule
+
+module d_ff_d_stage (
+    input wire D, E,
+    output wire Q, Q_bar
+);
+    wire D_bar, S_g, R_g;
+
+    not inv_d (D_bar, D);
+    and gate_s (S_g, D, E);
+    and gate_r (R_g, D_bar, E);
+    nor store_q (Q, R_g, Q_bar);
+    nor store_q_bar (Q_bar, S_g, Q);
+endmodule
+</code></pre></details><details id="src-dd82f6cdb956" data-search="original/실습파일/rtl/d_ff.v project/week11/rtl/d_ff.v workcheck/week11-gates-all/rtl/d_ff.v workcheck/week11-three-practice/sources/d_ff.v"><summary><code>d_ff.v</code> <small>주차 실습·제출 폴더</small></summary><p class="path">original/실습파일/rtl/d_ff.v</p><p class="aliases">같은 코드를 확인한 위치<br>project/week11/rtl/d_ff.v<br>workcheck/week11-gates-all/rtl/d_ff.v<br>workcheck/week11-three-practice/sources/d_ff.v</p><div class="toolbar"><button type="button" class="copy">코드 복사</button><a href="#src-dd82f6cdb956">이 파일 링크</a></div><pre><code>`timescale 1ns / 1ps
+
+module d_ff (
+    input wire D, CLK,
+    output wire Q, Q_bar
+);
+    wire CLK_bar, E_master, E_slave, Q_master;
+
+    // Rising edge. Close the active latch before opening the other.
+    not inv_clk (CLK_bar, CLK);
+    nor enable_master (E_master, CLK, E_slave);
+    nor enable_slave (E_slave, CLK_bar, E_master);
+
+    d_ff_d_stage master (.D(D), .E(E_master),
+                           .Q(Q_master), .Q_bar());
+    d_ff_d_stage slave  (.D(Q_master), .E(E_slave),
+                           .Q(Q), .Q_bar(Q_bar));
+endmodule
+
+module d_ff_d_stage (
+    input wire D, E,
+    output wire Q, Q_bar
+);
+    wire D_bar, S_g, R_g;
+
+    not inv_d (D_bar, D);
+    and gate_s (S_g, D, E);
+    and gate_r (R_g, D_bar, E);
+    nor store_q (Q, R_g, Q_bar);
+    nor store_q_bar (Q_bar, S_g, Q);
+endmodule
+</code></pre></details><details id="src-eebc1edaba0a" data-search="original/실습파일/v2/rtl/d_ff.v project/week11_v2/rtl/d_ff.v"><summary><code>d_ff.v</code> <small>주차 실습·제출 폴더</small></summary><p class="path">original/실습파일/v2/rtl/d_ff.v</p><p class="aliases">같은 코드를 확인한 위치<br>project/week11_v2/rtl/d_ff.v</p><div class="toolbar"><button type="button" class="copy">코드 복사</button><a href="#src-eebc1edaba0a">이 파일 링크</a></div><pre><code>`timescale 1ns / 1ps
+
+module d_ff (
+    input wire D, CLK,
+    output wire Q, Q_bar
+);
+    wire CLK_bar, Q_master;
+    (* DONT_TOUCH = &quot;TRUE&quot; *) wire E_master, E_slave;
+
+    not inv_clk (CLK_bar, CLK);
+    nor enable_master (E_master, CLK, E_slave);
+    nor enable_slave (E_slave, CLK_bar, E_master);
+
+    d_ff_d_stage master (.D(D), .E(E_master),
+                           .Q(Q_master), .Q_bar());
+    d_ff_d_stage slave  (.D(Q_master), .E(E_slave),
+                           .Q(Q), .Q_bar(Q_bar));
+endmodule
+
+module d_ff_d_stage (
+    input wire D, E,
+    output wire Q, Q_bar
+);
+    wire D_bar, S_g, R_g;
+
+    not inv_d (D_bar, D);
+    and gate_s (S_g, D, E);
+    and gate_r (R_g, D_bar, E);
+    (* DONT_TOUCH = &quot;TRUE&quot; *) wire q_feedback, q_bar_feedback;
+
+    nor store_q (q_feedback, R_g, q_bar_feedback);
+    nor store_q_bar (q_bar_feedback, S_g, q_feedback);
+    assign Q = q_feedback;
+    assign Q_bar = q_bar_feedback;
+endmodule
+</code></pre></details><details id="src-603fd4d8a747" data-search="project/week11_three_practice/d_ff.v"><summary><code>d_ff.v</code> <small>Vivado 작업본</small></summary><p class="path">project/week11_three_practice/d_ff.v</p><div class="toolbar"><button type="button" class="copy">코드 복사</button><a href="#src-603fd4d8a747">이 파일 링크</a></div><pre><code>`timescale 1ns / 1ps
+
+module d_ff (
+    input wire D, CLK,
+    output wire Q, Q_bar
+);
+    wire CLK_bar, E_master, E_slave, Q_master;
+
+    
+    not inv_clk (CLK_bar, CLK);
+    nor enable_master (E_master, CLK, E_slave);
+    nor enable_slave (E_slave, CLK_bar, E_master);
+
+    d_ff_d_stage master (.D(D), .E(E_master),
+                           .Q(Q_master), .Q_bar());
+    d_ff_d_stage slave  (.D(Q_master), .E(E_slave),
+                           .Q(Q), .Q_bar(Q_bar));
+endmodule
+
+module d_ff_d_stage (
+    input wire D, E,
+    output wire Q, Q_bar
+);
+    wire D_bar, S_g, R_g;
+
+    not inv_d (D_bar, D);
+    and gate_s (S_g, D, E);
+    and gate_r (R_g, D_bar, E);
+    nor store_q (Q, R_g, Q_bar);
+    nor store_q_bar (Q_bar, S_g, Q);
+endmodule
+</code></pre></details><details id="src-248b78918378" data-search="workcheck/week11-gates-all/before/lab/rtl/d_ff.v workcheck/week11-gates-all/before/project/rtl/d_ff.v workcheck/week11-gates-all/before/submission/rtl/d_ff.v"><summary><code>d_ff.v</code> <small>실습 검증 작업본</small></summary><p class="path">workcheck/week11-gates-all/before/lab/rtl/d_ff.v</p><p class="aliases">같은 코드를 확인한 위치<br>workcheck/week11-gates-all/before/project/rtl/d_ff.v<br>workcheck/week11-gates-all/before/submission/rtl/d_ff.v</p><div class="toolbar"><button type="button" class="copy">코드 복사</button><a href="#src-248b78918378">이 파일 링크</a></div><pre><code>`timescale 1ns / 1ps
+
+module d_ff (
+    input wire D, CLK,
+    output reg Q,
+    output wire Q_bar
+);
+    assign Q_bar = ~Q;
+
+    always @(posedge CLK) begin
+        Q &lt;= D;
+    end
+endmodule
+</code></pre></details><details id="src-78cb590a0ae9" data-search="original/11주차_실습제출/d_latch.v original/실습파일/rtl/d_latch.v project/week11/rtl/d_latch.v workcheck/week11-gates-all/rtl/d_latch.v"><summary><code>d_latch.v</code> <small>주차 실습·제출 폴더</small></summary><p class="path">original/실습파일/rtl/d_latch.v</p><p class="aliases">같은 코드를 확인한 위치<br>original/11주차_실습제출/d_latch.v<br>project/week11/rtl/d_latch.v<br>workcheck/week11-gates-all/rtl/d_latch.v</p><div class="toolbar"><button type="button" class="copy">코드 복사</button><a href="#src-78cb590a0ae9">이 파일 링크</a></div><pre><code>`timescale 1ns / 1ps
+
+module d_latch (
+    input wire D, E,
+    output wire Q, Q_bar
+);
+    wire D_bar, S_g, R_g;
+
+    not inv_d (D_bar, D);
+    and gate_s (S_g, D, E);
+    and gate_r (R_g, D_bar, E);
+    nor store_q (Q, R_g, Q_bar);
+    nor store_q_bar (Q_bar, S_g, Q);
+endmodule
+</code></pre></details><details id="src-ec43725f339a" data-search="original/실습파일/v2/rtl/d_latch.v project/week11_v2/rtl/d_latch.v"><summary><code>d_latch.v</code> <small>주차 실습·제출 폴더</small></summary><p class="path">original/실습파일/v2/rtl/d_latch.v</p><p class="aliases">같은 코드를 확인한 위치<br>project/week11_v2/rtl/d_latch.v</p><div class="toolbar"><button type="button" class="copy">코드 복사</button><a href="#src-ec43725f339a">이 파일 링크</a></div><pre><code>`timescale 1ns / 1ps
+
+module d_latch (
+    input wire D, E,
+    output wire Q, Q_bar
+);
+    wire D_bar, S_g, R_g;
+
+    not inv_d (D_bar, D);
+    and gate_s (S_g, D, E);
+    and gate_r (R_g, D_bar, E);
+    (* DONT_TOUCH = &quot;TRUE&quot; *) wire q_feedback, q_bar_feedback;
+
+    nor store_q (q_feedback, R_g, q_bar_feedback);
+    nor store_q_bar (q_bar_feedback, S_g, q_feedback);
+    assign Q = q_feedback;
+    assign Q_bar = q_bar_feedback;
+endmodule
+</code></pre></details><details id="src-1a44775207c1" data-search="workcheck/week11-gates-all/before/lab/rtl/d_latch.v workcheck/week11-gates-all/before/project/rtl/d_latch.v workcheck/week11-gates-all/before/submission/rtl/d_latch.v"><summary><code>d_latch.v</code> <small>실습 검증 작업본</small></summary><p class="path">workcheck/week11-gates-all/before/lab/rtl/d_latch.v</p><p class="aliases">같은 코드를 확인한 위치<br>workcheck/week11-gates-all/before/project/rtl/d_latch.v<br>workcheck/week11-gates-all/before/submission/rtl/d_latch.v</p><div class="toolbar"><button type="button" class="copy">코드 복사</button><a href="#src-1a44775207c1">이 파일 링크</a></div><pre><code>`timescale 1ns / 1ps
+
+module d_latch (
+    input wire D, E,
+    output reg Q,
+    output wire Q_bar
+);
+    assign Q_bar = ~Q;
+
+    always @* begin
+        if (E)
+            Q &lt;= D;
+    end
+endmodule
+</code></pre></details><details id="src-0d24fcc6b02b" data-search="original/11주차_실습제출/jk_ff.v"><summary><code>jk_ff.v</code> <small>주차 실습·제출 폴더</small></summary><p class="path">original/11주차_실습제출/jk_ff.v</p><div class="toolbar"><button type="button" class="copy">코드 복사</button><a href="#src-0d24fcc6b02b">이 파일 링크</a></div><pre><code>`timescale 1ns / 1ps
+
+module jk_ff (
+    input wire J, K, CLK,
+    output wire Q, Q_bar
+);
+    wire CLK_bar, E_master, E_slave, Q_master;
+    wire K_bar, set_term, hold_term, D_next;
+
+    not inv_k (K_bar, K);
+    and combine_j (set_term, J, Q_bar);
+    and combine_k (hold_term, K_bar, Q);
+    or next_q (D_next, set_term, hold_term);
+
+
+    not inv_clk (CLK_bar, CLK);
+    nor enable_master (E_master, CLK, E_slave);
+    nor enable_slave (E_slave, CLK_bar, E_master);
+
+    jk_ff_d_stage master (.D(D_next), .E(E_master),
+                           .Q(Q_master), .Q_bar());
+    jk_ff_d_stage slave  (.D(Q_master), .E(E_slave),
+                           .Q(Q), .Q_bar(Q_bar));
+endmodule
+
+module jk_ff_d_stage (
+    input wire D, E,
+    output wire Q, Q_bar
+);
+    wire D_bar, S_g, R_g;
+
+    not inv_d (D_bar, D);
+    and gate_s (S_g, D, E);
+    and gate_r (R_g, D_bar, E);
+    nor store_q (Q, R_g, Q_bar);
+    nor store_q_bar (Q_bar, S_g, Q);
+endmodule
+</code></pre></details><details id="src-58f0b08cab11" data-search="original/실습파일/rtl/jk_ff.v project/week11/rtl/jk_ff.v workcheck/week11-gates-all/rtl/jk_ff.v"><summary><code>jk_ff.v</code> <small>주차 실습·제출 폴더</small></summary><p class="path">original/실습파일/rtl/jk_ff.v</p><p class="aliases">같은 코드를 확인한 위치<br>project/week11/rtl/jk_ff.v<br>workcheck/week11-gates-all/rtl/jk_ff.v</p><div class="toolbar"><button type="button" class="copy">코드 복사</button><a href="#src-58f0b08cab11">이 파일 링크</a></div><pre><code>`timescale 1ns / 1ps
+
+module jk_ff (
+    input wire J, K, CLK,
+    output wire Q, Q_bar
+);
+    wire CLK_bar, E_master, E_slave, Q_master;
+    wire K_bar, set_term, hold_term, D_next;
+
+    // D_next = J*Q_bar + K_bar*Q.
+    not inv_k (K_bar, K);
+    and combine_j (set_term, J, Q_bar);
+    and combine_k (hold_term, K_bar, Q);
+    or next_q (D_next, set_term, hold_term);
+
+
+    // Rising edge. Close the active latch before opening the other.
+    not inv_clk (CLK_bar, CLK);
+    nor enable_master (E_master, CLK, E_slave);
+    nor enable_slave (E_slave, CLK_bar, E_master);
+
+    jk_ff_d_stage master (.D(D_next), .E(E_master),
+                           .Q(Q_master), .Q_bar());
+    jk_ff_d_stage slave  (.D(Q_master), .E(E_slave),
+                           .Q(Q), .Q_bar(Q_bar));
+endmodule
+
+module jk_ff_d_stage (
+    input wire D, E,
+    output wire Q, Q_bar
+);
+    wire D_bar, S_g, R_g;
+
+    not inv_d (D_bar, D);
+    and gate_s (S_g, D, E);
+    and gate_r (R_g, D_bar, E);
+    nor store_q (Q, R_g, Q_bar);
+    nor store_q_bar (Q_bar, S_g, Q);
+endmodule
+</code></pre></details><details id="src-e8af307de68e" data-search="original/실습파일/v2/rtl/jk_ff.v project/week11_v2/rtl/jk_ff.v"><summary><code>jk_ff.v</code> <small>주차 실습·제출 폴더</small></summary><p class="path">original/실습파일/v2/rtl/jk_ff.v</p><p class="aliases">같은 코드를 확인한 위치<br>project/week11_v2/rtl/jk_ff.v</p><div class="toolbar"><button type="button" class="copy">코드 복사</button><a href="#src-e8af307de68e">이 파일 링크</a></div><pre><code>`timescale 1ns / 1ps
+
+module jk_ff (
+    input wire J, K, CLK,
+    output wire Q, Q_bar
+);
+    wire CLK_bar, Q_master;
+    (* DONT_TOUCH = &quot;TRUE&quot; *) wire E_master, E_slave;
+    wire K_bar, set_term, hold_term, D_next;
+
+    not inv_k (K_bar, K);
+    and combine_j (set_term, J, Q_bar);
+    and combine_k (hold_term, K_bar, Q);
+    or next_q (D_next, set_term, hold_term);
+
+    not inv_clk (CLK_bar, CLK);
+    nor enable_master (E_master, CLK, E_slave);
+    nor enable_slave (E_slave, CLK_bar, E_master);
+
+    jk_ff_d_stage master (.D(D_next), .E(E_master),
+                           .Q(Q_master), .Q_bar());
+    jk_ff_d_stage slave  (.D(Q_master), .E(E_slave),
+                           .Q(Q), .Q_bar(Q_bar));
+endmodule
+
+module jk_ff_d_stage (
+    input wire D, E,
+    output wire Q, Q_bar
+);
+    wire D_bar, S_g, R_g;
+
+    not inv_d (D_bar, D);
+    and gate_s (S_g, D, E);
+    and gate_r (R_g, D_bar, E);
+    (* DONT_TOUCH = &quot;TRUE&quot; *) wire q_feedback, q_bar_feedback;
+
+    nor store_q (q_feedback, R_g, q_bar_feedback);
+    nor store_q_bar (q_bar_feedback, S_g, q_feedback);
+    assign Q = q_feedback;
+    assign Q_bar = q_bar_feedback;
+endmodule
+</code></pre></details><details id="src-ec30d3331d9c" data-search="workcheck/week11-gates-all/before/lab/rtl/jk_ff.v workcheck/week11-gates-all/before/project/rtl/jk_ff.v workcheck/week11-gates-all/before/submission/rtl/jk_ff.v"><summary><code>jk_ff.v</code> <small>실습 검증 작업본</small></summary><p class="path">workcheck/week11-gates-all/before/lab/rtl/jk_ff.v</p><p class="aliases">같은 코드를 확인한 위치<br>workcheck/week11-gates-all/before/project/rtl/jk_ff.v<br>workcheck/week11-gates-all/before/submission/rtl/jk_ff.v</p><div class="toolbar"><button type="button" class="copy">코드 복사</button><a href="#src-ec30d3331d9c">이 파일 링크</a></div><pre><code>`timescale 1ns / 1ps
+
+module jk_ff (
+    input wire J, K, CLK,
+    output reg Q,
+    output wire Q_bar
+);
+    assign Q_bar = ~Q;
+
+    always @(posedge CLK) begin
+        case ({J, K})
+            2&#x27;b00: ;                  // Hold
+            2&#x27;b01: Q &lt;= 1&#x27;b0;         // Reset
+            2&#x27;b10: Q &lt;= 1&#x27;b1;         // Set
+            2&#x27;b11: Q &lt;= ~Q;           // Toggle
+        endcase
+    end
+endmodule
+</code></pre></details><details id="src-1272de5cbf13" data-search="original/실습파일/board/manual_clock.v project/week11/board/manual_clock.v workcheck/week11-pre-sim-only-20261123-142526-257/lab/board/manual_clock.v workcheck/week11-pre-sim-only-20261123-142526-257/project/board/manual_clock.v"><summary><code>manual_clock.v</code> <small>주차 실습·제출 폴더</small></summary><p class="path">original/실습파일/board/manual_clock.v</p><p class="aliases">같은 코드를 확인한 위치<br>project/week11/board/manual_clock.v<br>workcheck/week11-pre-sim-only-20261123-142526-257/lab/board/manual_clock.v<br>workcheck/week11-pre-sim-only-20261123-142526-257/project/board/manual_clock.v</p><div class="toolbar"><button type="button" class="copy">코드 복사</button><a href="#src-1272de5cbf13">이 파일 링크</a></div><pre><code>`timescale 1ns / 1ps
+
+module manual_clock #(
+    parameter integer STABLE_CYCLES = 1000000  // 10 ms at 100 MHz
+) (
+    input wire SYS_CLK, STEP,
+    output reg clean_clk = 1&#x27;b0
+);
+    localparam integer COUNTER_BITS = STABLE_CYCLES &gt; 1 ? $clog2(STABLE_CYCLES) : 1;
+    (* ASYNC_REG = &quot;TRUE&quot; *) reg [1:0] step_sync = 2&#x27;b00;
+    reg [COUNTER_BITS-1:0] stable_count = 0;
+
+    always @(posedge SYS_CLK) begin
+        step_sync &lt;= {step_sync[0], STEP};
+        if (step_sync[1] == clean_clk) begin
+            stable_count &lt;= 0;
+        end else if (stable_count == STABLE_CYCLES - 1) begin
+            clean_clk &lt;= step_sync[1];
+            stable_count &lt;= 0;
+        end else begin
+            stable_count &lt;= stable_count + 1&#x27;b1;
+        end
+    end
+endmodule
+
+module rs_ff_board (
+    input wire R, S, SYS_CLK, STEP,
+    output wire Q, Q_bar
+);
+    wire CLK;
+    manual_clock filter (.SYS_CLK(SYS_CLK), .STEP(STEP), .clean_clk(CLK));
+    rs_ff core (.R(R), .S(S), .CLK(CLK), .Q(Q), .Q_bar(Q_bar));
+endmodule
+
+module d_ff_board (
+    input wire D, SYS_CLK, STEP,
+    output wire Q, Q_bar
+);
+    wire CLK;
+    manual_clock filter (.SYS_CLK(SYS_CLK), .STEP(STEP), .clean_clk(CLK));
+    d_ff core (.D(D), .CLK(CLK), .Q(Q), .Q_bar(Q_bar));
+endmodule
+
+module jk_ff_board (
+    input wire J, K, SYS_CLK, STEP,
+    output wire Q, Q_bar
+);
+    wire CLK;
+    manual_clock filter (.SYS_CLK(SYS_CLK), .STEP(STEP), .clean_clk(CLK));
+    jk_ff core (.J(J), .K(K), .CLK(CLK), .Q(Q), .Q_bar(Q_bar));
+endmodule
+</code></pre></details><details id="src-fad8f41c483a" data-search="original/실습파일/v2/board/manual_clock.v project/week11_v2/board/manual_clock.v"><summary><code>manual_clock.v</code> <small>주차 실습·제출 폴더</small></summary><p class="path">original/실습파일/v2/board/manual_clock.v</p><p class="aliases">같은 코드를 확인한 위치<br>project/week11_v2/board/manual_clock.v</p><div class="toolbar"><button type="button" class="copy">코드 복사</button><a href="#src-fad8f41c483a">이 파일 링크</a></div><pre><code>`timescale 1ns / 1ps
+
+module manual_clock #(
+    parameter integer STABLE_CYCLES = 1000000
+) (
+    input wire SYS_CLK, STEP,
+    output reg clean_clk = 1&#x27;b0
+);
+    localparam integer COUNTER_BITS = STABLE_CYCLES &gt; 1 ? $clog2(STABLE_CYCLES) : 1;
+    (* ASYNC_REG = &quot;TRUE&quot; *) reg [1:0] step_sync = 2&#x27;b00;
+    reg [COUNTER_BITS-1:0] stable_count = 0;
+
+    always @(posedge SYS_CLK) begin
+        step_sync &lt;= {step_sync[0], STEP};
+        if (step_sync[1] == clean_clk) begin
+            stable_count &lt;= 0;
+        end else if (stable_count == STABLE_CYCLES - 1) begin
+            clean_clk &lt;= step_sync[1];
+            stable_count &lt;= 0;
+        end else begin
+            stable_count &lt;= stable_count + 1&#x27;b1;
+        end
+    end
+endmodule
+
+module rs_ff_board (
+    input wire R, S, SYS_CLK, STEP,
+    output wire Q, Q_bar
+);
+    wire CLK;
+    manual_clock filter (.SYS_CLK(SYS_CLK), .STEP(STEP), .clean_clk(CLK));
+    rs_ff core (.R(R), .S(S), .CLK(CLK), .Q(Q), .Q_bar(Q_bar));
+endmodule
+
+module d_ff_board (
+    input wire D, SYS_CLK, STEP,
+    output wire Q, Q_bar
+);
+    wire CLK;
+    manual_clock filter (.SYS_CLK(SYS_CLK), .STEP(STEP), .clean_clk(CLK));
+    d_ff core (.D(D), .CLK(CLK), .Q(Q), .Q_bar(Q_bar));
+endmodule
+
+module jk_ff_board (
+    input wire J, K, SYS_CLK, STEP,
+    output wire Q, Q_bar
+);
+    wire CLK;
+    manual_clock filter (.SYS_CLK(SYS_CLK), .STEP(STEP), .clean_clk(CLK));
+    jk_ff core (.J(J), .K(K), .CLK(CLK), .Q(Q), .Q_bar(Q_bar));
+endmodule
+</code></pre></details><details id="src-4101c50182a1" data-search="original/11주차_실습제출/rs_ff.v"><summary><code>rs_ff.v</code> <small>주차 실습·제출 폴더</small></summary><p class="path">original/11주차_실습제출/rs_ff.v</p><div class="toolbar"><button type="button" class="copy">코드 복사</button><a href="#src-4101c50182a1">이 파일 링크</a></div><pre><code>`timescale 1ns / 1ps
+
+module rs_ff (
+    input wire R, S, CLK,
+    output wire Q, Q_bar
+);
+    wire CLK_bar, E_master, E_slave, Q_master;
+    wire R_bar, hold_state, set_state, hold_term;
+    wire invalid, invalid_term, D_next;
+
+    not inv_r (R_bar, R);
+    nor decode_hold (hold_state, R, S);
+    and decode_set (set_state, R_bar, S);
+    and combine_hold (hold_term, hold_state, Q);
+    and decode_invalid (invalid, R, S);
+    and mark_invalid (invalid_term, invalid, 1&#x27;bx);
+    or next_q (D_next, set_state, hold_term, invalid_term);
+
+
+    not inv_clk (CLK_bar, CLK);
+    nor enable_master (E_master, CLK_bar, E_slave);
+    nor enable_slave (E_slave, CLK, E_master);
+
+    rs_ff_d_stage master (.D(D_next), .E(E_master),
+                           .Q(Q_master), .Q_bar());
+    rs_ff_d_stage slave  (.D(Q_master), .E(E_slave),
+                           .Q(Q), .Q_bar(Q_bar));
+endmodule
+
+module rs_ff_d_stage (
+    input wire D, E,
+    output wire Q, Q_bar
+);
+    wire D_bar, S_g, R_g;
+
+    not inv_d (D_bar, D);
+    and gate_s (S_g, D, E);
+    and gate_r (R_g, D_bar, E);
+    nor store_q (Q, R_g, Q_bar);
+    nor store_q_bar (Q_bar, S_g, Q);
+endmodule
+</code></pre></details><details id="src-020fd005446b" data-search="original/실습파일/rtl/rs_ff.v project/week11/rtl/rs_ff.v workcheck/week11-gates-all/rtl/rs_ff.v"><summary><code>rs_ff.v</code> <small>주차 실습·제출 폴더</small></summary><p class="path">original/실습파일/rtl/rs_ff.v</p><p class="aliases">같은 코드를 확인한 위치<br>project/week11/rtl/rs_ff.v<br>workcheck/week11-gates-all/rtl/rs_ff.v</p><div class="toolbar"><button type="button" class="copy">코드 복사</button><a href="#src-020fd005446b">이 파일 링크</a></div><pre><code>`timescale 1ns / 1ps
+
+module rs_ff (
+    input wire R, S, CLK,
+    output wire Q, Q_bar
+);
+    wire CLK_bar, E_master, E_slave, Q_master;
+    wire R_bar, hold_state, set_state, hold_term;
+    wire invalid, invalid_term, D_next;
+
+    // Preserve the forbidden-input marker in RTL simulation.
+    not inv_r (R_bar, R);
+    nor decode_hold (hold_state, R, S);
+    and decode_set (set_state, R_bar, S);
+    and combine_hold (hold_term, hold_state, Q);
+    and decode_invalid (invalid, R, S);
+    and mark_invalid (invalid_term, invalid, 1&#x27;bx);
+    or next_q (D_next, set_state, hold_term, invalid_term);
+
+
+    // Falling edge. Close the active latch before opening the other.
+    not inv_clk (CLK_bar, CLK);
+    nor enable_master (E_master, CLK_bar, E_slave);
+    nor enable_slave (E_slave, CLK, E_master);
+
+    rs_ff_d_stage master (.D(D_next), .E(E_master),
+                           .Q(Q_master), .Q_bar());
+    rs_ff_d_stage slave  (.D(Q_master), .E(E_slave),
+                           .Q(Q), .Q_bar(Q_bar));
+endmodule
+
+module rs_ff_d_stage (
+    input wire D, E,
+    output wire Q, Q_bar
+);
+    wire D_bar, S_g, R_g;
+
+    not inv_d (D_bar, D);
+    and gate_s (S_g, D, E);
+    and gate_r (R_g, D_bar, E);
+    nor store_q (Q, R_g, Q_bar);
+    nor store_q_bar (Q_bar, S_g, Q);
+endmodule
+</code></pre></details><details id="src-98f4f0f480a7" data-search="original/실습파일/v2/rtl/rs_ff.v project/week11_v2/rtl/rs_ff.v"><summary><code>rs_ff.v</code> <small>주차 실습·제출 폴더</small></summary><p class="path">original/실습파일/v2/rtl/rs_ff.v</p><p class="aliases">같은 코드를 확인한 위치<br>project/week11_v2/rtl/rs_ff.v</p><div class="toolbar"><button type="button" class="copy">코드 복사</button><a href="#src-98f4f0f480a7">이 파일 링크</a></div><pre><code>`timescale 1ns / 1ps
+
+module rs_ff (
+    input wire R, S, CLK,
+    output wire Q, Q_bar
+);
+    wire CLK_bar, Q_master;
+    (* DONT_TOUCH = &quot;TRUE&quot; *) wire E_master, E_slave;
+    wire R_bar, hold_state, set_state, hold_term;
+    wire invalid, invalid_term, D_next;
+
+    not inv_r (R_bar, R);
+    nor decode_hold (hold_state, R, S);
+    and decode_set (set_state, R_bar, S);
+    and combine_hold (hold_term, hold_state, Q);
+    and decode_invalid (invalid, R, S);
+    and mark_invalid (invalid_term, invalid, 1&#x27;bx);
+    or next_q (D_next, set_state, hold_term, invalid_term);
+
+    not inv_clk (CLK_bar, CLK);
+    nor enable_master (E_master, CLK_bar, E_slave);
+    nor enable_slave (E_slave, CLK, E_master);
+
+    rs_ff_d_stage master (.D(D_next), .E(E_master),
+                           .Q(Q_master), .Q_bar());
+    rs_ff_d_stage slave  (.D(Q_master), .E(E_slave),
+                           .Q(Q), .Q_bar(Q_bar));
+endmodule
+
+module rs_ff_d_stage (
+    input wire D, E,
+    output wire Q, Q_bar
+);
+    wire D_bar, S_g, R_g;
+
+    not inv_d (D_bar, D);
+    and gate_s (S_g, D, E);
+    and gate_r (R_g, D_bar, E);
+    (* DONT_TOUCH = &quot;TRUE&quot; *) wire q_feedback, q_bar_feedback;
+
+    nor store_q (q_feedback, R_g, q_bar_feedback);
+    nor store_q_bar (q_bar_feedback, S_g, q_feedback);
+    assign Q = q_feedback;
+    assign Q_bar = q_bar_feedback;
+endmodule
+</code></pre></details><details id="src-aac06db8fb20" data-search="workcheck/week11-gates-all/before/lab/rtl/rs_ff.v workcheck/week11-gates-all/before/project/rtl/rs_ff.v workcheck/week11-gates-all/before/submission/rtl/rs_ff.v"><summary><code>rs_ff.v</code> <small>실습 검증 작업본</small></summary><p class="path">workcheck/week11-gates-all/before/lab/rtl/rs_ff.v</p><p class="aliases">같은 코드를 확인한 위치<br>workcheck/week11-gates-all/before/project/rtl/rs_ff.v<br>workcheck/week11-gates-all/before/submission/rtl/rs_ff.v</p><div class="toolbar"><button type="button" class="copy">코드 복사</button><a href="#src-aac06db8fb20">이 파일 링크</a></div><pre><code>`timescale 1ns / 1ps
+
+module rs_ff (
+    input wire R, S, CLK,
+    output reg Q,
+    output wire Q_bar
+);
+    assign Q_bar = ~Q;
+
+    always @(negedge CLK) begin
+        case ({R, S})
+            2&#x27;b00: ;                  // Hold
+            2&#x27;b01: Q &lt;= 1&#x27;b1;         // Set
+            2&#x27;b10: Q &lt;= 1&#x27;b0;         // Reset
+            2&#x27;b11: Q &lt;= 1&#x27;bx;         // Forbidden: no defined next state
+        endcase
+    end
+endmodule
+</code></pre></details><details id="src-8f62a2366065" data-search="project/week11_rs_ff/rtl/rs_ff_nand.v project/week11_three_practice/rsff-report/rs_ff_nand.v workcheck/week11-rsff-result/rs_ff_nand.v"><summary><code>rs_ff_nand.v</code> <small>Vivado 작업본</small></summary><p class="path">project/week11_rs_ff/rtl/rs_ff_nand.v</p><p class="aliases">같은 코드를 확인한 위치<br>project/week11_three_practice/rsff-report/rs_ff_nand.v<br>workcheck/week11-rsff-result/rs_ff_nand.v</p><div class="toolbar"><button type="button" class="copy">코드 복사</button><a href="#src-8f62a2366065">이 파일 링크</a></div><pre><code>`timescale 1ns / 1ps
+
+module rs_ff_nand (
+    input wire R, S, CLK,
+    output wire Q, Q_bar
+);
+    wire CLK_bar, M_n, L_n, E_master, E_slave;
+    wire Q_master, Q_master_bar;
+
+    nand invert_clk (CLK_bar, CLK, CLK);
+    nand master_disable (M_n, CLK, L_n);
+    nand slave_disable (L_n, CLK_bar, M_n);
+    nand master_enable (E_master, M_n, M_n);
+    nand slave_enable (E_slave, L_n, L_n);
+
+    rs_ff_nand_latch master (.R(R), .S(S), .E(E_master),
+                             .Q(Q_master), .Q_bar(Q_master_bar));
+    rs_ff_nand_latch slave  (.R(Q_master_bar), .S(Q_master),
+                             .E(E_slave), .Q(Q), .Q_bar(Q_bar));
+endmodule
+
+module rs_ff_nand_latch (
+    input wire R, S, E,
+    output wire Q, Q_bar
+);
+    wire R_n, S_n;
+
+    nand gate_r (R_n, R, E);
+    nand gate_s (S_n, S, E);
+    nand store_q (Q, S_n, Q_bar);
+    nand store_q_bar (Q_bar, R_n, Q);
+endmodule
+</code></pre></details><details id="src-c7d788805151" data-search="project/week11_rs_ff/rtl/rs_ff_nor.v project/week11_three_practice/rsff-report/rs_ff_nor.v workcheck/week11-rsff-result/rs_ff_nor.v"><summary><code>rs_ff_nor.v</code> <small>Vivado 작업본</small></summary><p class="path">project/week11_rs_ff/rtl/rs_ff_nor.v</p><p class="aliases">같은 코드를 확인한 위치<br>project/week11_three_practice/rsff-report/rs_ff_nor.v<br>workcheck/week11-rsff-result/rs_ff_nor.v</p><div class="toolbar"><button type="button" class="copy">코드 복사</button><a href="#src-c7d788805151">이 파일 링크</a></div><pre><code>`timescale 1ns / 1ps
+
+module rs_ff_nor (
+    input wire R, S, CLK,
+    output wire Q, Q_bar
+);
+    wire CLK_bar, E_master, E_slave, R_n, S_n;
+    wire Q_master, Q_master_bar;
+
+    nor invert_clk (CLK_bar, CLK, CLK);
+    nor master_enable (E_master, CLK_bar, E_slave);
+    nor slave_enable (E_slave, CLK, E_master);
+    nor invert_r (R_n, R, R);
+    nor invert_s (S_n, S, S);
+
+    rs_ff_nor_latch master (.R_n(R_n), .S_n(S_n), .E(E_master),
+                            .Q(Q_master), .Q_bar(Q_master_bar));
+    rs_ff_nor_latch slave  (.R_n(Q_master), .S_n(Q_master_bar),
+                            .E(E_slave), .Q(Q), .Q_bar(Q_bar));
+endmodule
+
+module rs_ff_nor_latch (
+    input wire R_n, S_n, E,
+    output wire Q, Q_bar
+);
+    wire E_n, R_g, S_g;
+
+    nor invert_e (E_n, E, E);
+    nor gate_r (R_g, R_n, E_n);
+    nor gate_s (S_g, S_n, E_n);
+    nor store_q (Q, R_g, Q_bar);
+    nor store_q_bar (Q_bar, S_g, Q);
+endmodule
+</code></pre></details><details id="src-bbd982298900" data-search="original/11주차_실습제출/rs_latch.v original/실습파일/rtl/rs_latch.v original/실습파일/게이트레벨_RS래치/rs_latch.v project/week11/rtl/rs_latch.v workcheck/week11-gates-all/rtl/rs_latch.v workcheck/week11-rs-gates/rs_latch.v"><summary><code>rs_latch.v</code> <small>주차 실습·제출 폴더</small></summary><p class="path">original/실습파일/rtl/rs_latch.v</p><p class="aliases">같은 코드를 확인한 위치<br>original/11주차_실습제출/rs_latch.v<br>original/실습파일/게이트레벨_RS래치/rs_latch.v<br>project/week11/rtl/rs_latch.v<br>workcheck/week11-gates-all/rtl/rs_latch.v<br>workcheck/week11-rs-gates/rs_latch.v</p><div class="toolbar"><button type="button" class="copy">코드 복사</button><a href="#src-bbd982298900">이 파일 링크</a></div><pre><code>`timescale 1ns / 1ps
+
+module rs_latch (
+    input wire R, S, E,
+    output wire Q, Q_bar
+);
+    wire R_g, S_g;
+
+    and gate_r (R_g, R, E);
+    and gate_s (S_g, S, E);
+    nor store_q (Q, R_g, Q_bar);
+    nor store_q_bar (Q_bar, S_g, Q);
+endmodule
+</code></pre></details><details id="src-acb4298f16ed" data-search="original/실습파일/v2/rtl/rs_latch.v project/week11_v2/rtl/rs_latch.v"><summary><code>rs_latch.v</code> <small>주차 실습·제출 폴더</small></summary><p class="path">original/실습파일/v2/rtl/rs_latch.v</p><p class="aliases">같은 코드를 확인한 위치<br>project/week11_v2/rtl/rs_latch.v</p><div class="toolbar"><button type="button" class="copy">코드 복사</button><a href="#src-acb4298f16ed">이 파일 링크</a></div><pre><code>`timescale 1ns / 1ps
+
+module rs_latch (
+    input wire R, S, E,
+    output wire Q, Q_bar
+);
+    wire R_g, S_g;
+
+    and gate_r (R_g, R, E);
+    and gate_s (S_g, S, E);
+    (* DONT_TOUCH = &quot;TRUE&quot; *) wire q_feedback, q_bar_feedback;
+
+    nor store_q (q_feedback, R_g, q_bar_feedback);
+    nor store_q_bar (q_bar_feedback, S_g, q_feedback);
+    assign Q = q_feedback;
+    assign Q_bar = q_bar_feedback;
+endmodule
+</code></pre></details><details id="src-97412e92fc85" data-search="workcheck/week11-gates-all/before/lab/rtl/rs_latch.v workcheck/week11-gates-all/before/project/rtl/rs_latch.v workcheck/week11-gates-all/before/submission/rtl/rs_latch.v"><summary><code>rs_latch.v</code> <small>실습 검증 작업본</small></summary><p class="path">workcheck/week11-gates-all/before/lab/rtl/rs_latch.v</p><p class="aliases">같은 코드를 확인한 위치<br>workcheck/week11-gates-all/before/project/rtl/rs_latch.v<br>workcheck/week11-gates-all/before/submission/rtl/rs_latch.v</p><div class="toolbar"><button type="button" class="copy">코드 복사</button><a href="#src-97412e92fc85">이 파일 링크</a></div><pre><code>`timescale 1ns / 1ps
+
+module rs_latch (
+    input wire R, S, E,
+    output reg Q, Q_bar
+);
+    always @* begin
+        if (E) begin
+            case ({R, S})
+                2&#x27;b00: ;                          // Hold
+                2&#x27;b01: {Q, Q_bar} &lt;= 2&#x27;b10;       // Set
+                2&#x27;b10: {Q, Q_bar} &lt;= 2&#x27;b01;       // Reset
+                2&#x27;b11: {Q, Q_bar} &lt;= 2&#x27;b00;       // Forbidden: NOR outputs
+            endcase
+        end
+    end
+endmodule
+</code></pre></details><details id="src-9790938c22a3" data-search="original/11주차_실습제출_3종/sr_latch_nand.v original/실습파일/rtl/sr_latch_nand.v project/week11/rtl/sr_latch_nand.v project/week11_three_practice/sr_latch_nand.v workcheck/week11-three-practice/enable/sr_latch_nand.v"><summary><code>sr_latch_nand.v</code> <small>주차 실습·제출 폴더</small></summary><p class="path">original/실습파일/rtl/sr_latch_nand.v</p><p class="aliases">같은 코드를 확인한 위치<br>original/11주차_실습제출_3종/sr_latch_nand.v<br>project/week11/rtl/sr_latch_nand.v<br>project/week11_three_practice/sr_latch_nand.v<br>workcheck/week11-three-practice/enable/sr_latch_nand.v</p><div class="toolbar"><button type="button" class="copy">코드 복사</button><a href="#src-9790938c22a3">이 파일 링크</a></div><pre><code>`timescale 1ns / 1ps
+
+module sr_latch_nand (
+    input wire S, R, E,
+    output wire Q, Q_bar
+);
+    wire S_n, R_n;
+
+    nand gate_s (S_n, S, E);
+    nand gate_r (R_n, R, E);
+    nand store_q (Q, S_n, Q_bar);
+    nand store_q_bar (Q_bar, R_n, Q);
+endmodule
+</code></pre></details><details id="src-a22ad49af4b6" data-search="workcheck/week11-three-practice/sources/sr_latch_nand.v"><summary><code>sr_latch_nand.v</code> <small>실습 검증 작업본</small></summary><p class="path">workcheck/week11-three-practice/sources/sr_latch_nand.v</p><div class="toolbar"><button type="button" class="copy">코드 복사</button><a href="#src-a22ad49af4b6">이 파일 링크</a></div><pre><code>`timescale 1ns / 1ps
+
+module sr_latch_nand (
+    input wire S_n, R_n,
+    output wire Q, Q_bar
+);
+    nand store_q (Q, S_n, Q_bar);
+    nand store_q_bar (Q_bar, R_n, Q);
+endmodule
+</code></pre></details><details id="src-1fbaff37aa2b" data-search="original/11주차_실습제출_3종/sr_latch_nor.v original/실습파일/rtl/sr_latch_nor.v project/week11/rtl/sr_latch_nor.v project/week11_three_practice/sr_latch_nor.v workcheck/week11-three-practice/enable/sr_latch_nor.v"><summary><code>sr_latch_nor.v</code> <small>주차 실습·제출 폴더</small></summary><p class="path">original/실습파일/rtl/sr_latch_nor.v</p><p class="aliases">같은 코드를 확인한 위치<br>original/11주차_실습제출_3종/sr_latch_nor.v<br>project/week11/rtl/sr_latch_nor.v<br>project/week11_three_practice/sr_latch_nor.v<br>workcheck/week11-three-practice/enable/sr_latch_nor.v</p><div class="toolbar"><button type="button" class="copy">코드 복사</button><a href="#src-1fbaff37aa2b">이 파일 링크</a></div><pre><code>`timescale 1ns / 1ps
+
+module sr_latch_nor (
+    input wire S, R, E,
+    output wire Q, Q_bar
+);
+    wire S_g, R_g;
+
+    and gate_s (S_g, S, E);
+    and gate_r (R_g, R, E);
+    nor store_q (Q, R_g, Q_bar);
+    nor store_q_bar (Q_bar, S_g, Q);
+endmodule
+</code></pre></details><details id="src-a41fcbe63e56" data-search="workcheck/week11-three-practice/sources/sr_latch_nor.v"><summary><code>sr_latch_nor.v</code> <small>실습 검증 작업본</small></summary><p class="path">workcheck/week11-three-practice/sources/sr_latch_nor.v</p><div class="toolbar"><button type="button" class="copy">코드 복사</button><a href="#src-a41fcbe63e56">이 파일 링크</a></div><pre><code>`timescale 1ns / 1ps
+
+module sr_latch_nor (
+    input wire S, R,
+    output wire Q, Q_bar
+);
+    nor store_q (Q, R, Q_bar);
+    nor store_q_bar (Q_bar, S, Q);
+endmodule
+</code></pre></details></section><section><h2>테스트벤치·검증 <small data-count>18</small></h2><details id="src-9a57d271c23b" data-search="original/11주차_실습제출/d_ff_tb.v original/11주차_실습제출_3종/d_ff_tb.v original/실습파일/sim/d_ff_tb.v original/실습파일/v2/sim/d_ff_tb.v project/week11/sim/d_ff_tb.v project/week11_three_practice/d_ff_tb.v project/week11_v2/sim/d_ff_tb.v workcheck/week11-gates-all/sim/d_ff_tb.v workcheck/week11-three-practice/sources/d_ff_tb.v"><summary><code>d_ff_tb.v</code> <small>주차 실습·제출 폴더</small></summary><p class="path">original/실습파일/sim/d_ff_tb.v</p><p class="aliases">같은 코드를 확인한 위치<br>original/11주차_실습제출/d_ff_tb.v<br>original/11주차_실습제출_3종/d_ff_tb.v<br>original/실습파일/v2/sim/d_ff_tb.v<br>project/week11/sim/d_ff_tb.v<br>project/week11_three_practice/d_ff_tb.v<br>project/week11_v2/sim/d_ff_tb.v<br>workcheck/week11-gates-all/sim/d_ff_tb.v<br>workcheck/week11-three-practice/sources/d_ff_tb.v</p><div class="toolbar"><button type="button" class="copy">코드 복사</button><a href="#src-9a57d271c23b">이 파일 링크</a></div><pre><code>`timescale 1ns / 1ps
+
+module d_ff_tb;
+    reg D, CLK;
+    wire Q, Q_bar;
+
+    d_ff uut (.D(D), .CLK(CLK), .Q(Q), .Q_bar(Q_bar));
+
+    always #5 CLK = ~CLK;
+
+    initial begin
+        CLK = 1&#x27;b0;
+
+        D = 1&#x27;b0; #10;
+        D = 1&#x27;b0; #10;
+        D = 1&#x27;b1; #10;
+        D = 1&#x27;b0; #10;
+        D = 1&#x27;b1; #10;
+        D = 1&#x27;b1; #10;
+
+        $finish;
+    end
+endmodule
+</code></pre></details><details id="src-66c0ea1d5dbc" data-search="original/11주차_실습제출/d_latch_tb.v original/실습파일/sim/d_latch_tb.v original/실습파일/v2/sim/d_latch_tb.v project/week11/sim/d_latch_tb.v project/week11_v2/sim/d_latch_tb.v workcheck/week11-gates-all/sim/d_latch_tb.v"><summary><code>d_latch_tb.v</code> <small>주차 실습·제출 폴더</small></summary><p class="path">original/실습파일/sim/d_latch_tb.v</p><p class="aliases">같은 코드를 확인한 위치<br>original/11주차_실습제출/d_latch_tb.v<br>original/실습파일/v2/sim/d_latch_tb.v<br>project/week11/sim/d_latch_tb.v<br>project/week11_v2/sim/d_latch_tb.v<br>workcheck/week11-gates-all/sim/d_latch_tb.v</p><div class="toolbar"><button type="button" class="copy">코드 복사</button><a href="#src-66c0ea1d5dbc">이 파일 링크</a></div><pre><code>`timescale 1ns / 1ps
+
+module d_latch_tb;
+    reg D, E;
+    wire Q, Q_bar;
+
+    d_latch uut (.D(D), .E(E), .Q(Q), .Q_bar(Q_bar));
+
+    initial begin
+        {D, E} = 2&#x27;b00; #10;
+        {D, E} = 2&#x27;b01; #10;
+        {D, E} = 2&#x27;b00; #10;
+        {D, E} = 2&#x27;b10; #10;
+        {D, E} = 2&#x27;b11; #10;
+        {D, E} = 2&#x27;b10; #10;
+
+        $finish;
+    end
+endmodule
+</code></pre></details><details id="src-c7346849f2be" data-search="original/11주차_실습제출/jk_ff_tb.v original/실습파일/v2/sim/jk_ff_tb.v project/week11_v2/sim/jk_ff_tb.v"><summary><code>jk_ff_tb.v</code> <small>주차 실습·제출 폴더</small></summary><p class="path">original/11주차_실습제출/jk_ff_tb.v</p><p class="aliases">같은 코드를 확인한 위치<br>original/실습파일/v2/sim/jk_ff_tb.v<br>project/week11_v2/sim/jk_ff_tb.v</p><div class="toolbar"><button type="button" class="copy">코드 복사</button><a href="#src-c7346849f2be">이 파일 링크</a></div><pre><code>`timescale 1ns / 1ps
+
+module jk_ff_tb;
+    reg J, K, CLK;
+    wire Q, Q_bar;
+
+    jk_ff uut (.J(J), .K(K), .CLK(CLK), .Q(Q), .Q_bar(Q_bar));
+
+    always #5 CLK = ~CLK;
+
+    initial begin
+        CLK = 1&#x27;b0;
+
+        {J, K} = 2&#x27;b01; #10;
+        {J, K} = 2&#x27;b00; #10;
+        {J, K} = 2&#x27;b10; #10;
+        {J, K} = 2&#x27;b00; #10;
+        {J, K} = 2&#x27;b10; #10;
+        {J, K} = 2&#x27;b11; #10;
+
+        $finish;
+    end
+endmodule
+</code></pre></details><details id="src-a99dcd384046" data-search="original/실습파일/sim/jk_ff_tb.v project/week11/sim/jk_ff_tb.v workcheck/week11-gates-all/sim/jk_ff_tb.v"><summary><code>jk_ff_tb.v</code> <small>주차 실습·제출 폴더</small></summary><p class="path">original/실습파일/sim/jk_ff_tb.v</p><p class="aliases">같은 코드를 확인한 위치<br>project/week11/sim/jk_ff_tb.v<br>workcheck/week11-gates-all/sim/jk_ff_tb.v</p><div class="toolbar"><button type="button" class="copy">코드 복사</button><a href="#src-a99dcd384046">이 파일 링크</a></div><pre><code>`timescale 1ns / 1ps
+
+module jk_ff_tb;
+    reg J, K, CLK;
+    wire Q, Q_bar;
+
+    jk_ff uut (.J(J), .K(K), .CLK(CLK), .Q(Q), .Q_bar(Q_bar));
+
+    always #5 CLK = ~CLK;
+
+    initial begin
+        CLK = 1&#x27;b0;
+
+        {J, K} = 2&#x27;b01; #10;
+        {J, K} = 2&#x27;b00; #10;
+        {J, K} = 2&#x27;b10; #10;
+        {J, K} = 2&#x27;b00; #10;
+        {J, K} = 2&#x27;b10; #10;
+        {J, K} = 2&#x27;b11; #10;  // Toggle
+
+        $finish;
+    end
+endmodule
+</code></pre></details><details id="src-6339695abb0c" data-search="project/week11_v2/jobs/jk-check/jk_v2_board_tb.v workcheck/week11-v2-check/jk_v2_board_tb.v"><summary><code>jk_v2_board_tb.v</code> <small>Vivado 작업본</small></summary><p class="path">project/week11_v2/jobs/jk-check/jk_v2_board_tb.v</p><p class="aliases">같은 코드를 확인한 위치<br>workcheck/week11-v2-check/jk_v2_board_tb.v</p><div class="toolbar"><button type="button" class="copy">코드 복사</button><a href="#src-6339695abb0c">이 파일 링크</a></div><pre><code>`timescale 1ns / 1ps
+
+module jk_v2_board_tb;
+    reg J = 0, K = 1, SYS_CLK = 0, STEP = 0;
+    wire Q, Q_bar;
+    always #5 SYS_CLK = ~SYS_CLK;
+
+    jk_ff_board uut (.J(J), .K(K), .SYS_CLK(SYS_CLK), .STEP(STEP),
+                     .Q(Q), .Q_bar(Q_bar));
+
+    task step_and_check;
+        input [1:0] expected;
+        begin
+            STEP = 1;
+            #11000000;
+            if ({Q,Q_bar} !== expected)
+                $fatal(1,&quot;JK=%b%b rising STEP: expected %b; got %b%b&quot;, J,K,expected,Q,Q_bar);
+            STEP = 0;
+            #11000000;
+            if ({Q,Q_bar} !== expected)
+                $fatal(1,&quot;Q changed on falling STEP&quot;);
+        end
+    endtask
+
+    initial begin
+        #1000;
+        step_and_check(2&#x27;b01);
+        {J,K} = 2&#x27;b10; #100;
+        step_and_check(2&#x27;b10);
+        {J,K} = 2&#x27;b00; #100;
+        step_and_check(2&#x27;b10);
+        {J,K} = 2&#x27;b11; #100;
+        step_and_check(2&#x27;b01);
+        step_and_check(2&#x27;b10);
+        $display(&quot;JK_V2_BOARD_PASS&quot;);
+        $finish;
+    end
+endmodule
+</code></pre></details><details id="src-9f938fa6fd85" data-search="workcheck/week11-fpga-check/manual_clock_tb.v"><summary><code>manual_clock_tb.v</code> <small>실습 검증 작업본</small></summary><p class="path">workcheck/week11-fpga-check/manual_clock_tb.v</p><div class="toolbar"><button type="button" class="copy">코드 복사</button><a href="#src-9f938fa6fd85">이 파일 링크</a></div><pre><code>`timescale 1ns / 1ps
+module manual_clock_tb;
+    reg SYS_CLK = 0, STEP = 0;
+    reg R = 0, S = 1, D = 1, J = 0, K = 1;
+    wire CLK, qr, qd, qj;
+    integer rises = 0, falls = 0;
+    always #5 SYS_CLK = ~SYS_CLK;
+
+    manual_clock #(.STABLE_CYCLES(4)) uut (.SYS_CLK(SYS_CLK), .STEP(STEP), .clean_clk(CLK));
+    rs_ff rs (.R(R), .S(S), .CLK(CLK), .Q(qr));
+    d_ff d (.D(D), .CLK(CLK), .Q(qd));
+    jk_ff jk (.J(J), .K(K), .CLK(CLK), .Q(qj));
+
+    always @(posedge CLK) rises = rises + 1;
+    always @(negedge CLK) falls = falls + 1;
+
+    initial begin
+        #100;
+        STEP = 1; #20;
+        STEP = 0; #100;
+        if (rises != 0 || CLK !== 0) $fatal(1, &quot;Short high pulse passed&quot;);
+        STEP = 1; #100;
+        if (rises != 1 || CLK !== 1 || qd !== 1 || qj !== 0) $fatal(1, &quot;Stable rising edge failed&quot;);
+        falls = 0;
+        STEP = 0; #20;
+        STEP = 1; #100;
+        if (falls != 0 || CLK !== 1) $fatal(1, &quot;Short low pulse passed&quot;);
+        STEP = 0; #100;
+        if (falls != 1 || CLK !== 0 || qr !== 1) $fatal(1, &quot;Stable falling edge failed&quot;);
+
+        {R,S} = 2&#x27;b10;
+        D = 0;
+        {J,K} = 2&#x27;b11;
+        STEP = 1; #20;
+        STEP = 0; #20;
+        STEP = 1; #100;
+        if (rises != 2 || qj !== 1 || qd !== 0 || qr !== 1)
+            $fatal(1, &quot;Bounced rising edge should toggle JK exactly once&quot;);
+        STEP = 0; #100;
+        if (falls != 2 || qr !== 0 || qj !== 1)
+            $fatal(1, &quot;Falling edge should reset RS and keep JK&quot;);
+        $display(&quot;BOARD_CLOCK_PASS&quot;);
+        $finish;
+    end
+endmodule
+</code></pre></details><details id="src-4141c4683970" data-search="project/week11_rs_ff/sim/rs_ff_nand_tb.v project/week11_three_practice/rsff-report/rs_ff_nand_tb.v workcheck/week11-rsff-result/rs_ff_nand_tb.v"><summary><code>rs_ff_nand_tb.v</code> <small>Vivado 작업본</small></summary><p class="path">project/week11_rs_ff/sim/rs_ff_nand_tb.v</p><p class="aliases">같은 코드를 확인한 위치<br>project/week11_three_practice/rsff-report/rs_ff_nand_tb.v<br>workcheck/week11-rsff-result/rs_ff_nand_tb.v</p><div class="toolbar"><button type="button" class="copy">코드 복사</button><a href="#src-4141c4683970">이 파일 링크</a></div><pre><code>`timescale 1ns / 1ps
+
+module rs_ff_nand_tb;
+    reg R, S, CLK;
+    wire Q, Q_bar;
+
+    rs_ff_nand uut (.R(R), .S(S), .CLK(CLK), .Q(Q), .Q_bar(Q_bar));
+    always #5 CLK = ~CLK;
+
+    initial begin
+        CLK = 1&#x27;b1;
+        {R, S} = 2&#x27;b01; #10;
+        {R, S} = 2&#x27;b00; #10;
+        {R, S} = 2&#x27;b10; #10;
+        {R, S} = 2&#x27;b00; #10;
+        {R, S} = 2&#x27;b10; #10;
+        {R, S} = 2&#x27;b11; #10;
+        $finish;
+    end
+endmodule
+</code></pre></details><details id="src-e4bc894a932e" data-search="project/week11_rs_ff/sim/rs_ff_nor_tb.v project/week11_three_practice/rsff-report/rs_ff_nor_tb.v workcheck/week11-rsff-result/rs_ff_nor_tb.v"><summary><code>rs_ff_nor_tb.v</code> <small>Vivado 작업본</small></summary><p class="path">project/week11_rs_ff/sim/rs_ff_nor_tb.v</p><p class="aliases">같은 코드를 확인한 위치<br>project/week11_three_practice/rsff-report/rs_ff_nor_tb.v<br>workcheck/week11-rsff-result/rs_ff_nor_tb.v</p><div class="toolbar"><button type="button" class="copy">코드 복사</button><a href="#src-e4bc894a932e">이 파일 링크</a></div><pre><code>`timescale 1ns / 1ps
+
+module rs_ff_nor_tb;
+    reg R, S, CLK;
+    wire Q, Q_bar;
+
+    rs_ff_nor uut (.R(R), .S(S), .CLK(CLK), .Q(Q), .Q_bar(Q_bar));
+    always #5 CLK = ~CLK;
+
+    initial begin
+        CLK = 1&#x27;b1;
+        {R, S} = 2&#x27;b01; #10;
+        {R, S} = 2&#x27;b00; #10;
+        {R, S} = 2&#x27;b10; #10;
+        {R, S} = 2&#x27;b00; #10;
+        {R, S} = 2&#x27;b10; #10;
+        {R, S} = 2&#x27;b11; #10;
+        $finish;
+    end
+endmodule
+</code></pre></details><details id="src-5732276f5310" data-search="original/11주차_실습제출/rs_ff_tb.v original/실습파일/v2/sim/rs_ff_tb.v project/week11_v2/sim/rs_ff_tb.v"><summary><code>rs_ff_tb.v</code> <small>주차 실습·제출 폴더</small></summary><p class="path">original/11주차_실습제출/rs_ff_tb.v</p><p class="aliases">같은 코드를 확인한 위치<br>original/실습파일/v2/sim/rs_ff_tb.v<br>project/week11_v2/sim/rs_ff_tb.v</p><div class="toolbar"><button type="button" class="copy">코드 복사</button><a href="#src-5732276f5310">이 파일 링크</a></div><pre><code>`timescale 1ns / 1ps
+
+module rs_ff_tb;
+    reg R, S, CLK;
+    wire Q, Q_bar;
+
+    rs_ff uut (.R(R), .S(S), .CLK(CLK), .Q(Q), .Q_bar(Q_bar));
+
+    always #5 CLK = ~CLK;
+
+    initial begin
+        CLK = 1&#x27;b1;
+
+        {R, S} = 2&#x27;b01; #10;
+        {R, S} = 2&#x27;b00; #10;
+        {R, S} = 2&#x27;b10; #10;
+        {R, S} = 2&#x27;b00; #10;
+        {R, S} = 2&#x27;b10; #10;
+        {R, S} = 2&#x27;b11; #10;
+
+        $finish;
+    end
+endmodule
+</code></pre></details><details id="src-32f95aec240d" data-search="original/실습파일/sim/rs_ff_tb.v project/week11/sim/rs_ff_tb.v workcheck/week11-gates-all/sim/rs_ff_tb.v"><summary><code>rs_ff_tb.v</code> <small>주차 실습·제출 폴더</small></summary><p class="path">original/실습파일/sim/rs_ff_tb.v</p><p class="aliases">같은 코드를 확인한 위치<br>project/week11/sim/rs_ff_tb.v<br>workcheck/week11-gates-all/sim/rs_ff_tb.v</p><div class="toolbar"><button type="button" class="copy">코드 복사</button><a href="#src-32f95aec240d">이 파일 링크</a></div><pre><code>`timescale 1ns / 1ps
+
+module rs_ff_tb;
+    reg R, S, CLK;
+    wire Q, Q_bar;
+
+    rs_ff uut (.R(R), .S(S), .CLK(CLK), .Q(Q), .Q_bar(Q_bar));
+
+    always #5 CLK = ~CLK;
+
+    initial begin
+        CLK = 1&#x27;b1;
+
+        {R, S} = 2&#x27;b01; #10;
+        {R, S} = 2&#x27;b00; #10;
+        {R, S} = 2&#x27;b10; #10;
+        {R, S} = 2&#x27;b00; #10;
+        {R, S} = 2&#x27;b10; #10;
+        {R, S} = 2&#x27;b11; #10;  // Forbidden
+
+        $finish;
+    end
+endmodule
+</code></pre></details><details id="src-b2c8be2edd3e" data-search="original/실습파일/게이트레벨_RS래치/rs_latch_gate_tb.v workcheck/week11-rs-gates/rs_latch_gate_tb.v"><summary><code>rs_latch_gate_tb.v</code> <small>주차 실습·제출 폴더</small></summary><p class="path">original/실습파일/게이트레벨_RS래치/rs_latch_gate_tb.v</p><p class="aliases">같은 코드를 확인한 위치<br>workcheck/week11-rs-gates/rs_latch_gate_tb.v</p><div class="toolbar"><button type="button" class="copy">코드 복사</button><a href="#src-b2c8be2edd3e">이 파일 링크</a></div><pre><code>`timescale 1ns / 1ps
+
+module rs_latch_gate_tb;
+    reg R, S, E;
+    wire Q, Q_bar;
+
+    rs_latch uut (.R(R), .S(S), .E(E), .Q(Q), .Q_bar(Q_bar));
+
+    initial begin
+        {R,S,E} = 3&#x27;b011; #10;
+        if ({Q,Q_bar} !== 2&#x27;b10) $fatal(1, &quot;SET&quot;);
+        {R,S} = 2&#x27;b00; #10;
+        if ({Q,Q_bar} !== 2&#x27;b10) $fatal(1, &quot;HOLD RS=00&quot;);
+        {R,S} = 2&#x27;b01; #10;
+        E = 0; #10;
+        if ({Q,Q_bar} !== 2&#x27;b10) $fatal(1, &quot;HOLD E FALL AFTER SET&quot;);
+        {R,S} = 2&#x27;b10; #10;
+        if ({Q,Q_bar} !== 2&#x27;b10) $fatal(1, &quot;INPUT BLOCKED WHILE E=0&quot;);
+        E = 1; #10;
+        if ({Q,Q_bar} !== 2&#x27;b01) $fatal(1, &quot;RESET&quot;);
+        E = 0; #10;
+        if ({Q,Q_bar} !== 2&#x27;b01) $fatal(1, &quot;HOLD E FALL AFTER RESET&quot;);
+        {R,S,E} = 3&#x27;b111; #10;
+        if ({Q,Q_bar} !== 2&#x27;b00) $fatal(1, &quot;FORBIDDEN&quot;);
+        $display(&quot;RS_GATE_PASS&quot;);
+        $finish;
+    end
+endmodule
+</code></pre></details><details id="src-cee982e6c7bf" data-search="project/week11_v2/jobs/rs-latch-check/rs_latch_gate_tb.v"><summary><code>rs_latch_gate_tb.v</code> <small>Vivado 작업본</small></summary><p class="path">project/week11_v2/jobs/rs-latch-check/rs_latch_gate_tb.v</p><div class="toolbar"><button type="button" class="copy">코드 복사</button><a href="#src-cee982e6c7bf">이 파일 링크</a></div><pre><code>`timescale 1ns / 1ps
+
+module rs_latch_gate_tb;
+    reg R, S, E;
+    wire Q, Q_bar;
+
+    rs_latch uut (.R(R), .S(S), .E(E), .Q(Q), .Q_bar(Q_bar));
+
+    initial begin
+        #1000;
+        {R,S,E} = 3&#x27;b011; #10;
+        if ({Q,Q_bar} !== 2&#x27;b10) $fatal(1, &quot;SET&quot;);
+        {R,S} = 2&#x27;b00; #10;
+        if ({Q,Q_bar} !== 2&#x27;b10) $fatal(1, &quot;HOLD RS=00&quot;);
+        {R,S} = 2&#x27;b01; #10;
+        E = 0; #10;
+        if ({Q,Q_bar} !== 2&#x27;b10) $fatal(1, &quot;HOLD E FALL AFTER SET&quot;);
+        {R,S} = 2&#x27;b10; #10;
+        if ({Q,Q_bar} !== 2&#x27;b10) $fatal(1, &quot;INPUT BLOCKED WHILE E=0&quot;);
+        E = 1; #10;
+        if ({Q,Q_bar} !== 2&#x27;b01) $fatal(1, &quot;RESET&quot;);
+        E = 0; #10;
+        if ({Q,Q_bar} !== 2&#x27;b01) $fatal(1, &quot;HOLD E FALL AFTER RESET&quot;);
+        {R,S,E} = 3&#x27;b111; #10;
+        if ({Q,Q_bar} !== 2&#x27;b00) $fatal(1, &quot;FORBIDDEN&quot;);
+        $display(&quot;RS_GATE_PASS&quot;);
+        $finish;
+    end
+endmodule
+</code></pre></details><details id="src-f8fd1835d1f7" data-search="original/11주차_실습제출/rs_latch_tb.v original/실습파일/v2/sim/rs_latch_tb.v project/week11_v2/sim/rs_latch_tb.v"><summary><code>rs_latch_tb.v</code> <small>주차 실습·제출 폴더</small></summary><p class="path">original/11주차_실습제출/rs_latch_tb.v</p><p class="aliases">같은 코드를 확인한 위치<br>original/실습파일/v2/sim/rs_latch_tb.v<br>project/week11_v2/sim/rs_latch_tb.v</p><div class="toolbar"><button type="button" class="copy">코드 복사</button><a href="#src-f8fd1835d1f7">이 파일 링크</a></div><pre><code>`timescale 1ns / 1ps
+
+module rs_latch_tb;
+    reg R, S, E;
+    wire Q, Q_bar;
+
+    rs_latch uut (.R(R), .S(S), .E(E), .Q(Q), .Q_bar(Q_bar));
+
+    initial begin
+        E = 1&#x27;b1;
+
+        {R, S} = 2&#x27;b01; #10;
+        {R, S} = 2&#x27;b00; #10;
+        {R, S} = 2&#x27;b10; #10;
+        {R, S} = 2&#x27;b00; #10;
+        {R, S} = 2&#x27;b10; #10;
+        {R, S} = 2&#x27;b11; #10;
+
+        $finish;
+    end
+endmodule
+</code></pre></details><details id="src-3d128de2aa56" data-search="original/실습파일/sim/rs_latch_tb.v project/week11/sim/rs_latch_tb.v workcheck/week11-gates-all/sim/rs_latch_tb.v"><summary><code>rs_latch_tb.v</code> <small>주차 실습·제출 폴더</small></summary><p class="path">original/실습파일/sim/rs_latch_tb.v</p><p class="aliases">같은 코드를 확인한 위치<br>project/week11/sim/rs_latch_tb.v<br>workcheck/week11-gates-all/sim/rs_latch_tb.v</p><div class="toolbar"><button type="button" class="copy">코드 복사</button><a href="#src-3d128de2aa56">이 파일 링크</a></div><pre><code>`timescale 1ns / 1ps
+
+module rs_latch_tb;
+    reg R, S, E;
+    wire Q, Q_bar;
+
+    rs_latch uut (.R(R), .S(S), .E(E), .Q(Q), .Q_bar(Q_bar));
+
+    initial begin
+        E = 1&#x27;b1;
+
+        {R, S} = 2&#x27;b01; #10;
+        {R, S} = 2&#x27;b00; #10;
+        {R, S} = 2&#x27;b10; #10;
+        {R, S} = 2&#x27;b00; #10;
+        {R, S} = 2&#x27;b10; #10;
+        {R, S} = 2&#x27;b11; #10;  // Forbidden
+
+        $finish;
+    end
+endmodule
+</code></pre></details><details id="src-40e87b499af0" data-search="original/11주차_실습제출_3종/sr_latch_nand_tb.v original/실습파일/sim/sr_latch_nand_tb.v project/week11/sim/sr_latch_nand_tb.v project/week11_three_practice/sr_latch_nand_tb.v workcheck/week11-three-practice/enable/sr_latch_nand_tb.v"><summary><code>sr_latch_nand_tb.v</code> <small>주차 실습·제출 폴더</small></summary><p class="path">original/실습파일/sim/sr_latch_nand_tb.v</p><p class="aliases">같은 코드를 확인한 위치<br>original/11주차_실습제출_3종/sr_latch_nand_tb.v<br>project/week11/sim/sr_latch_nand_tb.v<br>project/week11_three_practice/sr_latch_nand_tb.v<br>workcheck/week11-three-practice/enable/sr_latch_nand_tb.v</p><div class="toolbar"><button type="button" class="copy">코드 복사</button><a href="#src-40e87b499af0">이 파일 링크</a></div><pre><code>`timescale 1ns / 1ps
+
+module sr_latch_nand_tb;
+    reg R, S, E;
+    wire Q, Q_bar;
+
+    sr_latch_nand uut (.R(R), .S(S), .E(E), .Q(Q), .Q_bar(Q_bar));
+
+    initial begin
+        {E, R, S} = 3&#x27;b101; #10;
+        {E, R, S} = 3&#x27;b100; #10;
+        {E, R, S} = 3&#x27;b110; #10;
+        {E, R, S} = 3&#x27;b100; #10;
+        {E, R, S} = 3&#x27;b110; #10;
+        {E, R, S} = 3&#x27;b001; #10;
+        {E, R, S} = 3&#x27;b111; #10;
+
+        $finish;
+    end
+endmodule
+</code></pre></details><details id="src-d1777acfdfea" data-search="workcheck/week11-three-practice/sources/sr_latch_nand_tb.v"><summary><code>sr_latch_nand_tb.v</code> <small>실습 검증 작업본</small></summary><p class="path">workcheck/week11-three-practice/sources/sr_latch_nand_tb.v</p><div class="toolbar"><button type="button" class="copy">코드 복사</button><a href="#src-d1777acfdfea">이 파일 링크</a></div><pre><code>`timescale 1ns / 1ps
+
+module sr_latch_nand_tb;
+    reg S_n, R_n;
+    wire Q, Q_bar;
+
+    sr_latch_nand uut (.S_n(S_n), .R_n(R_n), .Q(Q), .Q_bar(Q_bar));
+
+    initial begin
+        {S_n, R_n} = 2&#x27;b01; #10;  // Set
+        {S_n, R_n} = 2&#x27;b11; #10;  // Hold
+        {S_n, R_n} = 2&#x27;b10; #10;  // Reset
+        {S_n, R_n} = 2&#x27;b11; #10;  // Hold
+        {S_n, R_n} = 2&#x27;b00; #10;  // Forbidden
+
+        $finish;
+    end
+endmodule
+</code></pre></details><details id="src-63af3cdbaded" data-search="original/11주차_실습제출_3종/sr_latch_nor_tb.v original/실습파일/sim/sr_latch_nor_tb.v project/week11/sim/sr_latch_nor_tb.v project/week11_three_practice/sr_latch_nor_tb.v workcheck/week11-three-practice/enable/sr_latch_nor_tb.v"><summary><code>sr_latch_nor_tb.v</code> <small>주차 실습·제출 폴더</small></summary><p class="path">original/실습파일/sim/sr_latch_nor_tb.v</p><p class="aliases">같은 코드를 확인한 위치<br>original/11주차_실습제출_3종/sr_latch_nor_tb.v<br>project/week11/sim/sr_latch_nor_tb.v<br>project/week11_three_practice/sr_latch_nor_tb.v<br>workcheck/week11-three-practice/enable/sr_latch_nor_tb.v</p><div class="toolbar"><button type="button" class="copy">코드 복사</button><a href="#src-63af3cdbaded">이 파일 링크</a></div><pre><code>`timescale 1ns / 1ps
+
+module sr_latch_nor_tb;
+    reg R, S, E;
+    wire Q, Q_bar;
+
+    sr_latch_nor uut (.R(R), .S(S), .E(E), .Q(Q), .Q_bar(Q_bar));
+
+    initial begin
+        {E, R, S} = 3&#x27;b101; #10;
+        {E, R, S} = 3&#x27;b100; #10;
+        {E, R, S} = 3&#x27;b110; #10;
+        {E, R, S} = 3&#x27;b100; #10;
+        {E, R, S} = 3&#x27;b110; #10;
+        {E, R, S} = 3&#x27;b001; #10;
+        {E, R, S} = 3&#x27;b111; #10;
+
+        $finish;
+    end
+endmodule
+</code></pre></details><details id="src-cdb52b3222b1" data-search="workcheck/week11-three-practice/sources/sr_latch_nor_tb.v"><summary><code>sr_latch_nor_tb.v</code> <small>실습 검증 작업본</small></summary><p class="path">workcheck/week11-three-practice/sources/sr_latch_nor_tb.v</p><div class="toolbar"><button type="button" class="copy">코드 복사</button><a href="#src-cdb52b3222b1">이 파일 링크</a></div><pre><code>`timescale 1ns / 1ps
+
+module sr_latch_nor_tb;
+    reg S, R;
+    wire Q, Q_bar;
+
+    sr_latch_nor uut (.S(S), .R(R), .Q(Q), .Q_bar(Q_bar));
+
+    initial begin
+        {S, R} = 2&#x27;b10; #10;  // Set
+        {S, R} = 2&#x27;b00; #10;  // Hold
+        {S, R} = 2&#x27;b01; #10;  // Reset
+        {S, R} = 2&#x27;b00; #10;  // Hold
+        {S, R} = 2&#x27;b11; #10;  // Forbidden
+
+        $finish;
+    end
+endmodule
+</code></pre></details></section><section><h2>핀·타이밍 제약 <small data-count>10</small></h2><details id="src-565dbc2858f5" data-search="original/실습파일/constraints/d_ff.xdc project/week11/constraints/d_ff.xdc workcheck/week11-pre-sim-only-20261123-142526-257/lab/constraints/d_ff.xdc workcheck/week11-pre-sim-only-20261123-142526-257/project/constraints/d_ff.xdc"><summary><code>d_ff.xdc</code> <small>주차 실습·제출 폴더</small></summary><p class="path">original/실습파일/constraints/d_ff.xdc</p><p class="aliases">같은 코드를 확인한 위치<br>project/week11/constraints/d_ff.xdc<br>workcheck/week11-pre-sim-only-20261123-142526-257/lab/constraints/d_ff.xdc<br>workcheck/week11-pre-sim-only-20261123-142526-257/project/constraints/d_ff.xdc</p><div class="toolbar"><button type="button" class="copy">코드 복사</button><a href="#src-565dbc2858f5">이 파일 링크</a></div><pre><code># Week 1 lecture, pp. 23-25. User switches and LEDs are active-high.
+set_property -dict {PACKAGE_PIN J4 IOSTANDARD LVCMOS33} [get_ports D]
+set_property -dict {PACKAGE_PIN K3 IOSTANDARD LVCMOS33} [get_ports STEP]
+set_property -dict {PACKAGE_PIN R4 IOSTANDARD LVCMOS33} [get_ports SYS_CLK]
+set_property -dict {PACKAGE_PIN F15 IOSTANDARD LVCMOS33} [get_ports Q]
+set_property -dict {PACKAGE_PIN F13 IOSTANDARD LVCMOS33} [get_ports Q_bar]
+create_clock -name board_clk -period 10.000 [get_ports SYS_CLK]
+# STEP is asynchronous and enters the two-register synchronizer.
+set_false_path -from [get_ports STEP]
+</code></pre></details><details id="src-6ae4f02a5062" data-search="original/실습파일/v2/constraints/d_ff.xdc project/week11_v2/constraints/d_ff.xdc"><summary><code>d_ff.xdc</code> <small>주차 실습·제출 폴더</small></summary><p class="path">original/실습파일/v2/constraints/d_ff.xdc</p><p class="aliases">같은 코드를 확인한 위치<br>project/week11_v2/constraints/d_ff.xdc</p><div class="toolbar"><button type="button" class="copy">코드 복사</button><a href="#src-6ae4f02a5062">이 파일 링크</a></div><pre><code>set_property -dict {PACKAGE_PIN J4 IOSTANDARD LVCMOS33} [get_ports D]
+set_property -dict {PACKAGE_PIN K3 IOSTANDARD LVCMOS33} [get_ports STEP]
+set_property -dict {PACKAGE_PIN R4 IOSTANDARD LVCMOS33} [get_ports SYS_CLK]
+set_property -dict {PACKAGE_PIN F15 IOSTANDARD LVCMOS33} [get_ports Q]
+set_property -dict {PACKAGE_PIN F13 IOSTANDARD LVCMOS33} [get_ports Q_bar]
+create_clock -name board_clk -period 10.000 [get_ports SYS_CLK]
+set_false_path -from [get_ports STEP]
+</code></pre></details><details id="src-e1984d98f0ff" data-search="original/실습파일/constraints/d_latch.xdc project/week11/constraints/d_latch.xdc workcheck/week11-pre-sim-only-20261123-142526-257/lab/constraints/d_latch.xdc workcheck/week11-pre-sim-only-20261123-142526-257/project/constraints/d_latch.xdc"><summary><code>d_latch.xdc</code> <small>주차 실습·제출 폴더</small></summary><p class="path">original/실습파일/constraints/d_latch.xdc</p><p class="aliases">같은 코드를 확인한 위치<br>project/week11/constraints/d_latch.xdc<br>workcheck/week11-pre-sim-only-20261123-142526-257/lab/constraints/d_latch.xdc<br>workcheck/week11-pre-sim-only-20261123-142526-257/project/constraints/d_latch.xdc</p><div class="toolbar"><button type="button" class="copy">코드 복사</button><a href="#src-e1984d98f0ff">이 파일 링크</a></div><pre><code># Week 1 lecture, pp. 23-25. User switches and LEDs are active-high.
+set_property -dict {PACKAGE_PIN J4 IOSTANDARD LVCMOS33} [get_ports D]
+set_property -dict {PACKAGE_PIN L3 IOSTANDARD LVCMOS33} [get_ports E]
+set_property -dict {PACKAGE_PIN F15 IOSTANDARD LVCMOS33} [get_ports Q]
+set_property -dict {PACKAGE_PIN F13 IOSTANDARD LVCMOS33} [get_ports Q_bar]
+</code></pre></details><details id="src-fa11f16bf2a4" data-search="original/실습파일/v2/constraints/d_latch.xdc project/week11_v2/constraints/d_latch.xdc"><summary><code>d_latch.xdc</code> <small>주차 실습·제출 폴더</small></summary><p class="path">original/실습파일/v2/constraints/d_latch.xdc</p><p class="aliases">같은 코드를 확인한 위치<br>project/week11_v2/constraints/d_latch.xdc</p><div class="toolbar"><button type="button" class="copy">코드 복사</button><a href="#src-fa11f16bf2a4">이 파일 링크</a></div><pre><code>set_property -dict {PACKAGE_PIN J4 IOSTANDARD LVCMOS33} [get_ports D]
+set_property -dict {PACKAGE_PIN L3 IOSTANDARD LVCMOS33} [get_ports E]
+set_property -dict {PACKAGE_PIN F15 IOSTANDARD LVCMOS33} [get_ports Q]
+set_property -dict {PACKAGE_PIN F13 IOSTANDARD LVCMOS33} [get_ports Q_bar]
+</code></pre></details><details id="src-60918799da1a" data-search="original/실습파일/constraints/jk_ff.xdc project/week11/constraints/jk_ff.xdc workcheck/week11-pre-sim-only-20261123-142526-257/lab/constraints/jk_ff.xdc workcheck/week11-pre-sim-only-20261123-142526-257/project/constraints/jk_ff.xdc"><summary><code>jk_ff.xdc</code> <small>주차 실습·제출 폴더</small></summary><p class="path">original/실습파일/constraints/jk_ff.xdc</p><p class="aliases">같은 코드를 확인한 위치<br>project/week11/constraints/jk_ff.xdc<br>workcheck/week11-pre-sim-only-20261123-142526-257/lab/constraints/jk_ff.xdc<br>workcheck/week11-pre-sim-only-20261123-142526-257/project/constraints/jk_ff.xdc</p><div class="toolbar"><button type="button" class="copy">코드 복사</button><a href="#src-60918799da1a">이 파일 링크</a></div><pre><code># Week 1 lecture, pp. 23-25. User switches and LEDs are active-high.
+set_property -dict {PACKAGE_PIN J4 IOSTANDARD LVCMOS33} [get_ports J]
+set_property -dict {PACKAGE_PIN L3 IOSTANDARD LVCMOS33} [get_ports K]
+set_property -dict {PACKAGE_PIN K3 IOSTANDARD LVCMOS33} [get_ports STEP]
+set_property -dict {PACKAGE_PIN R4 IOSTANDARD LVCMOS33} [get_ports SYS_CLK]
+set_property -dict {PACKAGE_PIN F15 IOSTANDARD LVCMOS33} [get_ports Q]
+set_property -dict {PACKAGE_PIN F13 IOSTANDARD LVCMOS33} [get_ports Q_bar]
+create_clock -name board_clk -period 10.000 [get_ports SYS_CLK]
+# STEP is asynchronous and enters the two-register synchronizer.
+set_false_path -from [get_ports STEP]
+</code></pre></details><details id="src-f1b114dad79b" data-search="original/실습파일/v2/constraints/jk_ff.xdc project/week11_v2/constraints/jk_ff.xdc"><summary><code>jk_ff.xdc</code> <small>주차 실습·제출 폴더</small></summary><p class="path">original/실습파일/v2/constraints/jk_ff.xdc</p><p class="aliases">같은 코드를 확인한 위치<br>project/week11_v2/constraints/jk_ff.xdc</p><div class="toolbar"><button type="button" class="copy">코드 복사</button><a href="#src-f1b114dad79b">이 파일 링크</a></div><pre><code>set_property -dict {PACKAGE_PIN J4 IOSTANDARD LVCMOS33} [get_ports J]
+set_property -dict {PACKAGE_PIN L3 IOSTANDARD LVCMOS33} [get_ports K]
+set_property -dict {PACKAGE_PIN K3 IOSTANDARD LVCMOS33} [get_ports STEP]
+set_property -dict {PACKAGE_PIN R4 IOSTANDARD LVCMOS33} [get_ports SYS_CLK]
+set_property -dict {PACKAGE_PIN F15 IOSTANDARD LVCMOS33} [get_ports Q]
+set_property -dict {PACKAGE_PIN F13 IOSTANDARD LVCMOS33} [get_ports Q_bar]
+create_clock -name board_clk -period 10.000 [get_ports SYS_CLK]
+set_false_path -from [get_ports STEP]
+</code></pre></details><details id="src-b7d0ca366d1f" data-search="original/실습파일/constraints/rs_ff.xdc project/week11/constraints/rs_ff.xdc workcheck/week11-pre-sim-only-20261123-142526-257/lab/constraints/rs_ff.xdc workcheck/week11-pre-sim-only-20261123-142526-257/project/constraints/rs_ff.xdc"><summary><code>rs_ff.xdc</code> <small>주차 실습·제출 폴더</small></summary><p class="path">original/실습파일/constraints/rs_ff.xdc</p><p class="aliases">같은 코드를 확인한 위치<br>project/week11/constraints/rs_ff.xdc<br>workcheck/week11-pre-sim-only-20261123-142526-257/lab/constraints/rs_ff.xdc<br>workcheck/week11-pre-sim-only-20261123-142526-257/project/constraints/rs_ff.xdc</p><div class="toolbar"><button type="button" class="copy">코드 복사</button><a href="#src-b7d0ca366d1f">이 파일 링크</a></div><pre><code># Week 1 lecture, pp. 23-25. User switches and LEDs are active-high.
+set_property -dict {PACKAGE_PIN J4 IOSTANDARD LVCMOS33} [get_ports R]
+set_property -dict {PACKAGE_PIN L3 IOSTANDARD LVCMOS33} [get_ports S]
+set_property -dict {PACKAGE_PIN K3 IOSTANDARD LVCMOS33} [get_ports STEP]
+set_property -dict {PACKAGE_PIN R4 IOSTANDARD LVCMOS33} [get_ports SYS_CLK]
+set_property -dict {PACKAGE_PIN F15 IOSTANDARD LVCMOS33} [get_ports Q]
+set_property -dict {PACKAGE_PIN F13 IOSTANDARD LVCMOS33} [get_ports Q_bar]
+create_clock -name board_clk -period 10.000 [get_ports SYS_CLK]
+# STEP is asynchronous and enters the two-register synchronizer.
+set_false_path -from [get_ports STEP]
+</code></pre></details><details id="src-31ba84ae59d1" data-search="original/실습파일/v2/constraints/rs_ff.xdc project/week11_v2/constraints/rs_ff.xdc"><summary><code>rs_ff.xdc</code> <small>주차 실습·제출 폴더</small></summary><p class="path">original/실습파일/v2/constraints/rs_ff.xdc</p><p class="aliases">같은 코드를 확인한 위치<br>project/week11_v2/constraints/rs_ff.xdc</p><div class="toolbar"><button type="button" class="copy">코드 복사</button><a href="#src-31ba84ae59d1">이 파일 링크</a></div><pre><code>set_property -dict {PACKAGE_PIN J4 IOSTANDARD LVCMOS33} [get_ports R]
+set_property -dict {PACKAGE_PIN L3 IOSTANDARD LVCMOS33} [get_ports S]
+set_property -dict {PACKAGE_PIN K3 IOSTANDARD LVCMOS33} [get_ports STEP]
+set_property -dict {PACKAGE_PIN R4 IOSTANDARD LVCMOS33} [get_ports SYS_CLK]
+set_property -dict {PACKAGE_PIN F15 IOSTANDARD LVCMOS33} [get_ports Q]
+set_property -dict {PACKAGE_PIN F13 IOSTANDARD LVCMOS33} [get_ports Q_bar]
+create_clock -name board_clk -period 10.000 [get_ports SYS_CLK]
+set_false_path -from [get_ports STEP]
+</code></pre></details><details id="src-42652be795de" data-search="original/실습파일/constraints/rs_latch.xdc project/week11/constraints/rs_latch.xdc workcheck/week11-pre-sim-only-20261123-142526-257/lab/constraints/rs_latch.xdc workcheck/week11-pre-sim-only-20261123-142526-257/project/constraints/rs_latch.xdc"><summary><code>rs_latch.xdc</code> <small>주차 실습·제출 폴더</small></summary><p class="path">original/실습파일/constraints/rs_latch.xdc</p><p class="aliases">같은 코드를 확인한 위치<br>project/week11/constraints/rs_latch.xdc<br>workcheck/week11-pre-sim-only-20261123-142526-257/lab/constraints/rs_latch.xdc<br>workcheck/week11-pre-sim-only-20261123-142526-257/project/constraints/rs_latch.xdc</p><div class="toolbar"><button type="button" class="copy">코드 복사</button><a href="#src-42652be795de">이 파일 링크</a></div><pre><code># Week 1 lecture, pp. 23-25. User switches and LEDs are active-high.
+set_property -dict {PACKAGE_PIN J4 IOSTANDARD LVCMOS33} [get_ports R]
+set_property -dict {PACKAGE_PIN L3 IOSTANDARD LVCMOS33} [get_ports S]
+set_property -dict {PACKAGE_PIN K3 IOSTANDARD LVCMOS33} [get_ports E]
+set_property -dict {PACKAGE_PIN F15 IOSTANDARD LVCMOS33} [get_ports Q]
+set_property -dict {PACKAGE_PIN F13 IOSTANDARD LVCMOS33} [get_ports Q_bar]
+</code></pre></details><details id="src-92d927b8a958" data-search="original/실습파일/v2/constraints/rs_latch.xdc project/week11_v2/constraints/rs_latch.xdc"><summary><code>rs_latch.xdc</code> <small>주차 실습·제출 폴더</small></summary><p class="path">original/실습파일/v2/constraints/rs_latch.xdc</p><p class="aliases">같은 코드를 확인한 위치<br>project/week11_v2/constraints/rs_latch.xdc</p><div class="toolbar"><button type="button" class="copy">코드 복사</button><a href="#src-92d927b8a958">이 파일 링크</a></div><pre><code>set_property -dict {PACKAGE_PIN J4 IOSTANDARD LVCMOS33} [get_ports R]
+set_property -dict {PACKAGE_PIN L3 IOSTANDARD LVCMOS33} [get_ports S]
+set_property -dict {PACKAGE_PIN K3 IOSTANDARD LVCMOS33} [get_ports E]
+set_property -dict {PACKAGE_PIN F15 IOSTANDARD LVCMOS33} [get_ports Q]
+set_property -dict {PACKAGE_PIN F13 IOSTANDARD LVCMOS33} [get_ports Q_bar]
+</code></pre></details></section><section><h2>실행·빌드 스크립트 <small data-count>15</small></h2><details id="src-50f934542ea9" data-search="original/실습파일/build.tcl project/week11/build.tcl"><summary><code>build.tcl</code> <small>주차 실습·제출 폴더</small></summary><p class="path">original/실습파일/build.tcl</p><p class="aliases">같은 코드를 확인한 위치<br>project/week11/build.tcl</p><div class="toolbar"><button type="button" class="copy">코드 복사</button><a href="#src-50f934542ea9">이 파일 링크</a></div><pre><code>set root [file dirname [file normalize [info script]]]
+set part xc7a75tfgg484-1
+set_param general.maxThreads 4
+set_param synth.maxThreads 4
+source [file join $root select_experiment.tcl]
+
+file mkdir [file join $root bitstreams]
+set experiments {rs_latch rs_ff d_latch d_ff jk_ff}
+if {[llength $argv]} {set experiments $argv}
+foreach experiment $experiments {
+    set top [week11_design_top $experiment]
+    set out_dir [file join $root build $experiment]
+    set report_dir [file join $root reports $experiment]
+    file mkdir $out_dir $report_dir
+    cd $out_dir
+    create_project -in_memory -part $part
+    read_verilog [lsort [glob -directory [file join $root rtl] *.v]]
+    read_verilog [file join $root board manual_clock.v]
+    read_xdc [file join $root constraints $experiment.xdc]
+    synth_design -top $top -part $part
+    opt_design
+    place_design
+    route_design
+    report_drc -file [file join $report_dir drc.rpt]
+    report_route_status -file [file join $report_dir route.rpt]
+    report_io -file [file join $report_dir io.rpt]
+    report_timing_summary -file [file join $report_dir timing.rpt]
+    write_bitstream -force [file join $root bitstreams $experiment.bit]
+    puts &quot;WEEK11_BITSTREAM $experiment&quot;
+    close_project
+}
+puts &quot;WEEK11_BUILD_COMPLETE&quot;
+exit
+</code></pre></details><details id="src-1629f8c3124a" data-search="original/실습파일/v2/build_v2.tcl project/week11_v2/build_v2.tcl"><summary><code>build_v2.tcl</code> <small>주차 실습·제출 폴더</small></summary><p class="path">original/실습파일/v2/build_v2.tcl</p><p class="aliases">같은 코드를 확인한 위치<br>project/week11_v2/build_v2.tcl</p><div class="toolbar"><button type="button" class="copy">코드 복사</button><a href="#src-1629f8c3124a">이 파일 링크</a></div><pre><code>set root [file dirname [file normalize [info script]]]
+set part xc7a75tfgg484-1
+set_param general.maxThreads 2
+set_param synth.maxThreads 2
+set names {rs_latch d_latch rs_ff d_ff jk_ff}
+set experiments $names
+if {[llength $argv]} {set experiments $argv}
+file mkdir [file join $root bitstreams]
+
+foreach experiment $experiments {
+    if {$experiment ni $names} {error &quot;Unknown experiment: $experiment&quot;}
+    set top $experiment
+    set count 2
+    if {[string match *_ff $experiment]} {
+        set top [format &quot;%s_board&quot; $experiment]
+        set count 6
+    }
+    set out [file join $root reports $experiment]
+    file mkdir $out
+    cd $out
+    create_project -in_memory -part $part
+    read_verilog [file join $root rtl $experiment.v]
+    if {$top ne $experiment} {read_verilog [file join $root board manual_clock.v]}
+    read_xdc [file join $root constraints $experiment.xdc]
+    synth_design -top $top -part $part -flatten_hierarchy none
+
+    set feedback {}
+    foreach net [get_nets -hierarchical] {
+        set name [get_property NAME $net]
+        if {[regexp {(^|/)(q_feedback|q_bar_feedback|E_master|E_slave)$} $name]} {
+            lappend feedback $net
+        }
+    }
+    if {[llength $feedback] != $count} {
+        error &quot;Unexpected feedback nets for $experiment: $feedback&quot;
+    }
+    set_property ALLOW_COMBINATORIAL_LOOPS TRUE $feedback
+    puts &quot;V2_FEEDBACK $experiment $feedback&quot;
+    opt_design
+    place_design
+    route_design
+    report_drc -file [file join $out drc.rpt]
+    report_route_status -file [file join $out route.rpt]
+    report_io -file [file join $out io.rpt]
+    report_timing_summary -file [file join $out timing.rpt]
+    write_verilog -force -mode funcsim [file join $out routed_funcsim.v]
+    set bit [file join $root bitstreams [format &quot;%s_v2.bit&quot; $experiment]]
+    write_bitstream -force $bit
+    puts &quot;WEEK11_V2_BITSTREAM $experiment&quot;
+    close_project
+}
+exit
+</code></pre></details><details id="src-9fa54afe78ae" data-search="original/실습파일/create_project.tcl project/week11/create_project.tcl"><summary><code>create_project.tcl</code> <small>주차 실습·제출 폴더</small></summary><p class="path">original/실습파일/create_project.tcl</p><p class="aliases">같은 코드를 확인한 위치<br>project/week11/create_project.tcl</p><div class="toolbar"><button type="button" class="copy">코드 복사</button><a href="#src-9fa54afe78ae">이 파일 링크</a></div><pre><code>set root [file dirname [file normalize [info script]]]
+set project_file [file join $root week11.xpr]
+if {[file exists $project_file]} {error &quot;Existing week11.xpr must be preserved&quot;}
+
+create_project week11 $root -part xc7a75tfgg484-1
+foreach dir {rtl board} {
+    add_files -norecurse [lsort [glob -directory [file join $root $dir] *.v]]
+}
+add_files -fileset sim_1 -norecurse [lsort [glob -directory [file join $root sim] *.v]]
+add_files -fileset constrs_1 -norecurse [lsort [glob -directory [file join $root constraints] *.xdc]]
+set_property xsim.simulate.runtime all [get_filesets sim_1]
+source [file join $root select_experiment.tcl]
+
+foreach experiment {rs_latch rs_ff d_latch d_ff jk_ff} {
+    week11_select $experiment
+    set enabled 0
+    foreach file [get_files -of_objects [get_filesets constrs_1]] {
+        if {[get_property IS_ENABLED $file]} {incr enabled}
+    }
+    if {$enabled != 1 ||
+        [get_property top [get_filesets sources_1]] ne [week11_design_top $experiment] ||
+        [get_property top [get_filesets sim_1]] ne &quot;$experiment\_tb&quot;} {
+        error &quot;Invalid experiment selection: $experiment&quot;
+    }
+}
+week11_select rs_latch
+close_project
+open_project $project_file
+if {[get_property top [get_filesets sources_1]] ne &quot;rs_latch&quot; ||
+    [get_property top [get_filesets sim_1]] ne &quot;rs_latch_tb&quot;} {
+    error &quot;Default tops were not saved&quot;
+}
+foreach source_file [get_files -all] {
+    if {![file exists $source_file]} {error &quot;Missing source: $source_file&quot;}
+}
+puts &quot;WEEK11_PROJECT_VERIFIED $project_file&quot;
+close_project
+exit
+</code></pre></details><details id="src-11237133fbda" data-search="project/week11_three_practice/d_ff.tcl"><summary><code>d_ff.tcl</code> <small>Vivado 작업본</small></summary><p class="path">project/week11_three_practice/d_ff.tcl</p><div class="toolbar"><button type="button" class="copy">코드 복사</button><a href="#src-11237133fbda">이 파일 링크</a></div><pre><code>add_wave /d_ff_tb/D /d_ff_tb/CLK /d_ff_tb/Q /d_ff_tb/Q_bar
+open_vcd d_ff.vcd
+log_vcd /d_ff_tb/D /d_ff_tb/CLK /d_ff_tb/Q /d_ff_tb/Q_bar
+run all
+close_vcd
+save_wave_config d_ff.wcfg
+quit
+</code></pre></details><details id="src-40f287281919" data-search="project/week11_three_practice/register_practice.tcl"><summary><code>register_practice.tcl</code> <small>Vivado 작업본</small></summary><p class="path">project/week11_three_practice/register_practice.tcl</p><div class="toolbar"><button type="button" class="copy">코드 복사</button><a href="#src-40f287281919">이 파일 링크</a></div><pre><code>set root {D:/vivado-workspace/week11}
+set project_file [file join $root week11.xpr]
+open_project $project_file
+foreach name {sr_latch_nand sr_latch_nor} {
+    set rtl [file join $root rtl $name.v]
+    set tb [file join $root sim [format {%s_tb.v} $name]]
+    if {[llength [get_files -quiet $rtl]] == 0} {
+        add_files -fileset sources_1 -norecurse $rtl
+    }
+    if {[llength [get_files -quiet $tb]] == 0} {
+        add_files -fileset sim_1 -norecurse $tb
+    }
+}
+
+source [file join $root select_practice.tcl]
+foreach name {sr_latch_nor d_ff sr_latch_nand} {
+    week11_practice $name
+    set expected_tb [format {%s_tb} $name]
+    if {[get_property top [get_filesets sources_1]] ne $name ||
+        [get_property top [get_filesets sim_1]] ne $expected_tb} {
+        error &quot;Incorrect top for $name&quot;
+    }
+}
+close_project
+
+open_project $project_file
+if {[get_property top [get_filesets sources_1]] ne {sr_latch_nand} ||
+    [get_property top [get_filesets sim_1]] ne {sr_latch_nand_tb}} {
+    error &quot;Default tops did not persist&quot;
+}
+foreach name {sr_latch_nand sr_latch_nor d_ff} {
+    set design [file join $root rtl $name.v]
+    set tb [file join $root sim [format {%s_tb.v} $name]]
+    if {[llength [get_files -quiet -of_objects [get_filesets sources_1] $design]] != 1 ||
+        [llength [get_files -quiet -of_objects [get_filesets sim_1] $tb]] != 1} {
+        error &quot;Missing registered source or testbench for $name&quot;
+    }
+}
+puts &quot;WEEK11_PRACTICE_READY&quot;
+close_project
+exit
+</code></pre></details><details id="src-5f436a714973" data-search="project/week11_three_practice/rsff-report/rs_ff_nand.tcl"><summary><code>rs_ff_nand.tcl</code> <small>Vivado 작업본</small></summary><p class="path">project/week11_three_practice/rsff-report/rs_ff_nand.tcl</p><div class="toolbar"><button type="button" class="copy">코드 복사</button><a href="#src-5f436a714973">이 파일 링크</a></div><pre><code>open_vcd rs_ff_nand.vcd
+log_vcd /rs_ff_nand_tb/R /rs_ff_nand_tb/S /rs_ff_nand_tb/CLK /rs_ff_nand_tb/Q /rs_ff_nand_tb/Q_bar /rs_ff_nand_tb/uut/Q_master /rs_ff_nand_tb/uut/Q_master_bar
+run all
+close_vcd
+quit
+</code></pre></details><details id="src-3908605bc060" data-search="project/week11_three_practice/rsff-report/rs_ff_nor.tcl"><summary><code>rs_ff_nor.tcl</code> <small>Vivado 작업본</small></summary><p class="path">project/week11_three_practice/rsff-report/rs_ff_nor.tcl</p><div class="toolbar"><button type="button" class="copy">코드 복사</button><a href="#src-3908605bc060">이 파일 링크</a></div><pre><code>open_vcd rs_ff_nor.vcd
+log_vcd /rs_ff_nor_tb/R /rs_ff_nor_tb/S /rs_ff_nor_tb/CLK /rs_ff_nor_tb/Q /rs_ff_nor_tb/Q_bar /rs_ff_nor_tb/uut/Q_master /rs_ff_nor_tb/uut/Q_master_bar
+run all
+close_vcd
+quit
+</code></pre></details><details id="src-86844483b32c" data-search="original/실습파일/run_simulations.ps1"><summary><code>run_simulations.ps1</code> <small>주차 실습·제출 폴더</small></summary><p class="path">original/실습파일/run_simulations.ps1</p><div class="toolbar"><button type="button" class="copy">코드 복사</button><a href="#src-86844483b32c">이 파일 링크</a></div><pre><code>param(
+    [string]$VivadoBin = &#x27;D:\AMD\2026.1\Vivado\bin&#x27;,
+    [string]$OutputDir = (Join-Path $PSScriptRoot &#x27;simulation&#x27;)
+)
+
+$ErrorActionPreference = &#x27;Stop&#x27;
+$tops = &#x27;rs_latch_tb&#x27;, &#x27;rs_ff_tb&#x27;, &#x27;d_latch_tb&#x27;, &#x27;d_ff_tb&#x27;, &#x27;jk_ff_tb&#x27;
+$sources = @(Get-ChildItem -LiteralPath (Join-Path $PSScriptRoot &#x27;rtl&#x27;), (Join-Path $PSScriptRoot &#x27;sim&#x27;) -Filter &#x27;*.v&#x27; -File |
+    ForEach-Object FullName)
+
+foreach ($tool in &#x27;xvlog&#x27;, &#x27;xelab&#x27;, &#x27;xsim&#x27;) {
+    if (-not (Test-Path -LiteralPath (Join-Path $VivadoBin &quot;$tool.bat&quot;))) {
+        throw &quot;Cannot find $tool.bat in $VivadoBin&quot;
+    }
+}
+
+New-Item -ItemType Directory -Force -Path $OutputDir | Out-Null
+$outputPath = (Resolve-Path -LiteralPath $OutputDir).Path
+$tempRoot = (Resolve-Path -LiteralPath ([IO.Path]::GetTempPath())).Path
+$scratch = Join-Path $tempRoot (&#x27;week11_xsim_&#x27; + [guid]::NewGuid().ToString(&#x27;N&#x27;))
+New-Item -ItemType Directory -Path $scratch | Out-Null
+Push-Location -LiteralPath $scratch
+try {
+    # XSim&#x27;s generated C compiler can fail in paths containing Korean characters.
+    $localSources = foreach ($source in $sources) {
+        Copy-Item -LiteralPath $source -Destination $scratch
+        Split-Path -Leaf $source
+    }
+    &amp; &quot;$VivadoBin\xvlog.bat&quot; @localSources -log compile.log
+    if ($LASTEXITCODE -ne 0) { throw &#x27;Verilog compilation failed&#x27; }
+
+    foreach ($top in $tops) {
+        &amp; &quot;$VivadoBin\xelab.bat&quot; &quot;work.$top&quot; -s $top -debug typical -log &quot;$($top)_elab.log&quot;
+        if ($LASTEXITCODE -ne 0) { throw &quot;Elaboration failed: $top&quot; }
+
+        @&quot;
+open_vcd $top.vcd
+log_vcd /$top/*
+log_wave -r /$top/*
+run all
+close_vcd
+quit
+&quot;@ | Set-Content -Encoding ascii -LiteralPath &quot;$top.tcl&quot;
+
+        &amp; &quot;$VivadoBin\xsim.bat&quot; $top -tclbatch &quot;$top.tcl&quot; -wdb &quot;$top.wdb&quot; -log &quot;$top.log&quot;
+        if ($LASTEXITCODE -ne 0 -or -not (Select-String -LiteralPath &quot;$top.log&quot; -Pattern &#x27;^\$finish called&#x27; -Quiet)) {
+            throw &quot;Simulation did not finish: $top&quot;
+        }
+    }
+    Write-Output &quot;All $($tops.Count) simulations finished.&quot;
+} finally {
+    try {
+        Get-ChildItem -LiteralPath $scratch -File |
+            Where-Object Extension -in &#x27;.log&#x27;, &#x27;.vcd&#x27;, &#x27;.wdb&#x27; |
+            Copy-Item -Destination $outputPath -Force
+    } finally {
+        Pop-Location
+        $resolvedScratch = (Resolve-Path -LiteralPath $scratch).Path
+        if ((Split-Path -Parent $resolvedScratch) -eq $tempRoot.TrimEnd(&#x27;\&#x27;) -and
+            (Split-Path -Leaf $resolvedScratch) -match &#x27;^week11_xsim_[0-9a-f]{32}$&#x27;) {
+            Remove-Item -LiteralPath $resolvedScratch -Recurse -Force
+        }
+    }
+}
+</code></pre></details><details id="src-83695e18f36e" data-search="original/실습파일/v2/run_simulations.ps1"><summary><code>run_simulations.ps1</code> <small>주차 실습·제출 폴더</small></summary><p class="path">original/실습파일/v2/run_simulations.ps1</p><div class="toolbar"><button type="button" class="copy">코드 복사</button><a href="#src-83695e18f36e">이 파일 링크</a></div><pre><code>param(
+    [string]$VivadoBin = &#x27;D:\AMD\2026.1\Vivado\bin&#x27;,
+    [string]$OutputDir = (Join-Path $PSScriptRoot &#x27;simulation&#x27;)
+)
+
+$ErrorActionPreference = &#x27;Stop&#x27;
+$tops = &#x27;rs_latch_tb&#x27;, &#x27;rs_ff_tb&#x27;, &#x27;d_latch_tb&#x27;, &#x27;d_ff_tb&#x27;, &#x27;jk_ff_tb&#x27;
+$sources = @(Get-ChildItem -LiteralPath (Join-Path $PSScriptRoot &#x27;rtl&#x27;), (Join-Path $PSScriptRoot &#x27;sim&#x27;) -Filter &#x27;*.v&#x27; -File |
+    ForEach-Object FullName)
+
+foreach ($tool in &#x27;xvlog&#x27;, &#x27;xelab&#x27;, &#x27;xsim&#x27;) {
+    if (-not (Test-Path -LiteralPath (Join-Path $VivadoBin &quot;$tool.bat&quot;))) {
+        throw &quot;Cannot find $tool.bat in $VivadoBin&quot;
+    }
+}
+
+New-Item -ItemType Directory -Force -Path $OutputDir | Out-Null
+$outputPath = (Resolve-Path -LiteralPath $OutputDir).Path
+$tempRoot = (Resolve-Path -LiteralPath ([IO.Path]::GetTempPath())).Path
+$scratch = Join-Path $tempRoot (&#x27;week11_xsim_&#x27; + [guid]::NewGuid().ToString(&#x27;N&#x27;))
+New-Item -ItemType Directory -Path $scratch | Out-Null
+Push-Location -LiteralPath $scratch
+try {
+    $localSources = foreach ($source in $sources) {
+        Copy-Item -LiteralPath $source -Destination $scratch
+        Split-Path -Leaf $source
+    }
+    &amp; &quot;$VivadoBin\xvlog.bat&quot; @localSources -log compile.log
+    if ($LASTEXITCODE -ne 0) { throw &#x27;Verilog compilation failed&#x27; }
+
+    foreach ($top in $tops) {
+        &amp; &quot;$VivadoBin\xelab.bat&quot; &quot;work.$top&quot; -s $top -debug typical -log &quot;$($top)_elab.log&quot;
+        if ($LASTEXITCODE -ne 0) { throw &quot;Elaboration failed: $top&quot; }
+
+        @&quot;
+open_vcd $top.vcd
+log_vcd /$top/*
+log_wave -r /$top/*
+run all
+close_vcd
+quit
+&quot;@ | Set-Content -Encoding ascii -LiteralPath &quot;$top.tcl&quot;
+
+        &amp; &quot;$VivadoBin\xsim.bat&quot; $top -tclbatch &quot;$top.tcl&quot; -wdb &quot;$top.wdb&quot; -log &quot;$top.log&quot;
+        if ($LASTEXITCODE -ne 0 -or -not (Select-String -LiteralPath &quot;$top.log&quot; -Pattern &#x27;^\$finish called&#x27; -Quiet)) {
+            throw &quot;Simulation did not finish: $top&quot;
+        }
+    }
+    Write-Output &quot;All $($tops.Count) simulations finished.&quot;
+} finally {
+    try {
+        Get-ChildItem -LiteralPath $scratch -File |
+            Where-Object Extension -in &#x27;.log&#x27;, &#x27;.vcd&#x27;, &#x27;.wdb&#x27; |
+            Copy-Item -Destination $outputPath -Force
+    } finally {
+        Pop-Location
+        $resolvedScratch = (Resolve-Path -LiteralPath $scratch).Path
+        if ((Split-Path -Parent $resolvedScratch) -eq $tempRoot.TrimEnd(&#x27;\&#x27;) -and
+            (Split-Path -Leaf $resolvedScratch) -match &#x27;^week11_xsim_[0-9a-f]{32}$&#x27;) {
+            Remove-Item -LiteralPath $resolvedScratch -Recurse -Force
+        }
+    }
+}
+</code></pre></details><details id="src-0728c3ae446c" data-search="original/실습파일/select_experiment.tcl project/week11/select_experiment.tcl"><summary><code>select_experiment.tcl</code> <small>주차 실습·제출 폴더</small></summary><p class="path">original/실습파일/select_experiment.tcl</p><p class="aliases">같은 코드를 확인한 위치<br>project/week11/select_experiment.tcl</p><div class="toolbar"><button type="button" class="copy">코드 복사</button><a href="#src-0728c3ae446c">이 파일 링크</a></div><pre><code>proc week11_design_top {experiment} {
+    switch -- $experiment {
+        rs_latch - d_latch {return $experiment}
+        rs_ff - d_ff - jk_ff {return &quot;$experiment\_board&quot;}
+        default {error &quot;Unknown experiment: $experiment&quot;}
+    }
+}
+
+proc week11_select {experiment} {
+    set top [week11_design_top $experiment]
+    if {[llength [get_projects -quiet]] == 0} {error &quot;Open week11.xpr first&quot;}
+    catch {close_sim}
+    set constraints [get_files -of_objects [get_filesets constrs_1]]
+    set selected [get_files -of_objects [get_filesets constrs_1] */$experiment.xdc]
+    if {[llength $selected] != 1} {error &quot;Missing XDC for $experiment&quot;}
+
+    set_property IS_ENABLED false $constraints
+    set_property IS_ENABLED true $selected
+    set_property top $top [get_filesets sources_1]
+    set_property top $experiment\_tb [get_filesets sim_1]
+    update_compile_order -fileset sources_1
+    update_compile_order -fileset sim_1
+    puts &quot;Selected design $top and simulation $experiment\_tb&quot;
+}
+</code></pre></details><details id="src-6d7d9bf7e9ee" data-search="project/week11/select_practice.tcl"><summary><code>select_practice.tcl</code> <small>Vivado 작업본</small></summary><p class="path">project/week11/select_practice.tcl</p><div class="toolbar"><button type="button" class="copy">코드 복사</button><a href="#src-6d7d9bf7e9ee">이 파일 링크</a></div><pre><code>proc week11_practice {experiment} {
+    if {$experiment ni {sr_latch_nand sr_latch_nor d_ff}} {
+        error &quot;Choose sr_latch_nand, sr_latch_nor, or d_ff&quot;
+    }
+    if {[llength [get_projects -quiet]] == 0} {
+        error &quot;Open week11.xpr first&quot;
+    }
+
+    set testbench [format {%s_tb} $experiment]
+    set sources [get_filesets sources_1]
+    set simulation [get_filesets sim_1]
+    if {[llength [get_files -quiet -of_objects $sources */$experiment.v]] != 1 ||
+        [llength [get_files -quiet -of_objects $simulation */$testbench.v]] != 1} {
+        error &quot;Missing design source or testbench for $experiment&quot;
+    }
+
+    catch {close_sim}
+    set_property top $experiment $sources
+    set_property top $testbench $simulation
+    update_compile_order -fileset sources_1
+    update_compile_order -fileset sim_1
+    puts &quot;Selected $experiment and $testbench&quot;
+}
+</code></pre></details><details id="src-879f8b9c7db8" data-search="project/week11_three_practice/sr_latch_nand-enable.tcl"><summary><code>sr_latch_nand-enable.tcl</code> <small>Vivado 작업본</small></summary><p class="path">project/week11_three_practice/sr_latch_nand-enable.tcl</p><div class="toolbar"><button type="button" class="copy">코드 복사</button><a href="#src-879f8b9c7db8">이 파일 링크</a></div><pre><code>open_vcd sr_latch_nand-enable.vcd
+log_vcd /sr_latch_nand_tb/E /sr_latch_nand_tb/R /sr_latch_nand_tb/S /sr_latch_nand_tb/Q /sr_latch_nand_tb/Q_bar
+run all
+close_vcd
+quit
+</code></pre></details><details id="src-7533979f67eb" data-search="project/week11_three_practice/sr_latch_nand.tcl"><summary><code>sr_latch_nand.tcl</code> <small>Vivado 작업본</small></summary><p class="path">project/week11_three_practice/sr_latch_nand.tcl</p><div class="toolbar"><button type="button" class="copy">코드 복사</button><a href="#src-7533979f67eb">이 파일 링크</a></div><pre><code>add_wave /sr_latch_nand_tb/S_n /sr_latch_nand_tb/R_n /sr_latch_nand_tb/Q /sr_latch_nand_tb/Q_bar
+open_vcd sr_latch_nand.vcd
+log_vcd /sr_latch_nand_tb/S_n /sr_latch_nand_tb/R_n /sr_latch_nand_tb/Q /sr_latch_nand_tb/Q_bar
+run all
+close_vcd
+save_wave_config sr_latch_nand.wcfg
+quit
+</code></pre></details><details id="src-fc65312b19c7" data-search="project/week11_three_practice/sr_latch_nor-enable.tcl"><summary><code>sr_latch_nor-enable.tcl</code> <small>Vivado 작업본</small></summary><p class="path">project/week11_three_practice/sr_latch_nor-enable.tcl</p><div class="toolbar"><button type="button" class="copy">코드 복사</button><a href="#src-fc65312b19c7">이 파일 링크</a></div><pre><code>open_vcd sr_latch_nor-enable.vcd
+log_vcd /sr_latch_nor_tb/E /sr_latch_nor_tb/R /sr_latch_nor_tb/S /sr_latch_nor_tb/Q /sr_latch_nor_tb/Q_bar
+run all
+close_vcd
+quit
+</code></pre></details><details id="src-8d8ec64d9f93" data-search="project/week11_three_practice/sr_latch_nor.tcl"><summary><code>sr_latch_nor.tcl</code> <small>Vivado 작업본</small></summary><p class="path">project/week11_three_practice/sr_latch_nor.tcl</p><div class="toolbar"><button type="button" class="copy">코드 복사</button><a href="#src-8d8ec64d9f93">이 파일 링크</a></div><pre><code>add_wave /sr_latch_nor_tb/S /sr_latch_nor_tb/R /sr_latch_nor_tb/Q /sr_latch_nor_tb/Q_bar
+open_vcd sr_latch_nor.vcd
+log_vcd /sr_latch_nor_tb/S /sr_latch_nor_tb/R /sr_latch_nor_tb/Q /sr_latch_nor_tb/Q_bar
+run all
+close_vcd
+save_wave_config sr_latch_nor.wcfg
+quit
+</code></pre></details></section>
+</main><script>
+const search = document.querySelector('#search');
+const groups = [...document.querySelectorAll('main section')].map(section => ({
+  section,
+  counter: section.querySelector('[data-count]'),
+  files: [...section.querySelectorAll('details')],
+}));
+const result = document.querySelector('#result');
+search.addEventListener('input', () => {
+  const query = search.value.trim().toLowerCase();
+  let shown = 0;
+  for (const { section, counter, files } of groups) {
+    let count = 0;
+    for (const file of files) {
+      file.hidden = !file.dataset.search.toLowerCase().includes(query);
+      if (!file.hidden) count++;
+    }
+    section.hidden = count === 0;
+    counter.textContent = count;
+    shown += count;
+  }
+  result.textContent = shown + '개 표시';
+});
+function openFileLink() {
+  const file = document.getElementById(location.hash.slice(1));
+  if (file?.matches('details')) {
+    if (file.hidden) {
+      search.value = '';
+      search.dispatchEvent(new Event('input'));
+    }
+    file.open = true;
+    file.scrollIntoView();
+  }
+}
+window.addEventListener('hashchange', openFileLink);
+openFileLink();
+for (const button of document.querySelectorAll('.copy')) {
+  button.addEventListener('click', async () => {
+    const code = button.closest('details').querySelector('pre code');
+    try {
+      await navigator.clipboard.writeText(code.textContent);
+      button.textContent = '복사됨';
+    } catch {
+      const range = document.createRange();
+      range.selectNodeContents(code);
+      const selection = window.getSelection();
+      selection.removeAllRanges();
+      selection.addRange(range);
+      button.textContent = '선택됨';
+    }
+  });
+}
+</script></body></html>

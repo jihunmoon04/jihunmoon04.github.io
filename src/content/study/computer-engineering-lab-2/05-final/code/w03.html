@@ -1,0 +1,295 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>3주차 AND·OR·NOT | 컴퓨터공학실험2 코드</title><style>
+:root{color-scheme:light dark;--paper:#faf8f0;--ink:#20201f;--dim:#595650;--line:#c6beb0;--well:#f0ebe1;--accent:#8a3025}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.65 system-ui,sans-serif}
+main{max-width:990px;margin:auto;padding:32px 18px 60px}h1{font-size:clamp(1.8rem,5vw,3rem);line-height:1.12;margin:.7em 0 .4em}
+h2{border-bottom:1px solid var(--line);padding-bottom:3px}p{max-width:75ch}a{color:var(--accent)}
+nav{display:flex;flex-wrap:wrap;gap:.35rem;margin:0 0 1.4rem}nav a{padding:.18em .5em;border:1px solid var(--line);border-radius:4px;text-decoration:none}
+a[aria-current]{background:var(--accent);color:var(--paper);border-color:var(--accent)}label{display:block;margin-top:18px}
+input,button{font:inherit}input{width:min(100%,35rem);padding:.5rem .65rem;background:var(--paper);color:var(--ink);border:1px solid var(--line);border-radius:4px}
+details{margin:.5rem 0;border:1px solid var(--line);border-radius:5px;overflow:hidden}details:target{border-color:var(--accent)}
+summary{cursor:pointer;padding:.45rem .8rem;overflow-wrap:anywhere}small{font-size:.8rem;color:var(--dim);margin-left:.55rem;font-weight:normal}
+.path,.aliases{font-size:.85rem;color:var(--dim);padding:0 .8rem;overflow-wrap:anywhere}
+.toolbar{display:flex;gap:1rem;align-items:center;padding:0 .8rem .55rem;font-size:.83rem}.toolbar button{cursor:pointer}
+pre{margin:0;padding:.9rem;overflow:auto;background:var(--well);font-size:.87rem;line-height:1.5;tab-size:4}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+@media(prefers-color-scheme:dark){:root{--paper:#211f1b;--ink:#f0ece2;--dim:#c0b7a8;--line:#625a4f;--well:#171613;--accent:#f4a994}}
+</style></head>
+<body><main>
+<p><a href="../code-library">전체 코드 목록</a> · <a href="/study/computer-engineering-lab-2/02-gates/03-basic-gates">3주차 실습 해설</a></p>
+<h1>3주차 · AND·OR·NOT</h1>
+<nav aria-label="주차별 코드"><a href="w01.html">1주</a> <a href="w02.html">2주</a> <a href="w03.html" aria-current="page">3주</a> <a href="w04.html">4주</a> <a href="w05.html">5주</a> <a href="w06.html">6주</a> <a href="w07.html">7주</a> <a href="w08.html">8주</a> <a href="w09.html">9주</a> <a href="w10.html">10주</a> <a href="w11.html">11주</a> <a href="w12.html">12주</a> <a href="w13.html">13주</a></nav>
+<p>파일명을 눌러 코드를 펼칩니다. 같은 내용이 여러 위치에 있으면 한 번 표시하고 원래 파일명을 함께 표시합니다.</p>
+<p><a href="week-03-code.zip" download>이 주차 코드 ZIP 다운로드</a></p>
+<label for="search">파일명 또는 경로 검색</label><input type="search" id="search" placeholder="예: _tb.v, constraints">
+<p id="result" aria-live="polite">11개 표시</p>
+<section><h2>RTL·보드 래퍼 <small data-count>5</small></h2><details id="src-b04d682771ea" data-search="project/week3/week3.srcs/sources_1/new/and3.v"><summary><code>and3.v</code> <small>Vivado 작업본</small></summary><p class="path">project/week3/week3.srcs/sources_1/new/and3.v</p><div class="toolbar"><button type="button" class="copy">코드 복사</button><a href="#src-b04d682771ea">이 파일 링크</a></div><pre><code>`timescale 1ns / 1ps
+
+module and3 (
+    input  a,
+    input  b,
+    input  c,
+    output d,
+    output e
+);
+    assign d = a &amp; b;
+    assign e = d &amp; c;
+
+endmodule
+</code></pre></details><details id="src-9936488b3552" data-search="submission/실습 결과/3주차_실습/and4_b.v original/실습 결과/and4_b.v project/week3/week3.srcs/sources_1/new/and4_b.v"><summary><code>and4_b.v</code> <small>주차 실습·제출 폴더</small></summary><p class="path">original/실습 결과/and4_b.v</p><p class="aliases">같은 코드를 확인한 위치<br>project/week3/week3.srcs/sources_1/new/and4_b.v<br>submission/실습 결과/3주차_실습/and4_b.v</p><div class="toolbar"><button type="button" class="copy">코드 복사</button><a href="#src-9936488b3552">이 파일 링크</a></div><pre><code>`timescale 1ns / 1ps
+
+module and4_b (
+    input  a,
+    input  b,
+    input  c,
+    input  d,
+    output e,
+    output f,
+    output g
+);
+    assign e = a &amp; b;
+    assign f = e &amp; c;
+    assign g = f &amp; d;
+
+endmodule
+</code></pre></details><details id="src-cc64d3d2cafe" data-search="lecture/lecture_and_or.v"><summary><code>lecture_and_or.v</code> <small>강의 재현 예제</small></summary><p class="path">lecture/lecture_and_or.v</p><div class="toolbar"><button type="button" class="copy">코드 복사</button><a href="#src-cc64d3d2cafe">이 파일 링크</a></div><pre><code>module lecture_and_or (
+    input wire [3:0] v,
+    output wire [3:0] direct_y, cascaded_y
+);
+    wire and2 = v[3] &amp; v[2];
+    wire or2 = v[3] | v[2];
+
+    assign direct_y = {(&amp;v[3:1]), (&amp;v), (|v[3:1]), (|v)};
+    assign cascaded_y[3] = and2 &amp; v[1];
+    assign cascaded_y[2] = cascaded_y[3] &amp; v[0];
+    assign cascaded_y[1] = or2 | v[1];
+    assign cascaded_y[0] = cascaded_y[1] | v[0];
+endmodule
+</code></pre></details><details id="src-b9071acc1cfe" data-search="project/week3/week3.srcs/sources_1/new/or3.v"><summary><code>or3.v</code> <small>Vivado 작업본</small></summary><p class="path">project/week3/week3.srcs/sources_1/new/or3.v</p><div class="toolbar"><button type="button" class="copy">코드 복사</button><a href="#src-b9071acc1cfe">이 파일 링크</a></div><pre><code>`timescale 1ns / 1ps
+
+module or3 (
+    input  a,
+    input  b,
+    input  c,
+    output d,
+    output e
+);
+    assign d = a | b;
+    assign e = d | c;
+
+endmodule
+</code></pre></details><details id="src-cf16b8313fba" data-search="submission/실습 결과/3주차_실습/or4_b.v original/실습 결과/or4_b.v project/week3/week3.srcs/sources_1/new/or4_b.v"><summary><code>or4_b.v</code> <small>주차 실습·제출 폴더</small></summary><p class="path">original/실습 결과/or4_b.v</p><p class="aliases">같은 코드를 확인한 위치<br>project/week3/week3.srcs/sources_1/new/or4_b.v<br>submission/실습 결과/3주차_실습/or4_b.v</p><div class="toolbar"><button type="button" class="copy">코드 복사</button><a href="#src-cf16b8313fba">이 파일 링크</a></div><pre><code>`timescale 1ns / 1ps
+
+module or4_b (
+    input  a,
+    input  b,
+    input  c,
+    input  d,
+    output e,
+    output f,
+    output g
+);
+    assign e = a | b;
+    assign f = e | c;
+    assign g = f | d;
+
+endmodule
+</code></pre></details></section><section><h2>테스트벤치·검증 <small data-count>5</small></h2><details id="src-db77679c2b7f" data-search="project/week3/week3.srcs/sim_1/new/and3_tb.v"><summary><code>and3_tb.v</code> <small>Vivado 작업본</small></summary><p class="path">project/week3/week3.srcs/sim_1/new/and3_tb.v</p><div class="toolbar"><button type="button" class="copy">코드 복사</button><a href="#src-db77679c2b7f">이 파일 링크</a></div><pre><code>`timescale 1ns / 1ps
+
+module and3_tb;
+    reg a, b, c;
+    wire d, e;
+
+    and3 uut (
+        .a(a),
+        .b(b),
+        .c(c),
+        .d(d),
+        .e(e)
+    );
+
+    integer i;
+
+    initial begin
+        a = 0; b = 0; c = 0;
+        #20;
+
+        for (i = 0; i &lt; 8; i = i + 1) begin
+            {a, b, c} = i;
+            #20;
+        end
+
+        #20;
+        $finish;
+    end
+endmodule
+</code></pre></details><details id="src-93679c1ee75f" data-search="lecture/lecture_and_or_tb.v"><summary><code>lecture_and_or_tb.v</code> <small>강의 재현 예제</small></summary><p class="path">lecture/lecture_and_or_tb.v</p><div class="toolbar"><button type="button" class="copy">코드 복사</button><a href="#src-93679c1ee75f">이 파일 링크</a></div><pre><code>`timescale 1ns/1ps
+module lecture_and_or_tb;
+    reg [3:0] v;
+    wire [3:0] direct_y, cascaded_y;
+    integer i;
+    lecture_and_or dut(v,direct_y,cascaded_y);
+    initial begin
+        for (i=0; i&lt;16; i=i+1) begin
+            v=i[3:0]; #1;
+            if (direct_y !== cascaded_y)
+                $fatal(1, &quot;mismatch v=%b&quot;, v);
+        end
+        $display(&quot;PASS lecture_and_or_tb&quot;);
+        $finish;
+    end
+endmodule
+</code></pre></details><details id="src-f332788b6822" data-search="project/week3/week3.srcs/sources_1/new/or3_tb.v"><summary><code>or3_tb.v</code> <small>Vivado 작업본</small></summary><p class="path">project/week3/week3.srcs/sources_1/new/or3_tb.v</p><div class="toolbar"><button type="button" class="copy">코드 복사</button><a href="#src-f332788b6822">이 파일 링크</a></div><pre><code>`timescale 1ns / 1ps
+
+module or3_tb;
+    reg a, b, c;
+    wire d, e;
+
+    or3 uut (
+        .a(a),
+        .b(b),
+        .c(c),
+        .d(d),
+        .e(e)
+    );
+
+    integer i;
+
+    initial begin
+        a = 0; b = 0; c = 0;
+        #20;
+
+        for (i = 0; i &lt; 8; i = i + 1) begin
+            {a, b, c} = i;
+            #20;
+        end
+
+        #20;
+        $finish;
+    end
+endmodule
+</code></pre></details><details id="src-79ef073345b1" data-search="submission/실습 결과/3주차_실습/tb_and4_b.v original/실습 결과/tb_and4_b.v project/week3/week3.srcs/sim_1/new/tb_and4_b.v"><summary><code>tb_and4_b.v</code> <small>주차 실습·제출 폴더</small></summary><p class="path">original/실습 결과/tb_and4_b.v</p><p class="aliases">같은 코드를 확인한 위치<br>project/week3/week3.srcs/sim_1/new/tb_and4_b.v<br>submission/실습 결과/3주차_실습/tb_and4_b.v</p><div class="toolbar"><button type="button" class="copy">코드 복사</button><a href="#src-79ef073345b1">이 파일 링크</a></div><pre><code>`timescale 1ns / 1ps
+
+module tb_and4_b;
+    reg a, b, c, d;
+    wire e, f, g;
+
+    and4_b uut (
+        .a(a),
+        .b(b),
+        .c(c),
+        .d(d),
+        .e(e),
+        .f(f),
+        .g(g)
+    );
+
+    integer i;
+
+    initial begin
+        a = 0; b = 0; c = 0; d = 0;
+        #20;
+
+        for (i = 0; i &lt; 16; i = i + 1) begin
+            {a, b, c, d} = i;
+            #20;
+        end
+
+        #20;
+        $finish;
+    end
+endmodule
+</code></pre></details><details id="src-19a5a8956be0" data-search="submission/실습 결과/3주차_실습/tb_or4_b.v original/실습 결과/tb_or4_b.v project/week3/week3.srcs/sim_1/new/tb_or4_b.v"><summary><code>tb_or4_b.v</code> <small>주차 실습·제출 폴더</small></summary><p class="path">original/실습 결과/tb_or4_b.v</p><p class="aliases">같은 코드를 확인한 위치<br>project/week3/week3.srcs/sim_1/new/tb_or4_b.v<br>submission/실습 결과/3주차_실습/tb_or4_b.v</p><div class="toolbar"><button type="button" class="copy">코드 복사</button><a href="#src-19a5a8956be0">이 파일 링크</a></div><pre><code>`timescale 1ns / 1ps
+
+module tb_or4_b;
+    reg a, b, c, d;
+    wire e, f, g;
+
+    or4_b uut (
+        .a(a),
+        .b(b),
+        .c(c),
+        .d(d),
+        .e(e),
+        .f(f),
+        .g(g)
+    );
+
+    integer i;
+
+    initial begin
+        a = 0; b = 0; c = 0; d = 0;
+        #20;
+
+        for (i = 0; i &lt; 16; i = i + 1) begin
+            {a, b, c, d} = i;
+            #20;
+        end
+
+        #20;
+        $finish;
+    end
+endmodule
+</code></pre></details></section><section><h2>핀·타이밍 제약 <small data-count>1</small></h2><details id="src-23d53899670c" data-search="lecture/and_or4_board.xdc"><summary><code>and_or4_board.xdc</code> <small>강의 재현 예제</small></summary><p class="path">lecture/and_or4_board.xdc</p><div class="toolbar"><button type="button" class="copy">코드 복사</button><a href="#src-23d53899670c">이 파일 링크</a></div><pre><code># Use with and4_b or or4_b. A is physical DIP0.
+set_property -dict {PACKAGE_PIN J4 IOSTANDARD LVCMOS33} [get_ports {a}]
+set_property -dict {PACKAGE_PIN L3 IOSTANDARD LVCMOS33} [get_ports {b}]
+set_property -dict {PACKAGE_PIN K3 IOSTANDARD LVCMOS33} [get_ports {c}]
+set_property -dict {PACKAGE_PIN M2 IOSTANDARD LVCMOS33} [get_ports {d}]
+set_property -dict {PACKAGE_PIN F15 IOSTANDARD LVCMOS33} [get_ports {e}]
+set_property -dict {PACKAGE_PIN F13 IOSTANDARD LVCMOS33} [get_ports {f}]
+set_property -dict {PACKAGE_PIN F14 IOSTANDARD LVCMOS33} [get_ports {g}]
+</code></pre></details></section>
+</main><script>
+const search = document.querySelector('#search');
+const groups = [...document.querySelectorAll('main section')].map(section => ({
+  section,
+  counter: section.querySelector('[data-count]'),
+  files: [...section.querySelectorAll('details')],
+}));
+const result = document.querySelector('#result');
+search.addEventListener('input', () => {
+  const query = search.value.trim().toLowerCase();
+  let shown = 0;
+  for (const { section, counter, files } of groups) {
+    let count = 0;
+    for (const file of files) {
+      file.hidden = !file.dataset.search.toLowerCase().includes(query);
+      if (!file.hidden) count++;
+    }
+    section.hidden = count === 0;
+    counter.textContent = count;
+    shown += count;
+  }
+  result.textContent = shown + '개 표시';
+});
+function openFileLink() {
+  const file = document.getElementById(location.hash.slice(1));
+  if (file?.matches('details')) {
+    if (file.hidden) {
+      search.value = '';
+      search.dispatchEvent(new Event('input'));
+    }
+    file.open = true;
+    file.scrollIntoView();
+  }
+}
+window.addEventListener('hashchange', openFileLink);
+openFileLink();
+for (const button of document.querySelectorAll('.copy')) {
+  button.addEventListener('click', async () => {
+    const code = button.closest('details').querySelector('pre code');
+    try {
+      await navigator.clipboard.writeText(code.textContent);
+      button.textContent = '복사됨';
+    } catch {
+      const range = document.createRange();
+      range.selectNodeContents(code);
+      const selection = window.getSelection();
+      selection.removeAllRanges();
+      selection.addRange(range);
+      button.textContent = '선택됨';
+    }
+  });
+}
+</script></body></html>

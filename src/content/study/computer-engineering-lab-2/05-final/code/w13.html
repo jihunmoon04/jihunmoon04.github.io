@@ -1,0 +1,277 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>13주차 시프트·링·존슨·업다운 | 컴퓨터공학실험2 코드</title><style>
+:root{color-scheme:light dark;--paper:#faf8f0;--ink:#20201f;--dim:#595650;--line:#c6beb0;--well:#f0ebe1;--accent:#8a3025}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.65 system-ui,sans-serif}
+main{max-width:990px;margin:auto;padding:32px 18px 60px}h1{font-size:clamp(1.8rem,5vw,3rem);line-height:1.12;margin:.7em 0 .4em}
+h2{border-bottom:1px solid var(--line);padding-bottom:3px}p{max-width:75ch}a{color:var(--accent)}
+nav{display:flex;flex-wrap:wrap;gap:.35rem;margin:0 0 1.4rem}nav a{padding:.18em .5em;border:1px solid var(--line);border-radius:4px;text-decoration:none}
+a[aria-current]{background:var(--accent);color:var(--paper);border-color:var(--accent)}label{display:block;margin-top:18px}
+input,button{font:inherit}input{width:min(100%,35rem);padding:.5rem .65rem;background:var(--paper);color:var(--ink);border:1px solid var(--line);border-radius:4px}
+details{margin:.5rem 0;border:1px solid var(--line);border-radius:5px;overflow:hidden}details:target{border-color:var(--accent)}
+summary{cursor:pointer;padding:.45rem .8rem;overflow-wrap:anywhere}small{font-size:.8rem;color:var(--dim);margin-left:.55rem;font-weight:normal}
+.path,.aliases{font-size:.85rem;color:var(--dim);padding:0 .8rem;overflow-wrap:anywhere}
+.toolbar{display:flex;gap:1rem;align-items:center;padding:0 .8rem .55rem;font-size:.83rem}.toolbar button{cursor:pointer}
+pre{margin:0;padding:.9rem;overflow:auto;background:var(--well);font-size:.87rem;line-height:1.5;tab-size:4}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+@media(prefers-color-scheme:dark){:root{--paper:#211f1b;--ink:#f0ece2;--dim:#c0b7a8;--line:#625a4f;--well:#171613;--accent:#f4a994}}
+</style></head>
+<body><main>
+<p><a href="../code-library">전체 코드 목록</a> · <a href="/study/computer-engineering-lab-2/04-sequential/13-shift-register">13주차 실습 해설</a></p>
+<h1>13주차 · 시프트·링·존슨·업다운</h1>
+<nav aria-label="주차별 코드"><a href="w01.html">1주</a> <a href="w02.html">2주</a> <a href="w03.html">3주</a> <a href="w04.html">4주</a> <a href="w05.html">5주</a> <a href="w06.html">6주</a> <a href="w07.html">7주</a> <a href="w08.html">8주</a> <a href="w09.html">9주</a> <a href="w10.html">10주</a> <a href="w11.html">11주</a> <a href="w12.html">12주</a> <a href="w13.html" aria-current="page">13주</a></nav>
+<p>파일명을 눌러 코드를 펼칩니다. 같은 내용이 여러 위치에 있으면 한 번 표시하고 원래 파일명을 함께 표시합니다.</p>
+<p><a href="week-13-code.zip" download>이 주차 코드 ZIP 다운로드</a></p>
+<label for="search">파일명 또는 경로 검색</label><input type="search" id="search" placeholder="예: _tb.v, constraints">
+<p id="result" aria-live="polite">5개 표시</p>
+<section><h2>RTL·보드 래퍼 <small data-count>3</small></h2><details id="src-62e2cc84c128" data-search="lecture/lab13_board.v"><summary><code>lab13_board.v</code> <small>강의 재현 예제</small></summary><p class="path">lecture/lab13_board.v</p><div class="toolbar"><button type="button" class="copy">코드 복사</button><a href="#src-62e2cc84c128">이 파일 링크</a></div><pre><code>module lab13_board #(
+    parameter integer STABLE_CYCLES = 1000000
+) (
+    input wire SYS_CLK, STEP, RESET, IN, UP,
+    input wire [1:0] MODE,
+    output wire [3:0] LED,
+    output wire A, B, C, D, E, F, G, dp,
+    output wire [7:0] digit
+);
+    localparam integer WIDTH = STABLE_CYCLES &gt; 1 ? $clog2(STABLE_CYCLES) : 1;
+    (* ASYNC_REG = &quot;TRUE&quot; *) reg [4:0] input_meta = 0, input_sync = 0;
+    (* ASYNC_REG = &quot;TRUE&quot; *) reg [1:0] step_sync = 0;
+    reg [WIDTH-1:0] count = 0;
+    reg stable = 0, prior = 0;
+    wire pulse = stable &amp; ~prior;
+    wire [1:0] mode = input_sync[4:3];
+    wire reset = input_sync[2] &amp; pulse;
+    wire serial_in = input_sync[1];
+    wire up = input_sync[0];
+    wire [3:0] shifted, ring, johnson, counter;
+
+    always @(posedge SYS_CLK) begin
+        step_sync &lt;= {step_sync[0],STEP};
+        input_meta &lt;= {MODE,RESET,IN,UP};
+        input_sync &lt;= input_meta;
+        prior &lt;= stable;
+        if (step_sync[1] == stable) begin
+            count &lt;= 0;
+        end else if (count == STABLE_CYCLES-1) begin
+            stable &lt;= step_sync[1];
+            count &lt;= 0;
+        end else begin
+            count &lt;= count + 1&#x27;b1;
+        end
+    end
+
+    shift4 s(.clk(SYS_CLK),.reset(reset),.step(pulse),.serial_in(serial_in),
+             .q(shifted),.serial_out());
+    ring4 r(SYS_CLK,reset,pulse,ring);
+    johnson4 j(SYS_CLK,reset,pulse,johnson);
+    updown4 c(SYS_CLK,reset,pulse,up,counter);
+    assign LED = mode[1] ? (mode[0] ? johnson : counter)
+                         : (mode[0] ? ring : shifted);
+    segment7 disp(.sw(LED),.A(A),.B(B),.C(C),.D(D),.E(E),.F(F),.G(G),
+                  .dp(dp),.digit(digit));
+endmodule
+</code></pre></details><details id="src-bbd6e087dd47" data-search="lecture/segment7.v"><summary><code>segment7.v</code> <small>강의 재현 예제</small></summary><p class="path">lecture/segment7.v</p><div class="toolbar"><button type="button" class="copy">코드 복사</button><a href="#src-bbd6e087dd47">이 파일 링크</a></div><pre><code>module segment7 (
+    input wire [3:0] sw,
+    output wire A, B, C, D, E, F, G,
+    output wire dp,
+    output wire [7:0] digit
+);
+
+    wire a, b, c, d;
+
+    assign {a, b, c, d} = sw;
+
+    // Segment outputs A to G (1: on)
+    assign A = (~a &amp; b &amp; d) | (~a &amp; c) | (a &amp; ~b &amp; ~c)
+                  | (a &amp; ~d) | (~b &amp; ~d) | (b &amp; c);
+    assign B = (~a &amp; ~b) | (~a &amp; ~c &amp; ~d) | (~a &amp; c &amp; d)
+                  | (a &amp; ~c &amp; d) | (~b &amp; ~d);
+    assign C = (~a &amp; b) | (~a &amp; ~c) | (~a &amp; d)
+                  | (a &amp; ~b) | (~c &amp; d);
+    assign D = (~a &amp; ~b &amp; ~d) | (a &amp; ~c) | (~b &amp; c &amp; d)
+                  | (b &amp; ~c &amp; d) | (b &amp; c &amp; ~d);
+    assign E = (a &amp; b) | (a &amp; c) | (~b &amp; ~d) | (c &amp; ~d);
+    assign F = (~a &amp; b &amp; ~c) | (a &amp; ~b) | (a &amp; c)
+                  | (b &amp; ~d) | (~c &amp; ~d);
+    assign G = (~a &amp; b &amp; ~c) | (a &amp; ~b) | (a &amp; d)
+                  | (~b &amp; c) | (c &amp; ~d);
+
+    assign dp = 1&#x27;b0;
+    assign digit = 8&#x27;b00000001;
+
+endmodule
+</code></pre></details><details id="src-506eaeb6683e" data-search="lecture/shift_counters.v"><summary><code>shift_counters.v</code> <small>강의 재현 예제</small></summary><p class="path">lecture/shift_counters.v</p><div class="toolbar"><button type="button" class="copy">코드 복사</button><a href="#src-506eaeb6683e">이 파일 링크</a></div><pre><code>`timescale 1ns/1ps
+module shift4(input wire clk, reset, step, serial_in,
+              output reg [3:0] q, output wire serial_out);
+    assign serial_out = q[0];
+    always @(posedge clk) begin
+        if (reset)
+            q &lt;= 4&#x27;b0000;
+        else if (step)
+            q &lt;= {serial_in,q[3:1]};
+    end
+endmodule
+
+module ring4(input wire clk, reset, step, output reg [3:0] q);
+    always @(posedge clk) begin
+        if (reset)
+            q &lt;= 4&#x27;b1000;
+        else if (step)
+            q &lt;= {q[0],q[3:1]};
+    end
+endmodule
+
+module johnson4(input wire clk, reset, step, output reg [3:0] q);
+    always @(posedge clk) begin
+        if (reset)
+            q &lt;= 4&#x27;b0000;
+        else if (step)
+            q &lt;= {~q[0],q[3:1]};
+    end
+endmodule
+
+module updown4(input wire clk, reset, step, up, output reg [3:0] q);
+    always @(posedge clk) begin
+        if (reset)
+            q &lt;= 4&#x27;b0000;
+        else if (step)
+            q &lt;= up ? q + 4&#x27;d1 : q - 4&#x27;d1;
+    end
+endmodule
+</code></pre></details></section><section><h2>테스트벤치·검증 <small data-count>1</small></h2><details id="src-82c92f07dc38" data-search="lecture/shift_counters_tb.v"><summary><code>shift_counters_tb.v</code> <small>강의 재현 예제</small></summary><p class="path">lecture/shift_counters_tb.v</p><div class="toolbar"><button type="button" class="copy">코드 복사</button><a href="#src-82c92f07dc38">이 파일 링크</a></div><pre><code>`timescale 1ns/1ps
+module shift_counters_tb;
+    reg clk=0, reset=1, step=0, serial_in=0, up=1;
+    wire [3:0] shifted, ring, johnson, count;
+    wire serial_out;
+    integer i;
+    reg [6:0] input_bits = 7&#x27;b1011000;
+    reg [3:0] shift_expected [0:7];
+    reg [3:0] ring_expected [0:7];
+    reg [3:0] johnson_expected [0:7];
+
+    always #5 clk=~clk;
+    shift4 s(clk,reset,step,serial_in,shifted,serial_out);
+    ring4 r(clk,reset,step,ring);
+    johnson4 j(clk,reset,step,johnson);
+    updown4 c(clk,reset,step,up,count);
+
+    initial begin
+        {shift_expected[0],shift_expected[1],shift_expected[2],shift_expected[3],
+         shift_expected[4],shift_expected[5],shift_expected[6],shift_expected[7]} =
+         32&#x27;h84AD6310;
+        {ring_expected[0],ring_expected[1],ring_expected[2],ring_expected[3],
+         ring_expected[4],ring_expected[5],ring_expected[6],ring_expected[7]} =
+         32&#x27;h42184218;
+        {johnson_expected[0],johnson_expected[1],johnson_expected[2],johnson_expected[3],
+         johnson_expected[4],johnson_expected[5],johnson_expected[6],johnson_expected[7]} =
+         32&#x27;h8CEF7310;
+        @(posedge clk); #1;
+        if ({shifted,ring,johnson,count} !== 16&#x27;h0800)
+            $fatal(1,&quot;reset&quot;);
+        for (i=0; i&lt;8; i=i+1) begin
+            @(negedge clk);
+            reset=0; step=1; serial_in= i&lt;7 ? input_bits[6-i] : 1&#x27;b0;
+            @(posedge clk); #1;
+            if (shifted !== shift_expected[i] || ring !== ring_expected[i] ||
+                johnson !== johnson_expected[i] || count !== (i[3:0]+4&#x27;d1) ||
+                serial_out !== shifted[0])
+                $fatal(1,&quot;sequence i=%0d&quot;, i);
+        end
+        @(negedge clk); step=0; up=0;
+        @(posedge clk); #1;
+        if ({shifted,ring,johnson,count} !== 16&#x27;h0808)
+            $fatal(1,&quot;hold&quot;);
+        @(negedge clk); reset=1;
+        @(posedge clk); #1;
+        @(negedge clk); reset=0; step=1;
+        @(posedge clk); #1;
+        if (count !== 4&#x27;hf) $fatal(1,&quot;down wraps&quot;);
+        @(negedge clk); up=1;
+        @(posedge clk); #1;
+        if (count !== 4&#x27;h0) $fatal(1,&quot;up wraps&quot;);
+        $display(&quot;PASS shift_counters_tb&quot;);
+        $finish;
+    end
+endmodule
+</code></pre></details></section><section><h2>핀·타이밍 제약 <small data-count>1</small></h2><details id="src-8850645df50b" data-search="lecture/lab13_board.xdc"><summary><code>lab13_board.xdc</code> <small>강의 재현 예제</small></summary><p class="path">lecture/lab13_board.xdc</p><div class="toolbar"><button type="button" class="copy">코드 복사</button><a href="#src-8850645df50b">이 파일 링크</a></div><pre><code>set_property -dict {PACKAGE_PIN R4 IOSTANDARD LVCMOS33} [get_ports {SYS_CLK}]
+create_clock -name board_clk -period 10.000 [get_ports {SYS_CLK}]
+set_property -dict {PACKAGE_PIN G21 IOSTANDARD LVCMOS33} [get_ports {STEP}]
+set_property -dict {PACKAGE_PIN J4 IOSTANDARD LVCMOS33} [get_ports {RESET}]
+set_property -dict {PACKAGE_PIN L3 IOSTANDARD LVCMOS33} [get_ports {IN}]
+set_property -dict {PACKAGE_PIN K3 IOSTANDARD LVCMOS33} [get_ports {UP}]
+set_property -dict {PACKAGE_PIN M2 IOSTANDARD LVCMOS33} [get_ports {MODE[0]}]
+set_property -dict {PACKAGE_PIN K6 IOSTANDARD LVCMOS33} [get_ports {MODE[1]}]
+set_property -dict {PACKAGE_PIN F15 IOSTANDARD LVCMOS33} [get_ports {LED[0]}]
+set_property -dict {PACKAGE_PIN F13 IOSTANDARD LVCMOS33} [get_ports {LED[1]}]
+set_property -dict {PACKAGE_PIN F14 IOSTANDARD LVCMOS33} [get_ports {LED[2]}]
+set_property -dict {PACKAGE_PIN F16 IOSTANDARD LVCMOS33} [get_ports {LED[3]}]
+set_property -dict {PACKAGE_PIN D20 IOSTANDARD LVCMOS33} [get_ports {A}]
+set_property -dict {PACKAGE_PIN C20 IOSTANDARD LVCMOS33} [get_ports {B}]
+set_property -dict {PACKAGE_PIN C22 IOSTANDARD LVCMOS33} [get_ports {C}]
+set_property -dict {PACKAGE_PIN B22 IOSTANDARD LVCMOS33} [get_ports {D}]
+set_property -dict {PACKAGE_PIN B21 IOSTANDARD LVCMOS33} [get_ports {E}]
+set_property -dict {PACKAGE_PIN A21 IOSTANDARD LVCMOS33} [get_ports {F}]
+set_property -dict {PACKAGE_PIN E22 IOSTANDARD LVCMOS33} [get_ports {G}]
+set_property -dict {PACKAGE_PIN D22 IOSTANDARD LVCMOS33} [get_ports {dp}]
+set_property -dict {PACKAGE_PIN E14 IOSTANDARD LVCMOS33} [get_ports {digit[0]}]
+set_property -dict {PACKAGE_PIN E16 IOSTANDARD LVCMOS33} [get_ports {digit[1]}]
+set_property -dict {PACKAGE_PIN D16 IOSTANDARD LVCMOS33} [get_ports {digit[2]}]
+set_property -dict {PACKAGE_PIN D14 IOSTANDARD LVCMOS33} [get_ports {digit[3]}]
+set_property -dict {PACKAGE_PIN AB11 IOSTANDARD LVCMOS33} [get_ports {digit[4]}]
+set_property -dict {PACKAGE_PIN AB12 IOSTANDARD LVCMOS33} [get_ports {digit[5]}]
+set_property -dict {PACKAGE_PIN AA9 IOSTANDARD LVCMOS33} [get_ports {digit[6]}]
+set_property -dict {PACKAGE_PIN AB10 IOSTANDARD LVCMOS33} [get_ports {digit[7]}]
+</code></pre></details></section>
+</main><script>
+const search = document.querySelector('#search');
+const groups = [...document.querySelectorAll('main section')].map(section => ({
+  section,
+  counter: section.querySelector('[data-count]'),
+  files: [...section.querySelectorAll('details')],
+}));
+const result = document.querySelector('#result');
+search.addEventListener('input', () => {
+  const query = search.value.trim().toLowerCase();
+  let shown = 0;
+  for (const { section, counter, files } of groups) {
+    let count = 0;
+    for (const file of files) {
+      file.hidden = !file.dataset.search.toLowerCase().includes(query);
+      if (!file.hidden) count++;
+    }
+    section.hidden = count === 0;
+    counter.textContent = count;
+    shown += count;
+  }
+  result.textContent = shown + '개 표시';
+});
+function openFileLink() {
+  const file = document.getElementById(location.hash.slice(1));
+  if (file?.matches('details')) {
+    if (file.hidden) {
+      search.value = '';
+      search.dispatchEvent(new Event('input'));
+    }
+    file.open = true;
+    file.scrollIntoView();
+  }
+}
+window.addEventListener('hashchange', openFileLink);
+openFileLink();
+for (const button of document.querySelectorAll('.copy')) {
+  button.addEventListener('click', async () => {
+    const code = button.closest('details').querySelector('pre code');
+    try {
+      await navigator.clipboard.writeText(code.textContent);
+      button.textContent = '복사됨';
+    } catch {
+      const range = document.createRange();
+      range.selectNodeContents(code);
+      const selection = window.getSelection();
+      selection.removeAllRanges();
+      selection.addRange(range);
+      button.textContent = '선택됨';
+    }
+  });
+}
+</script></body></html>

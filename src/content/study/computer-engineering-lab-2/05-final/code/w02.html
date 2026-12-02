@@ -1,0 +1,341 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>2주차 Verilog·시뮬레이션 | 컴퓨터공학실험2 코드</title><style>
+:root{color-scheme:light dark;--paper:#faf8f0;--ink:#20201f;--dim:#595650;--line:#c6beb0;--well:#f0ebe1;--accent:#8a3025}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.65 system-ui,sans-serif}
+main{max-width:990px;margin:auto;padding:32px 18px 60px}h1{font-size:clamp(1.8rem,5vw,3rem);line-height:1.12;margin:.7em 0 .4em}
+h2{border-bottom:1px solid var(--line);padding-bottom:3px}p{max-width:75ch}a{color:var(--accent)}
+nav{display:flex;flex-wrap:wrap;gap:.35rem;margin:0 0 1.4rem}nav a{padding:.18em .5em;border:1px solid var(--line);border-radius:4px;text-decoration:none}
+a[aria-current]{background:var(--accent);color:var(--paper);border-color:var(--accent)}label{display:block;margin-top:18px}
+input,button{font:inherit}input{width:min(100%,35rem);padding:.5rem .65rem;background:var(--paper);color:var(--ink);border:1px solid var(--line);border-radius:4px}
+details{margin:.5rem 0;border:1px solid var(--line);border-radius:5px;overflow:hidden}details:target{border-color:var(--accent)}
+summary{cursor:pointer;padding:.45rem .8rem;overflow-wrap:anywhere}small{font-size:.8rem;color:var(--dim);margin-left:.55rem;font-weight:normal}
+.path,.aliases{font-size:.85rem;color:var(--dim);padding:0 .8rem;overflow-wrap:anywhere}
+.toolbar{display:flex;gap:1rem;align-items:center;padding:0 .8rem .55rem;font-size:.83rem}.toolbar button{cursor:pointer}
+pre{margin:0;padding:.9rem;overflow:auto;background:var(--well);font-size:.87rem;line-height:1.5;tab-size:4}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+@media(prefers-color-scheme:dark){:root{--paper:#211f1b;--ink:#f0ece2;--dim:#c0b7a8;--line:#625a4f;--well:#171613;--accent:#f4a994}}
+</style></head>
+<body><main>
+<p><a href="../code-library">전체 코드 목록</a> · <a href="/study/computer-engineering-lab-2/01-fpga-verilog/02-verilog">2주차 실습 해설</a></p>
+<h1>2주차 · Verilog·시뮬레이션</h1>
+<nav aria-label="주차별 코드"><a href="w01.html">1주</a> <a href="w02.html" aria-current="page">2주</a> <a href="w03.html">3주</a> <a href="w04.html">4주</a> <a href="w05.html">5주</a> <a href="w06.html">6주</a> <a href="w07.html">7주</a> <a href="w08.html">8주</a> <a href="w09.html">9주</a> <a href="w10.html">10주</a> <a href="w11.html">11주</a> <a href="w12.html">12주</a> <a href="w13.html">13주</a></nav>
+<p>파일명을 눌러 코드를 펼칩니다. 같은 내용이 여러 위치에 있으면 한 번 표시하고 원래 파일명을 함께 표시합니다.</p>
+<p><a href="week-02-code.zip" download>이 주차 코드 ZIP 다운로드</a></p>
+<label for="search">파일명 또는 경로 검색</label><input type="search" id="search" placeholder="예: _tb.v, constraints">
+<p id="result" aria-live="polite">13개 표시</p>
+<section><h2>RTL·보드 래퍼 <small data-count>4</small></h2><details id="src-d685c33f415e" data-search="original/buf.v project/project_1/project_1.srcs/sources_1/new/buf.v"><summary><code>buf.v</code> <small>주차 실습·제출 폴더</small></summary><p class="path">original/buf.v</p><p class="aliases">같은 코드를 확인한 위치<br>project/project_1/project_1.srcs/sources_1/new/buf.v</p><div class="toolbar"><button type="button" class="copy">코드 복사</button><a href="#src-d685c33f415e">이 파일 링크</a></div><pre><code>`timescale 1ns / 1ps
+
+module my_buf(
+
+    input wire a,
+    output wire y
+
+);
+
+    assign y = a;
+    
+endmodule
+</code></pre></details><details id="src-c217aa71dd26" data-search="project/week2/week2.srcs/sources_1/new/buf.v"><summary><code>buf.v</code> <small>Vivado 작업본</small></summary><p class="path">project/week2/week2.srcs/sources_1/new/buf.v</p><div class="toolbar"><button type="button" class="copy">코드 복사</button><a href="#src-c217aa71dd26">이 파일 링크</a></div><pre><code>`timescale 1ns / 1ps
+
+module my_buf(
+    input a,
+    output y
+);
+    assign y = a;
+endmodule
+</code></pre></details><details id="src-cdd69dabc503" data-search="original/inv.v project/project_1/project_1.srcs/sources_1/new/inv.v"><summary><code>inv.v</code> <small>주차 실습·제출 폴더</small></summary><p class="path">original/inv.v</p><p class="aliases">같은 코드를 확인한 위치<br>project/project_1/project_1.srcs/sources_1/new/inv.v</p><div class="toolbar"><button type="button" class="copy">코드 복사</button><a href="#src-cdd69dabc503">이 파일 링크</a></div><pre><code>`timescale 1ns / 1ps
+
+module inv (
+    input wire a,
+    output wire y
+);
+
+assign y = ~a;
+
+endmodule
+</code></pre></details><details id="src-8f337cbdcc64" data-search="project/week2/week2.srcs/sources_1/new/inv.v"><summary><code>inv.v</code> <small>Vivado 작업본</small></summary><p class="path">project/week2/week2.srcs/sources_1/new/inv.v</p><div class="toolbar"><button type="button" class="copy">코드 복사</button><a href="#src-8f337cbdcc64">이 파일 링크</a></div><pre><code>`timescale 1ns / 1ps
+
+module inv(
+    input a,
+    output y
+);
+    assign y = ~a;
+endmodule
+</code></pre></details></section><section><h2>테스트벤치·검증 <small data-count>9</small></h2><details id="src-5c58656b870b" data-search="original/buf_tb.v project/project_1/project_1.srcs/sim_1/new/sim_buf.v project/project_1/project_1.srcs/sim_1/new/sim_inv.v"><summary><code>buf_tb.v</code> <small>주차 실습·제출 폴더</small></summary><p class="path">original/buf_tb.v</p><p class="aliases">같은 코드를 확인한 위치<br>project/project_1/project_1.srcs/sim_1/new/sim_buf.v<br>project/project_1/project_1.srcs/sim_1/new/sim_inv.v</p><div class="toolbar"><button type="button" class="copy">코드 복사</button><a href="#src-5c58656b870b">이 파일 링크</a></div><pre><code>`timescale 1ns / 1ps
+
+module tb_my_buf;
+
+    reg tb_a;
+    wire tb_y;
+
+    my_buf u_my_buf (
+        .a(tb_a),
+        .y(tb_y)
+    );
+
+    initial tb_a = 1&#x27;b0;
+
+    always tb_a = #100 ~tb_a;
+
+    initial begin
+        #1000;
+        $finish;
+    end
+
+endmodule
+</code></pre></details><details id="src-870d50d602a8" data-search="original/inv_tb.v"><summary><code>inv_tb.v</code> <small>주차 실습·제출 폴더</small></summary><p class="path">original/inv_tb.v</p><div class="toolbar"><button type="button" class="copy">코드 복사</button><a href="#src-870d50d602a8">이 파일 링크</a></div><pre><code>`timescale 1ns / 1ps
+
+module inv_tb;
+
+reg aa;
+wire y;
+
+inv u_inv (
+    .a (aa),
+    .y (y)
+);
+
+initial aa = 1&#x27;b0;
+always aa = #100 ~aa;
+
+initial begin
+    #1000;
+    $finish;
+end
+
+endmodule
+</code></pre></details><details id="src-93c6115d3412" data-search="lecture/lecture_assign_tb.v"><summary><code>lecture_assign_tb.v</code> <small>강의 재현 예제</small></summary><p class="path">lecture/lecture_assign_tb.v</p><div class="toolbar"><button type="button" class="copy">코드 복사</button><a href="#src-93c6115d3412">이 파일 링크</a></div><pre><code>`timescale 1ns/1ps
+module lecture_assign_tb;
+    reg reg1, pin1, enable, data;
+    reg [1:0] reg2;
+    wire wire1, chosen;
+    wire [1:0] joined;
+    wire mynet = enable &amp; data;
+    wire equivalent;
+
+    assign wire1 = reg1;
+    assign chosen = pin1 ? reg2[0] : reg2[1];
+    assign joined = {reg1,reg2[0]};
+    assign equivalent = enable &amp; data;
+
+    initial begin
+        reg1=1; pin1=1; reg2=2&#x27;b01; enable=1; data=1; #1;
+        if ({wire1,chosen,joined,mynet,equivalent} !== 6&#x27;b111111)
+            $fatal(1,&quot;first inputs&quot;);
+        pin1=0; data=0; #1;
+        if ({chosen,mynet,equivalent} !== 3&#x27;b000)
+            $fatal(1,&quot;changed inputs&quot;);
+        $display(&quot;PASS lecture_assign_tb&quot;);
+        $finish;
+    end
+endmodule
+</code></pre></details><details id="src-3ce88bb222d4" data-search="lecture/lecture_operators_tb.v"><summary><code>lecture_operators_tb.v</code> <small>강의 재현 예제</small></summary><p class="path">lecture/lecture_operators_tb.v</p><div class="toolbar"><button type="button" class="copy">코드 복사</button><a href="#src-3ce88bb222d4">이 파일 링크</a></div><pre><code>`timescale 1ns/1ps
+module lecture_operators_tb;
+    reg [3:0] x, y, z, sh;
+    reg [1:0] b, c;
+    reg a;
+    wire [3:0] select_bit = a ? 4&#x27;d9 : 4&#x27;d3;
+    wire [3:0] joined = {b,c};
+    wire [5:0] longer = {a,b,3&#x27;b110};
+    wire [2:0] picked = {a,b[0],c[1]};
+    wire [3:0] replicated = {4{a}};
+    wire [9:0] combined = {{4{a}},{2{2&#x27;b01}},2&#x27;b00};
+
+    initial begin
+        x = 4&#x27;b1010; y = 4&#x27;b1101; z = 4&#x27;b10x1;
+        sh = 4&#x27;b1101; a = 1; b = 2&#x27;b00; c = 2&#x27;b10;
+        #1;
+        if ((~x !== 4&#x27;b0101) || ((x &amp; y) !== 4&#x27;b1000) ||
+            ((x | y) !== 4&#x27;b1111) || ((x ^ y) !== 4&#x27;b0111) ||
+            ((x ^~ y) !== 4&#x27;b1000) || ((x &amp; z) !== 4&#x27;b10x0))
+            $fatal(1, &quot;bitwise example&quot;);
+        if ((sh &gt;&gt; 1) !== 4&#x27;b0110 || (sh &lt;&lt; 2) !== 4&#x27;b0100)
+            $fatal(1, &quot;shift example&quot;);
+        if (select_bit !== 4&#x27;d9 || joined !== 4&#x27;b0010 ||
+            longer !== 6&#x27;b100110 || picked !== 3&#x27;b101 ||
+            replicated !== 4&#x27;b1111 || combined !== 10&#x27;b1111010100)
+            $fatal(1, &quot;conditional/concatenation example&quot;);
+        $display(&quot;PASS lecture_operators_tb&quot;);
+        $finish;
+    end
+endmodule
+</code></pre></details><details id="src-2ccc31137d12" data-search="lecture/lecture_procedural_tb.v"><summary><code>lecture_procedural_tb.v</code> <small>강의 재현 예제</small></summary><p class="path">lecture/lecture_procedural_tb.v</p><div class="toolbar"><button type="button" class="copy">코드 복사</button><a href="#src-2ccc31137d12">이 파일 링크</a></div><pre><code>`timescale 1ns/1ps
+module lecture_procedural_tb;
+    reg a=1, b=0, start=0;
+    reg c_block=0, d_block=0, c_nba=0, d_nba=0;
+
+    always @(posedge start) begin
+        c_block = a &amp; b;
+        d_block = a | b;
+    end
+    always @(posedge start) begin
+        c_nba &lt;= a &amp; b;
+        d_nba &lt;= a | b;
+    end
+
+    initial begin
+        #1 start=1;
+        #1;
+        if ({c_block,d_block,c_nba,d_nba} !== 4&#x27;b0101)
+            $fatal(1, &quot;AND/OR procedural assignment&quot;);
+        start=0; a=1; b=1;
+        #1 start=1;
+        #1;
+        if ({c_block,d_block,c_nba,d_nba} !== 4&#x27;b1111)
+            $fatal(1, &quot;second event&quot;);
+        $display(&quot;PASS lecture_procedural_tb&quot;);
+        $finish;
+    end
+endmodule
+</code></pre></details><details id="src-c6a8906d30cc" data-search="lecture/lecture_swap_tb.v"><summary><code>lecture_swap_tb.v</code> <small>강의 재현 예제</small></summary><p class="path">lecture/lecture_swap_tb.v</p><div class="toolbar"><button type="button" class="copy">코드 복사</button><a href="#src-c6a8906d30cc">이 파일 링크</a></div><pre><code>`timescale 1ns/1ps
+module lecture_swap_tb;
+    reg clk=0;
+    reg a_nba=0, b_nba=1, a_block=0, b_block=1;
+    always #5 clk = ~clk;
+
+    always @(posedge clk) begin
+        a_nba &lt;= b_nba;
+        b_nba &lt;= a_nba;
+    end
+    always @(posedge clk) begin
+        a_block = b_block;
+        b_block = a_block;
+    end
+
+    initial begin
+        @(posedge clk); #1;
+        if ({a_nba,b_nba,a_block,b_block} !== 4&#x27;b1011)
+            $fatal(1, &quot;edge 1&quot;);
+        @(posedge clk); #1;
+        if ({a_nba,b_nba,a_block,b_block} !== 4&#x27;b0111)
+            $fatal(1, &quot;edge 2&quot;);
+        $display(&quot;PASS lecture_swap_tb&quot;);
+        $finish;
+    end
+endmodule
+</code></pre></details><details id="src-68e438d1cf1e" data-search="lecture/lecture_timescale_tb.v"><summary><code>lecture_timescale_tb.v</code> <small>강의 재현 예제</small></summary><p class="path">lecture/lecture_timescale_tb.v</p><div class="toolbar"><button type="button" class="copy">코드 복사</button><a href="#src-68e438d1cf1e">이 파일 링크</a></div><pre><code>`timescale 10ns/1ns
+module coarse(output reg flag);
+    initial begin
+        flag=0;
+        #1.55 flag=1;
+    end
+endmodule
+
+`timescale 1ns/1ps
+module fine(output reg flag);
+    initial begin
+        flag=0;
+        #1.0055 flag=1;
+    end
+endmodule
+
+module lecture_timescale_tb;
+    wire coarse_done, fine_done;
+    coarse c(.flag(coarse_done));
+    fine f(.flag(fine_done));
+    initial begin
+        @(posedge fine_done);
+        if ($realtime &lt; 1.0059 || $realtime &gt; 1.0061)
+            $fatal(1, &quot;fine delay&quot;);
+        @(posedge coarse_done);
+        if ($realtime != 16.0)
+            $fatal(1, &quot;coarse delay&quot;);
+        $display(&quot;PASS lecture_timescale_tb&quot;);
+        $finish;
+    end
+endmodule
+</code></pre></details><details id="src-491ffd928c55" data-search="project/week2/week2.srcs/sim_1/new/sim_buf.v"><summary><code>sim_buf.v</code> <small>Vivado 작업본</small></summary><p class="path">project/week2/week2.srcs/sim_1/new/sim_buf.v</p><div class="toolbar"><button type="button" class="copy">코드 복사</button><a href="#src-491ffd928c55">이 파일 링크</a></div><pre><code>`timescale 1ns / 1ps
+
+module sim_buf;
+    reg tb_a;
+    wire tb_y;
+
+    my_buf u_my_buf (
+        .a(tb_a),
+        .y(tb_y)
+    );
+
+    initial tb_a = 1&#x27;b0;
+
+    always tb_a = #100 ~tb_a;
+
+    initial begin
+        #1000;
+        $finish;
+    end
+endmodule
+</code></pre></details><details id="src-2c5e207c7a66" data-search="project/week2/week2.srcs/sim_1/new/sim_inv.v"><summary><code>sim_inv.v</code> <small>Vivado 작업본</small></summary><p class="path">project/week2/week2.srcs/sim_1/new/sim_inv.v</p><div class="toolbar"><button type="button" class="copy">코드 복사</button><a href="#src-2c5e207c7a66">이 파일 링크</a></div><pre><code>`timescale 1ns / 1ps
+
+module sim_inv;
+    reg tb_a;
+    wire tb_y;
+
+    inv u_inv (
+        .a(tb_a),
+        .y(tb_y)
+    );
+
+    initial tb_a = 1&#x27;b0;
+
+    always tb_a = #100 ~tb_a;
+
+    initial begin
+        #1000;
+        $finish;
+    end
+endmodule
+</code></pre></details></section>
+</main><script>
+const search = document.querySelector('#search');
+const groups = [...document.querySelectorAll('main section')].map(section => ({
+  section,
+  counter: section.querySelector('[data-count]'),
+  files: [...section.querySelectorAll('details')],
+}));
+const result = document.querySelector('#result');
+search.addEventListener('input', () => {
+  const query = search.value.trim().toLowerCase();
+  let shown = 0;
+  for (const { section, counter, files } of groups) {
+    let count = 0;
+    for (const file of files) {
+      file.hidden = !file.dataset.search.toLowerCase().includes(query);
+      if (!file.hidden) count++;
+    }
+    section.hidden = count === 0;
+    counter.textContent = count;
+    shown += count;
+  }
+  result.textContent = shown + '개 표시';
+});
+function openFileLink() {
+  const file = document.getElementById(location.hash.slice(1));
+  if (file?.matches('details')) {
+    if (file.hidden) {
+      search.value = '';
+      search.dispatchEvent(new Event('input'));
+    }
+    file.open = true;
+    file.scrollIntoView();
+  }
+}
+window.addEventListener('hashchange', openFileLink);
+openFileLink();
+for (const button of document.querySelectorAll('.copy')) {
+  button.addEventListener('click', async () => {
+    const code = button.closest('details').querySelector('pre code');
+    try {
+      await navigator.clipboard.writeText(code.textContent);
+      button.textContent = '복사됨';
+    } catch {
+      const range = document.createRange();
+      range.selectNodeContents(code);
+      const selection = window.getSelection();
+      selection.removeAllRanges();
+      selection.addRange(range);
+      button.textContent = '선택됨';
+    }
+  });
+}
+</script></body></html>

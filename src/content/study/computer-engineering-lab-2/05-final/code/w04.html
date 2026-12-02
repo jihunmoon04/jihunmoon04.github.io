@@ -1,0 +1,478 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>4주차 NAND·NOR·XOR·AOI | 컴퓨터공학실험2 코드</title><style>
+:root{color-scheme:light dark;--paper:#faf8f0;--ink:#20201f;--dim:#595650;--line:#c6beb0;--well:#f0ebe1;--accent:#8a3025}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.65 system-ui,sans-serif}
+main{max-width:990px;margin:auto;padding:32px 18px 60px}h1{font-size:clamp(1.8rem,5vw,3rem);line-height:1.12;margin:.7em 0 .4em}
+h2{border-bottom:1px solid var(--line);padding-bottom:3px}p{max-width:75ch}a{color:var(--accent)}
+nav{display:flex;flex-wrap:wrap;gap:.35rem;margin:0 0 1.4rem}nav a{padding:.18em .5em;border:1px solid var(--line);border-radius:4px;text-decoration:none}
+a[aria-current]{background:var(--accent);color:var(--paper);border-color:var(--accent)}label{display:block;margin-top:18px}
+input,button{font:inherit}input{width:min(100%,35rem);padding:.5rem .65rem;background:var(--paper);color:var(--ink);border:1px solid var(--line);border-radius:4px}
+details{margin:.5rem 0;border:1px solid var(--line);border-radius:5px;overflow:hidden}details:target{border-color:var(--accent)}
+summary{cursor:pointer;padding:.45rem .8rem;overflow-wrap:anywhere}small{font-size:.8rem;color:var(--dim);margin-left:.55rem;font-weight:normal}
+.path,.aliases{font-size:.85rem;color:var(--dim);padding:0 .8rem;overflow-wrap:anywhere}
+.toolbar{display:flex;gap:1rem;align-items:center;padding:0 .8rem .55rem;font-size:.83rem}.toolbar button{cursor:pointer}
+pre{margin:0;padding:.9rem;overflow:auto;background:var(--well);font-size:.87rem;line-height:1.5;tab-size:4}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+@media(prefers-color-scheme:dark){:root{--paper:#211f1b;--ink:#f0ece2;--dim:#c0b7a8;--line:#625a4f;--well:#171613;--accent:#f4a994}}
+</style></head>
+<body><main>
+<p><a href="../code-library">전체 코드 목록</a> · <a href="/study/computer-engineering-lab-2/02-gates/04-derived-gates">4주차 실습 해설</a></p>
+<h1>4주차 · NAND·NOR·XOR·AOI</h1>
+<nav aria-label="주차별 코드"><a href="w01.html">1주</a> <a href="w02.html">2주</a> <a href="w03.html">3주</a> <a href="w04.html" aria-current="page">4주</a> <a href="w05.html">5주</a> <a href="w06.html">6주</a> <a href="w07.html">7주</a> <a href="w08.html">8주</a> <a href="w09.html">9주</a> <a href="w10.html">10주</a> <a href="w11.html">11주</a> <a href="w12.html">12주</a> <a href="w13.html">13주</a></nav>
+<p>파일명을 눌러 코드를 펼칩니다. 같은 내용이 여러 위치에 있으면 한 번 표시하고 원래 파일명을 함께 표시합니다.</p>
+<p><a href="week-04-code.zip" download>이 주차 코드 ZIP 다운로드</a></p>
+<label for="search">파일명 또는 경로 검색</label><input type="search" id="search" placeholder="예: _tb.v, constraints">
+<p id="result" aria-live="polite">18개 표시</p>
+<section><h2>RTL·보드 래퍼 <small data-count>11</small></h2><details id="src-d05aa9ef8130" data-search="submission/_temp/sources_1/new/lab3_and3.v original/실습파일/sources_1/new/lab3_and3.v"><summary><code>lab3_and3.v</code> <small>주차 실습·제출 폴더</small></summary><p class="path">original/실습파일/sources_1/new/lab3_and3.v</p><p class="aliases">같은 코드를 확인한 위치<br>submission/_temp/sources_1/new/lab3_and3.v</p><div class="toolbar"><button type="button" class="copy">코드 복사</button><a href="#src-d05aa9ef8130">이 파일 링크</a></div><pre><code>`timescale 1ns / 1ps
+
+module lab3_and3 (
+    input  wire [3:0] sw,
+    output wire [3:0] led
+);
+    wire a = sw[0];
+    wire b = sw[1];
+    wire c = sw[2];
+
+    wire d = a &amp; b;
+    wire e = d &amp; c;
+
+    assign led[0] = d;
+    assign led[1] = e;
+    assign led[2] = 1&#x27;b0;
+    assign led[3] = 1&#x27;b0;
+endmodule
+</code></pre></details><details id="src-ee3ada6a276d" data-search="submission/_temp/sources_1/new/lab3_and4.v original/실습파일/sources_1/new/lab3_and4.v"><summary><code>lab3_and4.v</code> <small>주차 실습·제출 폴더</small></summary><p class="path">original/실습파일/sources_1/new/lab3_and4.v</p><p class="aliases">같은 코드를 확인한 위치<br>submission/_temp/sources_1/new/lab3_and4.v</p><div class="toolbar"><button type="button" class="copy">코드 복사</button><a href="#src-ee3ada6a276d">이 파일 링크</a></div><pre><code>`timescale 1ns / 1ps
+
+module lab3_and4 (
+    input  wire [3:0] sw,
+    output wire [3:0] led
+);
+    wire a = sw[0];
+    wire b = sw[1];
+    wire c = sw[2];
+    wire d = sw[3];
+
+    wire e = a &amp; b; 
+    wire f = e &amp; c;
+    wire g = f &amp; d;
+
+    assign led[0] = e; 
+    assign led[1] = f; 
+    assign led[2] = g;
+    assign led[3] = 1&#x27;b0;
+endmodule
+</code></pre></details><details id="src-f26483e83d76" data-search="submission/_temp/sources_1/new/lab3_or3.v original/실습파일/sources_1/new/lab3_or3.v"><summary><code>lab3_or3.v</code> <small>주차 실습·제출 폴더</small></summary><p class="path">original/실습파일/sources_1/new/lab3_or3.v</p><p class="aliases">같은 코드를 확인한 위치<br>submission/_temp/sources_1/new/lab3_or3.v</p><div class="toolbar"><button type="button" class="copy">코드 복사</button><a href="#src-f26483e83d76">이 파일 링크</a></div><pre><code>`timescale 1ns / 1ps
+
+module lab3_or3 (
+    input  wire [3:0] sw,
+    output wire [3:0] led
+);
+    wire a = sw[0];
+    wire b = sw[1];
+    wire c = sw[2];
+
+    wire d = a | b; 
+    wire e = d | c;
+
+    assign led[0] = d;
+    assign led[1] = e;
+    assign led[2] = 1&#x27;b0;
+    assign led[3] = 1&#x27;b0;
+endmodule
+</code></pre></details><details id="src-69dd499d459c" data-search="submission/_temp/sources_1/new/lab3_or4.v original/실습파일/sources_1/new/lab3_or4.v"><summary><code>lab3_or4.v</code> <small>주차 실습·제출 폴더</small></summary><p class="path">original/실습파일/sources_1/new/lab3_or4.v</p><p class="aliases">같은 코드를 확인한 위치<br>submission/_temp/sources_1/new/lab3_or4.v</p><div class="toolbar"><button type="button" class="copy">코드 복사</button><a href="#src-69dd499d459c">이 파일 링크</a></div><pre><code>`timescale 1ns / 1ps
+
+module lab3_or4 (
+    input  wire [3:0] sw,
+    output wire [3:0] led
+);
+    wire a = sw[0];
+    wire b = sw[1];
+    wire c = sw[2];
+    wire d = sw[3];
+
+    wire e = a | b; 
+    wire f = e | c;
+    wire g = f | d;
+
+    assign led[0] = e;
+    assign led[1] = f;
+    assign led[2] = g;
+    assign led[3] = 1&#x27;b0;
+endmodule
+</code></pre></details><details id="src-2cd4f33f639c" data-search="submission/_temp/sources_1/new/lab4_aoi4.v submission/_temp/╜╟╜└ ┴ª├Γ┐δ/lab4_aoi4.v original/실습파일/sources_1/new/lab4_aoi4.v submission/실습파일/실습 제출용/4주차_실습/lab4_aoi4.v original/실습파일/실습 제출용/lab4_aoi4.v"><summary><code>lab4_aoi4.v</code> <small>주차 실습·제출 폴더</small></summary><p class="path">original/실습파일/실습 제출용/lab4_aoi4.v</p><p class="aliases">같은 코드를 확인한 위치<br>original/실습파일/sources_1/new/lab4_aoi4.v<br>submission/_temp/sources_1/new/lab4_aoi4.v<br>submission/_temp/╜╟╜└ ┴ª├Γ┐δ/lab4_aoi4.v<br>submission/실습파일/실습 제출용/4주차_실습/lab4_aoi4.v</p><div class="toolbar"><button type="button" class="copy">코드 복사</button><a href="#src-2cd4f33f639c">이 파일 링크</a></div><pre><code>`timescale 1ns / 1ps
+
+module lab4_aoi4 (
+    input  wire [3:0] sw,
+    output wire [3:0] led
+);
+    wire a = sw[0];
+    wire b = sw[1];
+    wire c = sw[2];
+    wire d = sw[3];
+
+    wire e = a &amp; b;
+    wire f = c &amp; d;
+    wire g = ~(e | f); 
+
+    assign led[0] = e;
+    assign led[1] = f;
+    assign led[2] = g;
+    assign led[3] = 1&#x27;b0;
+endmodule
+</code></pre></details><details id="src-3ce1be246b83" data-search="submission/_temp/sources_1/new/lab4_nand3.v original/실습파일/sources_1/new/lab4_nand3.v"><summary><code>lab4_nand3.v</code> <small>주차 실습·제출 폴더</small></summary><p class="path">original/실습파일/sources_1/new/lab4_nand3.v</p><p class="aliases">같은 코드를 확인한 위치<br>submission/_temp/sources_1/new/lab4_nand3.v</p><div class="toolbar"><button type="button" class="copy">코드 복사</button><a href="#src-3ce1be246b83">이 파일 링크</a></div><pre><code>`timescale 1ns / 1ps
+
+module lab4_nand3 (
+    input  wire [3:0] sw,
+    output wire [3:0] led
+);
+    wire a = sw[0];
+    wire b = sw[1];
+    wire c = sw[2];
+
+ 
+    wire d = ~(a &amp; b &amp; c);
+
+
+    wire b_stage1 = ~(a &amp; b);
+    wire e        = ~(b_stage1 &amp; c);
+
+    assign led[0] = d;
+    assign led[1] = e;
+    assign led[2] = 1&#x27;b0;
+    assign led[3] = 1&#x27;b0;
+endmodule
+</code></pre></details><details id="src-745a1d381cbe" data-search="submission/_temp/sources_1/new/lab4_nand4.v submission/_temp/╜╟╜└ ┴ª├Γ┐δ/lab4_nand4.v original/실습파일/sources_1/new/lab4_nand4.v submission/실습파일/실습 제출용/4주차_실습/lab4_nand4.v original/실습파일/실습 제출용/lab4_nand4.v"><summary><code>lab4_nand4.v</code> <small>주차 실습·제출 폴더</small></summary><p class="path">original/실습파일/실습 제출용/lab4_nand4.v</p><p class="aliases">같은 코드를 확인한 위치<br>original/실습파일/sources_1/new/lab4_nand4.v<br>submission/_temp/sources_1/new/lab4_nand4.v<br>submission/_temp/╜╟╜└ ┴ª├Γ┐δ/lab4_nand4.v<br>submission/실습파일/실습 제출용/4주차_실습/lab4_nand4.v</p><div class="toolbar"><button type="button" class="copy">코드 복사</button><a href="#src-745a1d381cbe">이 파일 링크</a></div><pre><code>`timescale 1ns / 1ps
+
+module lab4_nand4 (
+    input  wire [3:0] sw,
+    output wire [3:0] led
+);
+    wire a = sw[0];
+    wire b = sw[1];
+    wire c = sw[2];
+    wire d = sw[3];
+
+    wire e = ~(a &amp; b);
+    wire f = ~(e &amp; c);
+    wire g = ~(f &amp; d);
+
+    assign led[0] = e;
+    assign led[1] = f;
+    assign led[2] = g;
+    assign led[3] = 1&#x27;b0;
+endmodule
+</code></pre></details><details id="src-64ba3d6b5301" data-search="submission/_temp/sources_1/new/lab4_nor3.v original/실습파일/sources_1/new/lab4_nor3.v"><summary><code>lab4_nor3.v</code> <small>주차 실습·제출 폴더</small></summary><p class="path">original/실습파일/sources_1/new/lab4_nor3.v</p><p class="aliases">같은 코드를 확인한 위치<br>submission/_temp/sources_1/new/lab4_nor3.v</p><div class="toolbar"><button type="button" class="copy">코드 복사</button><a href="#src-64ba3d6b5301">이 파일 링크</a></div><pre><code>`timescale 1ns / 1ps
+
+module lab4_nor3 (
+    input  wire [3:0] sw,
+    output wire [3:0] led
+);
+    wire a = sw[0];
+    wire b = sw[1];
+    wire c = sw[2];
+
+
+    wire d = ~(a | b | c);
+
+
+    wire b_stage1 = ~(a | b);
+    wire e        = ~(b_stage1 | c);
+
+    assign led[0] = d;
+    assign led[1] = e;
+    assign led[2] = 1&#x27;b0;
+    assign led[3] = 1&#x27;b0;
+endmodule
+</code></pre></details><details id="src-7e1262b6b2f3" data-search="submission/_temp/sources_1/new/lab4_nor4.v submission/_temp/╜╟╜└ ┴ª├Γ┐δ/lab4_nor4.v original/실습파일/sources_1/new/lab4_nor4.v submission/실습파일/실습 제출용/4주차_실습/lab4_nor4.v original/실습파일/실습 제출용/lab4_nor4.v"><summary><code>lab4_nor4.v</code> <small>주차 실습·제출 폴더</small></summary><p class="path">original/실습파일/실습 제출용/lab4_nor4.v</p><p class="aliases">같은 코드를 확인한 위치<br>original/실습파일/sources_1/new/lab4_nor4.v<br>submission/_temp/sources_1/new/lab4_nor4.v<br>submission/_temp/╜╟╜└ ┴ª├Γ┐δ/lab4_nor4.v<br>submission/실습파일/실습 제출용/4주차_실습/lab4_nor4.v</p><div class="toolbar"><button type="button" class="copy">코드 복사</button><a href="#src-7e1262b6b2f3">이 파일 링크</a></div><pre><code>`timescale 1ns / 1ps
+
+module lab4_nor4 (
+    input  wire [3:0] sw,
+    output wire [3:0] led
+);
+    wire a = sw[0];
+    wire b = sw[1];
+    wire c = sw[2];
+    wire d = sw[3];
+
+    wire e = ~(a | b);
+    wire f = ~(e | c);
+    wire g = ~(f | d);
+
+    assign led[0] = e;
+    assign led[1] = f;
+    assign led[2] = g;
+    assign led[3] = 1&#x27;b0;
+endmodule
+</code></pre></details><details id="src-88accf7a79a7" data-search="submission/_temp/sources_1/new/lab4_xor4.v submission/_temp/╜╟╜└ ┴ª├Γ┐δ/lab4_xor4.v original/실습파일/sources_1/new/lab4_xor4.v submission/실습파일/실습 제출용/4주차_실습/lab4_xor4.v original/실습파일/실습 제출용/lab4_xor4.v"><summary><code>lab4_xor4.v</code> <small>주차 실습·제출 폴더</small></summary><p class="path">original/실습파일/실습 제출용/lab4_xor4.v</p><p class="aliases">같은 코드를 확인한 위치<br>original/실습파일/sources_1/new/lab4_xor4.v<br>submission/_temp/sources_1/new/lab4_xor4.v<br>submission/_temp/╜╟╜└ ┴ª├Γ┐δ/lab4_xor4.v<br>submission/실습파일/실습 제출용/4주차_실습/lab4_xor4.v</p><div class="toolbar"><button type="button" class="copy">코드 복사</button><a href="#src-88accf7a79a7">이 파일 링크</a></div><pre><code>`timescale 1ns / 1ps
+
+module lab4_xor4 (
+    input  wire [3:0] sw,
+    output wire [3:0] led
+);
+    wire a = sw[0];
+    wire b = sw[1];
+    wire c = sw[2];
+    wire d = sw[3];
+
+    wire e = a ^ b;
+    wire f = e ^ c;
+    wire g = f ^ d;
+
+    assign led[0] = e;
+    assign led[1] = f;
+    assign led[2] = g;
+    assign led[3] = 1&#x27;b0;
+endmodule
+</code></pre></details><details id="src-ebe17252aeab" data-search="lecture/lecture_gates.v"><summary><code>lecture_gates.v</code> <small>강의 재현 예제</small></summary><p class="path">lecture/lecture_gates.v</p><div class="toolbar"><button type="button" class="copy">코드 복사</button><a href="#src-ebe17252aeab">이 파일 링크</a></div><pre><code>module lecture_gates (
+    input wire [3:0] v,
+    output wire [5:0] direct_y, cascaded_y
+);
+    wire a=v[3], b=v[2], c=v[1], d=v[0];
+    wire n2=~(a&amp;b), r2=~(a|b), x2=a^b;
+    assign direct_y = {~(&amp;v[3:1]), ~(&amp;v), ~(|v[3:1]), ~(|v),
+                       (^v), ~((a&amp;b)|(c&amp;d))};
+    assign cascaded_y[5] = ~(n2 &amp; c);
+    assign cascaded_y[4] = ~(cascaded_y[5] &amp; d);
+    assign cascaded_y[3] = ~(r2 | c);
+    assign cascaded_y[2] = ~(cascaded_y[3] | d);
+    assign cascaded_y[1] = (x2^c)^d;
+    assign cascaded_y[0] = ~((a&amp;b)|(c&amp;d));
+endmodule
+</code></pre></details></section><section><h2>테스트벤치·검증 <small data-count>6</small></h2><details id="src-57f6c43380ea" data-search="lecture/lecture_gates_tb.v"><summary><code>lecture_gates_tb.v</code> <small>강의 재현 예제</small></summary><p class="path">lecture/lecture_gates_tb.v</p><div class="toolbar"><button type="button" class="copy">코드 복사</button><a href="#src-57f6c43380ea">이 파일 링크</a></div><pre><code>`timescale 1ns/1ps
+module lecture_gates_tb;
+    reg [3:0] v;
+    wire [5:0] direct_y, cascaded_y;
+    integer i;
+    lecture_gates dut(v,direct_y,cascaded_y);
+    initial begin
+        for (i=0; i&lt;16; i=i+1) begin
+            v=i[3:0]; #1;
+            if (direct_y[1:0] !== cascaded_y[1:0])
+                $fatal(1, &quot;XOR/AOI mismatch v=%b&quot;, v);
+            if (v==4&#x27;b1101 &amp;&amp; {direct_y[4],cascaded_y[4]} !== 2&#x27;b10)
+                $fatal(1, &quot;NAND comparison&quot;);
+            if (v==4&#x27;b0010 &amp;&amp; {direct_y[2],cascaded_y[2]} !== 2&#x27;b01)
+                $fatal(1, &quot;NOR comparison&quot;);
+        end
+        $display(&quot;PASS lecture_gates_tb&quot;);
+        $finish;
+    end
+endmodule
+</code></pre></details><details id="src-a9d8dd9cc1c9" data-search="submission/_temp/sim_1/new/tb_all.v original/실습파일/sim_1/new/tb_all.v"><summary><code>tb_all.v</code> <small>주차 실습·제출 폴더</small></summary><p class="path">original/실습파일/sim_1/new/tb_all.v</p><p class="aliases">같은 코드를 확인한 위치<br>submission/_temp/sim_1/new/tb_all.v</p><div class="toolbar"><button type="button" class="copy">코드 복사</button><a href="#src-a9d8dd9cc1c9">이 파일 링크</a></div><pre><code>`timescale 1ns / 1ps
+
+module tb_all;
+
+
+    reg [3:0] sw;
+    integer i;
+
+
+    wire [3:0] led_and3;
+    wire [3:0] led_and4;
+    wire [3:0] led_or3;
+    wire [3:0] led_or4;
+
+
+    wire [3:0] led_nand3;
+    wire [3:0] led_nand4;
+    wire [3:0] led_nor3;
+    wire [3:0] led_nor4;
+    wire [3:0] led_xor4;
+    wire [3:0] led_aoi4;
+
+
+    lab3_and3 u_and3   (.sw(sw), .led(led_and3));
+    lab3_and4 u_and4   (.sw(sw), .led(led_and4));
+    lab3_or3  u_or3    (.sw(sw), .led(led_or3));
+    lab3_or4  u_or4    (.sw(sw), .led(led_or4));
+
+
+    lab4_nand3 u_nand3 (.sw(sw), .led(led_nand3));
+    lab4_nand4 u_nand4 (.sw(sw), .led(led_nand4));
+    lab4_nor3  u_nor3  (.sw(sw), .led(led_nor3));
+    lab4_nor4  u_nor4  (.sw(sw), .led(led_nor4));
+    lab4_xor4  u_xor4  (.sw(sw), .led(led_xor4));
+    lab4_aoi4  u_aoi4  (.sw(sw), .led(led_aoi4));
+
+
+    initial begin
+        sw = 4&#x27;b0000;
+        #20; 
+
+
+        for (i = 0; i &lt; 16; i = i + 1) begin
+            sw = i[3:0];
+            #20;
+        end
+
+        #20;
+        $finish;
+    end
+
+endmodule
+</code></pre></details><details id="src-1e96ed6e01ef" data-search="submission/_temp/sim_1/new/tb_lab4_aoi4.v submission/_temp/╜╟╜└ ┴ª├Γ┐δ/tb_lab4_aoi4.v original/실습파일/sim_1/new/tb_lab4_aoi4.v submission/실습파일/실습 제출용/4주차_실습/tb_lab4_aoi4.v original/실습파일/실습 제출용/tb_lab4_aoi4.v"><summary><code>tb_lab4_aoi4.v</code> <small>주차 실습·제출 폴더</small></summary><p class="path">original/실습파일/실습 제출용/tb_lab4_aoi4.v</p><p class="aliases">같은 코드를 확인한 위치<br>original/실습파일/sim_1/new/tb_lab4_aoi4.v<br>submission/_temp/sim_1/new/tb_lab4_aoi4.v<br>submission/_temp/╜╟╜└ ┴ª├Γ┐δ/tb_lab4_aoi4.v<br>submission/실습파일/실습 제출용/4주차_실습/tb_lab4_aoi4.v</p><div class="toolbar"><button type="button" class="copy">코드 복사</button><a href="#src-1e96ed6e01ef">이 파일 링크</a></div><pre><code>`timescale 1ns / 1ps
+
+module tb_lab4_aoi4;
+
+    reg  [3:0] sw;
+    wire [3:0] led_aoi4;
+
+    lab4_aoi4 u_aoi4 (
+        .sw(sw),
+        .led(led_aoi4)
+    );
+
+    initial begin
+        sw = 4&#x27;b0000;
+        #20;
+
+        repeat (15) begin
+            #20 sw = sw + 1;
+        end
+
+        #20;
+        $finish;
+    end
+
+endmodule
+</code></pre></details><details id="src-e43ac670c2f1" data-search="submission/_temp/sim_1/new/tb_lab4_nand4.v submission/_temp/╜╟╜└ ┴ª├Γ┐δ/tb_lab4_nand4.v original/실습파일/sim_1/new/tb_lab4_nand4.v submission/실습파일/실습 제출용/4주차_실습/tb_lab4_nand4.v original/실습파일/실습 제출용/tb_lab4_nand4.v"><summary><code>tb_lab4_nand4.v</code> <small>주차 실습·제출 폴더</small></summary><p class="path">original/실습파일/실습 제출용/tb_lab4_nand4.v</p><p class="aliases">같은 코드를 확인한 위치<br>original/실습파일/sim_1/new/tb_lab4_nand4.v<br>submission/_temp/sim_1/new/tb_lab4_nand4.v<br>submission/_temp/╜╟╜└ ┴ª├Γ┐δ/tb_lab4_nand4.v<br>submission/실습파일/실습 제출용/4주차_실습/tb_lab4_nand4.v</p><div class="toolbar"><button type="button" class="copy">코드 복사</button><a href="#src-e43ac670c2f1">이 파일 링크</a></div><pre><code>`timescale 1ns / 1ps
+
+module tb_lab4_nand4;
+
+    reg  [3:0] sw;
+    wire [3:0] led_nand4;
+
+    lab4_nand4 u_nand4 (
+        .sw(sw),
+        .led(led_nand4)
+    );
+
+    initial begin
+        sw = 4&#x27;b0000;
+        #20;
+
+        repeat (15) begin
+            #20 sw = sw + 1;
+        end
+
+        #20;
+        $finish;
+    end
+
+endmodule
+</code></pre></details><details id="src-53b1f21b5e34" data-search="submission/_temp/sim_1/new/tb_lab4_nor4.v submission/_temp/╜╟╜└ ┴ª├Γ┐δ/tb_lab4_nor4.v original/실습파일/sim_1/new/tb_lab4_nor4.v submission/실습파일/실습 제출용/4주차_실습/tb_lab4_nor4.v original/실습파일/실습 제출용/tb_lab4_nor4.v"><summary><code>tb_lab4_nor4.v</code> <small>주차 실습·제출 폴더</small></summary><p class="path">original/실습파일/실습 제출용/tb_lab4_nor4.v</p><p class="aliases">같은 코드를 확인한 위치<br>original/실습파일/sim_1/new/tb_lab4_nor4.v<br>submission/_temp/sim_1/new/tb_lab4_nor4.v<br>submission/_temp/╜╟╜└ ┴ª├Γ┐δ/tb_lab4_nor4.v<br>submission/실습파일/실습 제출용/4주차_실습/tb_lab4_nor4.v</p><div class="toolbar"><button type="button" class="copy">코드 복사</button><a href="#src-53b1f21b5e34">이 파일 링크</a></div><pre><code>`timescale 1ns / 1ps
+
+module tb_lab4_nor4;
+
+    reg  [3:0] sw;
+    wire [3:0] led_nor4;
+
+    lab4_nor4 u_nor4 (
+        .sw(sw),
+        .led(led_nor4)
+    );
+
+    initial begin
+
+        sw = 4&#x27;b0000;
+        #20;
+
+        repeat (15) begin
+            #20 sw = sw + 1;
+        end
+
+        #20;
+        $finish;
+    end
+
+endmodule
+</code></pre></details><details id="src-45c3b849494a" data-search="submission/_temp/sim_1/new/tb_lab4_xor4.v submission/_temp/╜╟╜└ ┴ª├Γ┐δ/tb_lab4_xor4.v original/실습파일/sim_1/new/tb_lab4_xor4.v submission/실습파일/실습 제출용/4주차_실습/tb_lab4_xor4.v original/실습파일/실습 제출용/tb_lab4_xor4.v"><summary><code>tb_lab4_xor4.v</code> <small>주차 실습·제출 폴더</small></summary><p class="path">original/실습파일/실습 제출용/tb_lab4_xor4.v</p><p class="aliases">같은 코드를 확인한 위치<br>original/실습파일/sim_1/new/tb_lab4_xor4.v<br>submission/_temp/sim_1/new/tb_lab4_xor4.v<br>submission/_temp/╜╟╜└ ┴ª├Γ┐δ/tb_lab4_xor4.v<br>submission/실습파일/실습 제출용/4주차_실습/tb_lab4_xor4.v</p><div class="toolbar"><button type="button" class="copy">코드 복사</button><a href="#src-45c3b849494a">이 파일 링크</a></div><pre><code>`timescale 1ns / 1ps
+
+module tb_lab4_xor4;
+
+    reg  [3:0] sw;
+    wire [3:0] led_xor4;
+
+    lab4_xor4 u_xor4 (
+        .sw(sw),
+        .led(led_xor4)
+    );
+
+    initial begin
+
+        sw = 4&#x27;b0000;
+        #20;
+
+        repeat (15) begin
+            #20 sw = sw + 1;
+        end
+
+        #20;
+        $finish;
+    end
+
+endmodule
+</code></pre></details></section><section><h2>핀·타이밍 제약 <small data-count>1</small></h2><details id="src-304874aeb6f2" data-search="lecture/lab4_board.xdc"><summary><code>lab4_board.xdc</code> <small>강의 재현 예제</small></summary><p class="path">lecture/lab4_board.xdc</p><div class="toolbar"><button type="button" class="copy">코드 복사</button><a href="#src-304874aeb6f2">이 파일 링크</a></div><pre><code># For the four-bit Lab 4 designs with sw[3:0] and led[3:0].
+set_property -dict {PACKAGE_PIN J4 IOSTANDARD LVCMOS33} [get_ports {sw[0]}]
+set_property -dict {PACKAGE_PIN L3 IOSTANDARD LVCMOS33} [get_ports {sw[1]}]
+set_property -dict {PACKAGE_PIN K3 IOSTANDARD LVCMOS33} [get_ports {sw[2]}]
+set_property -dict {PACKAGE_PIN M2 IOSTANDARD LVCMOS33} [get_ports {sw[3]}]
+set_property -dict {PACKAGE_PIN F15 IOSTANDARD LVCMOS33} [get_ports {led[0]}]
+set_property -dict {PACKAGE_PIN F13 IOSTANDARD LVCMOS33} [get_ports {led[1]}]
+set_property -dict {PACKAGE_PIN F14 IOSTANDARD LVCMOS33} [get_ports {led[2]}]
+set_property -dict {PACKAGE_PIN F16 IOSTANDARD LVCMOS33} [get_ports {led[3]}]
+</code></pre></details></section>
+</main><script>
+const search = document.querySelector('#search');
+const groups = [...document.querySelectorAll('main section')].map(section => ({
+  section,
+  counter: section.querySelector('[data-count]'),
+  files: [...section.querySelectorAll('details')],
+}));
+const result = document.querySelector('#result');
+search.addEventListener('input', () => {
+  const query = search.value.trim().toLowerCase();
+  let shown = 0;
+  for (const { section, counter, files } of groups) {
+    let count = 0;
+    for (const file of files) {
+      file.hidden = !file.dataset.search.toLowerCase().includes(query);
+      if (!file.hidden) count++;
+    }
+    section.hidden = count === 0;
+    counter.textContent = count;
+    shown += count;
+  }
+  result.textContent = shown + '개 표시';
+});
+function openFileLink() {
+  const file = document.getElementById(location.hash.slice(1));
+  if (file?.matches('details')) {
+    if (file.hidden) {
+      search.value = '';
+      search.dispatchEvent(new Event('input'));
+    }
+    file.open = true;
+    file.scrollIntoView();
+  }
+}
+window.addEventListener('hashchange', openFileLink);
+openFileLink();
+for (const button of document.querySelectorAll('.copy')) {
+  button.addEventListener('click', async () => {
+    const code = button.closest('details').querySelector('pre code');
+    try {
+      await navigator.clipboard.writeText(code.textContent);
+      button.textContent = '복사됨';
+    } catch {
+      const range = document.createRange();
+      range.selectNodeContents(code);
+      const selection = window.getSelection();
+      selection.removeAllRanges();
+      selection.addRange(range);
+      button.textContent = '선택됨';
+    }
+  });
+}
+</script></body></html>

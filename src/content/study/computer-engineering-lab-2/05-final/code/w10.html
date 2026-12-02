@@ -1,0 +1,557 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>10주차 4비트 연산·BCD | 컴퓨터공학실험2 코드</title><style>
+:root{color-scheme:light dark;--paper:#faf8f0;--ink:#20201f;--dim:#595650;--line:#c6beb0;--well:#f0ebe1;--accent:#8a3025}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.65 system-ui,sans-serif}
+main{max-width:990px;margin:auto;padding:32px 18px 60px}h1{font-size:clamp(1.8rem,5vw,3rem);line-height:1.12;margin:.7em 0 .4em}
+h2{border-bottom:1px solid var(--line);padding-bottom:3px}p{max-width:75ch}a{color:var(--accent)}
+nav{display:flex;flex-wrap:wrap;gap:.35rem;margin:0 0 1.4rem}nav a{padding:.18em .5em;border:1px solid var(--line);border-radius:4px;text-decoration:none}
+a[aria-current]{background:var(--accent);color:var(--paper);border-color:var(--accent)}label{display:block;margin-top:18px}
+input,button{font:inherit}input{width:min(100%,35rem);padding:.5rem .65rem;background:var(--paper);color:var(--ink);border:1px solid var(--line);border-radius:4px}
+details{margin:.5rem 0;border:1px solid var(--line);border-radius:5px;overflow:hidden}details:target{border-color:var(--accent)}
+summary{cursor:pointer;padding:.45rem .8rem;overflow-wrap:anywhere}small{font-size:.8rem;color:var(--dim);margin-left:.55rem;font-weight:normal}
+.path,.aliases{font-size:.85rem;color:var(--dim);padding:0 .8rem;overflow-wrap:anywhere}
+.toolbar{display:flex;gap:1rem;align-items:center;padding:0 .8rem .55rem;font-size:.83rem}.toolbar button{cursor:pointer}
+pre{margin:0;padding:.9rem;overflow:auto;background:var(--well);font-size:.87rem;line-height:1.5;tab-size:4}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+@media(prefers-color-scheme:dark){:root{--paper:#211f1b;--ink:#f0ece2;--dim:#c0b7a8;--line:#625a4f;--well:#171613;--accent:#f4a994}}
+</style></head>
+<body><main>
+<p><a href="../code-library">전체 코드 목록</a> · <a href="/study/computer-engineering-lab-2/03-combinational/10-arithmetic">10주차 실습 해설</a></p>
+<h1>10주차 · 4비트 연산·BCD</h1>
+<nav aria-label="주차별 코드"><a href="w01.html">1주</a> <a href="w02.html">2주</a> <a href="w03.html">3주</a> <a href="w04.html">4주</a> <a href="w05.html">5주</a> <a href="w06.html">6주</a> <a href="w07.html">7주</a> <a href="w08.html">8주</a> <a href="w09.html">9주</a> <a href="w10.html" aria-current="page">10주</a> <a href="w11.html">11주</a> <a href="w12.html">12주</a> <a href="w13.html">13주</a></nav>
+<p>파일명을 눌러 코드를 펼칩니다. 같은 내용이 여러 위치에 있으면 한 번 표시하고 원래 파일명을 함께 표시합니다.</p>
+<p><a href="week-10-code.zip" download>이 주차 코드 ZIP 다운로드</a></p>
+<label for="search">파일명 또는 경로 검색</label><input type="search" id="search" placeholder="예: _tb.v, constraints">
+<p id="result" aria-live="polite">22개 표시</p>
+<section><h2>RTL·보드 래퍼 <small data-count>8</small></h2><details id="src-d96ee83f336c" data-search="original/10주차_실습제출/adder4.v"><summary><code>adder4.v</code> <small>주차 실습·제출 폴더</small></summary><p class="path">original/10주차_실습제출/adder4.v</p><div class="toolbar"><button type="button" class="copy">코드 복사</button><a href="#src-d96ee83f336c">이 파일 링크</a></div><pre><code>`timescale 1ns / 1ps
+
+module adder4 (
+    input wire [3:0] A, B,
+    input wire Cin,
+    output wire [3:0] S,
+    output wire C4
+);
+    wire [4:0] C;
+
+    assign C[0] = Cin;
+    assign C4 = C[4];
+
+    adder4_full_adder FA [3:0] (
+        .A(A), .B(B), .Cin(C[3:0]),
+        .S(S), .Cout(C[4:1])
+    );
+endmodule
+
+module adder4_full_adder (
+    input wire A, B, Cin,
+    output wire S, Cout
+);
+    assign S = A ^ B ^ Cin;
+    assign Cout = (A &amp; B) | ((A ^ B) &amp; Cin);
+endmodule
+</code></pre></details><details id="src-c13ad8416b04" data-search="original/실습파일/rtl/adder4.v project/week10/rtl/adder4.v"><summary><code>adder4.v</code> <small>주차 실습·제출 폴더</small></summary><p class="path">original/실습파일/rtl/adder4.v</p><p class="aliases">같은 코드를 확인한 위치<br>project/week10/rtl/adder4.v</p><div class="toolbar"><button type="button" class="copy">코드 복사</button><a href="#src-c13ad8416b04">이 파일 링크</a></div><pre><code>`timescale 1ns / 1ps
+
+module adder4 (
+    input wire [3:0] A, B,
+    input wire Cin,
+    output wire [3:0] S,
+    output wire C4
+);
+    wire C1, C2, C3;
+
+    full_adder FA0 (.A(A[0]), .B(B[0]), .Cin(Cin), .S(S[0]), .Cout(C1));
+    full_adder FA1 (.A(A[1]), .B(B[1]), .Cin(C1),  .S(S[1]), .Cout(C2));
+    full_adder FA2 (.A(A[2]), .B(B[2]), .Cin(C2),  .S(S[2]), .Cout(C3));
+    full_adder FA3 (.A(A[3]), .B(B[3]), .Cin(C3),  .S(S[3]), .Cout(C4));
+endmodule
+</code></pre></details><details id="src-472ee2714235" data-search="original/10주차_실습제출/bcd_adder.v"><summary><code>bcd_adder.v</code> <small>주차 실습·제출 폴더</small></summary><p class="path">original/10주차_실습제출/bcd_adder.v</p><div class="toolbar"><button type="button" class="copy">코드 복사</button><a href="#src-472ee2714235">이 파일 링크</a></div><pre><code>`timescale 1ns / 1ps
+
+module bcd_adder (
+    input wire [3:0] A, B,
+    input wire Cin,
+    output wire [3:0] Sum,
+    output wire Cout
+);
+    wire [3:0] S;
+    wire [3:0] correction;
+    wire K, correction_carry;
+
+    assign Cout = K | (S[3] &amp; S[2]) | (S[3] &amp; S[1]);
+    assign correction = {1&#x27;b0, Cout, Cout, 1&#x27;b0};
+
+    // ADD[0] adds A and B. ADD[1] applies the BCD correction.
+    bcd_adder4 ADD [1:0] (
+        .A({S, A}), .B({correction, B}), .Cin({1&#x27;b0, Cin}),
+        .S({Sum, S}), .C4({correction_carry, K})
+    );
+endmodule
+
+module bcd_adder4 (
+    input wire [3:0] A, B,
+    input wire Cin,
+    output wire [3:0] S,
+    output wire C4
+);
+    wire [4:0] C;
+
+    assign C[0] = Cin;
+    assign C4 = C[4];
+
+    bcd_full_adder FA [3:0] (
+        .A(A), .B(B), .Cin(C[3:0]),
+        .S(S), .Cout(C[4:1])
+    );
+endmodule
+
+module bcd_full_adder (
+    input wire A, B, Cin,
+    output wire S, Cout
+);
+    assign S = A ^ B ^ Cin;
+    assign Cout = (A &amp; B) | ((A ^ B) &amp; Cin);
+endmodule
+</code></pre></details><details id="src-7cce1bf10677" data-search="original/실습파일/rtl/bcd_adder.v project/week10/rtl/bcd_adder.v"><summary><code>bcd_adder.v</code> <small>주차 실습·제출 폴더</small></summary><p class="path">original/실습파일/rtl/bcd_adder.v</p><p class="aliases">같은 코드를 확인한 위치<br>project/week10/rtl/bcd_adder.v</p><div class="toolbar"><button type="button" class="copy">코드 복사</button><a href="#src-7cce1bf10677">이 파일 링크</a></div><pre><code>`timescale 1ns / 1ps
+
+module bcd_adder (
+    input wire [3:0] A, B,
+    input wire Cin,
+    output wire [3:0] Sum,
+    output wire Cout
+);
+    wire [3:0] S;
+    wire K;
+    wire correction_carry;
+
+    adder4 ADD1 (.A(A), .B(B), .Cin(Cin), .S(S), .C4(K));
+
+    assign Cout = K | (S[3] &amp; S[2]) | (S[3] &amp; S[1]);
+
+    // Correct by 0110 when the decimal sum is greater than 9.
+    // Decimal Cout comes from the correction condition, not ADD2&#x27;s carry.
+    adder4 ADD2 (.A(S), .B({1&#x27;b0, Cout, Cout, 1&#x27;b0}),
+                 .Cin(1&#x27;b0), .S(Sum), .C4(correction_carry));
+endmodule
+</code></pre></details><details id="src-d9c20550dce3" data-search="original/실습파일/rtl/full_adder.v project/week10/rtl/full_adder.v"><summary><code>full_adder.v</code> <small>주차 실습·제출 폴더</small></summary><p class="path">original/실습파일/rtl/full_adder.v</p><p class="aliases">같은 코드를 확인한 위치<br>project/week10/rtl/full_adder.v</p><div class="toolbar"><button type="button" class="copy">코드 복사</button><a href="#src-d9c20550dce3">이 파일 링크</a></div><pre><code>`timescale 1ns / 1ps
+
+module full_adder (
+    input wire A, B, Cin,
+    output wire S, Cout
+);
+    assign S = A ^ B ^ Cin;
+    assign Cout = (A &amp; B) | ((A ^ B) &amp; Cin);
+endmodule
+</code></pre></details><details id="src-e09f545bce0d" data-search="original/실습파일/rtl/full_subtractor.v project/week10/rtl/full_subtractor.v"><summary><code>full_subtractor.v</code> <small>주차 실습·제출 폴더</small></summary><p class="path">original/실습파일/rtl/full_subtractor.v</p><p class="aliases">같은 코드를 확인한 위치<br>project/week10/rtl/full_subtractor.v</p><div class="toolbar"><button type="button" class="copy">코드 복사</button><a href="#src-e09f545bce0d">이 파일 링크</a></div><pre><code>`timescale 1ns / 1ps
+
+module full_subtractor (
+    input wire A, B, bin,
+    output wire D, bout
+);
+    assign D = A ^ B ^ bin;
+    assign bout = (~A &amp; B) | (~(A ^ B) &amp; bin);
+endmodule
+</code></pre></details><details id="src-af993a40b2b9" data-search="original/10주차_실습제출/subtractor4.v"><summary><code>subtractor4.v</code> <small>주차 실습·제출 폴더</small></summary><p class="path">original/10주차_실습제출/subtractor4.v</p><div class="toolbar"><button type="button" class="copy">코드 복사</button><a href="#src-af993a40b2b9">이 파일 링크</a></div><pre><code>`timescale 1ns / 1ps
+
+module subtractor4 (
+    input wire [3:0] A, B,
+    input wire bin,
+    output wire [3:0] D,
+    output wire b4
+);
+    wire [4:0] b;
+
+    assign b[0] = bin;
+    assign b4 = b[4];
+
+    subtractor4_full_subtractor FS [3:0] (
+        .A(A), .B(B), .bin(b[3:0]),
+        .D(D), .bout(b[4:1])
+    );
+endmodule
+
+module subtractor4_full_subtractor (
+    input wire A, B, bin,
+    output wire D, bout
+);
+    assign D = A ^ B ^ bin;
+    assign bout = (~A &amp; B) | (~(A ^ B) &amp; bin);
+endmodule
+</code></pre></details><details id="src-4fbc28d43882" data-search="original/실습파일/rtl/subtractor4.v project/week10/rtl/subtractor4.v"><summary><code>subtractor4.v</code> <small>주차 실습·제출 폴더</small></summary><p class="path">original/실습파일/rtl/subtractor4.v</p><p class="aliases">같은 코드를 확인한 위치<br>project/week10/rtl/subtractor4.v</p><div class="toolbar"><button type="button" class="copy">코드 복사</button><a href="#src-4fbc28d43882">이 파일 링크</a></div><pre><code>`timescale 1ns / 1ps
+
+module subtractor4 (
+    input wire [3:0] A, B,
+    input wire bin,
+    output wire [3:0] D,
+    output wire b4
+);
+    wire b1, b2, b3;
+
+    full_subtractor FS0 (.A(A[0]), .B(B[0]), .bin(bin), .D(D[0]), .bout(b1));
+    full_subtractor FS1 (.A(A[1]), .B(B[1]), .bin(b1),  .D(D[1]), .bout(b2));
+    full_subtractor FS2 (.A(A[2]), .B(B[2]), .bin(b2),  .D(D[2]), .bout(b3));
+    full_subtractor FS3 (.A(A[3]), .B(B[3]), .bin(b3),  .D(D[3]), .bout(b4));
+endmodule
+</code></pre></details></section><section><h2>테스트벤치·검증 <small data-count>7</small></h2><details id="src-ac83deb1dc3d" data-search="original/10주차_실습제출/adder4_tb.v original/실습파일/sim/adder4_tb.v project/week10/sim/adder4_tb.v"><summary><code>adder4_tb.v</code> <small>주차 실습·제출 폴더</small></summary><p class="path">original/실습파일/sim/adder4_tb.v</p><p class="aliases">같은 코드를 확인한 위치<br>original/10주차_실습제출/adder4_tb.v<br>project/week10/sim/adder4_tb.v</p><div class="toolbar"><button type="button" class="copy">코드 복사</button><a href="#src-ac83deb1dc3d">이 파일 링크</a></div><pre><code>`timescale 1ns / 1ps
+
+module adder4_tb;
+    reg [3:0] A, B;
+    reg Cin;
+    wire [3:0] S;
+    wire C4;
+
+    adder4 uut (.A(A), .B(B), .Cin(Cin),
+                .S(S), .C4(C4));
+
+    initial begin
+        A = 4&#x27;b0000; B = 4&#x27;b0000; Cin = 1&#x27;b0; #10;
+        A = 4&#x27;b0001; B = 4&#x27;b0001; Cin = 1&#x27;b0; #10;
+        A = 4&#x27;b0011; B = 4&#x27;b0101; Cin = 1&#x27;b0; #10;
+        A = 4&#x27;b0101; B = 4&#x27;b0011; Cin = 1&#x27;b0; #10;
+        A = 4&#x27;b0111; B = 4&#x27;b0001; Cin = 1&#x27;b0; #10;
+        A = 4&#x27;b1111; B = 4&#x27;b0001; Cin = 1&#x27;b0; #10;
+        A = 4&#x27;b0000; B = 4&#x27;b0001; Cin = 1&#x27;b0; #10;
+        A = 4&#x27;b1111; B = 4&#x27;b1111; Cin = 1&#x27;b0; #10;
+        A = 4&#x27;b0000; B = 4&#x27;b0000; Cin = 1&#x27;b1; #10;
+        A = 4&#x27;b0011; B = 4&#x27;b0101; Cin = 1&#x27;b1; #10;
+        A = 4&#x27;b0101; B = 4&#x27;b0011; Cin = 1&#x27;b1; #10;
+        A = 4&#x27;b1111; B = 4&#x27;b1111; Cin = 1&#x27;b1; #10;
+        $finish;
+    end
+endmodule
+</code></pre></details><details id="src-001abf8f91e6" data-search="lecture/arithmetic_check_tb.v"><summary><code>arithmetic_check_tb.v</code> <small>강의 재현 예제</small></summary><p class="path">lecture/arithmetic_check_tb.v</p><div class="toolbar"><button type="button" class="copy">코드 복사</button><a href="#src-001abf8f91e6">이 파일 링크</a></div><pre><code>`timescale 1ns/1ps
+module arithmetic_check_tb;
+    reg [3:0] a, b;
+    reg carry_in;
+    wire [3:0] sum, diff, bcd;
+    wire carry_out, borrow_out, bcd_carry;
+    integer i,j,k,total;
+    adder4 add_u(a,b,carry_in,sum,carry_out);
+    subtractor4 sub_u(a,b,carry_in,diff,borrow_out);
+    bcd_adder bcd_u(a,b,carry_in,bcd,bcd_carry);
+
+    initial begin
+        for (i=0; i&lt;16; i=i+1)
+            for (j=0; j&lt;16; j=j+1)
+                for (k=0; k&lt;2; k=k+1) begin
+                    a=i[3:0]; b=j[3:0]; carry_in=k[0]; #1;
+                    total=i+j+k;
+                    if ({carry_out,sum} !== total[4:0])
+                        $fatal(1,&quot;binary add %0d %0d %0d&quot;,i,j,k);
+                    if (i&lt;10 &amp;&amp; j&lt;10 &amp;&amp;
+                       (bcd_carry !== (total&gt;=10) || {28&#x27;d0,bcd} !== (total%10)))
+                        $fatal(1,&quot;BCD add %0d %0d %0d&quot;,i,j,k);
+                    total=i-j-k;
+                    if (diff !== total[3:0] || borrow_out !== (total&lt;0))
+                        $fatal(1,&quot;subtract %0d %0d %0d&quot;,i,j,k);
+                end
+        $display(&quot;PASS arithmetic_check_tb (512 binary cases, 200 BCD cases)&quot;);
+        $finish;
+    end
+endmodule
+</code></pre></details><details id="src-ca39d4f37cc5" data-search="original/10주차_실습제출/bcd_adder_tb.v original/실습파일/sim/bcd_adder_tb.v project/week10/sim/bcd_adder_tb.v"><summary><code>bcd_adder_tb.v</code> <small>주차 실습·제출 폴더</small></summary><p class="path">original/실습파일/sim/bcd_adder_tb.v</p><p class="aliases">같은 코드를 확인한 위치<br>original/10주차_실습제출/bcd_adder_tb.v<br>project/week10/sim/bcd_adder_tb.v</p><div class="toolbar"><button type="button" class="copy">코드 복사</button><a href="#src-ca39d4f37cc5">이 파일 링크</a></div><pre><code>`timescale 1ns / 1ps
+
+module bcd_adder_tb;
+    reg [3:0] A, B;
+    reg Cin;
+    wire [3:0] Sum;
+    wire Cout;
+
+    bcd_adder uut (.A(A), .B(B), .Cin(Cin),
+                .Sum(Sum), .Cout(Cout));
+
+    initial begin
+        A = 4&#x27;b0000; B = 4&#x27;b0000; Cin = 1&#x27;b0; #10;
+        A = 4&#x27;b0000; B = 4&#x27;b0001; Cin = 1&#x27;b0; #10;
+        A = 4&#x27;b0000; B = 4&#x27;b0010; Cin = 1&#x27;b0; #10;
+        A = 4&#x27;b0000; B = 4&#x27;b0011; Cin = 1&#x27;b0; #10;
+        A = 4&#x27;b0000; B = 4&#x27;b0100; Cin = 1&#x27;b0; #10;
+        A = 4&#x27;b0000; B = 4&#x27;b0101; Cin = 1&#x27;b0; #10;
+        A = 4&#x27;b0000; B = 4&#x27;b0110; Cin = 1&#x27;b0; #10;
+        A = 4&#x27;b0000; B = 4&#x27;b0111; Cin = 1&#x27;b0; #10;
+        A = 4&#x27;b0000; B = 4&#x27;b1000; Cin = 1&#x27;b0; #10;
+        A = 4&#x27;b0000; B = 4&#x27;b1001; Cin = 1&#x27;b0; #10;
+        A = 4&#x27;b1001; B = 4&#x27;b0001; Cin = 1&#x27;b0; #10;
+        A = 4&#x27;b1001; B = 4&#x27;b0010; Cin = 1&#x27;b0; #10;
+        A = 4&#x27;b1001; B = 4&#x27;b0011; Cin = 1&#x27;b0; #10;
+        A = 4&#x27;b1001; B = 4&#x27;b0100; Cin = 1&#x27;b0; #10;
+        A = 4&#x27;b1001; B = 4&#x27;b0101; Cin = 1&#x27;b0; #10;
+        A = 4&#x27;b1001; B = 4&#x27;b0110; Cin = 1&#x27;b0; #10;
+        A = 4&#x27;b1001; B = 4&#x27;b0111; Cin = 1&#x27;b0; #10;
+        A = 4&#x27;b1001; B = 4&#x27;b1000; Cin = 1&#x27;b0; #10;
+        A = 4&#x27;b1001; B = 4&#x27;b1001; Cin = 1&#x27;b0; #10;
+        A = 4&#x27;b1001; B = 4&#x27;b1001; Cin = 1&#x27;b1; #10;
+        $finish;
+    end
+endmodule
+</code></pre></details><details id="src-9fb362473bdb" data-search="original/실습파일/sim/full_adder_tb.v project/week10/sim/full_adder_tb.v"><summary><code>full_adder_tb.v</code> <small>주차 실습·제출 폴더</small></summary><p class="path">original/실습파일/sim/full_adder_tb.v</p><p class="aliases">같은 코드를 확인한 위치<br>project/week10/sim/full_adder_tb.v</p><div class="toolbar"><button type="button" class="copy">코드 복사</button><a href="#src-9fb362473bdb">이 파일 링크</a></div><pre><code>`timescale 1ns / 1ps
+
+module full_adder_tb;
+    reg A, B, Cin;
+    wire S, Cout;
+
+    full_adder uut (.A(A), .B(B), .Cin(Cin),
+                .S(S), .Cout(Cout));
+
+    initial begin
+        {A, B, Cin} = 3&#x27;b000; #10;
+        {A, B, Cin} = 3&#x27;b001; #10;
+        {A, B, Cin} = 3&#x27;b010; #10;
+        {A, B, Cin} = 3&#x27;b011; #10;
+        {A, B, Cin} = 3&#x27;b100; #10;
+        {A, B, Cin} = 3&#x27;b101; #10;
+        {A, B, Cin} = 3&#x27;b110; #10;
+        {A, B, Cin} = 3&#x27;b111; #10;
+        $finish;
+    end
+endmodule
+</code></pre></details><details id="src-64e8fb5ea487" data-search="original/실습파일/sim/full_subtractor_tb.v project/week10/sim/full_subtractor_tb.v"><summary><code>full_subtractor_tb.v</code> <small>주차 실습·제출 폴더</small></summary><p class="path">original/실습파일/sim/full_subtractor_tb.v</p><p class="aliases">같은 코드를 확인한 위치<br>project/week10/sim/full_subtractor_tb.v</p><div class="toolbar"><button type="button" class="copy">코드 복사</button><a href="#src-64e8fb5ea487">이 파일 링크</a></div><pre><code>`timescale 1ns / 1ps
+
+module full_subtractor_tb;
+    reg A, B, bin;
+    wire D, bout;
+
+    full_subtractor uut (.A(A), .B(B), .bin(bin),
+                .D(D), .bout(bout));
+
+    initial begin
+        {A, B, bin} = 3&#x27;b000; #10;
+        {A, B, bin} = 3&#x27;b001; #10;
+        {A, B, bin} = 3&#x27;b010; #10;
+        {A, B, bin} = 3&#x27;b011; #10;
+        {A, B, bin} = 3&#x27;b100; #10;
+        {A, B, bin} = 3&#x27;b101; #10;
+        {A, B, bin} = 3&#x27;b110; #10;
+        {A, B, bin} = 3&#x27;b111; #10;
+        $finish;
+    end
+endmodule
+</code></pre></details><details id="src-37134052f13a" data-search="original/10주차_실습제출/subtractor4_tb.v original/실습파일/sim/subtractor4_tb.v project/week10/sim/subtractor4_tb.v"><summary><code>subtractor4_tb.v</code> <small>주차 실습·제출 폴더</small></summary><p class="path">original/실습파일/sim/subtractor4_tb.v</p><p class="aliases">같은 코드를 확인한 위치<br>original/10주차_실습제출/subtractor4_tb.v<br>project/week10/sim/subtractor4_tb.v</p><div class="toolbar"><button type="button" class="copy">코드 복사</button><a href="#src-37134052f13a">이 파일 링크</a></div><pre><code>`timescale 1ns / 1ps
+
+module subtractor4_tb;
+    reg [3:0] A, B;
+    reg bin;
+    wire [3:0] D;
+    wire b4;
+
+    subtractor4 uut (.A(A), .B(B), .bin(bin),
+                .D(D), .b4(b4));
+
+    initial begin
+        A = 4&#x27;b0000; B = 4&#x27;b0000; bin = 1&#x27;b0; #10;
+        A = 4&#x27;b0001; B = 4&#x27;b0001; bin = 1&#x27;b0; #10;
+        A = 4&#x27;b0011; B = 4&#x27;b0101; bin = 1&#x27;b0; #10;
+        A = 4&#x27;b0101; B = 4&#x27;b0011; bin = 1&#x27;b0; #10;
+        A = 4&#x27;b0111; B = 4&#x27;b0001; bin = 1&#x27;b0; #10;
+        A = 4&#x27;b1111; B = 4&#x27;b0001; bin = 1&#x27;b0; #10;
+        A = 4&#x27;b0000; B = 4&#x27;b0001; bin = 1&#x27;b0; #10;
+        A = 4&#x27;b1111; B = 4&#x27;b1111; bin = 1&#x27;b0; #10;
+        A = 4&#x27;b0000; B = 4&#x27;b0000; bin = 1&#x27;b1; #10;
+        A = 4&#x27;b0011; B = 4&#x27;b0101; bin = 1&#x27;b1; #10;
+        A = 4&#x27;b0101; B = 4&#x27;b0011; bin = 1&#x27;b1; #10;
+        A = 4&#x27;b1111; B = 4&#x27;b1111; bin = 1&#x27;b1; #10;
+        $finish;
+    end
+endmodule
+</code></pre></details><details id="src-aabb7a6ae264" data-search="workcheck/week10-practice/verify_tb.v"><summary><code>verify_tb.v</code> <small>실습 검증 작업본</small></summary><p class="path">workcheck/week10-practice/verify_tb.v</p><div class="toolbar"><button type="button" class="copy">코드 복사</button><a href="#src-aabb7a6ae264">이 파일 링크</a></div><pre><code>`timescale 1ns / 1ps
+
+module verify_tb;
+    reg [3:0] A, B;
+    reg Cin;
+    wire [3:0] S, D, Sum;
+    wire C4, b4, Cout;
+    wire s, c, d, bout;
+    integer a, b, ci, expected;
+
+    full_adder fa (.A(A[0]), .B(B[0]), .Cin(Cin), .S(s), .Cout(c));
+    full_subtractor fs (.A(A[0]), .B(B[0]), .bin(Cin), .D(d), .bout(bout));
+    adder4 ad (.A(A), .B(B), .Cin(Cin), .S(S), .C4(C4));
+    subtractor4 su (.A(A), .B(B), .bin(Cin), .D(D), .b4(b4));
+    bcd_adder bc (.A(A), .B(B), .Cin(Cin), .Sum(Sum), .Cout(Cout));
+
+    initial begin
+        for (a = 0; a &lt; 16; a = a + 1)
+            for (b = 0; b &lt; 16; b = b + 1)
+                for (ci = 0; ci &lt; 2; ci = ci + 1) begin
+                    A = a; B = b; Cin = ci; #10;
+                    expected = a + b + ci;
+                    if ({C4, S} !== expected[4:0]) $fatal(1, &quot;adder4&quot;);
+                    expected = a - b - ci;
+                    if (D !== expected[3:0] || b4 !== (expected &lt; 0))
+                        $fatal(1, &quot;subtractor4&quot;);
+                    expected = (a % 2) + (b % 2) + ci;
+                    if ({c, s} !== expected[1:0]) $fatal(1, &quot;full_adder&quot;);
+                    expected = (a % 2) - (b % 2) - ci;
+                    if (d !== expected[0] || bout !== (expected &lt; 0))
+                        $fatal(1, &quot;full_subtractor&quot;);
+                    if (a &lt; 10 &amp;&amp; b &lt; 10) begin
+                        expected = a + b + ci;
+                        if (Sum !== (expected % 10) || Cout !== (expected &gt;= 10))
+                            $fatal(1, &quot;bcd_adder&quot;);
+                    end
+                end
+        $display(&quot;PASS: all 512 binary and 200 valid BCD input combinations&quot;);
+        $finish;
+    end
+endmodule
+</code></pre></details></section><section><h2>핀·타이밍 제약 <small data-count>5</small></h2><details id="src-acc471d0b9b2" data-search="project/week10/constraints/adder4.xdc workcheck/week10-practice/constraints/adder4.xdc"><summary><code>adder4.xdc</code> <small>Vivado 작업본</small></summary><p class="path">project/week10/constraints/adder4.xdc</p><p class="aliases">같은 코드를 확인한 위치<br>workcheck/week10-practice/constraints/adder4.xdc</p><div class="toolbar"><button type="button" class="copy">코드 복사</button><a href="#src-acc471d0b9b2">이 파일 링크</a></div><pre><code># Pin list: week 1 lecture, pages 24-25; same FPGA as prior weeks.
+set_property -dict {PACKAGE_PIN J4 IOSTANDARD LVCMOS33} [get_ports {A[0]}]
+set_property -dict {PACKAGE_PIN L3 IOSTANDARD LVCMOS33} [get_ports {A[1]}]
+set_property -dict {PACKAGE_PIN K3 IOSTANDARD LVCMOS33} [get_ports {A[2]}]
+set_property -dict {PACKAGE_PIN M2 IOSTANDARD LVCMOS33} [get_ports {A[3]}]
+set_property -dict {PACKAGE_PIN K6 IOSTANDARD LVCMOS33} [get_ports {B[0]}]
+set_property -dict {PACKAGE_PIN J6 IOSTANDARD LVCMOS33} [get_ports {B[1]}]
+set_property -dict {PACKAGE_PIN L5 IOSTANDARD LVCMOS33} [get_ports {B[2]}]
+set_property -dict {PACKAGE_PIN L4 IOSTANDARD LVCMOS33} [get_ports {B[3]}]
+set_property -dict {PACKAGE_PIN Y16 IOSTANDARD LVCMOS33} [get_ports {Cin}]
+set_property -dict {PACKAGE_PIN F15 IOSTANDARD LVCMOS33} [get_ports {S[0]}]
+set_property -dict {PACKAGE_PIN F13 IOSTANDARD LVCMOS33} [get_ports {S[1]}]
+set_property -dict {PACKAGE_PIN F14 IOSTANDARD LVCMOS33} [get_ports {S[2]}]
+set_property -dict {PACKAGE_PIN F16 IOSTANDARD LVCMOS33} [get_ports {S[3]}]
+set_property -dict {PACKAGE_PIN E17 IOSTANDARD LVCMOS33} [get_ports {C4}]
+set_max_delay 20.000 -from [all_inputs] -to [all_outputs]
+</code></pre></details><details id="src-7f7ca28bd875" data-search="project/week10/constraints/bcd_adder.xdc workcheck/week10-practice/constraints/bcd_adder.xdc"><summary><code>bcd_adder.xdc</code> <small>Vivado 작업본</small></summary><p class="path">project/week10/constraints/bcd_adder.xdc</p><p class="aliases">같은 코드를 확인한 위치<br>workcheck/week10-practice/constraints/bcd_adder.xdc</p><div class="toolbar"><button type="button" class="copy">코드 복사</button><a href="#src-7f7ca28bd875">이 파일 링크</a></div><pre><code># Pin list: week 1 lecture, pages 24-25; same FPGA as prior weeks.
+set_property -dict {PACKAGE_PIN J4 IOSTANDARD LVCMOS33} [get_ports {A[0]}]
+set_property -dict {PACKAGE_PIN L3 IOSTANDARD LVCMOS33} [get_ports {A[1]}]
+set_property -dict {PACKAGE_PIN K3 IOSTANDARD LVCMOS33} [get_ports {A[2]}]
+set_property -dict {PACKAGE_PIN M2 IOSTANDARD LVCMOS33} [get_ports {A[3]}]
+set_property -dict {PACKAGE_PIN K6 IOSTANDARD LVCMOS33} [get_ports {B[0]}]
+set_property -dict {PACKAGE_PIN J6 IOSTANDARD LVCMOS33} [get_ports {B[1]}]
+set_property -dict {PACKAGE_PIN L5 IOSTANDARD LVCMOS33} [get_ports {B[2]}]
+set_property -dict {PACKAGE_PIN L4 IOSTANDARD LVCMOS33} [get_ports {B[3]}]
+set_property -dict {PACKAGE_PIN Y16 IOSTANDARD LVCMOS33} [get_ports {Cin}]
+set_property -dict {PACKAGE_PIN F15 IOSTANDARD LVCMOS33} [get_ports {Sum[0]}]
+set_property -dict {PACKAGE_PIN F13 IOSTANDARD LVCMOS33} [get_ports {Sum[1]}]
+set_property -dict {PACKAGE_PIN F14 IOSTANDARD LVCMOS33} [get_ports {Sum[2]}]
+set_property -dict {PACKAGE_PIN F16 IOSTANDARD LVCMOS33} [get_ports {Sum[3]}]
+set_property -dict {PACKAGE_PIN E17 IOSTANDARD LVCMOS33} [get_ports {Cout}]
+set_max_delay 20.000 -from [all_inputs] -to [all_outputs]
+</code></pre></details><details id="src-4be51b83ab5e" data-search="workcheck/week10-practice/constraints/full_adder.xdc"><summary><code>full_adder.xdc</code> <small>실습 검증 작업본</small></summary><p class="path">workcheck/week10-practice/constraints/full_adder.xdc</p><div class="toolbar"><button type="button" class="copy">코드 복사</button><a href="#src-4be51b83ab5e">이 파일 링크</a></div><pre><code># Pin list: week 1 lecture, pages 24-25; same FPGA as prior weeks.
+set_property -dict {PACKAGE_PIN J4 IOSTANDARD LVCMOS33} [get_ports {A}]
+set_property -dict {PACKAGE_PIN L3 IOSTANDARD LVCMOS33} [get_ports {B}]
+set_property -dict {PACKAGE_PIN K3 IOSTANDARD LVCMOS33} [get_ports {Cin}]
+set_property -dict {PACKAGE_PIN F15 IOSTANDARD LVCMOS33} [get_ports {S}]
+set_property -dict {PACKAGE_PIN F13 IOSTANDARD LVCMOS33} [get_ports {Cout}]
+set_max_delay 20.000 -from [all_inputs] -to [all_outputs]
+</code></pre></details><details id="src-e6e9acb2b45e" data-search="workcheck/week10-practice/constraints/full_subtractor.xdc"><summary><code>full_subtractor.xdc</code> <small>실습 검증 작업본</small></summary><p class="path">workcheck/week10-practice/constraints/full_subtractor.xdc</p><div class="toolbar"><button type="button" class="copy">코드 복사</button><a href="#src-e6e9acb2b45e">이 파일 링크</a></div><pre><code># Pin list: week 1 lecture, pages 24-25; same FPGA as prior weeks.
+set_property -dict {PACKAGE_PIN J4 IOSTANDARD LVCMOS33} [get_ports {A}]
+set_property -dict {PACKAGE_PIN L3 IOSTANDARD LVCMOS33} [get_ports {B}]
+set_property -dict {PACKAGE_PIN K3 IOSTANDARD LVCMOS33} [get_ports {bin}]
+set_property -dict {PACKAGE_PIN F15 IOSTANDARD LVCMOS33} [get_ports {D}]
+set_property -dict {PACKAGE_PIN F13 IOSTANDARD LVCMOS33} [get_ports {bout}]
+set_max_delay 20.000 -from [all_inputs] -to [all_outputs]
+</code></pre></details><details id="src-8de12c21807a" data-search="project/week10/constraints/subtractor4.xdc workcheck/week10-practice/constraints/subtractor4.xdc"><summary><code>subtractor4.xdc</code> <small>Vivado 작업본</small></summary><p class="path">project/week10/constraints/subtractor4.xdc</p><p class="aliases">같은 코드를 확인한 위치<br>workcheck/week10-practice/constraints/subtractor4.xdc</p><div class="toolbar"><button type="button" class="copy">코드 복사</button><a href="#src-8de12c21807a">이 파일 링크</a></div><pre><code># Pin list: week 1 lecture, pages 24-25; same FPGA as prior weeks.
+set_property -dict {PACKAGE_PIN J4 IOSTANDARD LVCMOS33} [get_ports {A[0]}]
+set_property -dict {PACKAGE_PIN L3 IOSTANDARD LVCMOS33} [get_ports {A[1]}]
+set_property -dict {PACKAGE_PIN K3 IOSTANDARD LVCMOS33} [get_ports {A[2]}]
+set_property -dict {PACKAGE_PIN M2 IOSTANDARD LVCMOS33} [get_ports {A[3]}]
+set_property -dict {PACKAGE_PIN K6 IOSTANDARD LVCMOS33} [get_ports {B[0]}]
+set_property -dict {PACKAGE_PIN J6 IOSTANDARD LVCMOS33} [get_ports {B[1]}]
+set_property -dict {PACKAGE_PIN L5 IOSTANDARD LVCMOS33} [get_ports {B[2]}]
+set_property -dict {PACKAGE_PIN L4 IOSTANDARD LVCMOS33} [get_ports {B[3]}]
+set_property -dict {PACKAGE_PIN Y16 IOSTANDARD LVCMOS33} [get_ports {bin}]
+set_property -dict {PACKAGE_PIN F15 IOSTANDARD LVCMOS33} [get_ports {D[0]}]
+set_property -dict {PACKAGE_PIN F13 IOSTANDARD LVCMOS33} [get_ports {D[1]}]
+set_property -dict {PACKAGE_PIN F14 IOSTANDARD LVCMOS33} [get_ports {D[2]}]
+set_property -dict {PACKAGE_PIN F16 IOSTANDARD LVCMOS33} [get_ports {D[3]}]
+set_property -dict {PACKAGE_PIN E17 IOSTANDARD LVCMOS33} [get_ports {b4}]
+set_max_delay 20.000 -from [all_inputs] -to [all_outputs]
+</code></pre></details></section><section><h2>실행·빌드 스크립트 <small data-count>2</small></h2><details id="src-8065594ee67e" data-search="project/week10/create_project.tcl"><summary><code>create_project.tcl</code> <small>Vivado 작업본</small></summary><p class="path">project/week10/create_project.tcl</p><div class="toolbar"><button type="button" class="copy">코드 복사</button><a href="#src-8065594ee67e">이 파일 링크</a></div><pre><code>set root [file dirname [file normalize [info script]]]
+set project_file [file join $root week10.xpr]
+if {[file exists $project_file]} {error &quot;Existing week10.xpr must be preserved&quot;}
+create_project week10 $root -part xc7a75tfgg484-1
+add_files -norecurse [lsort [glob -directory [file join $root rtl] *.v]]
+add_files -fileset sim_1 -norecurse [lsort [glob -directory [file join $root sim] *.v]]
+add_files -fileset constrs_1 -norecurse [lsort [glob -directory [file join $root constraints] *.xdc]]
+set_property xsim.simulate.runtime all [get_filesets sim_1]
+source [file join $root select_experiment.tcl]
+foreach experiment {adder4 subtractor4 bcd_adder} {
+    week10_select $experiment
+    set enabled 0
+    foreach constraint [get_files -of_objects [get_filesets constrs_1]] {
+        if {[get_property IS_ENABLED $constraint]} {incr enabled}
+    }
+    if {$enabled != 1} {error &quot;Invalid constraints selection&quot;}
+}
+week10_select adder4
+close_project
+open_project $project_file
+if {[get_property top [get_filesets sources_1]] ne &quot;adder4&quot;} {error &quot;Top was not saved&quot;}
+if {[get_property top [get_filesets sim_1]] ne &quot;adder4_tb&quot;} {error &quot;Testbench was not saved&quot;}
+foreach source_file [get_files -all] {
+    if {![file exists $source_file]} {error &quot;Missing source file: $source_file&quot;}
+}
+puts &quot;WEEK10_PROJECT_VERIFIED $project_file&quot;
+close_project
+exit
+</code></pre></details><details id="src-988df67d4ec0" data-search="project/week10/select_experiment.tcl"><summary><code>select_experiment.tcl</code> <small>Vivado 작업본</small></summary><p class="path">project/week10/select_experiment.tcl</p><div class="toolbar"><button type="button" class="copy">코드 복사</button><a href="#src-988df67d4ec0">이 파일 링크</a></div><pre><code>proc week10_select {experiment} {
+    set experiments {adder4 subtractor4 bcd_adder}
+    if {$experiment ni $experiments} {error &quot;Unknown experiment: $experiment&quot;}
+    if {[llength [get_projects -quiet]] == 0} {error &quot;Open week10.xpr first&quot;}
+
+    catch {close_sim}
+    set constraints [get_files -of_objects [get_filesets constrs_1]]
+    set selected [get_files -of_objects [get_filesets constrs_1] */${experiment}.xdc]
+    if {[llength $selected] != 1} {error &quot;Missing constraints for $experiment&quot;}
+
+    set_property IS_ENABLED false $constraints
+    set_property IS_ENABLED true $selected
+    set_property top $experiment [get_filesets sources_1]
+    set_property top ${experiment}_tb [get_filesets sim_1]
+    update_compile_order -fileset sources_1
+    update_compile_order -fileset sim_1
+    puts &quot;Selected $experiment / ${experiment}_tb&quot;
+}
+</code></pre></details></section>
+</main><script>
+const search = document.querySelector('#search');
+const groups = [...document.querySelectorAll('main section')].map(section => ({
+  section,
+  counter: section.querySelector('[data-count]'),
+  files: [...section.querySelectorAll('details')],
+}));
+const result = document.querySelector('#result');
+search.addEventListener('input', () => {
+  const query = search.value.trim().toLowerCase();
+  let shown = 0;
+  for (const { section, counter, files } of groups) {
+    let count = 0;
+    for (const file of files) {
+      file.hidden = !file.dataset.search.toLowerCase().includes(query);
+      if (!file.hidden) count++;
+    }
+    section.hidden = count === 0;
+    counter.textContent = count;
+    shown += count;
+  }
+  result.textContent = shown + '개 표시';
+});
+function openFileLink() {
+  const file = document.getElementById(location.hash.slice(1));
+  if (file?.matches('details')) {
+    if (file.hidden) {
+      search.value = '';
+      search.dispatchEvent(new Event('input'));
+    }
+    file.open = true;
+    file.scrollIntoView();
+  }
+}
+window.addEventListener('hashchange', openFileLink);
+openFileLink();
+for (const button of document.querySelectorAll('.copy')) {
+  button.addEventListener('click', async () => {
+    const code = button.closest('details').querySelector('pre code');
+    try {
+      await navigator.clipboard.writeText(code.textContent);
+      button.textContent = '복사됨';
+    } catch {
+      const range = document.createRange();
+      range.selectNodeContents(code);
+      const selection = window.getSelection();
+      selection.removeAllRanges();
+      selection.addRange(range);
+      button.textContent = '선택됨';
+    }
+  });
+}
+</script></body></html>

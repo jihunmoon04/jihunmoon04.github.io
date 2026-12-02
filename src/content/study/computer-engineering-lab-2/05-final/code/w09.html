@@ -1,0 +1,1034 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>9주차 디코더·인코더·MUX·DEMUX | 컴퓨터공학실험2 코드</title><style>
+:root{color-scheme:light dark;--paper:#faf8f0;--ink:#20201f;--dim:#595650;--line:#c6beb0;--well:#f0ebe1;--accent:#8a3025}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.65 system-ui,sans-serif}
+main{max-width:990px;margin:auto;padding:32px 18px 60px}h1{font-size:clamp(1.8rem,5vw,3rem);line-height:1.12;margin:.7em 0 .4em}
+h2{border-bottom:1px solid var(--line);padding-bottom:3px}p{max-width:75ch}a{color:var(--accent)}
+nav{display:flex;flex-wrap:wrap;gap:.35rem;margin:0 0 1.4rem}nav a{padding:.18em .5em;border:1px solid var(--line);border-radius:4px;text-decoration:none}
+a[aria-current]{background:var(--accent);color:var(--paper);border-color:var(--accent)}label{display:block;margin-top:18px}
+input,button{font:inherit}input{width:min(100%,35rem);padding:.5rem .65rem;background:var(--paper);color:var(--ink);border:1px solid var(--line);border-radius:4px}
+details{margin:.5rem 0;border:1px solid var(--line);border-radius:5px;overflow:hidden}details:target{border-color:var(--accent)}
+summary{cursor:pointer;padding:.45rem .8rem;overflow-wrap:anywhere}small{font-size:.8rem;color:var(--dim);margin-left:.55rem;font-weight:normal}
+.path,.aliases{font-size:.85rem;color:var(--dim);padding:0 .8rem;overflow-wrap:anywhere}
+.toolbar{display:flex;gap:1rem;align-items:center;padding:0 .8rem .55rem;font-size:.83rem}.toolbar button{cursor:pointer}
+pre{margin:0;padding:.9rem;overflow:auto;background:var(--well);font-size:.87rem;line-height:1.5;tab-size:4}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+@media(prefers-color-scheme:dark){:root{--paper:#211f1b;--ink:#f0ece2;--dim:#c0b7a8;--line:#625a4f;--well:#171613;--accent:#f4a994}}
+</style></head>
+<body><main>
+<p><a href="../code-library">전체 코드 목록</a> · <a href="/study/computer-engineering-lab-2/03-combinational/09-decoder-mux">9주차 실습 해설</a></p>
+<h1>9주차 · 디코더·인코더·MUX·DEMUX</h1>
+<nav aria-label="주차별 코드"><a href="w01.html">1주</a> <a href="w02.html">2주</a> <a href="w03.html">3주</a> <a href="w04.html">4주</a> <a href="w05.html">5주</a> <a href="w06.html">6주</a> <a href="w07.html">7주</a> <a href="w08.html">8주</a> <a href="w09.html" aria-current="page">9주</a> <a href="w10.html">10주</a> <a href="w11.html">11주</a> <a href="w12.html">12주</a> <a href="w13.html">13주</a></nav>
+<p>파일명을 눌러 코드를 펼칩니다. 같은 내용이 여러 위치에 있으면 한 번 표시하고 원래 파일명을 함께 표시합니다.</p>
+<p><a href="week-09-code.zip" download>이 주차 코드 ZIP 다운로드</a></p>
+<label for="search">파일명 또는 경로 검색</label><input type="search" id="search" placeholder="예: _tb.v, constraints">
+<p id="result" aria-live="polite">48개 표시</p>
+<section><h2>RTL·보드 래퍼 <small data-count>14</small></h2><details id="src-0896ebb9224d" data-search="submission/9주차_실습/bcd_to_decimal.v original/9주차_실습제출/03_BCD_to_Decimal_Decoder/bcd_to_decimal.v project/week9/rtl/bcd_to_decimal.v workcheck/week9-lecture/rtl/bcd_to_decimal.v"><summary><code>bcd_to_decimal.v</code> <small>주차 실습·제출 폴더</small></summary><p class="path">original/9주차_실습제출/03_BCD_to_Decimal_Decoder/bcd_to_decimal.v</p><p class="aliases">같은 코드를 확인한 위치<br>project/week9/rtl/bcd_to_decimal.v<br>submission/9주차_실습/bcd_to_decimal.v<br>workcheck/week9-lecture/rtl/bcd_to_decimal.v</p><div class="toolbar"><button type="button" class="copy">코드 복사</button><a href="#src-0896ebb9224d">이 파일 링크</a></div><pre><code>module bcd_to_decimal (
+    input wire A0, A1, A2, A3,
+    output wire Y0, Y1, Y2, Y3, Y4, Y5, Y6, Y7, Y8, Y9
+);
+
+    wire [3:0] bcd;
+
+    assign bcd = {A3, A2, A1, A0};
+
+    assign Y0 = ~(bcd == 4&#x27;d0);
+    assign Y1 = ~(bcd == 4&#x27;d1);
+    assign Y2 = ~(bcd == 4&#x27;d2);
+    assign Y3 = ~(bcd == 4&#x27;d3);
+    assign Y4 = ~(bcd == 4&#x27;d4);
+    assign Y5 = ~(bcd == 4&#x27;d5);
+    assign Y6 = ~(bcd == 4&#x27;d6);
+    assign Y7 = ~(bcd == 4&#x27;d7);
+    assign Y8 = ~(bcd == 4&#x27;d8);
+    assign Y9 = ~(bcd == 4&#x27;d9);
+
+endmodule
+</code></pre></details><details id="src-87fe15e36ede" data-search="workcheck/week9-practice/rtl/bcd_to_decimal.v"><summary><code>bcd_to_decimal.v</code> <small>실습 검증 작업본</small></summary><p class="path">workcheck/week9-practice/rtl/bcd_to_decimal.v</p><div class="toolbar"><button type="button" class="copy">코드 복사</button><a href="#src-87fe15e36ede">이 파일 링크</a></div><pre><code>module bcd_to_decimal (
+    input wire [3:0] bcd,
+    output wire [9:0] y
+);
+
+    assign y[0] = ~(bcd == 4&#x27;d0);
+    assign y[1] = ~(bcd == 4&#x27;d1);
+    assign y[2] = ~(bcd == 4&#x27;d2);
+    assign y[3] = ~(bcd == 4&#x27;d3);
+    assign y[4] = ~(bcd == 4&#x27;d4);
+    assign y[5] = ~(bcd == 4&#x27;d5);
+    assign y[6] = ~(bcd == 4&#x27;d6);
+    assign y[7] = ~(bcd == 4&#x27;d7);
+    assign y[8] = ~(bcd == 4&#x27;d8);
+    assign y[9] = ~(bcd == 4&#x27;d9);
+
+endmodule
+</code></pre></details><details id="src-b1a1b9744d4f" data-search="workcheck/week9-result-new/decoder.v"><summary><code>decoder.v</code> <small>실습 검증 작업본</small></summary><p class="path">workcheck/week9-result-new/decoder.v</p><div class="toolbar"><button type="button" class="copy">코드 복사</button><a href="#src-b1a1b9744d4f">이 파일 링크</a></div><pre><code>module decoder4to16_demux (
+    input wire [3:0] X,
+    output wire [15:0] Y
+);
+    wire [3:0] group_en;
+    genvar g;
+
+    demux1to4 upper_stage (
+        .F(1&#x27;b1), .a(X[2]), .b(X[3]),
+        .A(group_en[0]), .B(group_en[1]),
+        .C(group_en[2]), .D(group_en[3])
+    );
+
+    generate
+        for (g = 0; g &lt; 4; g = g + 1) begin : group
+            demux1to4 lower_stage (
+                .F(group_en[g]), .a(X[0]), .b(X[1]),
+                .A(Y[4*g]),   .B(Y[4*g+1]),
+                .C(Y[4*g+2]), .D(Y[4*g+3])
+            );
+        end
+    endgenerate
+endmodule
+</code></pre></details><details id="src-2ba419cf6b4b" data-search="submission/9주차_실습/decoder2to4_and.v original/9주차_실습제출/02_Decoder_AND/decoder2to4_and.v project/week9/rtl/decoder2to4_and.v workcheck/week9-lecture/rtl/decoder2to4_and.v"><summary><code>decoder2to4_and.v</code> <small>주차 실습·제출 폴더</small></summary><p class="path">original/9주차_실습제출/02_Decoder_AND/decoder2to4_and.v</p><p class="aliases">같은 코드를 확인한 위치<br>project/week9/rtl/decoder2to4_and.v<br>submission/9주차_실습/decoder2to4_and.v<br>workcheck/week9-lecture/rtl/decoder2to4_and.v</p><div class="toolbar"><button type="button" class="copy">코드 복사</button><a href="#src-2ba419cf6b4b">이 파일 링크</a></div><pre><code>module decoder2to4_and (
+    input wire A, B,
+    output wire D0, D1, D2, D3
+);
+
+    assign D0 = ~A &amp; ~B;
+    assign D1 = ~A &amp; B;
+    assign D2 = A &amp; ~B;
+    assign D3 = A &amp; B;
+
+endmodule
+</code></pre></details><details id="src-6e7b447a1185" data-search="workcheck/week9-practice/rtl/decoder2to4_and.v"><summary><code>decoder2to4_and.v</code> <small>실습 검증 작업본</small></summary><p class="path">workcheck/week9-practice/rtl/decoder2to4_and.v</p><div class="toolbar"><button type="button" class="copy">코드 복사</button><a href="#src-6e7b447a1185">이 파일 링크</a></div><pre><code>module decoder2to4_and (
+    input wire a, b,
+    output wire [3:0] d
+);
+
+    assign d[0] = ~a &amp; ~b;
+    assign d[1] = ~a &amp; b;
+    assign d[2] = a &amp; ~b;
+    assign d[3] = a &amp; b;
+
+endmodule
+</code></pre></details><details id="src-2b32634691a8" data-search="project/week9/rtl/decoder2to4_nand.v workcheck/week9-lecture/rtl/decoder2to4_nand.v"><summary><code>decoder2to4_nand.v</code> <small>Vivado 작업본</small></summary><p class="path">project/week9/rtl/decoder2to4_nand.v</p><p class="aliases">같은 코드를 확인한 위치<br>workcheck/week9-lecture/rtl/decoder2to4_nand.v</p><div class="toolbar"><button type="button" class="copy">코드 복사</button><a href="#src-2b32634691a8">이 파일 링크</a></div><pre><code>module decoder2to4_nand (
+    input wire A, B,
+    output wire D0, D1, D2, D3
+);
+
+    assign D0 = ~(~A &amp; ~B);
+    assign D1 = ~(~A &amp; B);
+    assign D2 = ~(A &amp; ~B);
+    assign D3 = ~(A &amp; B);
+
+endmodule
+</code></pre></details><details id="src-8a7bec279049" data-search="workcheck/week9-practice/rtl/decoder2to4_nand.v"><summary><code>decoder2to4_nand.v</code> <small>실습 검증 작업본</small></summary><p class="path">workcheck/week9-practice/rtl/decoder2to4_nand.v</p><div class="toolbar"><button type="button" class="copy">코드 복사</button><a href="#src-8a7bec279049">이 파일 링크</a></div><pre><code>module decoder2to4_nand (
+    input wire a, b,
+    output wire [3:0] d
+);
+
+    assign d[0] = ~(~a &amp; ~b);
+    assign d[1] = ~(~a &amp; b);
+    assign d[2] = ~(a &amp; ~b);
+    assign d[3] = ~(a &amp; b);
+
+endmodule
+</code></pre></details><details id="src-739a70a8b53e" data-search="submission/9주차_실습/demux1to4.v original/9주차_실습제출/05_DeMux/demux1to4.v project/week9/rtl/demux1to4.v workcheck/week9-lecture/rtl/demux1to4.v"><summary><code>demux1to4.v</code> <small>주차 실습·제출 폴더</small></summary><p class="path">original/9주차_실습제출/05_DeMux/demux1to4.v</p><p class="aliases">같은 코드를 확인한 위치<br>project/week9/rtl/demux1to4.v<br>submission/9주차_실습/demux1to4.v<br>workcheck/week9-lecture/rtl/demux1to4.v</p><div class="toolbar"><button type="button" class="copy">코드 복사</button><a href="#src-739a70a8b53e">이 파일 링크</a></div><pre><code>module demux1to4 (
+    input wire F, a, b,
+    output wire A, B, C, D
+);
+
+    assign A = F &amp; ~b &amp; ~a;
+    assign B = F &amp; ~b &amp;  a;
+    assign C = F &amp;  b &amp; ~a;
+    assign D = F &amp;  b &amp;  a;
+
+endmodule
+</code></pre></details><details id="src-0cc70b41258b" data-search="workcheck/week9-practice/rtl/demux1to4.v"><summary><code>demux1to4.v</code> <small>실습 검증 작업본</small></summary><p class="path">workcheck/week9-practice/rtl/demux1to4.v</p><div class="toolbar"><button type="button" class="copy">코드 복사</button><a href="#src-0cc70b41258b">이 파일 링크</a></div><pre><code>module demux1to4 (
+    input wire data,
+    input wire [1:0] sel,
+    output wire [3:0] y
+);
+
+    assign y[0] = data &amp; ~sel[1] &amp; ~sel[0];
+    assign y[1] = data &amp; ~sel[1] &amp;  sel[0];
+    assign y[2] = data &amp;  sel[1] &amp; ~sel[0];
+    assign y[3] = data &amp;  sel[1] &amp;  sel[0];
+
+endmodule
+</code></pre></details><details id="src-c6adb1b7c390" data-search="submission/9주차_실습/encoder4to2.v original/9주차_실습제출/01_Encoder/encoder4to2.v project/week9/rtl/encoder4to2.v workcheck/week9-lecture/rtl/encoder4to2.v"><summary><code>encoder4to2.v</code> <small>주차 실습·제출 폴더</small></summary><p class="path">original/9주차_실습제출/01_Encoder/encoder4to2.v</p><p class="aliases">같은 코드를 확인한 위치<br>project/week9/rtl/encoder4to2.v<br>submission/9주차_실습/encoder4to2.v<br>workcheck/week9-lecture/rtl/encoder4to2.v</p><div class="toolbar"><button type="button" class="copy">코드 복사</button><a href="#src-c6adb1b7c390">이 파일 링크</a></div><pre><code>module encoder4to2 (
+    input wire A, B, C, D,
+    output wire E0, E1
+);
+
+    assign E0 = A | C;
+    assign E1 = A | B;
+
+endmodule
+</code></pre></details><details id="src-b40bbc82daf3" data-search="workcheck/week9-practice/rtl/encoder4to2.v"><summary><code>encoder4to2.v</code> <small>실습 검증 작업본</small></summary><p class="path">workcheck/week9-practice/rtl/encoder4to2.v</p><div class="toolbar"><button type="button" class="copy">코드 복사</button><a href="#src-b40bbc82daf3">이 파일 링크</a></div><pre><code>module encoder4to2 (
+    input wire [3:0] i,
+    output wire [1:0] e
+);
+
+    assign e[1] = i[3] | i[2];
+    assign e[0] = i[3] | i[1];
+
+endmodule
+</code></pre></details><details id="src-ca71134b7913" data-search="submission/9주차_실습/mux4to1.v original/9주차_실습제출/04_Mux/mux4to1.v project/week9/rtl/mux4to1.v workcheck/week9-mux/mux4to1.v"><summary><code>mux4to1.v</code> <small>주차 실습·제출 폴더</small></summary><p class="path">original/9주차_실습제출/04_Mux/mux4to1.v</p><p class="aliases">같은 코드를 확인한 위치<br>project/week9/rtl/mux4to1.v<br>submission/9주차_실습/mux4to1.v<br>workcheck/week9-mux/mux4to1.v</p><div class="toolbar"><button type="button" class="copy">코드 복사</button><a href="#src-ca71134b7913">이 파일 링크</a></div><pre><code>module mux4to1 (
+    input wire A, B, C, D,
+    input wire a, b,
+    output wire y
+);
+
+    wire na, nb;
+    wire tA, tB, tC, tD;
+
+    not (na, a);
+    not (nb, b);
+
+    and (tA, A, na, nb);
+    and (tB, B, a, nb);
+    and (tC, C, na, b);
+    and (tD, D, a, b);
+
+    or (y, tA, tB, tC, tD);
+
+endmodule
+</code></pre></details><details id="src-cb998ad26ddf" data-search="workcheck/week9-practice/rtl/mux4to1.v"><summary><code>mux4to1.v</code> <small>실습 검증 작업본</small></summary><p class="path">workcheck/week9-practice/rtl/mux4to1.v</p><div class="toolbar"><button type="button" class="copy">코드 복사</button><a href="#src-cb998ad26ddf">이 파일 링크</a></div><pre><code>module mux4to1 (
+    input wire [3:0] data,
+    input wire [1:0] sel,
+    output wire y
+);
+
+    assign y = (data[0] &amp; ~sel[1] &amp; ~sel[0])
+             | (data[1] &amp; ~sel[1] &amp;  sel[0])
+             | (data[2] &amp;  sel[1] &amp; ~sel[0])
+             | (data[3] &amp;  sel[1] &amp;  sel[0]);
+
+endmodule
+</code></pre></details><details id="src-185b89aa6cf6" data-search="workcheck/week9-result-new/priority.v"><summary><code>priority.v</code> <small>실습 검증 작업본</small></summary><p class="path">workcheck/week9-result-new/priority.v</p><div class="toolbar"><button type="button" class="copy">코드 복사</button><a href="#src-185b89aa6cf6">이 파일 링크</a></div><pre><code>module priority4to2 (
+    input wire A, B, C, D,
+    output wire E0, E1, V
+);
+    assign E1 = A | B;
+    assign E0 = A | (~B &amp; C);
+    assign V  = A | B | C | D;
+endmodule
+</code></pre></details></section><section><h2>테스트벤치·검증 <small data-count>20</small></h2><details id="src-336b6820ae89" data-search="submission/9주차_실습/bcd_to_decimal_tb.v original/9주차_실습제출/03_BCD_to_Decimal_Decoder/bcd_to_decimal_tb.v project/week9/sim/bcd_to_decimal_tb.v workcheck/week9-lecture/sim/bcd_to_decimal_tb.v"><summary><code>bcd_to_decimal_tb.v</code> <small>주차 실습·제출 폴더</small></summary><p class="path">original/9주차_실습제출/03_BCD_to_Decimal_Decoder/bcd_to_decimal_tb.v</p><p class="aliases">같은 코드를 확인한 위치<br>project/week9/sim/bcd_to_decimal_tb.v<br>submission/9주차_실습/bcd_to_decimal_tb.v<br>workcheck/week9-lecture/sim/bcd_to_decimal_tb.v</p><div class="toolbar"><button type="button" class="copy">코드 복사</button><a href="#src-336b6820ae89">이 파일 링크</a></div><pre><code>`timescale 1ns / 1ps
+
+module bcd_to_decimal_tb;
+    reg A0, A1, A2, A3;
+    wire Y0, Y1, Y2, Y3, Y4, Y5, Y6, Y7, Y8, Y9;
+
+    bcd_to_decimal uut (
+        .A0(A0),
+        .A1(A1),
+        .A2(A2),
+        .A3(A3),
+        .Y0(Y0),
+        .Y1(Y1),
+        .Y2(Y2),
+        .Y3(Y3),
+        .Y4(Y4),
+        .Y5(Y5),
+        .Y6(Y6),
+        .Y7(Y7),
+        .Y8(Y8),
+        .Y9(Y9)
+    );
+
+    initial begin
+        {A3, A2, A1, A0} = 4&#x27;h0; #10;
+        {A3, A2, A1, A0} = 4&#x27;h1; #10;
+        {A3, A2, A1, A0} = 4&#x27;h2; #10;
+        {A3, A2, A1, A0} = 4&#x27;h3; #10;
+        {A3, A2, A1, A0} = 4&#x27;h4; #10;
+        {A3, A2, A1, A0} = 4&#x27;h5; #10;
+        {A3, A2, A1, A0} = 4&#x27;h6; #10;
+        {A3, A2, A1, A0} = 4&#x27;h7; #10;
+        {A3, A2, A1, A0} = 4&#x27;h8; #10;
+        {A3, A2, A1, A0} = 4&#x27;h9; #10;
+        {A3, A2, A1, A0} = 4&#x27;hA; #10;
+        {A3, A2, A1, A0} = 4&#x27;hB; #10;
+        {A3, A2, A1, A0} = 4&#x27;hC; #10;
+        {A3, A2, A1, A0} = 4&#x27;hD; #10;
+        {A3, A2, A1, A0} = 4&#x27;hE; #10;
+        {A3, A2, A1, A0} = 4&#x27;hF; #10;
+        $finish;
+    end
+endmodule
+</code></pre></details><details id="src-b1c4adcd4a19" data-search="workcheck/week9-practice/sim/bcd_to_decimal_tb.v"><summary><code>bcd_to_decimal_tb.v</code> <small>실습 검증 작업본</small></summary><p class="path">workcheck/week9-practice/sim/bcd_to_decimal_tb.v</p><div class="toolbar"><button type="button" class="copy">코드 복사</button><a href="#src-b1c4adcd4a19">이 파일 링크</a></div><pre><code>`timescale 1ns / 1ps
+
+module bcd_to_decimal_tb;
+
+    reg [3:0] bcd;
+    wire [9:0] y;
+    integer n;
+
+    bcd_to_decimal uut (.bcd(bcd), .y(y));
+
+    initial begin
+        for (n = 0; n &lt; 16; n = n + 1) begin
+            bcd = n[3:0];
+            #10;
+            if (y !== ~(10&#x27;b0000000001 &lt;&lt; n))
+                $fatal(1, &quot;bcd=%b y=%b&quot;, bcd, y);
+        end
+
+        $display(&quot;PASS bcd_to_decimal: 16 cases&quot;);
+        $finish;
+    end
+
+endmodule
+</code></pre></details><details id="src-ebf4bbc31376" data-search="workcheck/week9-simple/sim/bcd_to_decimal_tb.v"><summary><code>bcd_to_decimal_tb.v</code> <small>실습 검증 작업본</small></summary><p class="path">workcheck/week9-simple/sim/bcd_to_decimal_tb.v</p><div class="toolbar"><button type="button" class="copy">코드 복사</button><a href="#src-ebf4bbc31376">이 파일 링크</a></div><pre><code>`timescale 1ns / 1ps
+
+module bcd_to_decimal_tb;
+    reg [3:0] bcd;
+    wire [9:0] y;
+
+    bcd_to_decimal uut (
+        .bcd(bcd),
+        .y(y)
+    );
+
+    initial begin
+        bcd = 4&#x27;h0; #10;
+        bcd = 4&#x27;h1; #10;
+        bcd = 4&#x27;h2; #10;
+        bcd = 4&#x27;h3; #10;
+        bcd = 4&#x27;h4; #10;
+        bcd = 4&#x27;h5; #10;
+        bcd = 4&#x27;h6; #10;
+        bcd = 4&#x27;h7; #10;
+        bcd = 4&#x27;h8; #10;
+        bcd = 4&#x27;h9; #10;
+        bcd = 4&#x27;hA; #10;
+        bcd = 4&#x27;hB; #10;
+        bcd = 4&#x27;hC; #10;
+        bcd = 4&#x27;hD; #10;
+        bcd = 4&#x27;hE; #10;
+        bcd = 4&#x27;hF; #10;
+        $finish;
+    end
+endmodule
+</code></pre></details><details id="src-760cb1cd2d1e" data-search="submission/9주차_실습/decoder2to4_and_tb.v original/9주차_실습제출/02_Decoder_AND/decoder2to4_and_tb.v project/week9/sim/decoder2to4_and_tb.v workcheck/week9-lecture/sim/decoder2to4_and_tb.v"><summary><code>decoder2to4_and_tb.v</code> <small>주차 실습·제출 폴더</small></summary><p class="path">original/9주차_실습제출/02_Decoder_AND/decoder2to4_and_tb.v</p><p class="aliases">같은 코드를 확인한 위치<br>project/week9/sim/decoder2to4_and_tb.v<br>submission/9주차_실습/decoder2to4_and_tb.v<br>workcheck/week9-lecture/sim/decoder2to4_and_tb.v</p><div class="toolbar"><button type="button" class="copy">코드 복사</button><a href="#src-760cb1cd2d1e">이 파일 링크</a></div><pre><code>`timescale 1ns / 1ps
+
+module decoder2to4_and_tb;
+    reg A, B;
+    wire D0, D1, D2, D3;
+
+    decoder2to4_and uut (
+        .A(A),
+        .B(B),
+        .D0(D0),
+        .D1(D1),
+        .D2(D2),
+        .D3(D3)
+    );
+
+    initial begin
+        {A, B} = 2&#x27;b00; #10;
+        {A, B} = 2&#x27;b01; #10;
+        {A, B} = 2&#x27;b10; #10;
+        {A, B} = 2&#x27;b11; #10;
+        $finish;
+    end
+endmodule
+</code></pre></details><details id="src-4fec19642a41" data-search="workcheck/week9-practice/sim/decoder2to4_and_tb.v"><summary><code>decoder2to4_and_tb.v</code> <small>실습 검증 작업본</small></summary><p class="path">workcheck/week9-practice/sim/decoder2to4_and_tb.v</p><div class="toolbar"><button type="button" class="copy">코드 복사</button><a href="#src-4fec19642a41">이 파일 링크</a></div><pre><code>`timescale 1ns / 1ps
+
+module decoder2to4_and_tb;
+
+    reg a, b;
+    wire [3:0] d;
+    integer n;
+
+    decoder2to4_and uut (.a(a), .b(b), .d(d));
+
+    initial begin
+        for (n = 0; n &lt; 4; n = n + 1) begin
+            {a, b} = n[1:0];
+            #10;
+            if (d !== (4&#x27;b0001 &lt;&lt; n))
+                $fatal(1, &quot;ab=%b d=%b&quot;, {a, b}, d);
+        end
+
+        $display(&quot;PASS decoder2to4_and: 4 cases&quot;);
+        $finish;
+    end
+
+endmodule
+</code></pre></details><details id="src-c95c7c644d98" data-search="workcheck/week9-simple/sim/decoder2to4_and_tb.v"><summary><code>decoder2to4_and_tb.v</code> <small>실습 검증 작업본</small></summary><p class="path">workcheck/week9-simple/sim/decoder2to4_and_tb.v</p><div class="toolbar"><button type="button" class="copy">코드 복사</button><a href="#src-c95c7c644d98">이 파일 링크</a></div><pre><code>`timescale 1ns / 1ps
+
+module decoder2to4_and_tb;
+    reg a, b;
+    wire [3:0] d;
+
+    decoder2to4_and uut (
+        .a(a),
+        .b(b),
+        .d(d)
+    );
+
+    initial begin
+        {a, b} = 2&#x27;b00; #10;
+        {a, b} = 2&#x27;b01; #10;
+        {a, b} = 2&#x27;b10; #10;
+        {a, b} = 2&#x27;b11; #10;
+        $finish;
+    end
+endmodule
+</code></pre></details><details id="src-798fbcecf2ee" data-search="project/week9/sim/decoder2to4_nand_tb.v workcheck/week9-lecture/sim/decoder2to4_nand_tb.v"><summary><code>decoder2to4_nand_tb.v</code> <small>Vivado 작업본</small></summary><p class="path">project/week9/sim/decoder2to4_nand_tb.v</p><p class="aliases">같은 코드를 확인한 위치<br>workcheck/week9-lecture/sim/decoder2to4_nand_tb.v</p><div class="toolbar"><button type="button" class="copy">코드 복사</button><a href="#src-798fbcecf2ee">이 파일 링크</a></div><pre><code>`timescale 1ns / 1ps
+
+module decoder2to4_nand_tb;
+    reg A, B;
+    wire D0, D1, D2, D3;
+
+    decoder2to4_nand uut (
+        .A(A),
+        .B(B),
+        .D0(D0),
+        .D1(D1),
+        .D2(D2),
+        .D3(D3)
+    );
+
+    initial begin
+        {A, B} = 2&#x27;b00; #10;
+        {A, B} = 2&#x27;b01; #10;
+        {A, B} = 2&#x27;b10; #10;
+        {A, B} = 2&#x27;b11; #10;
+        $finish;
+    end
+endmodule
+</code></pre></details><details id="src-8eb851cfa8e0" data-search="workcheck/week9-practice/sim/decoder2to4_nand_tb.v"><summary><code>decoder2to4_nand_tb.v</code> <small>실습 검증 작업본</small></summary><p class="path">workcheck/week9-practice/sim/decoder2to4_nand_tb.v</p><div class="toolbar"><button type="button" class="copy">코드 복사</button><a href="#src-8eb851cfa8e0">이 파일 링크</a></div><pre><code>`timescale 1ns / 1ps
+
+module decoder2to4_nand_tb;
+
+    reg a, b;
+    wire [3:0] d;
+    integer n;
+
+    decoder2to4_nand uut (.a(a), .b(b), .d(d));
+
+    initial begin
+        for (n = 0; n &lt; 4; n = n + 1) begin
+            {a, b} = n[1:0];
+            #10;
+            if (d !== ~(4&#x27;b0001 &lt;&lt; n))
+                $fatal(1, &quot;ab=%b d=%b&quot;, {a, b}, d);
+        end
+
+        $display(&quot;PASS decoder2to4_nand: 4 cases&quot;);
+        $finish;
+    end
+
+endmodule
+</code></pre></details><details id="src-e74adc1dcd85" data-search="workcheck/week9-simple/sim/decoder2to4_nand_tb.v"><summary><code>decoder2to4_nand_tb.v</code> <small>실습 검증 작업본</small></summary><p class="path">workcheck/week9-simple/sim/decoder2to4_nand_tb.v</p><div class="toolbar"><button type="button" class="copy">코드 복사</button><a href="#src-e74adc1dcd85">이 파일 링크</a></div><pre><code>`timescale 1ns / 1ps
+
+module decoder2to4_nand_tb;
+    reg a, b;
+    wire [3:0] d;
+
+    decoder2to4_nand uut (
+        .a(a),
+        .b(b),
+        .d(d)
+    );
+
+    initial begin
+        {a, b} = 2&#x27;b00; #10;
+        {a, b} = 2&#x27;b01; #10;
+        {a, b} = 2&#x27;b10; #10;
+        {a, b} = 2&#x27;b11; #10;
+        $finish;
+    end
+endmodule
+</code></pre></details><details id="src-ff7a50629952" data-search="submission/9주차_실습/demux1to4_tb.v original/9주차_실습제출/05_DeMux/demux1to4_tb.v project/week9/sim/demux1to4_tb.v workcheck/week9-lecture/sim/demux1to4_tb.v"><summary><code>demux1to4_tb.v</code> <small>주차 실습·제출 폴더</small></summary><p class="path">original/9주차_실습제출/05_DeMux/demux1to4_tb.v</p><p class="aliases">같은 코드를 확인한 위치<br>project/week9/sim/demux1to4_tb.v<br>submission/9주차_실습/demux1to4_tb.v<br>workcheck/week9-lecture/sim/demux1to4_tb.v</p><div class="toolbar"><button type="button" class="copy">코드 복사</button><a href="#src-ff7a50629952">이 파일 링크</a></div><pre><code>`timescale 1ns / 1ps
+
+module demux1to4_tb;
+    reg F, a, b;
+    wire A, B, C, D;
+
+    demux1to4 uut (
+        .F(F),
+        .a(a),
+        .b(b),
+        .A(A),
+        .B(B),
+        .C(C),
+        .D(D)
+    );
+
+    initial begin
+        {b, a, F} = 3&#x27;b000; #10;
+        {b, a, F} = 3&#x27;b001; #10;
+        {b, a, F} = 3&#x27;b010; #10;
+        {b, a, F} = 3&#x27;b011; #10;
+        {b, a, F} = 3&#x27;b100; #10;
+        {b, a, F} = 3&#x27;b101; #10;
+        {b, a, F} = 3&#x27;b110; #10;
+        {b, a, F} = 3&#x27;b111; #10;
+        $finish;
+    end
+endmodule
+</code></pre></details><details id="src-4967f8d3dbef" data-search="workcheck/week9-practice/sim/demux1to4_tb.v"><summary><code>demux1to4_tb.v</code> <small>실습 검증 작업본</small></summary><p class="path">workcheck/week9-practice/sim/demux1to4_tb.v</p><div class="toolbar"><button type="button" class="copy">코드 복사</button><a href="#src-4967f8d3dbef">이 파일 링크</a></div><pre><code>`timescale 1ns / 1ps
+
+module demux1to4_tb;
+
+    reg data;
+    reg [1:0] sel;
+    wire [3:0] y;
+    integer n;
+
+    demux1to4 uut (.data(data), .sel(sel), .y(y));
+
+    initial begin
+        for (n = 0; n &lt; 8; n = n + 1) begin
+            {sel, data} = n[2:0];
+            #10;
+            if (y !== ({3&#x27;b000, data} &lt;&lt; sel))
+                $fatal(1, &quot;data=%b sel=%b y=%b&quot;, data, sel, y);
+        end
+
+        $display(&quot;PASS demux1to4: 8 cases&quot;);
+        $finish;
+    end
+
+endmodule
+</code></pre></details><details id="src-993499f4724e" data-search="workcheck/week9-simple/sim/demux1to4_tb.v"><summary><code>demux1to4_tb.v</code> <small>실습 검증 작업본</small></summary><p class="path">workcheck/week9-simple/sim/demux1to4_tb.v</p><div class="toolbar"><button type="button" class="copy">코드 복사</button><a href="#src-993499f4724e">이 파일 링크</a></div><pre><code>`timescale 1ns / 1ps
+
+module demux1to4_tb;
+    reg data;
+    reg [1:0] sel;
+    wire [3:0] y;
+
+    demux1to4 uut (
+        .data(data),
+        .sel(sel),
+        .y(y)
+    );
+
+    initial begin
+        {sel, data} = 3&#x27;b000; #10;
+        {sel, data} = 3&#x27;b001; #10;
+        {sel, data} = 3&#x27;b010; #10;
+        {sel, data} = 3&#x27;b011; #10;
+        {sel, data} = 3&#x27;b100; #10;
+        {sel, data} = 3&#x27;b101; #10;
+        {sel, data} = 3&#x27;b110; #10;
+        {sel, data} = 3&#x27;b111; #10;
+        $finish;
+    end
+endmodule
+</code></pre></details><details id="src-4dcba0bdf957" data-search="submission/9주차_실습/encoder4to2_tb.v original/9주차_실습제출/01_Encoder/encoder4to2_tb.v project/week9/sim/encoder4to2_tb.v workcheck/week9-lecture/sim/encoder4to2_tb.v"><summary><code>encoder4to2_tb.v</code> <small>주차 실습·제출 폴더</small></summary><p class="path">original/9주차_실습제출/01_Encoder/encoder4to2_tb.v</p><p class="aliases">같은 코드를 확인한 위치<br>project/week9/sim/encoder4to2_tb.v<br>submission/9주차_실습/encoder4to2_tb.v<br>workcheck/week9-lecture/sim/encoder4to2_tb.v</p><div class="toolbar"><button type="button" class="copy">코드 복사</button><a href="#src-4dcba0bdf957">이 파일 링크</a></div><pre><code>`timescale 1ns / 1ps
+
+module encoder4to2_tb;
+    reg A, B, C, D;
+    wire E0, E1;
+
+    encoder4to2 uut (
+        .A(A),
+        .B(B),
+        .C(C),
+        .D(D),
+        .E0(E0),
+        .E1(E1)
+    );
+
+    initial begin
+        {A, B, C, D} = 4&#x27;b0001; #10;
+        {A, B, C, D} = 4&#x27;b0010; #10;
+        {A, B, C, D} = 4&#x27;b0100; #10;
+        {A, B, C, D} = 4&#x27;b1000; #10;
+        $finish;
+    end
+endmodule
+</code></pre></details><details id="src-0cac4406434c" data-search="workcheck/week9-practice/sim/encoder4to2_tb.v"><summary><code>encoder4to2_tb.v</code> <small>실습 검증 작업본</small></summary><p class="path">workcheck/week9-practice/sim/encoder4to2_tb.v</p><div class="toolbar"><button type="button" class="copy">코드 복사</button><a href="#src-0cac4406434c">이 파일 링크</a></div><pre><code>`timescale 1ns / 1ps
+
+module encoder4to2_tb;
+
+    reg [3:0] i;
+    wire [1:0] e;
+    integer n;
+
+    encoder4to2 uut (.i(i), .e(e));
+
+    initial begin
+        for (n = 0; n &lt; 4; n = n + 1) begin
+            i = 4&#x27;b0001 &lt;&lt; n;
+            #10;
+            if (e !== n[1:0])
+                $fatal(1, &quot;i=%b e=%b&quot;, i, e);
+        end
+
+        $display(&quot;PASS encoder4to2: 4 cases&quot;);
+        $finish;
+    end
+
+endmodule
+</code></pre></details><details id="src-6b5fcc7d8397" data-search="workcheck/week9-simple/sim/encoder4to2_tb.v"><summary><code>encoder4to2_tb.v</code> <small>실습 검증 작업본</small></summary><p class="path">workcheck/week9-simple/sim/encoder4to2_tb.v</p><div class="toolbar"><button type="button" class="copy">코드 복사</button><a href="#src-6b5fcc7d8397">이 파일 링크</a></div><pre><code>`timescale 1ns / 1ps
+
+module encoder4to2_tb;
+    reg [3:0] i;
+    wire [1:0] e;
+
+    encoder4to2 uut (
+        .i(i),
+        .e(e)
+    );
+
+    initial begin
+        i = 4&#x27;b0001; #10;
+        i = 4&#x27;b0010; #10;
+        i = 4&#x27;b0100; #10;
+        i = 4&#x27;b1000; #10;
+        $finish;
+    end
+endmodule
+</code></pre></details><details id="src-00d813c2ece2" data-search="workcheck/week9-result-new/extra.v"><summary><code>extra.v</code> <small>실습 검증 작업본</small></summary><p class="path">workcheck/week9-result-new/extra.v</p><div class="toolbar"><button type="button" class="copy">코드 복사</button><a href="#src-00d813c2ece2">이 파일 링크</a></div><pre><code>module demux1to4 (
+    input wire F, a, b,
+    output wire A, B, C, D
+);
+
+    assign A = F &amp; ~b &amp; ~a;
+    assign B = F &amp; ~b &amp;  a;
+    assign C = F &amp;  b &amp; ~a;
+    assign D = F &amp;  b &amp;  a;
+
+endmodule
+
+module priority4to2 (
+    input wire A, B, C, D,
+    output wire E0, E1, V
+);
+    assign E1 = A | B;
+    assign E0 = A | (~B &amp; C);
+    assign V  = A | B | C | D;
+endmodule
+
+module decoder4to16_demux (
+    input wire [3:0] X,
+    output wire [15:0] Y
+);
+    wire [3:0] group_en;
+    genvar g;
+
+    demux1to4 upper_stage (
+        .F(1&#x27;b1), .a(X[2]), .b(X[3]),
+        .A(group_en[0]), .B(group_en[1]),
+        .C(group_en[2]), .D(group_en[3])
+    );
+
+    generate
+        for (g = 0; g &lt; 4; g = g + 1) begin : group
+            demux1to4 lower_stage (
+                .F(group_en[g]), .a(X[0]), .b(X[1]),
+                .A(Y[4*g]),   .B(Y[4*g+1]),
+                .C(Y[4*g+2]), .D(Y[4*g+3])
+            );
+        end
+    endgenerate
+endmodule
+
+module bcd_to_decimal (
+    input wire A0, A1, A2, A3,
+    output wire Y0, Y1, Y2, Y3, Y4, Y5, Y6, Y7, Y8, Y9
+);
+
+    wire [3:0] bcd;
+
+    assign bcd = {A3, A2, A1, A0};
+
+    assign Y0 = ~(bcd == 4&#x27;d0);
+    assign Y1 = ~(bcd == 4&#x27;d1);
+    assign Y2 = ~(bcd == 4&#x27;d2);
+    assign Y3 = ~(bcd == 4&#x27;d3);
+    assign Y4 = ~(bcd == 4&#x27;d4);
+    assign Y5 = ~(bcd == 4&#x27;d5);
+    assign Y6 = ~(bcd == 4&#x27;d6);
+    assign Y7 = ~(bcd == 4&#x27;d7);
+    assign Y8 = ~(bcd == 4&#x27;d8);
+    assign Y9 = ~(bcd == 4&#x27;d9);
+
+endmodule
+
+`timescale 1ns/1ps
+module verify_week9_extra;
+    reg [3:0] x;
+    wire [15:0] y;
+    wire [1:0] e;
+    wire v;
+    wire [9:0] bcd_y;
+    reg [1:0] expected_e;
+    reg [9:0] expected_bcd;
+    integer i;
+    decoder4to16_demux dec(.X(x), .Y(y));
+    priority4to2 enc(.A(x[3]), .B(x[2]), .C(x[1]), .D(x[0]), .E0(e[0]), .E1(e[1]), .V(v));
+    bcd_to_decimal bcd(.A0(x[0]), .A1(x[1]), .A2(x[2]), .A3(x[3]), .Y0(bcd_y[0]), .Y1(bcd_y[1]), .Y2(bcd_y[2]), .Y3(bcd_y[3]), .Y4(bcd_y[4]), .Y5(bcd_y[5]), .Y6(bcd_y[6]), .Y7(bcd_y[7]), .Y8(bcd_y[8]), .Y9(bcd_y[9]));
+    initial begin
+        for (i = 0; i &lt; 16; i = i + 1) begin
+            x = i[3:0];
+            #10;
+            if (i &gt;= 8) expected_e = 3;
+            else if (i &gt;= 4) expected_e = 2;
+            else if (i &gt;= 2) expected_e = 1;
+            else expected_e = 0;
+            expected_bcd = 10&#x27;h3ff;
+            if (i &lt; 10) expected_bcd[i] = 1&#x27;b0;
+            if (y !== (16&#x27;h0001 &lt;&lt; i) || e !== expected_e || v !== (i != 0) || bcd_y !== expected_bcd)
+                $fatal(1, &quot;x=%b y=%h e=%b v=%b bcd=%b&quot;,x,y,e,v,bcd_y);
+            $display(&quot;x=%b decoder=%04h encoder=%b valid=%b bcd=%b&quot;,x,y,e,v,bcd_y);
+        end
+        $display(&quot;PASS 16 inputs for all three modules&quot;);
+        $finish;
+    end
+endmodule
+</code></pre></details><details id="src-bbe6c2749335" data-search="submission/9주차_실습/mux4to1_tb.v original/9주차_실습제출/04_Mux/mux4to1_tb.v project/week9/sim/mux4to1_tb.v workcheck/week9-mux/mux4to1_tb.v"><summary><code>mux4to1_tb.v</code> <small>주차 실습·제출 폴더</small></summary><p class="path">original/9주차_실습제출/04_Mux/mux4to1_tb.v</p><p class="aliases">같은 코드를 확인한 위치<br>project/week9/sim/mux4to1_tb.v<br>submission/9주차_실습/mux4to1_tb.v<br>workcheck/week9-mux/mux4to1_tb.v</p><div class="toolbar"><button type="button" class="copy">코드 복사</button><a href="#src-bbe6c2749335">이 파일 링크</a></div><pre><code>`timescale 1ns / 1ps
+
+module mux4to1_tb;
+    reg A, B, C, D;
+    reg a, b;
+    wire y;
+
+    mux4to1 uut (
+        .A(A),
+        .B(B),
+        .C(C),
+        .D(D),
+        .a(a),
+        .b(b),
+        .y(y)
+    );
+
+    initial begin
+        {A, B, C, D} = 4&#x27;b1000;
+        {b, a} = 2&#x27;b00; #10;
+        {b, a} = 2&#x27;b01; #10;
+        {b, a} = 2&#x27;b10; #10;
+        {b, a} = 2&#x27;b11; #10;
+
+        {A, B, C, D} = 4&#x27;b0100;
+        {b, a} = 2&#x27;b00; #10;
+        {b, a} = 2&#x27;b01; #10;
+        {b, a} = 2&#x27;b10; #10;
+        {b, a} = 2&#x27;b11; #10;
+
+        {A, B, C, D} = 4&#x27;b0010;
+        {b, a} = 2&#x27;b00; #10;
+        {b, a} = 2&#x27;b01; #10;
+        {b, a} = 2&#x27;b10; #10;
+        {b, a} = 2&#x27;b11; #10;
+
+        {A, B, C, D} = 4&#x27;b0001;
+        {b, a} = 2&#x27;b00; #10;
+        {b, a} = 2&#x27;b01; #10;
+        {b, a} = 2&#x27;b10; #10;
+        {b, a} = 2&#x27;b11; #10;
+
+        $finish;
+    end
+endmodule
+</code></pre></details><details id="src-cf843aca087d" data-search="workcheck/week9-practice/sim/mux4to1_tb.v"><summary><code>mux4to1_tb.v</code> <small>실습 검증 작업본</small></summary><p class="path">workcheck/week9-practice/sim/mux4to1_tb.v</p><div class="toolbar"><button type="button" class="copy">코드 복사</button><a href="#src-cf843aca087d">이 파일 링크</a></div><pre><code>`timescale 1ns / 1ps
+
+module mux4to1_tb;
+
+    reg [3:0] data;
+    reg [1:0] sel;
+    wire y;
+    integer n;
+
+    mux4to1 uut (.data(data), .sel(sel), .y(y));
+
+    initial begin
+        for (n = 0; n &lt; 64; n = n + 1) begin
+            {data, sel} = n[5:0];
+            #10;
+            if (y !== data[sel])
+                $fatal(1, &quot;data=%b sel=%b y=%b&quot;, data, sel, y);
+        end
+
+        $display(&quot;PASS mux4to1: 64 cases&quot;);
+        $finish;
+    end
+
+endmodule
+</code></pre></details><details id="src-62d363d0b18e" data-search="workcheck/week9-simple/sim/mux4to1_tb.v"><summary><code>mux4to1_tb.v</code> <small>실습 검증 작업본</small></summary><p class="path">workcheck/week9-simple/sim/mux4to1_tb.v</p><div class="toolbar"><button type="button" class="copy">코드 복사</button><a href="#src-62d363d0b18e">이 파일 링크</a></div><pre><code>`timescale 1ns / 1ps
+
+module mux4to1_tb;
+    reg [3:0] data;
+    reg [1:0] sel;
+    wire y;
+    integer n;
+
+    mux4to1 uut (
+        .data(data),
+        .sel(sel),
+        .y(y)
+    );
+
+    initial begin
+        for (n = 0; n &lt; 16; n = n + 1) begin
+            data = n[3:0];
+            sel = 2&#x27;b00; #10;
+            sel = 2&#x27;b01; #10;
+            sel = 2&#x27;b10; #10;
+            sel = 2&#x27;b11; #10;
+        end
+        $finish;
+    end
+endmodule
+</code></pre></details><details id="src-f3333d246e05" data-search="workcheck/week9-mux/verify_mux_ports.v"><summary><code>verify_mux_ports.v</code> <small>실습 검증 작업본</small></summary><p class="path">workcheck/week9-mux/verify_mux_ports.v</p><div class="toolbar"><button type="button" class="copy">코드 복사</button><a href="#src-f3333d246e05">이 파일 링크</a></div><pre><code>`timescale 1ns / 1ps
+
+module verify_mux_ports;
+    reg [3:0] inputs;
+    reg [1:0] select;
+    wire y;
+    integer i;
+
+    mux4to1 uut (
+        .A(inputs[0]), .B(inputs[1]), .C(inputs[2]), .D(inputs[3]),
+        .a(select[0]), .b(select[1]), .y(y)
+    );
+
+    initial begin
+        for (i = 0; i &lt; 64; i = i + 1) begin
+            {inputs, select} = i[5:0];
+            #1;
+            if (y !== inputs[select])
+                $fatal(1, &quot;inputs=%b select=%b output=%b&quot;, inputs, select, y);
+        end
+        $display(&quot;PASS mux4to1: 64 cases&quot;);
+        $finish;
+    end
+endmodule
+</code></pre></details></section><section><h2>핀·타이밍 제약 <small data-count>10</small></h2><details id="src-d42c450d956a" data-search="project/week9/constraints/bcd_to_decimal.xdc workcheck/week9-lecture/constraints/bcd_to_decimal.xdc"><summary><code>bcd_to_decimal.xdc</code> <small>Vivado 작업본</small></summary><p class="path">project/week9/constraints/bcd_to_decimal.xdc</p><p class="aliases">같은 코드를 확인한 위치<br>workcheck/week9-lecture/constraints/bcd_to_decimal.xdc</p><div class="toolbar"><button type="button" class="copy">코드 복사</button><a href="#src-d42c450d956a">이 파일 링크</a></div><pre><code>set_property -dict {PACKAGE_PIN M2 IOSTANDARD LVCMOS33} [get_ports {A0}]
+set_property -dict {PACKAGE_PIN K3 IOSTANDARD LVCMOS33} [get_ports {A1}]
+set_property -dict {PACKAGE_PIN L3 IOSTANDARD LVCMOS33} [get_ports {A2}]
+set_property -dict {PACKAGE_PIN J4 IOSTANDARD LVCMOS33} [get_ports {A3}]
+set_property -dict {PACKAGE_PIN F15 IOSTANDARD LVCMOS33} [get_ports {Y0}]
+set_property -dict {PACKAGE_PIN F13 IOSTANDARD LVCMOS33} [get_ports {Y1}]
+set_property -dict {PACKAGE_PIN F14 IOSTANDARD LVCMOS33} [get_ports {Y2}]
+set_property -dict {PACKAGE_PIN F16 IOSTANDARD LVCMOS33} [get_ports {Y3}]
+set_property -dict {PACKAGE_PIN E17 IOSTANDARD LVCMOS33} [get_ports {Y4}]
+set_property -dict {PACKAGE_PIN C14 IOSTANDARD LVCMOS33} [get_ports {Y5}]
+set_property -dict {PACKAGE_PIN C15 IOSTANDARD LVCMOS33} [get_ports {Y6}]
+set_property -dict {PACKAGE_PIN E13 IOSTANDARD LVCMOS33} [get_ports {Y7}]
+set_property -dict {PACKAGE_PIN AA10 IOSTANDARD LVCMOS33} [get_ports {Y8}]
+set_property -dict {PACKAGE_PIN AA11 IOSTANDARD LVCMOS33} [get_ports {Y9}]
+</code></pre></details><details id="src-dfe4bd99c8e7" data-search="workcheck/week9-practice/constraints/bcd_to_decimal.xdc"><summary><code>bcd_to_decimal.xdc</code> <small>실습 검증 작업본</small></summary><p class="path">workcheck/week9-practice/constraints/bcd_to_decimal.xdc</p><div class="toolbar"><button type="button" class="copy">코드 복사</button><a href="#src-dfe4bd99c8e7">이 파일 링크</a></div><pre><code>set_property -dict {PACKAGE_PIN J4 IOSTANDARD LVCMOS33} [get_ports {bcd[3]}]
+set_property -dict {PACKAGE_PIN L3 IOSTANDARD LVCMOS33} [get_ports {bcd[2]}]
+set_property -dict {PACKAGE_PIN K3 IOSTANDARD LVCMOS33} [get_ports {bcd[1]}]
+set_property -dict {PACKAGE_PIN M2 IOSTANDARD LVCMOS33} [get_ports {bcd[0]}]
+set_property -dict {PACKAGE_PIN F15 IOSTANDARD LVCMOS33} [get_ports {y[0]}]
+set_property -dict {PACKAGE_PIN F13 IOSTANDARD LVCMOS33} [get_ports {y[1]}]
+set_property -dict {PACKAGE_PIN F14 IOSTANDARD LVCMOS33} [get_ports {y[2]}]
+set_property -dict {PACKAGE_PIN F16 IOSTANDARD LVCMOS33} [get_ports {y[3]}]
+set_property -dict {PACKAGE_PIN E17 IOSTANDARD LVCMOS33} [get_ports {y[4]}]
+set_property -dict {PACKAGE_PIN C14 IOSTANDARD LVCMOS33} [get_ports {y[5]}]
+set_property -dict {PACKAGE_PIN C15 IOSTANDARD LVCMOS33} [get_ports {y[6]}]
+set_property -dict {PACKAGE_PIN E13 IOSTANDARD LVCMOS33} [get_ports {y[7]}]
+set_property -dict {PACKAGE_PIN AA10 IOSTANDARD LVCMOS33} [get_ports {y[8]}]
+set_property -dict {PACKAGE_PIN AA11 IOSTANDARD LVCMOS33} [get_ports {y[9]}]
+</code></pre></details><details id="src-a9d4e7467d11" data-search="project/week9/constraints/decoder2to4_and.xdc project/week9/constraints/decoder2to4_nand.xdc workcheck/week9-lecture/constraints/decoder2to4_and.xdc workcheck/week9-lecture/constraints/decoder2to4_nand.xdc"><summary><code>decoder2to4_and.xdc</code> <small>Vivado 작업본</small></summary><p class="path">project/week9/constraints/decoder2to4_and.xdc</p><p class="aliases">같은 코드를 확인한 위치<br>project/week9/constraints/decoder2to4_nand.xdc<br>workcheck/week9-lecture/constraints/decoder2to4_and.xdc<br>workcheck/week9-lecture/constraints/decoder2to4_nand.xdc</p><div class="toolbar"><button type="button" class="copy">코드 복사</button><a href="#src-a9d4e7467d11">이 파일 링크</a></div><pre><code>set_property -dict {PACKAGE_PIN J4 IOSTANDARD LVCMOS33} [get_ports {A}]
+set_property -dict {PACKAGE_PIN L3 IOSTANDARD LVCMOS33} [get_ports {B}]
+set_property -dict {PACKAGE_PIN F15 IOSTANDARD LVCMOS33} [get_ports {D0}]
+set_property -dict {PACKAGE_PIN F13 IOSTANDARD LVCMOS33} [get_ports {D1}]
+set_property -dict {PACKAGE_PIN F14 IOSTANDARD LVCMOS33} [get_ports {D2}]
+set_property -dict {PACKAGE_PIN F16 IOSTANDARD LVCMOS33} [get_ports {D3}]
+</code></pre></details><details id="src-36ed0fbab038" data-search="workcheck/week9-practice/constraints/decoder2to4_and.xdc workcheck/week9-practice/constraints/decoder2to4_nand.xdc"><summary><code>decoder2to4_and.xdc</code> <small>실습 검증 작업본</small></summary><p class="path">workcheck/week9-practice/constraints/decoder2to4_and.xdc</p><p class="aliases">같은 코드를 확인한 위치<br>workcheck/week9-practice/constraints/decoder2to4_nand.xdc</p><div class="toolbar"><button type="button" class="copy">코드 복사</button><a href="#src-36ed0fbab038">이 파일 링크</a></div><pre><code>set_property -dict {PACKAGE_PIN J4 IOSTANDARD LVCMOS33} [get_ports {a}]
+set_property -dict {PACKAGE_PIN L3 IOSTANDARD LVCMOS33} [get_ports {b}]
+set_property -dict {PACKAGE_PIN F15 IOSTANDARD LVCMOS33} [get_ports {d[0]}]
+set_property -dict {PACKAGE_PIN F13 IOSTANDARD LVCMOS33} [get_ports {d[1]}]
+set_property -dict {PACKAGE_PIN F14 IOSTANDARD LVCMOS33} [get_ports {d[2]}]
+set_property -dict {PACKAGE_PIN F16 IOSTANDARD LVCMOS33} [get_ports {d[3]}]
+</code></pre></details><details id="src-efb85acca1cd" data-search="project/week9/constraints/demux1to4.xdc workcheck/week9-lecture/constraints/demux1to4.xdc"><summary><code>demux1to4.xdc</code> <small>Vivado 작업본</small></summary><p class="path">project/week9/constraints/demux1to4.xdc</p><p class="aliases">같은 코드를 확인한 위치<br>workcheck/week9-lecture/constraints/demux1to4.xdc</p><div class="toolbar"><button type="button" class="copy">코드 복사</button><a href="#src-efb85acca1cd">이 파일 링크</a></div><pre><code>set_property -dict {PACKAGE_PIN J4 IOSTANDARD LVCMOS33} [get_ports {F}]
+set_property -dict {PACKAGE_PIN L3 IOSTANDARD LVCMOS33} [get_ports {a}]
+set_property -dict {PACKAGE_PIN K3 IOSTANDARD LVCMOS33} [get_ports {b}]
+set_property -dict {PACKAGE_PIN F15 IOSTANDARD LVCMOS33} [get_ports {A}]
+set_property -dict {PACKAGE_PIN F13 IOSTANDARD LVCMOS33} [get_ports {B}]
+set_property -dict {PACKAGE_PIN F14 IOSTANDARD LVCMOS33} [get_ports {C}]
+set_property -dict {PACKAGE_PIN F16 IOSTANDARD LVCMOS33} [get_ports {D}]
+</code></pre></details><details id="src-7deea37d3f36" data-search="workcheck/week9-practice/constraints/demux1to4.xdc"><summary><code>demux1to4.xdc</code> <small>실습 검증 작업본</small></summary><p class="path">workcheck/week9-practice/constraints/demux1to4.xdc</p><div class="toolbar"><button type="button" class="copy">코드 복사</button><a href="#src-7deea37d3f36">이 파일 링크</a></div><pre><code>set_property -dict {PACKAGE_PIN J4 IOSTANDARD LVCMOS33} [get_ports {data}]
+set_property -dict {PACKAGE_PIN L3 IOSTANDARD LVCMOS33} [get_ports {sel[0]}]
+set_property -dict {PACKAGE_PIN K3 IOSTANDARD LVCMOS33} [get_ports {sel[1]}]
+set_property -dict {PACKAGE_PIN F15 IOSTANDARD LVCMOS33} [get_ports {y[0]}]
+set_property -dict {PACKAGE_PIN F13 IOSTANDARD LVCMOS33} [get_ports {y[1]}]
+set_property -dict {PACKAGE_PIN F14 IOSTANDARD LVCMOS33} [get_ports {y[2]}]
+set_property -dict {PACKAGE_PIN F16 IOSTANDARD LVCMOS33} [get_ports {y[3]}]
+</code></pre></details><details id="src-86f0a04d6352" data-search="project/week9/constraints/encoder4to2.xdc workcheck/week9-lecture/constraints/encoder4to2.xdc"><summary><code>encoder4to2.xdc</code> <small>Vivado 작업본</small></summary><p class="path">project/week9/constraints/encoder4to2.xdc</p><p class="aliases">같은 코드를 확인한 위치<br>workcheck/week9-lecture/constraints/encoder4to2.xdc</p><div class="toolbar"><button type="button" class="copy">코드 복사</button><a href="#src-86f0a04d6352">이 파일 링크</a></div><pre><code>set_property -dict {PACKAGE_PIN J4 IOSTANDARD LVCMOS33} [get_ports {A}]
+set_property -dict {PACKAGE_PIN L3 IOSTANDARD LVCMOS33} [get_ports {B}]
+set_property -dict {PACKAGE_PIN K3 IOSTANDARD LVCMOS33} [get_ports {C}]
+set_property -dict {PACKAGE_PIN M2 IOSTANDARD LVCMOS33} [get_ports {D}]
+set_property -dict {PACKAGE_PIN F15 IOSTANDARD LVCMOS33} [get_ports {E0}]
+set_property -dict {PACKAGE_PIN F13 IOSTANDARD LVCMOS33} [get_ports {E1}]
+</code></pre></details><details id="src-e277d9254737" data-search="workcheck/week9-practice/constraints/encoder4to2.xdc"><summary><code>encoder4to2.xdc</code> <small>실습 검증 작업본</small></summary><p class="path">workcheck/week9-practice/constraints/encoder4to2.xdc</p><div class="toolbar"><button type="button" class="copy">코드 복사</button><a href="#src-e277d9254737">이 파일 링크</a></div><pre><code>set_property -dict {PACKAGE_PIN J4 IOSTANDARD LVCMOS33} [get_ports {i[3]}]
+set_property -dict {PACKAGE_PIN L3 IOSTANDARD LVCMOS33} [get_ports {i[2]}]
+set_property -dict {PACKAGE_PIN K3 IOSTANDARD LVCMOS33} [get_ports {i[1]}]
+set_property -dict {PACKAGE_PIN M2 IOSTANDARD LVCMOS33} [get_ports {i[0]}]
+set_property -dict {PACKAGE_PIN F15 IOSTANDARD LVCMOS33} [get_ports {e[0]}]
+set_property -dict {PACKAGE_PIN F13 IOSTANDARD LVCMOS33} [get_ports {e[1]}]
+</code></pre></details><details id="src-1ae863373a54" data-search="project/week9/constraints/mux4to1.xdc workcheck/week9-mux/mux4to1.xdc"><summary><code>mux4to1.xdc</code> <small>Vivado 작업본</small></summary><p class="path">project/week9/constraints/mux4to1.xdc</p><p class="aliases">같은 코드를 확인한 위치<br>workcheck/week9-mux/mux4to1.xdc</p><div class="toolbar"><button type="button" class="copy">코드 복사</button><a href="#src-1ae863373a54">이 파일 링크</a></div><pre><code>set_property -dict {PACKAGE_PIN J4 IOSTANDARD LVCMOS33} [get_ports {A}]
+set_property -dict {PACKAGE_PIN L3 IOSTANDARD LVCMOS33} [get_ports {B}]
+set_property -dict {PACKAGE_PIN K3 IOSTANDARD LVCMOS33} [get_ports {C}]
+set_property -dict {PACKAGE_PIN M2 IOSTANDARD LVCMOS33} [get_ports {D}]
+set_property -dict {PACKAGE_PIN K6 IOSTANDARD LVCMOS33} [get_ports {a}]
+set_property -dict {PACKAGE_PIN J6 IOSTANDARD LVCMOS33} [get_ports {b}]
+set_property -dict {PACKAGE_PIN F15 IOSTANDARD LVCMOS33} [get_ports {y}]
+</code></pre></details><details id="src-ae59c0337051" data-search="workcheck/week9-practice/constraints/mux4to1.xdc"><summary><code>mux4to1.xdc</code> <small>실습 검증 작업본</small></summary><p class="path">workcheck/week9-practice/constraints/mux4to1.xdc</p><div class="toolbar"><button type="button" class="copy">코드 복사</button><a href="#src-ae59c0337051">이 파일 링크</a></div><pre><code>set_property -dict {PACKAGE_PIN J4 IOSTANDARD LVCMOS33} [get_ports {data[0]}]
+set_property -dict {PACKAGE_PIN L3 IOSTANDARD LVCMOS33} [get_ports {data[1]}]
+set_property -dict {PACKAGE_PIN K3 IOSTANDARD LVCMOS33} [get_ports {data[2]}]
+set_property -dict {PACKAGE_PIN M2 IOSTANDARD LVCMOS33} [get_ports {data[3]}]
+set_property -dict {PACKAGE_PIN K6 IOSTANDARD LVCMOS33} [get_ports {sel[0]}]
+set_property -dict {PACKAGE_PIN J6 IOSTANDARD LVCMOS33} [get_ports {sel[1]}]
+set_property -dict {PACKAGE_PIN F15 IOSTANDARD LVCMOS33} [get_ports {y}]
+</code></pre></details></section><section><h2>실행·빌드 스크립트 <small data-count>4</small></h2><details id="src-fb4b5e35123d" data-search="project/week9/build_all.tcl"><summary><code>build_all.tcl</code> <small>Vivado 작업본</small></summary><p class="path">project/week9/build_all.tcl</p><div class="toolbar"><button type="button" class="copy">코드 복사</button><a href="#src-fb4b5e35123d">이 파일 링크</a></div><pre><code>set root [file dirname [file normalize [info script]]]
+set part xc7a75tfgg484-1
+set experiments {decoder2to4_and decoder2to4_nand encoder4to2 bcd_to_decimal mux4to1 demux1to4}
+
+if {[llength $argv] &gt; 0} {
+    foreach top $argv {
+        if {$top ni $experiments} {error &quot;Unknown experiment: $top&quot;}
+    }
+    set experiments $argv
+}
+
+set_param general.maxThreads 2
+set_param synth.maxThreads 2
+
+set project_file [file join $root week9.xpr]
+if {![file exists $project_file]} {
+    create_project week9 $root -part $part
+    add_files -norecurse [lsort [glob -directory [file join $root rtl] *.v]]
+    add_files -fileset sim_1 -norecurse [lsort [glob -directory [file join $root sim] *.v]]
+    add_files -fileset constrs_1 -norecurse [lsort [glob -directory [file join $root constraints] *.xdc]]
+    set_property xsim.simulate.runtime all [get_filesets sim_1]
+    source [file join $root select_experiment.tcl]
+    week9_select decoder2to4_and
+    close_project
+}
+
+file mkdir [file join $root bitstreams]
+
+foreach top $experiments {
+    set out [file join $root build $top]
+    file mkdir $out
+    cd $out
+
+    create_project -in_memory -part $part
+    read_verilog [file join $root rtl ${top}.v]
+    read_xdc [file join $root constraints ${top}.xdc]
+    synth_design -top $top -part $part
+    opt_design
+    place_design
+    route_design
+
+    report_drc -file drc.rpt
+    report_route_status -file route.rpt
+    report_io -file io.rpt
+    write_bitstream -force [file join $root bitstreams ${top}.bit]
+    puts &quot;SAVED_BITSTREAM $top&quot;
+    close_project
+}
+
+exit
+</code></pre></details><details id="src-6271a7ce5404" data-search="project/week9/run_simulations.ps1"><summary><code>run_simulations.ps1</code> <small>Vivado 작업본</small></summary><p class="path">project/week9/run_simulations.ps1</p><div class="toolbar"><button type="button" class="copy">코드 복사</button><a href="#src-6271a7ce5404">이 파일 링크</a></div><pre><code>param([string]$VivadoBin = &#x27;D:\AMD\2026.1\Vivado\bin&#x27;)
+
+$ErrorActionPreference = &#x27;Stop&#x27;
+$experiments = &#x27;decoder2to4_and&#x27;, &#x27;decoder2to4_nand&#x27;, &#x27;encoder4to2&#x27;, &#x27;bcd_to_decimal&#x27;, &#x27;mux4to1&#x27;, &#x27;demux1to4&#x27;
+$out = Join-Path $PSScriptRoot &#x27;simulation&#x27;
+New-Item -ItemType Directory -Path $out -Force | Out-Null
+
+Push-Location -LiteralPath $out
+try {
+    $sources = @(Get-ChildItem -LiteralPath (Join-Path $PSScriptRoot &#x27;rtl&#x27;), (Join-Path $PSScriptRoot &#x27;sim&#x27;) -Filter &#x27;*.v&#x27; -File |
+        ForEach-Object { $_.FullName })
+
+    &amp; (Join-Path $VivadoBin &#x27;xvlog.bat&#x27;) @sources
+    if ($LASTEXITCODE -ne 0) { throw &#x27;Verilog compilation failed.&#x27; }
+
+    foreach ($name in $experiments) {
+        $tb = &quot;${name}_tb&quot;
+        &amp; (Join-Path $VivadoBin &#x27;xelab.bat&#x27;) &quot;work.$tb&quot; -debug typical -s $tb -log &quot;${name}_elab.log&quot;
+        if ($LASTEXITCODE -ne 0) { throw &quot;Elaboration failed for $name.&quot; }
+
+        $log = &quot;${name}.log&quot;
+        &amp; (Join-Path $VivadoBin &#x27;xsim.bat&#x27;) $tb -tclbatch &#x27;../run_xsim.tcl&#x27; -wdb &quot;${name}.wdb&quot; -log $log
+        if ($LASTEXITCODE -ne 0 -or -not (Select-String -LiteralPath $log -SimpleMatch &#x27;$finish called at time&#x27; -Quiet)) {
+            throw &quot;Simulation failed for $name.&quot;
+        }
+    }
+} finally {
+    Pop-Location
+}
+</code></pre></details><details id="src-5bffe54a57b1" data-search="project/week9/run_xsim.tcl"><summary><code>run_xsim.tcl</code> <small>Vivado 작업본</small></summary><p class="path">project/week9/run_xsim.tcl</p><div class="toolbar"><button type="button" class="copy">코드 복사</button><a href="#src-5bffe54a57b1">이 파일 링크</a></div><pre><code>log_wave -r /
+run all
+quit
+</code></pre></details><details id="src-5f4ce803bd71" data-search="project/week9/select_experiment.tcl"><summary><code>select_experiment.tcl</code> <small>Vivado 작업본</small></summary><p class="path">project/week9/select_experiment.tcl</p><div class="toolbar"><button type="button" class="copy">코드 복사</button><a href="#src-5f4ce803bd71">이 파일 링크</a></div><pre><code>proc week9_select {experiment} {
+    set experiments {decoder2to4_and decoder2to4_nand encoder4to2 bcd_to_decimal mux4to1 demux1to4}
+    if {$experiment ni $experiments} {error &quot;Unknown experiment: $experiment&quot;}
+    if {[llength [get_projects -quiet]] == 0} {error &quot;Open week9.xpr first&quot;}
+
+    catch {close_sim}
+    set constraints [get_files -of_objects [get_filesets constrs_1]]
+    set selected [get_files -of_objects [get_filesets constrs_1] */${experiment}.xdc]
+    if {[llength $selected] != 1} {error &quot;Missing constraints for $experiment&quot;}
+
+    set_property IS_ENABLED false $constraints
+    set_property IS_ENABLED true $selected
+    set_property top $experiment [get_filesets sources_1]
+    set_property top ${experiment}_tb [get_filesets sim_1]
+    update_compile_order -fileset sources_1
+    update_compile_order -fileset sim_1
+
+    puts &quot;Selected $experiment / ${experiment}_tb&quot;
+}
+</code></pre></details></section>
+</main><script>
+const search = document.querySelector('#search');
+const groups = [...document.querySelectorAll('main section')].map(section => ({
+  section,
+  counter: section.querySelector('[data-count]'),
+  files: [...section.querySelectorAll('details')],
+}));
+const result = document.querySelector('#result');
+search.addEventListener('input', () => {
+  const query = search.value.trim().toLowerCase();
+  let shown = 0;
+  for (const { section, counter, files } of groups) {
+    let count = 0;
+    for (const file of files) {
+      file.hidden = !file.dataset.search.toLowerCase().includes(query);
+      if (!file.hidden) count++;
+    }
+    section.hidden = count === 0;
+    counter.textContent = count;
+    shown += count;
+  }
+  result.textContent = shown + '개 표시';
+});
+function openFileLink() {
+  const file = document.getElementById(location.hash.slice(1));
+  if (file?.matches('details')) {
+    if (file.hidden) {
+      search.value = '';
+      search.dispatchEvent(new Event('input'));
+    }
+    file.open = true;
+    file.scrollIntoView();
+  }
+}
+window.addEventListener('hashchange', openFileLink);
+openFileLink();
+for (const button of document.querySelectorAll('.copy')) {
+  button.addEventListener('click', async () => {
+    const code = button.closest('details').querySelector('pre code');
+    try {
+      await navigator.clipboard.writeText(code.textContent);
+      button.textContent = '복사됨';
+    } catch {
+      const range = document.createRange();
+      range.selectNodeContents(code);
+      const selection = window.getSelection();
+      selection.removeAllRanges();
+      selection.addRange(range);
+      button.textContent = '선택됨';
+    }
+  });
+}
+</script></body></html>

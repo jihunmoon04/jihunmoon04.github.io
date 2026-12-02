@@ -1,0 +1,228 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>8주차 7세그먼트 | 컴퓨터공학실험2 코드</title><style>
+:root{color-scheme:light dark;--paper:#faf8f0;--ink:#20201f;--dim:#595650;--line:#c6beb0;--well:#f0ebe1;--accent:#8a3025}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.65 system-ui,sans-serif}
+main{max-width:990px;margin:auto;padding:32px 18px 60px}h1{font-size:clamp(1.8rem,5vw,3rem);line-height:1.12;margin:.7em 0 .4em}
+h2{border-bottom:1px solid var(--line);padding-bottom:3px}p{max-width:75ch}a{color:var(--accent)}
+nav{display:flex;flex-wrap:wrap;gap:.35rem;margin:0 0 1.4rem}nav a{padding:.18em .5em;border:1px solid var(--line);border-radius:4px;text-decoration:none}
+a[aria-current]{background:var(--accent);color:var(--paper);border-color:var(--accent)}label{display:block;margin-top:18px}
+input,button{font:inherit}input{width:min(100%,35rem);padding:.5rem .65rem;background:var(--paper);color:var(--ink);border:1px solid var(--line);border-radius:4px}
+details{margin:.5rem 0;border:1px solid var(--line);border-radius:5px;overflow:hidden}details:target{border-color:var(--accent)}
+summary{cursor:pointer;padding:.45rem .8rem;overflow-wrap:anywhere}small{font-size:.8rem;color:var(--dim);margin-left:.55rem;font-weight:normal}
+.path,.aliases{font-size:.85rem;color:var(--dim);padding:0 .8rem;overflow-wrap:anywhere}
+.toolbar{display:flex;gap:1rem;align-items:center;padding:0 .8rem .55rem;font-size:.83rem}.toolbar button{cursor:pointer}
+pre{margin:0;padding:.9rem;overflow:auto;background:var(--well);font-size:.87rem;line-height:1.5;tab-size:4}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+@media(prefers-color-scheme:dark){:root{--paper:#211f1b;--ink:#f0ece2;--dim:#c0b7a8;--line:#625a4f;--well:#171613;--accent:#f4a994}}
+</style></head>
+<body><main>
+<p><a href="../code-library">전체 코드 목록</a> · <a href="/study/computer-engineering-lab-2/03-combinational/08-segment">8주차 실습 해설</a></p>
+<h1>8주차 · 7세그먼트</h1>
+<nav aria-label="주차별 코드"><a href="w01.html">1주</a> <a href="w02.html">2주</a> <a href="w03.html">3주</a> <a href="w04.html">4주</a> <a href="w05.html">5주</a> <a href="w06.html">6주</a> <a href="w07.html">7주</a> <a href="w08.html" aria-current="page">8주</a> <a href="w09.html">9주</a> <a href="w10.html">10주</a> <a href="w11.html">11주</a> <a href="w12.html">12주</a> <a href="w13.html">13주</a></nav>
+<p>파일명을 눌러 코드를 펼칩니다. 같은 내용이 여러 위치에 있으면 한 번 표시하고 원래 파일명을 함께 표시합니다.</p>
+<p><a href="week-08-code.zip" download>이 주차 코드 ZIP 다운로드</a></p>
+<label for="search">파일명 또는 경로 검색</label><input type="search" id="search" placeholder="예: _tb.v, constraints">
+<p id="result" aria-live="polite">6개 표시</p>
+<section><h2>RTL·보드 래퍼 <small data-count>1</small></h2><details id="src-bbd6e087dd47" data-search="submission/8주차_실습/segment7.v original/실습제출/segment7.v original/실습파일/rtl/segment7.v project/week8/practice/rtl/segment7.v"><summary><code>segment7.v</code> <small>주차 실습·제출 폴더</small></summary><p class="path">original/실습제출/segment7.v</p><p class="aliases">같은 코드를 확인한 위치<br>original/실습파일/rtl/segment7.v<br>project/week8/practice/rtl/segment7.v<br>submission/8주차_실습/segment7.v</p><div class="toolbar"><button type="button" class="copy">코드 복사</button><a href="#src-bbd6e087dd47">이 파일 링크</a></div><pre><code>module segment7 (
+    input wire [3:0] sw,
+    output wire A, B, C, D, E, F, G,
+    output wire dp,
+    output wire [7:0] digit
+);
+
+    wire a, b, c, d;
+
+    assign {a, b, c, d} = sw;
+
+    // Segment outputs A to G (1: on)
+    assign A = (~a &amp; b &amp; d) | (~a &amp; c) | (a &amp; ~b &amp; ~c)
+                  | (a &amp; ~d) | (~b &amp; ~d) | (b &amp; c);
+    assign B = (~a &amp; ~b) | (~a &amp; ~c &amp; ~d) | (~a &amp; c &amp; d)
+                  | (a &amp; ~c &amp; d) | (~b &amp; ~d);
+    assign C = (~a &amp; b) | (~a &amp; ~c) | (~a &amp; d)
+                  | (a &amp; ~b) | (~c &amp; d);
+    assign D = (~a &amp; ~b &amp; ~d) | (a &amp; ~c) | (~b &amp; c &amp; d)
+                  | (b &amp; ~c &amp; d) | (b &amp; c &amp; ~d);
+    assign E = (a &amp; b) | (a &amp; c) | (~b &amp; ~d) | (c &amp; ~d);
+    assign F = (~a &amp; b &amp; ~c) | (a &amp; ~b) | (a &amp; c)
+                  | (b &amp; ~d) | (~c &amp; ~d);
+    assign G = (~a &amp; b &amp; ~c) | (a &amp; ~b) | (a &amp; d)
+                  | (~b &amp; c) | (c &amp; ~d);
+
+    assign dp = 1&#x27;b0;
+    assign digit = 8&#x27;b00000001;
+
+endmodule
+</code></pre></details></section><section><h2>테스트벤치·검증 <small data-count>2</small></h2><details id="src-327199edca73" data-search="submission/8주차_실습/segment7_tb.v original/실습제출/segment7_tb.v original/실습파일/sim/segment7_tb.v project/week8/practice/sim/segment7_tb.v"><summary><code>segment7_tb.v</code> <small>주차 실습·제출 폴더</small></summary><p class="path">original/실습제출/segment7_tb.v</p><p class="aliases">같은 코드를 확인한 위치<br>original/실습파일/sim/segment7_tb.v<br>project/week8/practice/sim/segment7_tb.v<br>submission/8주차_실습/segment7_tb.v</p><div class="toolbar"><button type="button" class="copy">코드 복사</button><a href="#src-327199edca73">이 파일 링크</a></div><pre><code>`timescale 1ns / 1ps
+
+module segment7_tb;
+    reg [3:0] sw;
+    wire A, B, C, D, E, F, G;
+    wire dp;
+    wire [7:0] digit;
+
+    segment7 uut (
+        .sw(sw),
+        .A(A),
+        .B(B),
+        .C(C),
+        .D(D),
+        .E(E),
+        .F(F),
+        .G(G),
+        .dp(dp),
+        .digit(digit)
+    );
+
+    initial begin
+        sw = 4&#x27;h0; #10;
+        sw = 4&#x27;h1; #10;
+        sw = 4&#x27;h2; #10;
+        sw = 4&#x27;h3; #10;
+        sw = 4&#x27;h4; #10;
+        sw = 4&#x27;h5; #10;
+        sw = 4&#x27;h6; #10;
+        sw = 4&#x27;h7; #10;
+        sw = 4&#x27;h8; #10;
+        sw = 4&#x27;h9; #10;
+        sw = 4&#x27;hA; #10;
+        sw = 4&#x27;hB; #10;
+        sw = 4&#x27;hC; #10;
+        sw = 4&#x27;hD; #10;
+        sw = 4&#x27;hE; #10;
+        sw = 4&#x27;hF; #10;
+        $finish;
+    end
+endmodule
+</code></pre></details><details id="src-e76a68a010f5" data-search="original/실습파일/checks/verify.v project/week8/practice/verify.v"><summary><code>verify.v</code> <small>주차 실습·제출 폴더</small></summary><p class="path">original/실습파일/checks/verify.v</p><p class="aliases">같은 코드를 확인한 위치<br>project/week8/practice/verify.v</p><div class="toolbar"><button type="button" class="copy">코드 복사</button><a href="#src-e76a68a010f5">이 파일 링크</a></div><pre><code>`timescale 1ns / 1ps
+module verify;
+reg [3:0] sw;
+wire A, B, C, D, E, F, G;
+wire [6:0] seg = {A, B, C, D, E, F, G};
+wire dp;
+wire [7:0] digit;
+segment7 uut(.sw(sw), .A(A), .B(B), .C(C), .D(D), .E(E), .F(F), .G(G), .dp(dp), .digit(digit));
+initial begin
+  sw=4&#x27;h0; #1; if (seg !== 7&#x27;b1111110 || dp !== 1&#x27;b0 || digit !== 8&#x27;b00000001) $fatal(1, &quot;Mismatch 0&quot;);
+  sw=4&#x27;h1; #1; if (seg !== 7&#x27;b0110000 || dp !== 1&#x27;b0 || digit !== 8&#x27;b00000001) $fatal(1, &quot;Mismatch 1&quot;);
+  sw=4&#x27;h2; #1; if (seg !== 7&#x27;b1101101 || dp !== 1&#x27;b0 || digit !== 8&#x27;b00000001) $fatal(1, &quot;Mismatch 2&quot;);
+  sw=4&#x27;h3; #1; if (seg !== 7&#x27;b1111001 || dp !== 1&#x27;b0 || digit !== 8&#x27;b00000001) $fatal(1, &quot;Mismatch 3&quot;);
+  sw=4&#x27;h4; #1; if (seg !== 7&#x27;b0110011 || dp !== 1&#x27;b0 || digit !== 8&#x27;b00000001) $fatal(1, &quot;Mismatch 4&quot;);
+  sw=4&#x27;h5; #1; if (seg !== 7&#x27;b1011011 || dp !== 1&#x27;b0 || digit !== 8&#x27;b00000001) $fatal(1, &quot;Mismatch 5&quot;);
+  sw=4&#x27;h6; #1; if (seg !== 7&#x27;b1011111 || dp !== 1&#x27;b0 || digit !== 8&#x27;b00000001) $fatal(1, &quot;Mismatch 6&quot;);
+  sw=4&#x27;h7; #1; if (seg !== 7&#x27;b1110000 || dp !== 1&#x27;b0 || digit !== 8&#x27;b00000001) $fatal(1, &quot;Mismatch 7&quot;);
+  sw=4&#x27;h8; #1; if (seg !== 7&#x27;b1111111 || dp !== 1&#x27;b0 || digit !== 8&#x27;b00000001) $fatal(1, &quot;Mismatch 8&quot;);
+  sw=4&#x27;h9; #1; if (seg !== 7&#x27;b1111011 || dp !== 1&#x27;b0 || digit !== 8&#x27;b00000001) $fatal(1, &quot;Mismatch 9&quot;);
+  sw=4&#x27;hA; #1; if (seg !== 7&#x27;b1110111 || dp !== 1&#x27;b0 || digit !== 8&#x27;b00000001) $fatal(1, &quot;Mismatch A&quot;);
+  sw=4&#x27;hB; #1; if (seg !== 7&#x27;b0011111 || dp !== 1&#x27;b0 || digit !== 8&#x27;b00000001) $fatal(1, &quot;Mismatch B&quot;);
+  sw=4&#x27;hC; #1; if (seg !== 7&#x27;b1001110 || dp !== 1&#x27;b0 || digit !== 8&#x27;b00000001) $fatal(1, &quot;Mismatch C&quot;);
+  sw=4&#x27;hD; #1; if (seg !== 7&#x27;b0111101 || dp !== 1&#x27;b0 || digit !== 8&#x27;b00000001) $fatal(1, &quot;Mismatch D&quot;);
+  sw=4&#x27;hE; #1; if (seg !== 7&#x27;b1001111 || dp !== 1&#x27;b0 || digit !== 8&#x27;b00000001) $fatal(1, &quot;Mismatch E&quot;);
+  sw=4&#x27;hF; #1; if (seg !== 7&#x27;b1000111 || dp !== 1&#x27;b0 || digit !== 8&#x27;b00000001) $fatal(1, &quot;Mismatch F&quot;);
+  $display(&quot;PASS: all 16 segment patterns, DP, and digit enables&quot;);
+  $finish;
+end
+endmodule
+</code></pre></details></section><section><h2>핀·타이밍 제약 <small data-count>1</small></h2><details id="src-9221edd39731" data-search="original/실습파일/constraints/segment7.xdc project/week8/practice/constraints/segment7.xdc"><summary><code>segment7.xdc</code> <small>주차 실습·제출 폴더</small></summary><p class="path">original/실습파일/constraints/segment7.xdc</p><p class="aliases">같은 코드를 확인한 위치<br>project/week8/practice/constraints/segment7.xdc</p><div class="toolbar"><button type="button" class="copy">코드 복사</button><a href="#src-9221edd39731">이 파일 링크</a></div><pre><code>set_property -dict {PACKAGE_PIN J4 IOSTANDARD LVCMOS33} [get_ports {sw[3]}]
+set_property -dict {PACKAGE_PIN L3 IOSTANDARD LVCMOS33} [get_ports {sw[2]}]
+set_property -dict {PACKAGE_PIN K3 IOSTANDARD LVCMOS33} [get_ports {sw[1]}]
+set_property -dict {PACKAGE_PIN M2 IOSTANDARD LVCMOS33} [get_ports {sw[0]}]
+set_property -dict {PACKAGE_PIN D20 IOSTANDARD LVCMOS33} [get_ports {A}]
+set_property -dict {PACKAGE_PIN C20 IOSTANDARD LVCMOS33} [get_ports {B}]
+set_property -dict {PACKAGE_PIN C22 IOSTANDARD LVCMOS33} [get_ports {C}]
+set_property -dict {PACKAGE_PIN B22 IOSTANDARD LVCMOS33} [get_ports {D}]
+set_property -dict {PACKAGE_PIN B21 IOSTANDARD LVCMOS33} [get_ports {E}]
+set_property -dict {PACKAGE_PIN A21 IOSTANDARD LVCMOS33} [get_ports {F}]
+set_property -dict {PACKAGE_PIN E22 IOSTANDARD LVCMOS33} [get_ports {G}]
+set_property -dict {PACKAGE_PIN D22 IOSTANDARD LVCMOS33} [get_ports {dp}]
+set_property -dict {PACKAGE_PIN E14 IOSTANDARD LVCMOS33} [get_ports {digit[0]}]
+set_property -dict {PACKAGE_PIN E16 IOSTANDARD LVCMOS33} [get_ports {digit[1]}]
+set_property -dict {PACKAGE_PIN D16 IOSTANDARD LVCMOS33} [get_ports {digit[2]}]
+set_property -dict {PACKAGE_PIN D14 IOSTANDARD LVCMOS33} [get_ports {digit[3]}]
+set_property -dict {PACKAGE_PIN AB11 IOSTANDARD LVCMOS33} [get_ports {digit[4]}]
+set_property -dict {PACKAGE_PIN AB12 IOSTANDARD LVCMOS33} [get_ports {digit[5]}]
+set_property -dict {PACKAGE_PIN AA9 IOSTANDARD LVCMOS33} [get_ports {digit[6]}]
+set_property -dict {PACKAGE_PIN AB10 IOSTANDARD LVCMOS33} [get_ports {digit[7]}]
+</code></pre></details></section><section><h2>실행·빌드 스크립트 <small data-count>2</small></h2><details id="src-f65989d104c7" data-search="original/실습파일/build.tcl project/week8/practice/build.tcl"><summary><code>build.tcl</code> <small>주차 실습·제출 폴더</small></summary><p class="path">original/실습파일/build.tcl</p><p class="aliases">같은 코드를 확인한 위치<br>project/week8/practice/build.tcl</p><div class="toolbar"><button type="button" class="copy">코드 복사</button><a href="#src-f65989d104c7">이 파일 링크</a></div><pre><code>set root [file dirname [file normalize [info script]]]
+set_param general.maxThreads 2
+set_param synth.maxThreads 2
+file mkdir [file join $root build]
+cd [file join $root build]
+create_project -in_memory -part xc7a75tfgg484-1
+read_verilog [file join $root rtl segment7.v]
+read_xdc [file join $root constraints segment7.xdc]
+synth_design -top segment7 -part xc7a75tfgg484-1
+opt_design
+place_design
+route_design
+report_drc -file drc.rpt
+report_timing_summary -file timing.rpt
+file mkdir [file join $root bitstreams]
+write_bitstream -force [file join $root bitstreams segment7.bit]
+exit
+</code></pre></details><details id="src-ec83715e93df" data-search="original/실습파일/create_project.tcl project/week8/practice/create_project.tcl"><summary><code>create_project.tcl</code> <small>주차 실습·제출 폴더</small></summary><p class="path">original/실습파일/create_project.tcl</p><p class="aliases">같은 코드를 확인한 위치<br>project/week8/practice/create_project.tcl</p><div class="toolbar"><button type="button" class="copy">코드 복사</button><a href="#src-ec83715e93df">이 파일 링크</a></div><pre><code>set root [file dirname [file normalize [info script]]]
+create_project week8 [file join $root project] -part xc7a75tfgg484-1 -force
+add_files -norecurse [file join $root rtl segment7.v]
+add_files -fileset constrs_1 -norecurse [file join $root constraints segment7.xdc]
+add_files -fileset sim_1 -norecurse [file join $root sim segment7_tb.v]
+set_property top segment7 [get_filesets sources_1]
+set_property top segment7_tb [get_filesets sim_1]
+update_compile_order -fileset sources_1
+update_compile_order -fileset sim_1
+close_project
+exit
+</code></pre></details></section>
+</main><script>
+const search = document.querySelector('#search');
+const groups = [...document.querySelectorAll('main section')].map(section => ({
+  section,
+  counter: section.querySelector('[data-count]'),
+  files: [...section.querySelectorAll('details')],
+}));
+const result = document.querySelector('#result');
+search.addEventListener('input', () => {
+  const query = search.value.trim().toLowerCase();
+  let shown = 0;
+  for (const { section, counter, files } of groups) {
+    let count = 0;
+    for (const file of files) {
+      file.hidden = !file.dataset.search.toLowerCase().includes(query);
+      if (!file.hidden) count++;
+    }
+    section.hidden = count === 0;
+    counter.textContent = count;
+    shown += count;
+  }
+  result.textContent = shown + '개 표시';
+});
+function openFileLink() {
+  const file = document.getElementById(location.hash.slice(1));
+  if (file?.matches('details')) {
+    if (file.hidden) {
+      search.value = '';
+      search.dispatchEvent(new Event('input'));
+    }
+    file.open = true;
+    file.scrollIntoView();
+  }
+}
+window.addEventListener('hashchange', openFileLink);
+openFileLink();
+for (const button of document.querySelectorAll('.copy')) {
+  button.addEventListener('click', async () => {
+    const code = button.closest('details').querySelector('pre code');
+    try {
+      await navigator.clipboard.writeText(code.textContent);
+      button.textContent = '복사됨';
+    } catch {
+      const range = document.createRange();
+      range.selectNodeContents(code);
+      const selection = window.getSelection();
+      selection.removeAllRanges();
+      selection.addRange(range);
+      button.textContent = '선택됨';
+    }
+  });
+}
+</script></body></html>
