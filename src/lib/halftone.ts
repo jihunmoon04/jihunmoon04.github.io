@@ -38,9 +38,9 @@ export interface HalftoneLayer {
 
 /**
  * 달 사진 같은 하프톤 그림을 만듭니다.
- * 같은 크기의 망점을 한 path로 묶어서 SVG 용량을 작게 유지합니다.
+ * 같은 크기의 망점을 한 path로 묶고, 격자를 성기게(48×30 · 농도 7단계) · 좌표를 소수 한 자리로 두어 SVG 용량을 작게 유지합니다.
  */
-export function moonPlate(seed: string, cols = 60, rows = 38, levels = 9) {
+export function moonPlate(seed: string, cols = 48, rows = 30, levels = 7) {
   const rand = mulberry32(hashString(seed));
   const cx = cols * (0.36 + rand() * 0.28);
   const cy = rows * (0.45 + rand() * 0.1);
@@ -97,12 +97,12 @@ export function moonPlate(seed: string, cols = 60, rows = 38, levels = 9) {
       const t = Math.sqrt(clamp(v)); // 면적이 농도에 비례하도록
       const level = Math.round(t * (levels - 1));
       if (level <= 0) continue;
-      buckets[level].push(`M${+x.toFixed(2)} ${+y.toFixed(2)}h0`);
+      buckets[level].push(`M${+x.toFixed(1)} ${+y.toFixed(1)}h0`);
     }
   }
 
   const layers: HalftoneLayer[] = buckets
-    .map((segs, level) => ({ size: +((level / (levels - 1)) * maxSize).toFixed(3), d: segs.join('') }))
+    .map((segs, level) => ({ size: +((level / (levels - 1)) * maxSize).toFixed(2), d: segs.join('') }))
     .filter((l) => l.d.length > 0);
 
   return { cols, rows, layers };

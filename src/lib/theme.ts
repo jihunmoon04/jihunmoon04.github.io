@@ -1,6 +1,7 @@
 /**
  * 주간판(밝게) ↔ 야간판(어둡게) 전환 — 누른 자리에서 잉크가 번지듯 화면이 바뀜.
- * 1면·내부 면의 날씨 칸(ThemeToggle)과 같은 저장 키·연출을 씁니다. 속지 상단의 작은 단추가 부름.
+ * 1면 날씨 칸 · 내부 면 제호 옆 작은 표시(ThemeToggle.astro) · 속지 상단 단추가 모두 [data-theme-flip]으로 이 연출을 부름.
+ * React 없이 문서에 클릭 하나만 걸어 두고(initTheme), 해·달이 도는 횟수 · 눌림 상태 · 안내 문구를 맞춥니다.
  */
 export type Theme = 'paper' | 'night';
 
@@ -13,10 +14,31 @@ export function startVT(update: () => void): ViewTransition | null {
 }
 const hasVT = () => !!(window as unknown as { __vt?: unknown }).__vt || !!document.startViewTransition;
 
-/** 속지 상단 단추들의 눌림 상태(야간판 = 눌림)를 맞춤 */
+const COPY = {
+  paper: { sky: '맑음', edition: '주간판' },
+  night: { sky: '맑은 밤', edition: '야간판' },
+} as const;
+
+/** 단추들의 눌림 상태(야간판 = 눌림)와 날씨 칸의 해·달 위치를 맞춤 */
 export function syncThemeButtons() {
-  const night = readTheme() === 'night';
-  document.querySelectorAll('[data-theme-flip]').forEach((b) => b.setAttribute('aria-pressed', String(night)));
+  const t = readTheme();
+  const night = t === 'night';
+  document.querySelectorAll<HTMLElement>('[data-theme-flip]').forEach((b) => {
+    b.setAttribute('aria-pressed', String(night));
+    if (b.classList.contains('wx') && !b.classList.contains('a-wx')) {
+      b.setAttribute('aria-label', `오늘의 날씨: ${COPY[t].sky}, ${COPY[t].edition}. ${night ? '주간판(밝은 화면)' : '야간판(어두운 화면)'}으로 바꾸기`);
+    }
+  });
+  // 해·달이 도는 횟수(반 바퀴 단위). 짝수 = 낮, 홀수 = 밤. 항상 같은 방향(왼→오)으로 계속 돎
+  document.querySelectorAll<HTMLElement>('.wx-scene').forEach((s) => {
+    const first = s.dataset.turn === undefined;
+    let n = Number(s.dataset.turn ?? (night ? 1 : 0));
+    if ((n % 2 === 1) !== night) n += 1;
+    s.dataset.turn = String(n);
+    s.style.setProperty('--turn', String(n));
+    // 첫 표시에는 애니메이션 없이 제자리, 이후 전환부터 움직임
+    if (first) requestAnimationFrame(() => requestAnimationFrame(() => s.classList.add('is-ready')));
+  });
 }
 
 function apply(next: Theme) {
@@ -51,4 +73,22 @@ export function flipTheme(from: Element) {
     })
     .catch(() => {});
   t.finished.finally(() => root.classList.remove('theme-flip'));
+}
+
+let wired = false;
+/** 문서에 한 번만: [data-theme-flip] 클릭 위임 + 문서 교체·테마 변경 때 상태 맞춤 */
+export function initTheme() {
+  syncThemeButtons();
+  if (wired) return;
+  wired = true;
+  document.addEventListener('click', (e) => {
+    if (e.defaultPrevented || e.button !== 0) return;
+    const b = (e.target as Element | null)?.closest?.('[data-theme-flip]');
+    if (!b) return;
+    e.preventDefault();
+    flipTheme(b);
+  });
+  document.addEventListener('astro:after-swap', syncThemeButtons);
+  document.addEventListener('astro:page-load', syncThemeButtons);
+  new MutationObserver(syncThemeButtons).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
 }

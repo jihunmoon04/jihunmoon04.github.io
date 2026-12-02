@@ -1,20 +1,18 @@
 ---
 /**
- * 속지 = 펼친 지면 하나. 같은 지면의 기사를 모두 싣고, 그중 이 주소의 기사가 화면을 채웁니다.
+ * 속지 = 펼친 지면 하나 중 이 주소의 기사 한 편. 같은 지면의 다른 기사는 제목·주소만(.sp-articles) 싣습니다.
  *
- * - 읽기: 기사들이 옆으로 나란히 붙은 띠. 왼쪽 가장자리엔 지나간 기사, 오른쪽엔 앞으로의 기사 제목이
- *   세로로 여러 개 — 멀수록 흐리게. 제목(또는 ←/→, 아래 이전·다음 단추)을 누르면 옆으로 미끄러져 옮겨 감.
- * - 지면(개관): 화면 전체를 쓰는 신문 지면. 크기가 다른 기사 상자로 짜임. 표지에서 들어오거나 표지로 돌아갈 때만 보임.
- *   상자 배치와 카메라는 화면 크기에 맞춰 src/lib/spread.ts가 그립니다.
- * JS가 없으면 이 주소의 기사만 보입니다.
+ * - 읽기: 가운데 단에 이 기사. 오른쪽 여백엔 같은 지면의 기사 제목이 세로로(폰: 왼쪽엔 이전, 오른쪽엔 이후) —
+ *   멀수록 흐리게. 제목(또는 ←/→, 아래 이전·다음)을 누르면 그 기사 주소로 옮겨 가며 옆에서 미끄러져 들어옴.
+ * - 지면(개관): 표지에서 들어오거나 표지로 돌아갈 때만 보이는 펼친 신문 — 종이 캔버스(src/lib/paper-canvas.ts)가
+ *   같은 격자로 그림. 이 문서에는 싣지 않음.
+ * JS가 없어도 이 기사는 그대로 읽힘.
  */
 import { render } from 'astro:content';
 import FileList from '@/components/FileList.astro';
 import SlidePlate from '@/components/SlidePlate.astro';
-import HalftonePlate from '@/components/HalftonePlate.astro';
 import PdfViewer from '@/components/PdfViewer';
 import { getProjectAttachments, type AttachmentItem } from '@/lib/workspace';
-import { getEdition } from '@/lib/edition';
 import { readingMinutes } from '@/lib/reading';
 import { SECTIONS, SITE, resolveFolderUrl, ro, sectionOf, shortDate } from '@/lib/site';
 import { getPaper, type Spread, type SpreadArticle } from '@/lib/paper';
@@ -122,14 +120,11 @@ async function toItem(a: SpreadArticle): Promise<Item> {
   };
 }
 
-const items = await Promise.all(spread.articles.map(toItem));
-
-// 지면의 남는 칸을 채울 장식 — 누를 수 없는 단신·광고·발행 정보
-const edition = await getEdition();
-const own = new Set(items.map((i) => i.href));
-const briefs = edition.dispatches.filter((d) => !own.has(d.href)).slice(0, 9);
-const briefChunks = [0, 3, 6].map((k) => briefs.slice(k, k + 3)).filter((c) => c.length > 0);
-const issue = String(edition.issueNo).padStart(2, '0');
+// 이 주소의 기사만 렌더링 — 같은 지면의 다른 기사는 제목·주소만 (옆 세로 제목 · 이전/다음 · 넘김 그림)
+const it = await toItem(spread.articles[current]);
+const prev = spread.articles[current - 1];
+const next = spread.articles[current + 1];
+const articlesJson = JSON.stringify(spread.articles.map((a, i) => ({ i, href: a.href, title: a.title })));
 // '돌아가기'는 들어온 표지로 — 표지 목록을 넘겨 두고 src/lib/spread.ts가 들어온 곳에 맞춰 고쳐 씀
 const covers = JSON.stringify(SECTIONS.map((c) => ({ h: c.href, no: c.no, label: c.label })));
 
@@ -166,27 +161,12 @@ const index = SECTIONS.map((c) => {
     groups,
   };
 });
-const series = spread.unit ? `연재 ${spread.unit.n}/${spread.unit.of}` : '';
-
 ---
 
-<div class="sp" data-spread data-current={current} data-cover={spread.coverHref} data-no={spread.no} data-title={spread.title} data-series={series} data-covers={covers}>
-  <div class="sp-ov" aria-hidden="true"></div>
-
+<div class="sp" data-spread data-current={current} data-cover={spread.coverHref} data-no={spread.no} data-title={spread.title} data-covers={covers}>
   <div class="sp-strip">
     <div class="sp-row">
-      {
-        items.map((it, i) => {
-          const prev = items[i - 1];
-          const next = items[i + 1];
-          return (
-            <article
-              class:list={['sp-art', { 'is-cur': i === current }]}
-              data-i={i}
-              data-href={it.href}
-              data-title={it.title}
-              data-doc-title={`${it.docTitle} — ${SITE.nameplate}`}
-            >
+            <article class="sp-art is-cur" data-i={current} data-href={it.href} data-title={it.title} data-doc-title={`${it.docTitle} — ${SITE.nameplate}`}>
               <div class="sp-head">
                 <div class="a-top">
                   <a class="a-cover" href={spread.coverHref} data-back>
@@ -223,7 +203,7 @@ const series = spread.unit ? `연재 ${spread.unit.n}/${spread.unit.of}` : '';
                 </div>
                 <header class="a-head">
                   <span class="kicker">{it.kicker}</span>
-                  {i === current ? <h1 class="a-title">{it.title}</h1> : <h2 class="a-title">{it.title}</h2>}
+                  <h1 class="a-title">{it.title}</h1>
                 </header>
               </div>
               <div class="a-body">
@@ -258,7 +238,7 @@ const series = spread.unit ? `연재 ${spread.unit.n}/${spread.unit.of}` : '';
                 ))}
                 <nav class="a-nav" aria-label="같은 지면의 기사">
                   {prev ? (
-                    <a href={prev.href} data-go={i - 1}>
+                    <a href={prev.href} data-go={current - 1}>
                       <small>← 이전 기사</small>
                       {prev.title}
                     </a>
@@ -269,7 +249,7 @@ const series = spread.unit ? `연재 ${spread.unit.n}/${spread.unit.of}` : '';
                     <span>{`${cover.no}면 ${cover.label}${ro(cover.label)}`}</span>
                   </a>
                   {next ? (
-                    <a class="next" href={next.href} data-go={i + 1}>
+                    <a class="next" href={next.href} data-go={current + 1}>
                       <small>다음 기사 →</small>
                       {next.title}
                     </a>
@@ -279,11 +259,9 @@ const series = spread.unit ? `연재 ${spread.unit.n}/${spread.unit.of}` : '';
                 </nav>
               </div>
             </article>
-          );
-        })
-      }
     </div>
   </div>
+  <script type="application/json" class="sp-articles" set:html={articlesJson} />
 
   <nav class="sp-index" aria-label="오늘의 지면">
     <div class="ix-box">
@@ -351,64 +329,6 @@ const series = spread.unit ? `연재 ${spread.unit.n}/${spread.unit.of}` : '';
   </nav>
   <nav class="sp-peek l" aria-label="이전 기사"></nav>
   <nav class="sp-peek r" aria-label="같은 지면의 기사"></nav>
-
-  <template class="sp-deco">
-    {/* 지면의 남는 칸에 하나씩 — 서로 다른 장식이 먼저, 그래도 칸이 남으면 조용한 글자 무늬(.deco-fill) */}
-    {
-      briefChunks.map((chunk, k) => (
-        <div class="deco-box deco-briefs">
-          <span class="deco-lab">{['단신', '지난 소식', '짧은 소식'][k] ?? '소식'}</span>
-          {chunk.map((b) => (
-            <p>
-              <b>{b.title}</b>
-              <span>
-                {b.section} · {shortDate(b.date)}
-              </span>
-            </p>
-          ))}
-        </div>
-      ))
-    }
-    <div class="deco-box deco-ad">
-      <span class="deco-lab">광고</span>
-      <HalftonePlate seed={`ad-${spread.id}`} ratio="16 / 7" />
-      <b>{SITE.nameplate}</b>
-      <p>{SITE.motto}. 새 호가 나오면 1면이 바뀝니다.</p>
-    </div>
-    <div class="deco-box deco-ink">
-      <span class="deco-lab">이번 호</span>
-      <b>No. {issue} · {shortDate(edition.latest)}</b>
-      <table>
-        <tr><td>프로젝트</td><td>{edition.counts.projects}</td></tr>
-        <tr><td>학습 노트</td><td>{edition.counts.notes}</td></tr>
-        <tr><td>기록</td><td>{edition.counts.logs}</td></tr>
-        <tr><td>자료</td><td>{edition.counts.files}</td></tr>
-      </table>
-    </div>
-    <div class="deco-box deco-index">
-      <span class="deco-lab">지면 안내</span>
-      {
-        SECTIONS.map((c) => (
-          <p>
-            <b>{c.no}면</b>
-            <span>{c.label}</span>
-            <i>{c.en}</i>
-          </p>
-        ))
-      }
-    </div>
-    <div class="deco-box deco-quote">
-      <span class="deco-lab">오늘의 표어</span>
-      <b>{SITE.headline.join(' ')}</b>
-      <i>{SITE.headlineEn}</i>
-    </div>
-    <div class="deco-box deco-ad deco-ad2">
-      <span class="deco-lab">구독 안내</span>
-      <HalftonePlate seed={`sub-${spread.id}`} ratio="16 / 9" />
-      <b>{SITE.domain}</b>
-      <p>{SITE.city} · 창간 {SITE.founded.slice(0, 4)}</p>
-    </div>
-  </template>
 </div>
 
 <script>

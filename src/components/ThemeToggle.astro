@@ -1,0 +1,87 @@
+---
+/**
+ * 신문 '오늘의 날씨' 칸 = 주간판(밝게) ↔ 야간판(어둡게) 전환 단추. React 없이 순수 마크업만 —
+ * 누르기 · 해와 달이 도는 횟수 · 눌림 상태 · 문구는 src/lib/theme.ts(initTheme)가 문서 전체에 한 번 걸어 둔 처리로 맞춤.
+ * 낮/밤 문구는 둘 다 실어 두고 <html data-theme>에 따라 CSS로 하나만 보임(.day/.night).
+ */
+interface Props {
+  /** box: 1면 제호 옆 날씨 칸 · mini: 내부 면 제호 옆 작은 표시 */
+  variant?: 'box' | 'mini';
+}
+
+const { variant = 'box' } = Astro.props;
+const box = variant === 'box';
+---
+
+<button
+  type="button"
+  class:list={['wx', `wx-${variant}`]}
+  data-theme-flip
+  aria-pressed="false"
+  aria-label="오늘의 날씨: 맑음, 주간판. 야간판(어두운 화면)으로 바꾸기"
+>
+  {box && <span class="wx-k">오늘의 날씨</span>}
+  {
+    box && (
+      <span class="wx-scene" style="--turn:0" aria-hidden="true">
+        <span class="wx-sky-stars">
+          <i style="left:14%;top:22%" />
+          <i style="left:30%;top:9%" />
+          <i style="left:78%;top:16%" />
+          <i style="left:90%;top:40%" />
+        </span>
+        {/* 해와 달이 같은 축에 반대편으로 붙어 함께 돎: 해가 오른쪽 아래로 지면 달이 왼쪽 아래에서 떠오름 */}
+        <span class="wx-orbit">
+          <span class="wx-sun">
+            <svg viewBox="0 0 40 40">
+              <g class="rays">
+                {Array.from({ length: 12 }, (_, i) => (
+                  <line x1="20" y1="2" x2="20" y2="7" transform={`rotate(${i * 30} 20 20)`} />
+                ))}
+              </g>
+              <circle cx="20" cy="20" r="9" />
+            </svg>
+          </span>
+          <span class="wx-moon">
+            <svg viewBox="0 0 40 40">
+              <path d="M26 8a13 13 0 1 0 6 23A11 11 0 0 1 26 8z" />
+            </svg>
+          </span>
+        </span>
+        <span class="wx-earth" />
+      </span>
+    )
+  }
+  <span class="wx-body">
+    <svg class="wx-icon" viewBox="0 0 40 40" aria-hidden="true">
+      <g class="wx-rays">
+        {Array.from({ length: 8 }, (_, i) => (
+          <line x1="20" y1="3" x2="20" y2="8" transform={`rotate(${i * 45} 20 20)`} />
+        ))}
+      </g>
+      <g class="wx-stars">
+        <circle cx="6" cy="9" r="1.1" />
+        <circle cx="33" cy="6" r="0.9" />
+        <circle cx="34" cy="31" r="1" />
+      </g>
+      <circle class="wx-disc" cx="20" cy="20" r="9" />
+      <circle class="wx-bite" cx="20" cy="20" r="8.2" />
+    </svg>
+    <span class="wx-v">
+      <b><span class="day">맑음</span><span class="night">맑은 밤</span></b>
+      <small><span class="day">주간판</span><span class="night">야간판</span></small>
+    </span>
+  </span>
+  {
+    box && (
+      <span class="wx-note">
+        <span class="day">
+          집중하기 좋은 날 · <span class="wx-hint">눌러서 밤으로</span>
+        </span>
+        <span class="night">
+          몰입하기 좋은 밤 · <span class="wx-hint">눌러서 아침으로</span>
+        </span>
+      </span>
+    )
+  }
+</button>

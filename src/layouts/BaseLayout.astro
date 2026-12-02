@@ -24,13 +24,16 @@ const { title, description = SITE.motto, section = 'front', progress = false, bo
 const isFront = Astro.url.pathname === '/';
 const pageTitle = title ? `${title} — ${SITE.nameplate}` : `${SITE.nameplate} — ${SITE.motto}`;
 
-// 신문 한 부의 면 순서 — 넘김 엔진이 '몇 장, 어느 쪽으로' 넘길지 계산하는 데 씀
+// 신문 한 부의 면 순서 — 넘김 엔진이 '몇 장, 어느 쪽으로' 넘길지 계산하고,
+// 종이 캔버스가 지나가는·도착할 면(면 번호 · 이름 · 기사 제목)을 그리는 데 씀
 const { paper } = await paperEntryOf(Astro.url.pathname);
-const paperJson = JSON.stringify(paper.map((p) => ({ h: p.hrefs, k: p.kind })));
+const paperJson = JSON.stringify(
+  paper.map((p) => ({ h: p.hrefs, k: p.kind, n: p.no, t: p.title, ...(p.spread ? { a: p.spread.articles.map((x) => x.title) } : {}) }))
+);
 ---
 
 <!doctype html>
-<html lang="ko" data-theme="paper">
+<html lang="ko" data-theme="paper" class={spread ? 'is-spread' : undefined}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -66,7 +69,11 @@ const paperJson = JSON.stringify(paper.map((p) => ({ h: p.hrefs, k: p.kind })));
         };
         document.documentElement.dataset.theme = pick();
         document.addEventListener('astro:before-swap', (e) => {
-          e.newDocument.documentElement.dataset.theme = document.documentElement.dataset.theme || pick();
+          const next = e.newDocument.documentElement;
+          next.dataset.theme = document.documentElement.dataset.theme || pick();
+          // <html>의 상태 클래스(CSS가 :has() 대신 씀): 속지 여부는 새 문서 기준, 표지 스크롤(is-scroll)은 새 표지를 맞출 때 다시 붙음
+          next.classList.toggle('is-spread', !!e.newDocument.querySelector('[data-spread]'));
+          next.classList.remove('is-scroll');
         });
       })();
     </script>
@@ -102,10 +109,13 @@ const paperJson = JSON.stringify(paper.map((p) => ({ h: p.hrefs, k: p.kind })));
 
     <script>
       import { turnBeforePreparation, turnAfterSwap } from '@/lib/pageturn';
+      import { initTheme } from '@/lib/theme';
 
-      // 모든 면 이동(표지 ↔ 표지, 표지 ↔ 속지, 속지 ↔ 속지)은 종이 넘김으로 — src/lib/pageturn.ts
+      // 모든 면 이동(표지 ↔ 표지, 표지 ↔ 속지, 속지 ↔ 속지)은 종이 넘김으로 — src/lib/pageturn.ts (그리기는 src/lib/paper-canvas.ts)
       document.addEventListener('astro:before-preparation', turnBeforePreparation);
       document.addEventListener('astro:after-swap', turnAfterSwap);
+      // 주간/야간 단추(날씨 칸 · 속지 상단): 문서에 한 번만 걸어 둠 — src/lib/theme.ts
+      initTheme();
 
       // ---------- 목차(TOC)에서 지금 읽고 있는 절을 강조 ----------
       let observer: IntersectionObserver | undefined;

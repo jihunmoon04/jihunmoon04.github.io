@@ -1,7 +1,7 @@
 ---
 import { SITE, sectionOf, shortDate, type SectionKey } from '@/lib/site';
 import { getEdition } from '@/lib/edition';
-import ThemeToggle from '@/components/ThemeToggle';
+import ThemeToggle from '@/components/ThemeToggle.astro';
 
 interface Props {
   section: SectionKey;
@@ -23,6 +23,6 @@ const current = sectionOf(Astro.props.section);
       <br />
       No. {issue} · {shortDate(edition.latest)}
     </div>
-    <ThemeToggle client:load variant="mini" />
+    <ThemeToggle variant="mini" />
   </div>
 </header>

@@ -97,7 +97,6 @@ body {
   background:
     radial-gradient(ellipse at 50% 40%, rgba(255, 255, 255, 0.05), transparent 65%),
     var(--desk);
-  background-attachment: fixed;
   color: var(--ink);
   line-height: 1.65;
   overflow-x: hidden;
@@ -2010,61 +2009,7 @@ html[data-theme='night'] .astro-code {
   }
 }
 
-/* ---------- 페이지 넘김 (Astro View Transitions) ----------
-   --turn-l / --turn-r / --turn-t-* 는 지면(.sheet)의 화면상 위치로, 넘김 직전에 스크립트가 넣습니다.
-   지면 바깥(책상)은 잘라내고 지면만 왼쪽 가장자리를 축으로 넘어갑니다. */
-/* 기사(속지) ↔ 신문(1~4면) 사이 이동 전환.
-   화면 캡처 한 장으로는 종이가 휘게 만들 수 없어, 평평하게 도는 3D 회전 대신
-   '지금 지면이 옆으로 밀려나고 다음 지면이 놓이는' 단순한 전환을 씀. (1~4면 안에서는 실제 종이 넘김) */
-@keyframes page-turn-out {
-  to {
-    transform: translateX(-36px);
-    opacity: 0;
-  }
-}
-@keyframes page-turn-in {
-  from {
-    transform: translateX(-36px);
-    opacity: 0;
-  }
-}
-@keyframes page-under-in {
-  from {
-    transform: translateX(28px);
-    opacity: 0;
-  }
-}
-@keyframes page-under-out {
-  to {
-    transform: translateX(28px);
-    opacity: 0;
-  }
-}
-
-html[data-astro-transition]::view-transition-group(root) {
-  animation-duration: 0.45s;
-}
-html[data-astro-transition='forward']::view-transition-old(root) {
-  z-index: 2;
-  transform-origin: var(--turn-l, 0px) 50%;
-  clip-path: inset(var(--turn-t-old, 0px) var(--turn-r, 0px) 0 var(--turn-l, 0px));
-  animation: page-turn-out 0.38s cubic-bezier(0.4, 0, 0.2, 1) both;
-}
-html[data-astro-transition='forward']::view-transition-new(root) {
-  z-index: 1;
-  animation: page-under-in 0.45s cubic-bezier(0.22, 1, 0.36, 1) 0.08s both;
-}
-html[data-astro-transition='back']::view-transition-new(root) {
-  z-index: 2;
-  transform-origin: var(--turn-l, 0px) 50%;
-  clip-path: inset(var(--turn-t-new, 0px) var(--turn-r, 0px) 0 var(--turn-l, 0px));
-  animation: page-turn-in 0.45s cubic-bezier(0.22, 1, 0.36, 1) 0.08s both;
-}
-html[data-astro-transition='back']::view-transition-old(root) {
-  z-index: 1;
-  animation: page-under-out 0.38s cubic-bezier(0.4, 0, 0.2, 1) both;
-}
-
+/* 화면 전환(View Transitions)은 주간/야간 원형 전환에서만 씀 — 면 이동은 종이 캔버스(src/lib/paper-canvas.ts) */
 html.theme-flip::view-transition-old(root),
 html.theme-flip::view-transition-new(root) {
   animation: none;
@@ -2155,14 +2100,6 @@ html[data-flip-zone='prev'],
 html[data-flip-zone='prev'] * {
   cursor: w-resize !important;
 }
-
-/* ---------- 이미 넘긴 면들 (펼친 신문의 왼쪽 면) ----------
-   지면과 같은 크기의 종이가 지금 면 왼쪽에 뒤집혀 놓여 있고, 화면 밖으로 이어짐.
-   보이는 부분: 접힌 쪽(오른쪽) 그림자, 앞면 인쇄가 거울처럼 비침, 아래로 어긋난 종이 두께 */
-
-/* 넘어온 종이가 내려앉는 바로 그 프레임에 나타남(페이드 없음) → 이음새 없이 이어짐 */
-
-/* 아래 장들은 가장자리만 보이면 되므로 내용은 숨김 */
 
 /* ---------- 신문지 질감 (종이와 함께 움직이도록 지면 자체에 입힘) ----------
    grain: 미세한 입자 · fibers: 가로로 결이 진 섬유 · mottle: 넓은 얼룩(농담 차이) */
@@ -2330,15 +2267,11 @@ html[data-theme='night'] {
 html[data-theme='night'] .viz-frame:not(.is-themed) iframe {
   filter: brightness(0.8) contrast(1.05);
 }
-.ob-fig .viz-frame {
-  height: auto !important;
-  aspect-ratio: 16 / 9;
-}
 
 /* =====================================================================
-   종이 넘김 엔진 (src/lib/pageturn.ts)
+   종이 넘김 (src/lib/pageturn.ts → 그리기는 src/lib/paper-canvas.ts)
    ===================================================================== */
-/* 화면 가운데를 접는 선으로 삼아 넘김: 깔린 절반(.pt-base) 위로 한 장(.pt-leaf)이 돎 */
+/* 화면 위 층(.pt-layer) 하나에 캔버스 하나. 쉴 때는 캔버스가 display: none(합성 층 0개) · 언제나 누를 수 없음 */
 .desk {
   position: relative;
 }
@@ -2347,210 +2280,19 @@ html[data-theme='night'] .viz-frame:not(.is-themed) iframe {
   position: relative;
   z-index: 1;
 }
-
 .pt-layer {
   position: fixed;
   inset: 0;
   z-index: 2147483000;
   pointer-events: none;
-  /* 층은 <body> 바깥(<html> 바로 아래)에 있음 — body가 물려주는 글자 속성을 똑같이 줘야 복제본이 실제 면과 같게 그려짐 */
-  color: var(--ink);
-  line-height: 1.65;
-  word-break: keep-all;
-  overflow-wrap: break-word;
 }
-.pt-tx {
-  position: absolute;
+.pt-canvas {
+  position: fixed;
   inset: 0;
-}
-/* 미리 만들어 둔 종이: 보이지 않게 올려 두되 그리기는 해 둠(넘길 때 투명만 걷음) */
-.pt-warm {
-  opacity: 0;
-  will-change: opacity;
-}
-/* 화면 전체 크기의 면 (지금 면 복제 · 빼곡한 면 · 펼친 지면 복제) */
-.pt-page {
-  position: absolute;
-  left: 0;
-  top: 0;
-  overflow: hidden;
-  /* 복제본마다 레이아웃·그리기를 따로 — 하나가 바뀌어도 다른 복제본을 다시 계산하지 않음 */
-  contain: strict;
-  background-color: var(--paper);
-  background-image: linear-gradient(var(--paper-veil), var(--paper-veil)), var(--tex-paper);
-  background-size: auto, 512px 512px;
-}
-.pt-page .book,
-.pt-page .page {
-  position: static;
-}
-.pt-half {
-  position: absolute;
-  inset: 0;
-  overflow: hidden;
-}
-.pt-base {
-  position: absolute;
-  top: 0;
-  overflow: hidden;
-}
-/* 접히는 가운데 선 그림자 */
-.pt-base::after {
-  content: '';
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  width: 60px;
-  pointer-events: none;
-}
-.pt-base.l::after {
-  right: 0;
-  background: linear-gradient(90deg, transparent, rgba(0, 0, 0, 0.16));
-}
-.pt-base.r::after {
-  left: 0;
-  background: linear-gradient(270deg, transparent, rgba(0, 0, 0, 0.16));
-}
-.pt-leaf,
-.pt-seg {
-  position: absolute;
-  transform-origin: 0 50%;
-  transform-style: preserve-3d;
-  will-change: transform;
-}
-/* 띠의 앞·뒷면 — 이웃 띠와 양옆 1px씩 겹쳐 이음매가 보이지 않게 */
-.pt-face {
-  position: absolute;
-  contain: layout paint;
-  top: 0;
-  bottom: 0;
-  left: -1px;
-  width: calc(100% + 2px);
-  overflow: hidden;
-  -webkit-backface-visibility: hidden;
-  backface-visibility: hidden;
-  background: var(--paper);
-}
-.pt-content {
-  position: absolute;
-  inset: 0;
-}
-.pt-back {
-  transform: rotateY(180deg);
-}
-.pt-shade {
-  position: absolute;
-  inset: 0;
-  z-index: 3;
-  opacity: 0;
-  pointer-events: none;
-}
-.pt-shade.l {
-  background: linear-gradient(90deg, #000, transparent);
-}
-.pt-shade.r {
-  background: linear-gradient(270deg, #000, transparent);
-}
-.pt-ph {
   width: 100%;
   height: 100%;
-  background: var(--paper-3);
-}
-
-/* 글자가 빼곡히 찬 면 (지나가는 면 · 확대 직전의 속지) */
-.pt-greek {
-  position: absolute;
-  inset: 0;
-  container-type: inline-size;
-  display: flex;
-  flex-direction: column;
-  gap: 1.6%;
-  padding: 2.2% 2.6%;
-}
-.pt-greek-cover .g-mast {
-  font: 400 5.6cqw/1 var(--f-head-en);
-  text-align: center;
-  letter-spacing: 0.02em;
-}
-.pt-greek-cover .g-rule {
-  border-top: 3px double var(--rule);
-}
-.pt-greek-cover .g-head {
-  height: 5.5%;
-  width: 62%;
-  background: var(--ink);
-  opacity: 0.85;
-}
-.pt-greek-cover .g-cols {
-  flex: 1;
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 2.6%;
-}
-.pt-greek .g-cols span {
-  background: repeating-linear-gradient(var(--rule-soft) 0 2px, transparent 2px 8px);
-}
-.pt-greek .g-cols .g-pic {
-  background:
-    linear-gradient(var(--paper-3), var(--paper-3)) 0 0 / 100% 36% no-repeat,
-    repeating-linear-gradient(var(--rule-soft) 0 2px, transparent 2px 8px);
-}
-.pt-greek-inner .g-strip {
-  display: flex;
-  justify-content: space-between;
-  align-items: flex-end;
-  padding-bottom: 1cqw;
-  border-bottom: 3px double var(--rule);
-}
-.pt-greek-inner .g-strip b {
-  font: 900 2.7cqw/1 var(--f-display);
-}
-.pt-greek-inner .g-strip i {
-  width: 16%;
-  height: 1.1cqw;
-  background: var(--rule-soft);
-}
-.pt-greek-inner .g-kick {
-  width: 15%;
-  height: 1.1cqw;
-  margin-top: 2.2%;
-  background: var(--ink);
-  opacity: 0.8;
-}
-.pt-greek-inner .g-title {
-  width: 70%;
-  height: 4.2cqw;
-  background: var(--ink);
-  opacity: 0.88;
-}
-.pt-greek-inner .g-title.short {
-  width: 42%;
-}
-.pt-greek-inner .g-deck {
-  width: 56%;
-  height: 1.5cqw;
-  background: var(--rule-soft);
-}
-.pt-greek-inner .g-body {
-  flex: 1;
-  display: grid;
-  grid-template-columns: 1fr 0.34fr;
-  gap: 5%;
-  margin-top: 2.4%;
-}
-.pt-greek-inner .g-body span:first-child {
-  background: repeating-linear-gradient(var(--rule-soft) 0 0.55cqw, transparent 0.55cqw 1.35cqw);
-}
-.pt-greek-inner .g-body span:last-child {
-  height: 30%;
-  background: var(--ink);
-  opacity: 0.12;
-}
-
-/* 면 이동은 넘김 엔진이 그림 — 브라우저 기본 전환은 끔 */
-html[data-astro-transition='turn']::view-transition-old(root),
-html[data-astro-transition='turn']::view-transition-new(root) {
-  animation: none;
+  display: block;
+  pointer-events: none;
 }
 
 /* =====================================================================
@@ -2564,60 +2306,28 @@ html[data-astro-transition='turn']::view-transition-new(root) {
   background-size: auto, 512px 512px;
 }
 
-/* JS 없이: 이 주소의 기사만 가운데 */
-.sp:not(.is-live) .sp-art:not(.is-cur),
-.sp:not(.is-live) .sp-peek,
-.sp:not(.is-live) .sp-ov {
-  display: none;
-}
-.sp:not(.is-live) .sp-art {
-  max-width: 820px;
-  margin: 0 auto;
-  padding: 0 20px 64px;
-}
-
-/* 읽기 띠: 기사들이 옆으로 붙어 있고 지금 기사가 가운데 단(--C)을 채움. 문서 높이 = 지금 기사 높이 */
-.sp.is-live .sp-strip {
+/* 기사 한 편이 가운데 단(--C)을 채움 — 양옆 여백(--pw)엔 오늘의 지면 카드와 세로 제목 (src/lib/spread.ts가 폭을 적음).
+   JS가 없어도 같은 자리에 (기본 폭) */
+.sp-strip {
   position: relative;
-  height: var(--hcur, 100vh);
-  overflow: clip;
+  overflow-x: clip;
 }
-.sp.is-live .sp-row {
-  position: absolute;
-  left: 0;
-  top: 0;
-  transform-origin: 0 0;
-}
-.sp.is-live .sp-art {
-  position: absolute;
-  top: 0;
-  width: var(--C);
+.sp-art {
+  /* 기본 폭 = src/lib/paper-canvas.ts readingCol과 같은 식 (스크립트가 --C를 적어도 자리가 바뀌지 않게) */
+  width: var(--C, min(820px, calc(100% - 144px)));
+  margin: 0 auto;
   padding-bottom: 72px;
 }
-/* 읽는 기사에서 둘 이상 떨어진 기사: 배치·그리기를 건너뜀 (화면 밖 · inert. 옆으로 옮겨 가기 직전에 풀림 — src/lib/spread.ts markFar) */
-.sp.is-live .sp-art.is-far {
-  content-visibility: hidden;
-  contain-intrinsic-height: auto 2000px;
+@media (max-width: 639px) {
+  .sp-art {
+    width: var(--C, calc(100% - 84px));
+  }
 }
-/* 읽는 동안 옆 기사의 내용은 가운데 칸 밖으로 잘라 냄 (양옆엔 종이와 흐린 제목만). 옆으로 옮겨 갈 때도 칸 안에서만 미끄러짐 */
-.sp.is-live:not(.is-zoom) .sp-strip {
-  clip-path: inset(0 var(--pw));
-}
-/* 확대·축소 동안 읽기 띠는 화면에 고정되어 지면 상자에 붙어 움직임 */
-.sp.is-zoom .sp-strip {
-  position: fixed;
-  inset: 0;
-  z-index: 11;
-  height: auto;
-  pointer-events: none;
-}
-.sp.is-zoom .sp-art {
-  background-color: var(--paper);
-  background-image: linear-gradient(var(--paper-veil), var(--paper-veil)), var(--tex-paper);
-  background-size: auto, 512px 512px;
+.sp:not(.is-live) .sp-peek {
+  display: none;
 }
 
-/* ---------- 기사 머리 (지면 상자에도 같은 마크업을 축소해 씀 → 확대 끝에 정확히 겹침) ---------- */
+/* ---------- 기사 머리 (종이 캔버스의 지면 그림도 이 자리에 맞춰 제목을 그림 → 확대 끝에 겹침) ---------- */
 .sp-head .a-top {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
@@ -2669,13 +2379,14 @@ html[data-astro-transition='turn']::view-transition-new(root) {
 .sp-head .a-no {
   white-space: nowrap;
 }
-.a-wx .night {
+/* 주간/야간 단추의 낮/밤 문구: 둘 다 실어 두고 하나만 보임 (날씨 칸 · 제호 옆 · 속지 상단) */
+.wx .night {
   display: none;
 }
-html[data-theme='night'] .a-wx .day {
+html[data-theme='night'] .wx .day {
   display: none;
 }
-html[data-theme='night'] .a-wx .night {
+html[data-theme='night'] .wx .night {
   display: inline;
 }
 @media (max-width: 560px) {
@@ -2798,6 +2509,11 @@ html[data-theme='night'] .a-wx .night {
 }
 .sp-peek.on:not(.none) {
   pointer-events: auto;
+}
+/* 준비되면(src/lib/spread.ts) 보임 — 표지에서 들어올 때는 종이 캔버스가 위를 덮고 있다가 걷힘 */
+.sp-peek.on,
+.sp-index.on {
+  opacity: 1;
 }
 .sp-peek .ttl {
   display: flex;
@@ -3010,299 +2726,6 @@ html[data-theme='night'] .a-wx .night {
   outline-offset: -2px;
 }
 
-/* ---------- 지면(개관): 크기가 다른 기사 상자로 짠 신문 지면 ---------- */
-.sp-ov,
-.pt-ov {
-  position: fixed;
-  inset: 0;
-  z-index: 10;
-  overflow: hidden;
-  /* 종이 = 화면 전체: 지면 밖도 같은 종이 (책상이 보이지 않게) */
-  background-color: var(--paper);
-  background-image: linear-gradient(var(--paper-veil), var(--paper-veil)), var(--tex-paper);
-  background-size: auto, 512px 512px;
-}
-.sp-ov {
-  display: none;
-}
-.sp.is-ov .sp-ov,
-.sp.is-zoom .sp-ov {
-  display: block;
-}
-.sp.is-measure .sp-ov {
-  display: block;
-  visibility: hidden;
-}
-.pt-ov {
-  display: block;
-  position: absolute;
-}
-.ov-sheet {
-  position: absolute;
-  left: 0;
-  top: 0;
-  transform-origin: 0 0;
-  background-color: var(--paper);
-  background-image: linear-gradient(var(--paper-veil), var(--paper-veil)), var(--tex-paper);
-  background-size: auto, 512px 512px;
-  color: var(--ink);
-}
-.ov-head {
-  position: absolute;
-  top: 0;
-  display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 12px;
-  padding-bottom: calc(var(--hh) * 0.1);
-  border-bottom: 4px double var(--rule);
-}
-.ov-head small {
-  font: calc(var(--hh) * 0.14) / 1.2 var(--f-mono);
-  color: var(--muted);
-}
-.ov-mast {
-  font: 400 calc(var(--hh) * 0.55) / 1 var(--f-head-en);
-  letter-spacing: 0.02em;
-}
-.ov-banner {
-  font: 900 calc(var(--hh) * 0.36) / 1.1 var(--f-serif);
-  letter-spacing: -0.02em;
-}
-.ov-foot {
-  position: absolute;
-  bottom: 0;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  border-top: 1px solid var(--rule);
-  font: calc(var(--fh) * 0.34) / 1 var(--f-mono);
-  color: var(--muted);
-}
-.ov-fold {
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  width: 36px;
-  margin-left: -18px;
-  pointer-events: none;
-  background: linear-gradient(90deg, transparent, rgba(0, 0, 0, 0.07) 40%, rgba(0, 0, 0, 0.16) 50%, rgba(0, 0, 0, 0.07) 60%, transparent);
-}
-.ov-mark {
-  position: absolute;
-  z-index: 3;
-  opacity: 0;
-  pointer-events: none;
-  outline: 3px solid var(--ink);
-  background: var(--rule-faint);
-}
-.ob,
-.od {
-  position: absolute;
-  overflow: hidden;
-  border-top: 2px solid var(--rule);
-}
-.ob-h {
-  position: absolute;
-  left: 0;
-  top: 0;
-  width: var(--C, 820px);
-  transform-origin: 0 0;
-}
-.ob-b {
-  position: absolute;
-  left: 0;
-  right: 0;
-  overflow: hidden;
-}
-/* 본문은 2배 크기로 짜서 절반으로 줄임 (아주 작은 글자도 제대로 그려지도록) */
-.ob-bi {
-  display: flex;
-  flex-direction: column;
-  gap: 20px;
-  transform: scale(0.5);
-  transform-origin: 0 0;
-}
-.ob-bi.row {
-  flex-direction: row;
-}
-.ob-fig {
-  flex: 0 0 auto;
-  max-height: 46%;
-  overflow: hidden;
-}
-.ob-bi.row .ob-fig {
-  width: 48%;
-  max-height: none;
-}
-.ob-fig img {
-  display: block;
-  width: 100%;
-  height: auto;
-  outline: 2px solid var(--rule);
-}
-.ob-fig .slide-plate-frame,
-.ob-fig .slide-deck {
-  margin: 0;
-}
-.ob-tx {
-  flex: 1 1 0;
-  min-width: 0;
-  min-height: 0;
-  column-gap: 24px;
-  column-fill: auto;
-  column-rule: 1px solid var(--rule-soft);
-  font: 15px/1.62 var(--f-serif);
-  color: var(--ink-2);
-  text-align: justify;
-}
-.ob-tx p {
-  margin: 0 0 0.6em;
-}
-.ob-tx .ob-deck {
-  font-weight: 700;
-  font-size: 18px;
-  line-height: 1.5;
-  color: var(--ink);
-  text-align: left;
-}
-.ob-more {
-  position: absolute;
-  right: 0;
-  bottom: 2px;
-  font: 700 8px var(--f-mono);
-  letter-spacing: 0.06em;
-}
-.od-i {
-  position: absolute;
-  left: 0;
-  top: 10px;
-  overflow: hidden;
-  column-gap: 36px;
-  column-fill: auto;
-  column-rule: 1px solid var(--rule-soft);
-  transform: scale(0.5);
-  transform-origin: 0 0;
-}
-.deco-box {
-  margin-bottom: 36px;
-  font-family: var(--f-serif);
-  break-inside: avoid;
-}
-.deco-ad .plate {
-  max-height: 260px;
-  overflow: hidden;
-}
-.deco-lab {
-  display: block;
-  margin-bottom: 10px;
-  font: 700 13px var(--f-mono);
-  letter-spacing: 0.12em;
-}
-.deco-briefs p {
-  margin: 0 0 14px;
-  padding-bottom: 14px;
-  border-bottom: 1px solid var(--rule-soft);
-}
-.deco-briefs b {
-  display: block;
-  font: 700 20px/1.4 var(--f-serif);
-}
-.deco-briefs span {
-  font: 13px var(--f-mono);
-  color: var(--muted);
-}
-.deco-ad {
-  padding: 22px;
-  border: 4px solid var(--rule);
-  text-align: center;
-}
-.deco-ad > b {
-  display: block;
-  margin: 14px 0 8px;
-  font: 900 40px/1.15 var(--f-display);
-}
-.deco-ad p {
-  margin: 0;
-  font-size: 17px;
-  color: var(--ink-2);
-}
-.deco-ink {
-  padding: 18px 20px;
-  background: var(--ink);
-  color: var(--paper);
-}
-.deco-ink b {
-  display: block;
-  margin-bottom: 8px;
-  font: 900 26px/1.3 var(--f-serif);
-}
-.deco-ink table {
-  width: 100%;
-  border-collapse: collapse;
-  font: 16px var(--f-sans);
-}
-.deco-ink td {
-  padding: 6px 0;
-  border-top: 1px solid color-mix(in srgb, var(--paper) 25%, transparent);
-}
-.deco-ink td:last-child {
-  text-align: right;
-  font-family: var(--f-mono);
-}
-
-.deco-index p {
-  display: grid;
-  grid-template-columns: auto 1fr auto;
-  align-items: baseline;
-  gap: 12px;
-  margin: 0;
-  padding: 10px 0;
-  border-bottom: 1px dotted var(--rule);
-}
-.deco-index b {
-  font: 900 22px var(--f-serif);
-}
-.deco-index span {
-  font: 18px var(--f-serif);
-}
-.deco-index i {
-  font: italic 14px var(--f-display);
-  color: var(--muted);
-}
-.deco-quote {
-  padding: 26px 0;
-  border-top: 4px double var(--rule);
-  border-bottom: 4px double var(--rule);
-  text-align: center;
-}
-.deco-quote b {
-  display: block;
-  font: 900 44px/1.25 var(--f-serif);
-  letter-spacing: -0.02em;
-}
-.deco-quote i {
-  display: block;
-  margin-top: 12px;
-  font: italic 18px var(--f-display);
-  letter-spacing: 0.2em;
-  color: var(--muted);
-}
-.deco-fill {
-  display: grid;
-  gap: 34px;
-  height: 100%;
-}
-.deco-fill i {
-  display: block;
-  min-height: 160px;
-  background: repeating-linear-gradient(var(--rule-faint) 0 9px, transparent 9px 24px);
-}
-.deco-fill i:nth-child(2) {
-  width: 72%;
-  min-height: 90px;
-}
-
 /* ---------- 발표자료 원본: 지금 읽는 기사일 때만 실행, 아니면 같은 자리에 표지 ---------- */
 .slide-plate-poster {
   position: absolute;
@@ -3351,12 +2774,13 @@ html[data-theme='night'] .a-wx .night {
 
 /* 속지는 스크롤바를 숨김(휠·터치·키보드 스크롤은 그대로) — 표지와 화면 폭이 같아야 넘기는 종이와 실제 면이 어긋나지 않고,
    스크롤바가 생기고 없어지며 폭이 바뀌어 양옆 세로 제목 띠가 본문을 가리는 일도 없음 */
-html:has([data-spread]),
-html:has(.sheet.is-scroll) {
+/* (<html>의 상태 클래스: is-spread = BaseLayout이 속지에 붙임 · is-scroll = src/lib/fit.ts가 스크롤하는 표지에 붙임) */
+html.is-spread,
+html.is-scroll {
   scrollbar-width: none;
 }
-html:has([data-spread])::-webkit-scrollbar,
-html:has(.sheet.is-scroll)::-webkit-scrollbar {
+html.is-spread::-webkit-scrollbar,
+html.is-scroll::-webkit-scrollbar {
   display: none;
 }
 @media (max-width: 640px) {

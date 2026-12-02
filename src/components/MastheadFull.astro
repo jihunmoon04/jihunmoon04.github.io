@@ -1,7 +1,7 @@
 ---
 import { SITE, daysSince, fullDate, isoDate } from '@/lib/site';
 import { getEdition } from '@/lib/edition';
-import ThemeToggle from '@/components/ThemeToggle';
+import ThemeToggle from '@/components/ThemeToggle.astro';
 
 const edition = await getEdition();
 const issue = String(edition.issueNo).padStart(2, '0');
@@ -38,7 +38,7 @@ const issue = String(edition.issueNo).padStart(2, '0');
       <span class="name">{SITE.nameplateMain}</span>
     </a>
     <div class="mh-ear-right">
-      <ThemeToggle client:load variant="box" />
+      <ThemeToggle variant="box" />
     </div>
   </div>
   <div class="mh-ears">
