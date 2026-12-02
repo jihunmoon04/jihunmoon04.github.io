@@ -37,6 +37,23 @@ g.drawRect(100, 100, 400, 150);
 
 경로 없이 실행하면 `BufferedImage`로 직접 생성한 그림을 사용합니다. 실행 인자로 파일 경로를 넘기면 `Toolkit.getDefaultToolkit().getImage(path)`에서 얻은 이미지로 위쪽 두 그림을 표시합니다. 원래 크기로 표시한 그림은 실습에서 85×100 영역만 보여주므로, 더 큰 원본은 잘릴 수 있습니다. 그 옆 그림은 파일 크기와 관계없이 150×75에 맞춰 그립니다. 아래쪽 XOR 실습은 어느 경우든 같은 생성 이미지를 써서 배경 복원 동작을 확인할 수 있습니다.
 
+**[`grImage.java`](./lecture-code/grImage.java)** — 상대 경로의 GIF를 읽어 왼쪽에는 원래 크기로, 오른쪽에는 400×150으로 그립니다. 두 번째 그림은 테두리로 크기를 확인할 수 있습니다.
+
+<details>
+<summary>grImage 핵심 코드</summary>
+
+```java
+// JVM을 시작한 작업 폴더를 기준으로 GIF 경로를 해석한다.
+Image img = Toolkit.getDefaultToolkit().getImage( "images/haema.GIF");
+// …
+// 뒤의 400, 150은 끝점이 아니라 출력 너비와 높이다.
+g.drawImage(img , 100, 100, 400, 150, this);
+```
+
+</details>
+
+ZIP의 `images/haema.GIF`와 `images/cha.GIF`는 실행에 필요한 경로와 형식을 그대로 맞춘 실습용 그림입니다. ZIP을 푼 폴더에서 실행해야 예제의 상대 경로가 맞습니다.
+
 **확인.** `drawImage(image, 100, 100, 400, 150, this)`의 `400, 150`을 끝점으로 해석하면 어디에서 틀릴까요? 이 값은 시작점부터 더할 너비와 높이입니다.
 
 **암기 요소**
@@ -71,6 +88,21 @@ int height = size.height - insets.top - insets.bottom;
 
 전체가 `500 × 300`이고 왼쪽·오른쪽이 각각 8, 위가 30, 아래가 8이라면 안쪽은 `484 × 262`입니다. 프레임 좌표계에서 그 영역의 시작점은 `(8, 30)`입니다. 강의 코드는 안쪽 너비·높이를 사용하면서 이미지 시작점을 `(30, 30)`으로 고정합니다. 따라서 너비와 높이를 바르게 계산해도 시작점이 다르면 안쪽 영역과 정확하게 겹치지 않습니다.
 
+**[`grSizeInsets.java`](./lecture-code/grSizeInsets.java)** — 창 전체 크기와 네 여백을 출력하고, 뺄셈으로 얻은 크기의 이미지를 `(30, 30)`에서 그립니다.
+
+<details>
+<summary>grSizeInsets 핵심 코드</summary>
+
+```java
+// 창 장식과 경계에 쓰인 상하좌우 여백을 읽는다.
+Insets    in = getInsets();
+// …
+// 그리기 시작점과 계산한 이미지 크기는 별개의 값이다.
+g.drawImage(img, 30,30, cpok,cnpi, this);
+```
+
+</details>
+
 **확인.** 실습 창을 열면 하단에 그 환경의 전체 크기와 안쪽 크기가 표시됩니다. 자신의 창에서 제목 표시줄이나 테두리 여백이 달라지면 같은 전체 크기에서 안쪽 값도 달라집니다.
 
 **암기 요소**
@@ -96,6 +128,35 @@ int height = size.height - insets.top - insets.bottom;
 | 5 | 반복 종료 뒤 최종 위치에 한 번 그려 그림을 남깁니다. |
 
 원본 반복 조건인 `x + 100 < clientWidth - 20`은 그림의 오른쪽 끝과 오른쪽 여백을 비교합니다. 원본의 짧은 빈 반복문은 대기 역할을 흉내 냅니다. 실습은 이 간격을 버튼으로 제어하고, `BufferedImage`에 동일한 그림을 XOR로 그리므로 단계 사이에 창을 다시 그려도 배경이 통째로 바뀌지 않습니다. 버튼을 처음 누르면 왼쪽에 나타난 그림이 사라지고, 다음에 누르면 오른쪽으로 이동한 자리에서 다시 보입니다.
+
+**[`grXORmode.java`](./lecture-code/grXORmode.java)** — 빨간 사각형을 그린 뒤 파랑 XOR 색을 설정하고, 두 번째 사각형이 첫 번째와 겹치는 영역을 관찰합니다.
+
+<details>
+<summary>grXORmode 핵심 코드</summary>
+
+```java
+// 새 색과 기존 픽셀을 XOR로 결합하도록 바꾼다.
+g.setXORMode(Color.blue);
+// 빨간 배경 위와 흰 배경 위의 결과가 다르게 보인다.
+g.fillRect(100,50, 200,100);
+```
+
+</details>
+
+**[`grYeeDong.java`](./lecture-code/grYeeDong.java)** — 임의 색의 원 500개 위에서 GIF를 그렸다가 같은 좌표로 다시 그려 배경을 복원합니다. 원본의 대기 반복은 실행 환경에 따라 화면에서 거의 보이지 않을 수 있습니다.
+
+<details>
+<summary>grYeeDong 핵심 코드</summary>
+
+```java
+// 이후 같은 설정에서 두 번 적용하면 배경을 복원할 수 있다.
+g.setXORMode(Color.white);
+// …
+// 기존 좌표에서 배경을 복원한 뒤에만 x를 이동시킨다.
+x += 10;
+```
+
+</details>
 
 **확인.** 그림을 복원하기 전에 x를 더하면 무슨 일이 생길까요? 두 번째 그리기가 다른 픽셀에 적용되므로 이전 그림의 일부가 남고 겹치는 부분도 원래 배경으로 돌아오지 않을 수 있습니다.
 

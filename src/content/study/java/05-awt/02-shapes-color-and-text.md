@@ -32,6 +32,21 @@ java ShapeDrawingDemo
 
 두 둥근 모서리 예제를 비교하면 마지막 두 인자가 모서리에만 적용된다는 것을 볼 수 있습니다. 각 모서리에 작은 타원을 그려 넣는다고 생각하면 됩니다. 마지막 두 인자는 그 타원을 감싸는 사각형의 너비와 높이이고, 모서리 하나에는 타원 둘레의 4분의 1이 쓰입니다. 실습 파일은 한 화면에 보이도록 y와 높이를 줄여 배치했습니다.
 
+**[`grLineRect.java`](./lecture-code/grLineRect.java)** — 두 끝점으로 선을 그리고, 왼쪽 위와 크기로 사각형을 그립니다. 둥근 사각형 두 개의 마지막 인자를 바꿔 모서리 차이를 비교하세요.
+
+<details>
+<summary>grLineRect 핵심 코드</summary>
+
+```java
+// 앞의 두 수와 뒤의 두 수가 각각 한 끝점을 이룬다.
+g.drawLine(10, 30, 400,30);
+// …
+// 마지막 두 값은 모서리 곡선의 폭과 높이다.
+g.drawRoundRect(200,50, 80,200, 10,30);
+```
+
+</details>
+
 **확인.** `drawLine(20, 50, 20, 120)`에서는 어느 축의 값만 변할까요? x가 20으로 같고 y만 커지므로 아래로 이어지는 세로선입니다.
 
 **암기 요소**
@@ -54,6 +69,24 @@ java ShapeDrawingDemo
 
 `grOvalArc`는 `drawOval(10, 30, 150, 250)`으로 세로로 긴 타원을 그립니다. `drawArc(200, 30, 150, 250, 30, 270)`은 두 번째 가상 사각형에서 오른쪽 위 30° 방향에서 시작해 양의 방향으로 270°만큼 진행해 300° 방향에서 끝납니다. 양의 방향은 화면에서 반시계 방향입니다. `fillArc(400, 30, 150, 250, 30, 270)`은 같은 각도 범위에서 중심까지 연결한 부채꼴 영역을 채웁니다.
 
+**[`grOvalArc.java`](./lecture-code/grOvalArc.java)** — 세로로 긴 타원과 시작 각도 30°에서 270°만큼 도는 호를 나란히 그립니다. 세 번째 그림은 중심까지 연결한 영역을 채웁니다.
+
+<details>
+<summary>grOvalArc 핵심 코드</summary>
+
+```java
+// 지정한 사각형에 맞춰 타원의 테두리를 그린다.
+g.drawOval(10,30, 150,250);
+// …
+// 30도에서 시작하여 270도만큼 반시계 방향으로 그린다.
+g.drawArc(200,30, 150,250,  30, 270);
+// …
+// 같은 각도 범위를 안쪽까지 채운다.
+g.fillArc(400, 30, 150, 250,  30, 270);
+```
+
+</details>
+
 **확인.** `drawArc(..., 90, 180)`은 어느 쪽 반원을 그릴까요? 위에서 시작해 왼쪽을 거쳐 아래까지 이동하므로 왼쪽 반원을 그립니다.
 
 **암기 요소**
@@ -70,6 +103,24 @@ java ShapeDrawingDemo
 
 실습에서는 끝점을 생략한 테두리, 끝점을 반복한 테두리, 채운 다각형을 왼쪽부터 나란히 배치했습니다. 첫 두 다각형의 모양이 같은지 보세요. 강의 예제에서 x 배열 선언 뒤에 보이는 불필요한 닫는 중괄호는 실습에 들어가지 않습니다.
 
+**[`grPolygon.java`](./lecture-code/grPolygon.java)** — 첫 호출로 닫힌 윤곽을 만들고, 각 y에 150씩 더해 아래로 옮긴 윤곽과 채운 다각형을 그립니다.
+
+<details>
+<summary>grPolygon 핵심 코드</summary>
+
+```java
+// 마지막에 반복한 점을 빼도 윤곽은 닫힌다.
+g.drawPolygon(x, y, x.length-1);
+// …
+// x는 유지하고 모든 꼭짓점의 y를 늘려 전체 모양을 아래로 옮긴다.
+for (int i=0 ; i<x.length ; i++)           y[i] += 150;
+// …
+// 점들을 연결해 만들어진 내부를 현재 색으로 채운다.
+g.fillPolygon(x, y, x.length-1);
+```
+
+</details>
+
 **확인.** `x = {10, 50, 100}`, `y = {20, 80, 30}`일 때 두 번째 점과 마지막 연결은 무엇일까요? 두 번째 점은 `(50, 80)`이고, 마지막에는 `(100, 30)`에서 `(10, 20)`으로 돌아옵니다.
 
 **암기 요소**
@@ -82,6 +133,21 @@ java ShapeDrawingDemo
 컴포넌트의 배경색은 `setBackground`로 정하고, 그 배경 위에 이어서 그릴 도형이나 문자의 색은 `Graphics.setColor`로 바꿉니다. 한 번 그린 사각형의 색은 나중에 `setColor`를 호출해도 소급해서 바뀌지 않습니다.
 
 `grColor`는 노란 배경에 먼저 빨간 사각형 테두리를 그리고, 다음 호출 전 그래픽 색을 `new Color(150, 200, 250)`으로 바꿔 아래 사각형을 채웁니다. RGB는 빨강, 초록, 파랑 성분의 순서이며 각 성분은 0~255입니다. AWT가 제공하는 색 상수로는 `BLACK`, `BLUE`, `CYAN`, `DARK_GRAY`, `GRAY`, `LIGHT_GRAY`, `MAGENTA`, `ORANGE`, `PINK`, `RED`, `WHITE`, `YELLOW`가 있습니다. 강의 예제의 `Color.red`와 실습의 `Color.RED`는 같은 색을 가리킵니다.
+
+**[`grColor.java`](./lecture-code/grColor.java)** — 노란 배경 위에서 현재 색을 빨강에서 RGB `(150, 200, 250)`으로 바꾸고, 각 시점에 그린 사각형을 비교합니다.
+
+<details>
+<summary>grColor 핵심 코드</summary>
+
+```java
+// 이 창의 배경색을 지정한다.
+setBackground(Color.yellow);
+// …
+// 이 다음 그리기 작업에서 사용할 RGB 색을 지정한다.
+g.setColor(new Color(150,200,250));
+```
+
+</details>
 
 **확인.** 채운 사각형 뒤에 `setColor(Color.BLUE)`를 넣으면 무엇이 파랗게 바뀔까요? 그 호출 이후에 추가로 그리는 도형이나 글자에 파랑이 적용됩니다.
 
@@ -103,6 +169,21 @@ graphics.drawString("Bold italic 36 pt", 20, 130);
 ```
 
 `grMunJaYul`은 기본 글꼴 문자열, 30포인트 굵은 글자, 50포인트 굵은 기울임 글자를 서로 다른 기준선에 그립니다. 실습은 실행 환경에 따라 설치 글꼴이 달라지는 점을 고려해 Java의 논리 글꼴 `Dialog`를 사용합니다. 글꼴 객체 생성과 그래픽 문맥에 적용하는 호출이 각각 필요합니다. `Component.setFont`는 컴포넌트 글꼴을 설정하는 별도 메서드입니다.
+
+**[`grMunJaYul.java`](./lecture-code/grMunJaYul.java)** — 기본 글꼴, 굵은 30포인트, 굵고 기울인 50포인트로 그림에 문자를 그립니다. 각 `drawString`의 y가 기준선입니다.
+
+<details>
+<summary>grMunJaYul 핵심 코드</summary>
+
+```java
+// 이미 만든 Font 객체를 현재 Graphics에 적용한다.
+g.setFont(fnt);
+// …
+// 140은 글자 기준선의 y 좌표다.
+g.drawString(str, 10,140);
+```
+
+</details>
 
 **확인.** 세 번째 `drawString` 앞의 `graphics.setFont(...)`를 빼면 어떤 스타일이 적용될까요? 직전에 설정한 30포인트 굵은 글꼴이 계속 적용됩니다.
 

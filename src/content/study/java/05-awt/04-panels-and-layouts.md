@@ -55,6 +55,21 @@ Object
 
 `FrameWithPanel`은 파란 프레임에 노란 패널을 추가합니다. `frame.setLayout(null)`로 프레임의 기본 배치 관리자를 끈 뒤, 패널에 `setSize(100, 100)`을 호출합니다. 배치 관리자를 끄면 자식의 위치와 크기를 개발자가 정합니다. 실습의 `panel` 모드는 창 장식에 가려지지 않도록 프레임이 표시된 뒤 안쪽 원점에 `setBounds(x, y, 100, 100)`으로 패널을 배치합니다. 패널 안에 버튼을 추가하면 프레임에는 패널이, 패널에는 버튼이 자식으로 들어갑니다.
 
+**[`FrameWithPanel.java`](./lecture-code/FrameWithPanel.java)** — 기본 레이아웃을 끈 파란 프레임에 크기를 준 노란 패널을 추가합니다. 기사에 있는 종합 실습은 장식 여백을 고려한 시작점도 지정합니다.
+
+<details>
+<summary>FrameWithPanel 핵심 코드</summary>
+
+```java
+// 프레임의 기본 배치를 끄고 자식의 위치와 크기를 직접 관리한다.
+fr.setLayout(null);
+// …
+// 패널의 크기를 정한다. 이 호출만으로 패널이 창에 붙지는 않는다.
+pan.setSize(100,100);
+```
+
+</details>
+
 **확인.** `new Panel()`로 만든 패널을 어느 창에도 추가하지 않으면 보일까요? 패널 객체는 있지만 표시되는 컨테이너의 자식이 아니므로 화면에서는 보이지 않습니다.
 
 **암기 요소**
@@ -77,6 +92,21 @@ frame.pack();
 ```
 
 `ExFlowLayout` 예제는 `Frame`의 기본 배치를 바꾸고, 문자열을 레이블로 사용하는 버튼 두 개를 순서대로 추가합니다. `pack()`은 자식의 선호 크기와 여백, 창 장식 등을 고려해 창 크기를 정합니다. `flow` 창에서 너비를 줄여 보면 두 번째 버튼이 다음 줄로 이동합니다.
+
+**[`ExFlowLayout.java`](./lecture-code/ExFlowLayout.java)** — 프레임에 `FlowLayout`을 설치하고 버튼을 두 개 넣어 `pack()`으로 창을 맞춥니다.
+
+<details>
+<summary>ExFlowLayout 핵심 코드</summary>
+
+```java
+// 프레임 기본값인 BorderLayout을 FlowLayout으로 바꾼다.
+f.setLayout(new FlowLayout());
+// …
+// 버튼의 선호 크기와 여백을 기준으로 창 크기를 계산한다.
+f.pack();
+```
+
+</details>
 
 **확인.** `setSize(800, 600)` 다음에 `pack()`을 부르면 창 크기는 무엇으로 정해질까요? `pack()`이 자식과 여백을 기준으로 다시 계산합니다.
 
@@ -102,6 +132,21 @@ frame.pack();
 
 `ExBorderLayout`은 이름이 다른 버튼 다섯 개를 각 영역에 넣습니다. `frame.add(button, BorderLayout.NORTH)`처럼 둘째 인자에 영역을 지정합니다. `new BorderLayout()`은 영역 간격이 0이고, `new BorderLayout(hgap, vgap)`으로 가로·세로 간격을 줄 수 있습니다. p.36 예제의 클래스 선언은 `ExBorderLayout`인데 `main`에는 `ExFlowLayout`을 생성하는 줄이 보입니다. 예제의 의도는 새 창에 `BorderLayout`을 설치한 뒤 다섯 영역을 확인하는 것입니다.
 
+**[`ExBorderLayout.java`](./lecture-code/ExBorderLayout.java)** — `NORTH`, `SOUTH`, `EAST`, `WEST`, `CENTER`에 버튼을 하나씩 넣습니다. 각 버튼이 가로 또는 세로로 늘어나는지 확인하세요.
+
+<details>
+<summary>ExBorderLayout 핵심 코드</summary>
+
+```java
+// 이 창의 자식을 다섯 영역에 배치한다.
+f.setLayout(new BorderLayout());
+// …
+// 다른 영역이 배치된 뒤 남은 가운데 공간을 채운다.
+f.add(bc, BorderLayout.CENTER);
+```
+
+</details>
+
 **확인.** `border` 창의 너비를 늘리면 가운데 버튼과 위쪽 버튼은 어떻게 될까요? 위쪽은 전체 가로 폭을, 가운데는 좌우 영역을 뺀 나머지 가로 폭을 채웁니다.
 
 **암기 요소**
@@ -120,6 +165,21 @@ frame.pack();
 | 3 | B5 | B6 |
 
 인자 없는 `new GridLayout()`은 한 행에 구성 요소들을 배치합니다. `new GridLayout(rows, cols, hgap, vgap)`은 칸 사이 간격까지 지정합니다. 둘 다 양수인 경우 실질적인 열 수는 지정한 행 수와 자식 수로 정해집니다. 예를 들어 `GridLayout(3, 2)`에 일곱 개를 넣으면 3행은 유지되고 열은 3개가 됩니다.
+
+**[`ExGridLayout.java`](./lecture-code/ExGridLayout.java)** — 3행 2열에 버튼 여섯 개를 추가하고, 추가 순서가 행을 따라가는지 확인합니다.
+
+<details>
+<summary>ExGridLayout 핵심 코드</summary>
+
+```java
+// 3행을 두고, 여섯 버튼을 배치하면 한 행에 두 개씩 들어간다.
+f.setLayout(new GridLayout(3,2));
+// …
+// 격자의 선호 크기에 맞춰 창 크기를 정한다.
+f.pack();
+```
+
+</details>
 
 **확인.** `grid` 창의 너비를 바꿨을 때 B1과 B2는 서로 다른 너비를 가질까요? `GridLayout`으로 배치한 칸은 같은 크기를 유지합니다.
 
@@ -146,6 +206,21 @@ cards.next(frame);
 
 직접 `MouseListener`를 구현하면 `mousePressed`와 함께 `mouseReleased`·`mouseClicked`·`mouseEntered`·`mouseExited`도 구현해야 합니다. 강의 예제는 쓰지 않는 콜백에 빈 본문을 둡니다. 실습 파일은 `MouseAdapter`를 사용해 `mousePressed`만 재정의합니다.
 
+**[`ExCardLayout.java`](./lecture-code/ExCardLayout.java)** — 이름을 붙인 네 패널을 넣고 마우스를 누를 때 `next(f)`로 넘깁니다. 이 코드는 `MouseListener` 전체를 구현하는 형태입니다.
+
+<details>
+<summary>ExCardLayout 핵심 코드</summary>
+
+```java
+// 이 객체를 첫 패널에 등록한다. 나머지 세 패널에도 같은 객체를 등록한다.
+p1.addMouseListener(this);
+// …
+// 이벤트가 발생한 시점에 같은 컨테이너의 다음 카드를 표시한다.
+myCard.next(f);
+```
+
+</details>
+
 **확인.** `card` 창에서 각 색 배경의 빈 공간을 연달아 눌러 보세요. 세 번째 카드 이후에는 파랑이, 그다음에는 다시 노랑이 나옵니다. 리스너 등록을 빼면 마우스를 눌러도 작성한 전환 코드가 실행되지 않습니다.
 
 **암기 요소**
@@ -167,6 +242,21 @@ Frame (BorderLayout)
 ```
 
 `ExComplexLayout`은 프레임의 `WEST`와 `CENTER`에 버튼을 추가합니다. `File`과 `Help`는 새 `Panel`에 추가하고, 패널을 `NORTH`에 붙인 뒤 `pack()`을 호출합니다. `nested` 창에서 위쪽 전체 공간은 패널이 차지하고, 두 버튼은 그 패널 가운데에 나란히 놓입니다.
+
+**[`ExComplexLayout.java`](./lecture-code/ExComplexLayout.java)** — 바깥 프레임이 `NORTH`에 패널을 놓고, 기본 `FlowLayout`이 그 패널 안의 File과 Help를 나란히 놓습니다.
+
+<details>
+<summary>ExComplexLayout 핵심 코드</summary>
+
+```java
+// 패널은 기본 FlowLayout으로 자기 자식을 배치한다.
+Panel p = new Panel();
+// …
+// 패널 전체의 위치는 바깥 프레임의 BorderLayout이 결정한다.
+f.add(p, BorderLayout.NORTH);
+```
+
+</details>
 
 **확인.** `frame.add(toolbar, BorderLayout.NORTH)`의 `NORTH`를 `SOUTH`로 바꾸어 실행해 보세요. 패널 전체가 아래로 가고, 패널 내부 버튼들은 가운데 정렬을 유지합니다.
 
