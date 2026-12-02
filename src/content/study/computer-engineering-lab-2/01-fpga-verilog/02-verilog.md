@@ -3,7 +3,7 @@ title: "Verilog 문법과 시뮬레이션"
 course: '컴퓨터공학실험2'
 week: 'WEEK 02'
 summary: "모듈, 연산 폭, 이벤트와 할당을 읽고 테스트벤치를 작성한다."
-updatedAt: 2026-12-02
+updatedAt: 2026-12-03
 ---
 
 
@@ -45,7 +45,39 @@ updatedAt: 2026-12-02
 
 시간 지시어의 `1ns/1ps`에서 `#100`은 100ns, `#1.0055`는 1.006ns다. `10ns/1ns`의 `#1.55`는 16ns다. 초기 `a=0,b=1`에서 `a<=b; b<=a;`의 첫 에지 후 `1,0`이다. `a=b; b=a;`라면 첫 문장이 갱신한 `a`를 두 번째 문장이 읽어 `1,1`이 된다.
 
+## NOT과 BUF의 설계 코드
+
+두 설계 모두 입력 `a`가 한 비트다. `inv`는 `~`로 반전하고 `my_buf`는 그대로 전달한다. `input wire`와 `output wire`는 DUT의 포트이며, 이어지는 테스트벤치에서 포트명으로 연결한다.
+
+```verilog
+`timescale 1ns / 1ps
+
+module inv (
+    input wire a,
+    output wire y
+);
+
+assign y = ~a;
+
+endmodule
+
+`timescale 1ns / 1ps
+
+module my_buf(
+
+    input wire a,
+    output wire y
+
+);
+
+    assign y = a;
+
+endmodule
+```
+
 ## NOT 테스트벤치와 실행
+
+`inv_tb.v`는 DUT인 `inv`에 `aa`를 주고 `y`를 관찰한다. `always`가 새 입력을 만들고 별도의 `initial`이 종료 시각을 정한다.
 
 ```verilog
 `timescale 1ns/1ps
@@ -64,7 +96,32 @@ module inv_tb;
 endmodule
 ```
 
-RTL의 `assign y = ~a;`와 짝지으면 0~100ns에 `aa=0,y=1`, 100~200ns에 `aa=1,y=0`이다. 입력 반주기 100ns, 주기 200ns다. BUF는 `assign y = a;`이고 실습 모듈명은 프리미티브 `buf`와 구분하는 `my_buf`다.
+0~100ns에 `aa=0,y=1`, 100~200ns에 `aa=1,y=0`이다. 입력 반주기는 100ns, 주기는 200ns다. BUF는 아래처럼 `my_buf`를 DUT로 연결하고 `tb_a`와 `tb_y`가 같은지 본다. `buf.v`의 모듈명은 `my_buf`이고 `buf_tb.v`의 시뮬레이션 최상위는 `tb_my_buf`다.
+
+```verilog
+`timescale 1ns / 1ps
+
+module tb_my_buf;
+
+    reg tb_a;
+    wire tb_y;
+
+    my_buf u_my_buf (
+        .a(tb_a),
+        .y(tb_y)
+    );
+
+    initial tb_a = 1'b0;
+
+    always tb_a = #100 ~tb_a;
+
+    initial begin
+        #1000;
+        $finish;
+    end
+
+endmodule
+```
 
 TB는 포트 없이 DUT 입력을 `reg`, DUT 출력을 `wire`로 연결한다. 조합회로는 `for (i=0; i<16; i=i+1)`로 4비트 입력을 순회하고 `#1; if (y !== expected) $fatal(1,"mismatch");`로 검산한다. 순차회로는 `initial clk=0; always #5 clk=~clk;`로 10ns 주기를 만든다. `@(negedge clk)`에 자극을 주고 `@(posedge clk); #1;`로 갱신 후 값을 읽으면 레이스를 피할 수 있다. `$display`는 호출 순간, `$monitor`는 값이 바뀔 때 출력한다. `force/release`로 초기값을 만들어 준 파형은 실제 리셋 검증과 구별한다.
 

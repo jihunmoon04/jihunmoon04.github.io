@@ -3,7 +3,7 @@ title: "7세그먼트 HEX 표시 · 포트와 자리 선택"
 course: '컴퓨터공학실험2'
 week: 'WEEK 08'
 summary: "0~F의 세그먼트 패턴을 검산하고 XDC 순서를 확인한다."
-updatedAt: 2026-12-02
+updatedAt: 2026-12-03
 ---
 
 
@@ -29,16 +29,113 @@ A는 위, B는 오른쪽 위, C는 오른쪽 아래, D는 아래, E는 왼쪽 �
 A의 0은 `1,4,b,d`이고 나머지는 1이다. 행·열은 `00,01,11,10` 순으로 둔다. 예를 들어 `m0,m2,m8,m10` 네 모서리를 묶으면 `~b & ~d`다. 나머지도 1만 포함하는 묶음으로 덮으면 작업본의 식을 얻는다.
 
 ```verilog
-assign A = (~a & b & d) | (~a & c) | (a & ~b & ~c)
-         | (a & ~d) | (~b & ~d) | (b & c);
-assign dp = 1'b0;
-assign digit = 8'b00000001;
+module segment7 (
+    input wire [3:0] sw,
+    output wire A, B, C, D, E, F, G,
+    output wire dp,
+    output wire [7:0] digit
+);
+
+    wire a, b, c, d;
+
+    assign {a, b, c, d} = sw;
+
+    // Segment outputs A to G (1: on)
+    assign A = (~a & b & d) | (~a & c) | (a & ~b & ~c)
+                  | (a & ~d) | (~b & ~d) | (b & c);
+    assign B = (~a & ~b) | (~a & ~c & ~d) | (~a & c & d)
+                  | (a & ~c & d) | (~b & ~d);
+    assign C = (~a & b) | (~a & ~c) | (~a & d)
+                  | (a & ~b) | (~c & d);
+    assign D = (~a & ~b & ~d) | (a & ~c) | (~b & c & d)
+                  | (b & ~c & d) | (b & c & ~d);
+    assign E = (a & b) | (a & c) | (~b & ~d) | (c & ~d);
+    assign F = (~a & b & ~c) | (a & ~b) | (a & c)
+                  | (b & ~d) | (~c & ~d);
+    assign G = (~a & b & ~c) | (a & ~b) | (a & d)
+                  | (~b & c) | (c & ~d);
+
+    assign dp = 1'b0;
+    assign digit = 8'b00000001;
+
+endmodule
 ```
 
-다른 획도 표의 해당 열만 꺼내 독립적으로 최소화한다. 전체 패턴을 구현하는 `case (sw)`에서도 모든 선택과 `default`를 대입하면 조합회로가 된다. TB는 16개 입력을 10ns씩 주고 `{A,B,C,D,E,F,G}`를 위 표와 비교한다.
+다른 획도 표의 해당 열만 꺼내 독립적으로 최소화한다. 전체 패턴을 구현하는 `case (sw)`에서도 모든 선택과 `default`를 대입하면 조합회로가 된다. ### 0~F를 차례로 찍는 테스트벤치
+
+시뮬레이션 최상위 `segment7_tb`가 16개 입력을 10ns씩 준다. 파형 창에서 일곱 획을 `{A,B,C,D,E,F,G}` 순서로 읽고 위 표와 비교한다. `dp`와 `digit`도 함께 올려 고정값을 확인한다.
+
+```verilog
+`timescale 1ns / 1ps
+
+module segment7_tb;
+    reg [3:0] sw;
+    wire A, B, C, D, E, F, G;
+    wire dp;
+    wire [7:0] digit;
+
+    segment7 uut (
+        .sw(sw),
+        .A(A),
+        .B(B),
+        .C(C),
+        .D(D),
+        .E(E),
+        .F(F),
+        .G(G),
+        .dp(dp),
+        .digit(digit)
+    );
+
+    initial begin
+        sw = 4'h0; #10;
+        sw = 4'h1; #10;
+        sw = 4'h2; #10;
+        sw = 4'h3; #10;
+        sw = 4'h4; #10;
+        sw = 4'h5; #10;
+        sw = 4'h6; #10;
+        sw = 4'h7; #10;
+        sw = 4'h8; #10;
+        sw = 4'h9; #10;
+        sw = 4'hA; #10;
+        sw = 4'hB; #10;
+        sw = 4'hC; #10;
+        sw = 4'hD; #10;
+        sw = 4'hE; #10;
+        sw = 4'hF; #10;
+        $finish;
+    end
+endmodule
+```
 
 ## 보드에서 확인하기
 
+`segment7.xdc`에서 앞의 네 줄은 입력 스위치, 다음 여덟 줄은 획과 DP, 마지막 여덟 줄은 자리 선택이다.
+
+```tcl
+set_property -dict {PACKAGE_PIN J4 IOSTANDARD LVCMOS33} [get_ports {sw[3]}]
+set_property -dict {PACKAGE_PIN L3 IOSTANDARD LVCMOS33} [get_ports {sw[2]}]
+set_property -dict {PACKAGE_PIN K3 IOSTANDARD LVCMOS33} [get_ports {sw[1]}]
+set_property -dict {PACKAGE_PIN M2 IOSTANDARD LVCMOS33} [get_ports {sw[0]}]
+set_property -dict {PACKAGE_PIN D20 IOSTANDARD LVCMOS33} [get_ports {A}]
+set_property -dict {PACKAGE_PIN C20 IOSTANDARD LVCMOS33} [get_ports {B}]
+set_property -dict {PACKAGE_PIN C22 IOSTANDARD LVCMOS33} [get_ports {C}]
+set_property -dict {PACKAGE_PIN B22 IOSTANDARD LVCMOS33} [get_ports {D}]
+set_property -dict {PACKAGE_PIN B21 IOSTANDARD LVCMOS33} [get_ports {E}]
+set_property -dict {PACKAGE_PIN A21 IOSTANDARD LVCMOS33} [get_ports {F}]
+set_property -dict {PACKAGE_PIN E22 IOSTANDARD LVCMOS33} [get_ports {G}]
+set_property -dict {PACKAGE_PIN D22 IOSTANDARD LVCMOS33} [get_ports {dp}]
+set_property -dict {PACKAGE_PIN E14 IOSTANDARD LVCMOS33} [get_ports {digit[0]}]
+set_property -dict {PACKAGE_PIN E16 IOSTANDARD LVCMOS33} [get_ports {digit[1]}]
+set_property -dict {PACKAGE_PIN D16 IOSTANDARD LVCMOS33} [get_ports {digit[2]}]
+set_property -dict {PACKAGE_PIN D14 IOSTANDARD LVCMOS33} [get_ports {digit[3]}]
+set_property -dict {PACKAGE_PIN AB11 IOSTANDARD LVCMOS33} [get_ports {digit[4]}]
+set_property -dict {PACKAGE_PIN AB12 IOSTANDARD LVCMOS33} [get_ports {digit[5]}]
+set_property -dict {PACKAGE_PIN AA9 IOSTANDARD LVCMOS33} [get_ports {digit[6]}]
+set_property -dict {PACKAGE_PIN AB10 IOSTANDARD LVCMOS33} [get_ports {digit[7]}]
+```
+
 8주차 XDC는 DIP0(J4)을 `sw[3]`에, DIP3(M2)을 `sw[0]`에 연결한다. `1`을 표시하려면 `sw[0]`에 연결된 스위치를 켠다. 숫자 `8`은 모든 획과 DP·자리 선택을 확인하기 좋다. 일부 획이 틀리면 A와 a처럼 **대소문자가 다른 신호**를 구별하고 출력 포트와 핀을 대조한다.
 
-[8주차 RTL·TB·핀 제약 전문](/study/computer-engineering-lab-2/05-final/code/w08.html)
+[파일 다운로드와 추가 실습 버전](/study/computer-engineering-lab-2/05-final/code/w08.html)

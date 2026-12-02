@@ -3,7 +3,7 @@ title: "FPGA에 올리기 · Vivado와 핀 제약"
 course: '컴퓨터공학실험2'
 week: 'WEEK 01'
 summary: "프로젝트 생성부터 FPGA Starter Kit III의 LED 검증까지 따라간다."
-updatedAt: 2026-12-02
+updatedAt: 2026-12-03
 ---
 
 
@@ -27,6 +27,8 @@ FPGA는 구성 데이터로 내부 논리와 연결을 바꿀 수 있는 칩이�
 4. **Add or Create Constraints**에 XDC를 넣고 합성·구현·bitstream 순서로 실행한다.
 
 ## NOT 실습의 XDC와 핀
+
+`inv_board.xdc`는 `inv` 모듈의 `a`와 `y`를 실제 보드에 연결한다. 프로젝트의 Constraints에 다음 두 줄을 추가한다.
 
 ```tcl
 set_property -dict {PACKAGE_PIN G21 IOSTANDARD LVCMOS33} [get_ports {a}]
