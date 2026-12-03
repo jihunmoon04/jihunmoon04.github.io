@@ -60,6 +60,8 @@ function glide() {
 /* ================================================================ 준비 */
 export function initSpread() {
   const root = document.querySelector<HTMLElement>('[data-spread]');
+  // 서랍을 연 채 다른 문서로 갔으면(뒤로 가기 등) 스크롤 잠금을 풂 — 새 지면의 서랍은 닫힌 채로 시작
+  if (S?.root !== root) document.documentElement.classList.remove('ix-lock');
   if (!root) {
     S = null;
     return;
@@ -139,9 +141,32 @@ function layout() {
   s.pw = pw;
   s.root.style.setProperty('--C', `${C}px`);
   s.root.style.setProperty('--pw', `${pw}px`);
-  s.root.classList.toggle('has-index', !!s.index && pw >= IX_MIN_W && s.H >= IX_MIN_H);
+  const docked = !!s.index && pw >= IX_MIN_W && s.H >= IX_MIN_H;
+  s.root.classList.toggle('has-index', docked);
+  // 여백에 카드가 붙어 있으면 상단 'N면'은 그냥 글자, 아니면 서랍을 여는 단추
+  const toggle = s.root.querySelector<HTMLButtonElement>('[data-index-toggle]');
+  if (toggle) toggle.disabled = docked || !s.index;
+  if (docked) setIndexOpen(false);
   peekState();
   [s.peek, s.peekL, s.index].forEach((p) => p?.classList.add('on'));
+}
+
+/** 좁은 화면의 오늘의 지면 서랍 — 상단 'N면' 단추로 열고, ✕ · 바깥 · Esc로 닫음. 열린 동안 본문은 스크롤하지 않음 */
+const indexOpen = () => !!S?.root.classList.contains('ix-open');
+function setIndexOpen(open: boolean, focus = false) {
+  const s = S;
+  if (!s || indexOpen() === open) return;
+  s.root.classList.toggle('ix-open', open);
+  document.documentElement.classList.toggle('ix-lock', open);
+  const toggle = s.root.querySelector<HTMLButtonElement>('[data-index-toggle]');
+  toggle?.setAttribute('aria-expanded', String(open));
+  if (open) {
+    // 지금 읽는 지면이 보이게 서랍 안을 스크롤
+    s.index?.querySelector('[aria-current="page"]')?.scrollIntoView({ block: 'center' });
+    s.index?.querySelector<HTMLElement>('[data-index-close]')?.focus({ preventScroll: true });
+  } else if (focus) {
+    toggle?.focus({ preventScroll: true });
+  }
 }
 
 /**
@@ -283,6 +308,20 @@ document.addEventListener(
     const s = S;
     if (!s || !s.root.isConnected || e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
     const t = e.target as Element | null;
+    // 오늘의 지면 서랍: 'N면' 단추로 열고 닫기 · ✕나 바깥(어두운 막)을 누르면 닫기 · 안의 링크를 누르면 닫고 그 면으로 넘김
+    if (t?.closest?.('[data-index-toggle]')) {
+      e.preventDefault();
+      setIndexOpen(!indexOpen());
+      return;
+    }
+    if (indexOpen()) {
+      if (t?.closest?.('[data-index-close]') || t === s.index) {
+        e.preventDefault();
+        setIndexOpen(false, true);
+        return;
+      }
+      if (t?.closest?.('.sp-index a')) setIndexOpen(false);
+    }
     const link = t?.closest?.<HTMLElement>('[data-go]');
     if (link && s.root.contains(link)) {
       e.preventDefault();
@@ -318,6 +357,37 @@ function canScrollX(t: EventTarget | null) {
   }
   return false;
 }
+
+// 서랍이 열린 동안: Esc는 서랍만 닫고, 화살표·쪽 넘김 키는 신문 넘김(src/lib/pageturn.ts)으로 가지 않게 여기서 멈춤
+// (서랍 안의 목록은 브라우저 기본 스크롤로 움직임)
+const PAGE_KEYS = new Set(['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'PageUp', 'PageDown', 'Home', 'End', ' ']);
+document.addEventListener(
+  'keydown',
+  (e) => {
+    if (!indexOpen()) return;
+    if (e.key === 'Escape') {
+      e.preventDefault();
+      e.stopPropagation();
+      setIndexOpen(false, true);
+    } else if (e.key === 'Tab') {
+      // 서랍 밖으로 초점이 새지 않게 처음 ↔ 끝을 이어 줌
+      const items = [...(S?.index?.querySelectorAll<HTMLElement>('a, button') ?? [])];
+      const first = items[0];
+      const last = items[items.length - 1];
+      if (!first || !last) return;
+      if (e.shiftKey && document.activeElement === first) {
+        e.preventDefault();
+        last.focus();
+      } else if (!e.shiftKey && document.activeElement === last) {
+        e.preventDefault();
+        first.focus();
+      }
+    } else if (PAGE_KEYS.has(e.key)) {
+      e.stopPropagation();
+    }
+  },
+  true
+);
 
 addEventListener('keydown', (e) => {
   if (isZooming()) {

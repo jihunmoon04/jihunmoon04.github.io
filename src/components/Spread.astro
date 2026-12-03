@@ -177,7 +177,10 @@ const index = SECTIONS.map((c) => {
                     <i>{SITE.nameplateSmall}</i> {SITE.nameplateMain}
                   </a>
                   <span class="a-tools">
-                    <span class="a-no">{spread.no}면</span>
+                    {/* 좁은 화면(여백에 오늘의 지면 카드가 안 들어감)에선 이 단추로 카드를 왼쪽 서랍으로 엶 — src/lib/spread.ts */}
+                    <button type="button" class="a-no" data-index-toggle aria-controls="sp-index" aria-expanded="false" aria-label={`${spread.no}면 · 오늘의 지면 열기`}>
+                      {spread.no}<span class="a-no-u">면</span>
+                    </button>
                     <button type="button" class="wx wx-mini a-wx" data-theme-flip aria-label="야간판(어두운 화면)" aria-pressed="false">
                       <span class="wx-body">
                         <svg class="wx-icon" viewBox="0 0 40 40" aria-hidden="true">
@@ -265,9 +268,12 @@ const index = SECTIONS.map((c) => {
   </div>
   <script type="application/json" class="sp-articles" set:html={articlesJson} />
 
-  <nav class="sp-index" aria-label="오늘의 지면">
+  <nav class="sp-index" id="sp-index" aria-label="오늘의 지면">
     <div class="ix-box">
-    <span class="ix-lab">오늘의 지면</span>
+    <div class="ix-lab">
+      <span>오늘의 지면</span>
+      <button type="button" class="ix-close" data-index-close aria-label="오늘의 지면 닫기">✕</button>
+    </div>
     <ol>
       {
         index.map((sec) => (
