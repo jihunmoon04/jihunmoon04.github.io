@@ -11,6 +11,8 @@ FPGA는 구성 데이터로 내부 논리와 연결을 바꿀 수 있는 칩이�
 
 ## 설계부터 보드까지
 
+RTL은 FPGA에서 구현할 회로의 동작을 기술하고, 테스트벤치(TB)는 그 회로에 입력을 넣고 결과를 관찰하는 데 쓴다. XDC는 보드와 연결할 핀, 입출력 규격, 클록 주기 등의 제약을 Vivado에 알려 준다.
+
 | 단계 | 확인할 것 |
 |---|---|
 | 기능 설계·Design Entry | 입출력·진리표·예상 파형을 만들고 RTL을 쓴다. |
@@ -35,7 +37,25 @@ set_property -dict {PACKAGE_PIN G21 IOSTANDARD LVCMOS33} [get_ports {a}]
 set_property -dict {PACKAGE_PIN F15 IOSTANDARD LVCMOS33} [get_ports {y}]
 ```
 
-`inv`의 입력 `a`는 가운데 버튼이고 `y`는 LED0이다. 버튼을 떼면 `a=0,y=1`, 누르면 `a=1,y=0`이다. `get_ports`는 최상위 포트를 검색한다. 벡터는 `[get_ports {sw[0]}]`처럼 써서 Tcl이 `[0]`을 명령으로 실행하지 않게 한다. 보드 100 MHz 클록은 R4에 연결하고 `create_clock -name board_clk -period 10.000 [get_ports {SYS_CLK}]`로 정의한다.
+### XDC 한 줄 읽기
+
+첫 줄은 오른쪽의 `[get_ports {a}]`부터 읽으면 쉽다. `get_ports`가 Design Top의 `a` 포트를 찾으면, `set_property`가 `-dict` 뒤에 적힌 속성·값의 쌍을 그 포트에 적용한다.
+
+| 코드 | 의미 |
+|---|---|
+| `[get_ports {a}]` | 최상위 Verilog 모듈에서 이름이 `a`인 포트를 찾는다. |
+| `PACKAGE_PIN G21` | 그 포트를 FPGA 칩의 물리 핀 `G21`에 배정한다. 실습 보드에서 G21은 가운데 버튼에 연결되어 있다. |
+| `IOSTANDARD LVCMOS33` | 그 포트에 3.3 V LVCMOS 입출력 규격을 지정한다. |
+
+XDC는 Tcl 문법을 따른다. Tcl은 대괄호 `[ ]` 안의 명령을 먼저 실행하고, 그 결과를 바깥 명령의 인수로 넘긴다. `[get_ports {sw[0]}]`에서 바깥 대괄호는 `get_ports`를 실행한다. 안쪽 `{sw[0]}`는 이름 전체를 그대로 넘기므로 비트 인덱스인 `[0]`을 별도 명령으로 해석하지 않는다.
+
+두 XDC 줄을 적용하면 입력 `a`는 가운데 버튼, 출력 `y`는 LED0과 연결된다. 버튼을 떼면 `a=0`이고 인버터 출력 `y=1`이라 LED가 켜진다. 버튼을 누르면 `a=1`, `y=0`이라 꺼진다.
+
+### 핀 맵으로 연결 바꾸기
+
+아래 표는 FPGA Starter Kit III의 물리 핀과 보드 부품을 대응시킨다. 예를 들어 가운데 버튼을 DIP0으로 바꾸려면 `a`의 `PACKAGE_PIN`을 G21에서 J4로 바꾼다. 표의 활성 레벨은 그 신호가 어떤 값에서 동작을 나타내는지 알려 준다. LED0의 활성 레벨은 1이다.
+
+보드의 100 MHz 클록을 쓰는 회로는 입력 포트를 R4에 배정하고 `create_clock -name board_clk -period 10.000 [get_ports {SYS_CLK}]`로 주기를 정의한다. 100 MHz의 한 주기는 10 ns다.
 
 | 장치 | 핀과 활성 레벨 |
 |---|---|

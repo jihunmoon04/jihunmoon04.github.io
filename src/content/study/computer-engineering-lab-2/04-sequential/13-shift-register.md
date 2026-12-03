@@ -35,6 +35,8 @@ module shift4(input wire clk, reset, step, serial_in,
 endmodule
 ```
 
+상승 에지 직전에 `q=1010`, `serial_in=1`, `step=1`이고 리셋이 꺼져 있다고 하자. 기존 `q[3:1]`은 `101`이므로 새 입력 `1`을 왼쪽에 붙인 `1101`이 다음 상태다. 해당 상승 에지에서 갱신이 끝나면 TB에서 `q=1101`을 읽는다.
+
 ### 마지막 비트를 되먹이는 RTL
 
 `ring4`와 `johnson4`는 입력을 외부에서 받지 않고 `q[0]`을 되돌린다. 초기값과 새 MSB를 만드는 식을 비교한다.
@@ -202,6 +204,8 @@ module lab13_board #(
                   .dp(dp),.digit(digit));
 endmodule
 ```
+
+버튼을 오래 눌러 `stable`이 처음 1이 된 클록 직후에도 `prior`에는 직전 값인 0이 남는다. 따라서 `stable & ~prior`가 1이 된다. 다음 `SYS_CLK` 상승에서 각 코어가 그 1을 읽어 한 번 동작하고, 이어 `prior`도 1이 되어 `pulse`가 다시 0으로 내려간다.
 
 ### 보드 핀과 클록 제약
 
