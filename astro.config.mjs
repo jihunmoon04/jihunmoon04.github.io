@@ -17,17 +17,28 @@ const MOVED = {
   'algorithms/05-greedy-basics': 'algorithms/05-greedy/01-basics',
   'algorithms/05-greedy-scheduling': 'algorithms/05-greedy/02-scheduling',
 };
-const redirects = Object.fromEntries(
-  Object.entries(MOVED).flatMap(([from, to]) => {
-    const dir = new URL(`./src/content/study/${to}/`, import.meta.url);
-    if (!fs.existsSync(dir)) return [];
-    return fs
-      .readdirSync(dir)
-      .filter((f) => /\.mdx?$/.test(f))
-      .map((f) => f.replace(/\.mdx?$/, ''))
-      .map((slug) => [`/study/${from}/${slug}`, `/study/${to}/${slug}`]);
-  })
-);
+const FILE_REDIRECTS = {
+  '/study/digital-logic/half-adder': '/study/digital-logic/04-combinational-msi/01-adders-and-subtractors',
+  '/study/digital-logic/karnaugh-map': '/study/digital-logic/start',
+  '/study/digital-logic/msi-combinational': '/study/digital-logic/04-combinational-msi/03-bcd-comparator-msi',
+  '/study/digital-logic/flip-flops': '/study/digital-logic/05-latches-and-flipflops/02-flipflops',
+  '/study/digital-logic/counters': '/study/digital-logic/06-counters-and-fsm/01-counters',
+};
+
+const redirects = {
+  ...Object.fromEntries(
+    Object.entries(MOVED).flatMap(([from, to]) => {
+      const dir = new URL(`./src/content/study/${to}/`, import.meta.url);
+      if (!fs.existsSync(dir)) return [];
+      return fs
+        .readdirSync(dir)
+        .filter((f) => /\.mdx?$/.test(f))
+        .map((f) => f.replace(/\.mdx?$/, ''))
+        .map((slug) => [`/study/${from}/${slug}`, `/study/${to}/${slug}`]);
+    })
+  ),
+  ...FILE_REDIRECTS,
+};
 
 export default defineConfig({
   site: 'https://jihunmoon04.github.io',

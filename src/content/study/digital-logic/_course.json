@@ -1,6 +1,6 @@
 {
   "title": "디지털 회로개론",
-  "code": "CS-101 // LOGIC",
-  "desc": "부울 대수, 조합·순차 논리 회로, 플립플롭과 인터랙티브 게이트 시뮬레이터 및 강의 PDF 모음.",
+  "code": "CSE3015 // DIGITAL LOGIC",
+  "desc": "가산기·CLA·MSI·PLD부터 래치·플립플롭·레지스터, 카운터와 동기 순차회로(Mealy·Moore)까지 원리와 검산 중심으로 정리합니다.",
   "order": 1
 }

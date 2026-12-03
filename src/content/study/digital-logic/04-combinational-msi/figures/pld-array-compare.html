@@ -1,0 +1,304 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="color-scheme" content="light dark" />
+<title>PROM · PLA · PAL 배열 구조 비교</title>
+<style>
+  :root {
+    --ink: #141312;
+    --ink-2: #3a3835;
+    --muted: #6e6a63;
+    --rule: rgba(20, 19, 18, 0.16);
+    --panel: rgba(20, 19, 18, 0.04);
+    --bg: #f4f1ea;
+    --accent: #b3261e;
+    --accent-bg: rgba(179, 38, 30, 0.10);
+    --blue: #1f5fa8;
+    --blue-bg: rgba(31, 95, 168, 0.10);
+    --ok: #2e7d32;
+    --ok-bg: rgba(46, 125, 50, 0.10);
+  }
+  :root[data-theme='night'] {
+    --ink: #ece9e2;
+    --ink-2: #c8c4bc;
+    --muted: #9a958d;
+    --rule: rgba(236, 233, 226, 0.18);
+    --panel: rgba(236, 233, 226, 0.05);
+    --bg: #141312;
+    --accent: #ff8a7a;
+    --accent-bg: rgba(255, 138, 122, 0.14);
+    --blue: #8cb8f0;
+    --blue-bg: rgba(140, 184, 240, 0.14);
+    --ok: #6fd175;
+    --ok-bg: rgba(111, 209, 117, 0.14);
+  }
+  html { background: transparent; }
+  body {
+    margin: 0;
+    padding: 12px 12px 10px;
+    color: var(--ink);
+    font: 13px/1.5 'Noto Sans KR', system-ui, sans-serif;
+  }
+  .bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 12px;
+    align-items: center;
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--rule);
+  }
+  .group { display: inline-flex; align-items: center; gap: 4px; flex-wrap: wrap; }
+  .lbl { font: 700 11px ui-monospace, 'JetBrains Mono', monospace; color: var(--muted); }
+  button {
+    appearance: none;
+    border: 1px solid var(--rule);
+    background: transparent;
+    color: var(--ink);
+    padding: 3px 9px;
+    font: 12px/1.3 'Noto Sans KR', system-ui, sans-serif;
+    cursor: pointer;
+  }
+  button:hover { border-color: var(--ink); }
+  button.is-active { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+  .bit-btn {
+    width: 24px;
+    padding: 3px 0;
+    text-align: center;
+    font: 700 12px ui-monospace, 'JetBrains Mono', monospace;
+    border-color: var(--ink);
+  }
+  .bit-btn.is-on { background: var(--ink); color: var(--bg); }
+  .note {
+    margin-top: 8px;
+    padding: 7px 10px;
+    border: 1px solid var(--rule);
+    background: var(--panel);
+    font: 12px/1.55 'Noto Sans KR', system-ui, sans-serif;
+    color: var(--ink-2);
+  }
+  .note code { font: 700 11.5px ui-monospace, 'JetBrains Mono', monospace; color: var(--ink); }
+  svg { display: block; width: 100%; height: auto; margin-top: 8px; user-select: none; }
+  .wire { fill: none; stroke: var(--muted); stroke-width: 1.4; }
+  .wire.on { stroke: var(--accent); stroke-width: 2.1; }
+  .wire.fixed { stroke: var(--blue); stroke-width: 1.4; }
+  .wire.fixed.on { stroke: var(--accent); stroke-width: 2.1; }
+  .mono { font: 700 11px ui-monospace, 'JetBrains Mono', monospace; fill: var(--ink); }
+  .mono.muted { fill: var(--muted); font-weight: 600; }
+  .mono.on { fill: var(--accent); }
+  .mono.blue { fill: var(--blue); }
+  .box { fill: var(--panel); stroke: var(--ink); stroke-width: 1.3; }
+  .pill { fill: var(--bg); stroke: var(--rule); stroke-width: 1; }
+  .pill.on { fill: var(--accent-bg); stroke: var(--accent); }
+</style>
+</head>
+<body>
+<div class="bar">
+  <div class="group">
+    <span class="lbl">소자</span>
+    <span id="tabs" class="group"></span>
+  </div>
+  <div class="group">
+    <span class="lbl" id="in-lbl">입력:</span>
+    <span id="in-bits" class="group"></span>
+  </div>
+  <span class="lbl">• 고정 배선 · × 가변 퓨즈</span>
+</div>
+
+<div class="note" id="note"></div>
+<svg id="svg" viewBox="0 0 720 265" role="img" aria-label="PLD 배열 비교"></svg>
+
+<script>
+  const DEVICES = {
+    prom: {
+      tab: 'PROM (고정 AND · 가변 OR)',
+      inputs: ['a', 'b'],
+      desc: '<b>4×2 PROM (본문 8×2 예를 2입력으로 줄인 예)</b>: 왼쪽 고정 AND 배열(•)이 모든 최소항 m₀~m₃을 생성하고, 오른쪽 가변 OR(×)에서 g₁=Σm(0,3), g₂=Σm(1,3)를 선택한다.',
+      andFixed: true,
+      orFixed: false,
+      rows: [
+        { name: 'm₀ = āb̄', lits: [0, 1, 0, 1], fn: (v) => (!v[0] && !v[1]) ? 1 : 0 },
+        { name: 'm₁ = āb',  lits: [0, 1, 1, 0], fn: (v) => (!v[0] &&  v[1]) ? 1 : 0 },
+        { name: 'm₂ = ab̄',  lits: [1, 0, 0, 1], fn: (v) => ( v[0] && !v[1]) ? 1 : 0 },
+        { name: 'm₃ = ab',   lits: [1, 0, 1, 0], fn: (v) => ( v[0] &&  v[1]) ? 1 : 0 },
+      ],
+      outputs: [
+        { name: 'g₁', rows: [1, 0, 0, 1], inv: false },
+        { name: 'g₂', rows: [0, 1, 0, 1], inv: false },
+      ],
+    },
+    pla: {
+      tab: 'PLA (둘 다 가변 · T/C 극성)',
+      inputs: ['a', 'b'],
+      desc: '<b>PLA 곱항 공유 + T/C 출력</b>: F=ā+b, G=ab̄는 공통 곱항 p₀=ab̄(×) 하나만 만들고, F는 XOR로 <b>C(반전)</b>, G는 <b>T(그대로)</b>를 택한다.',
+      andFixed: false,
+      orFixed: false,
+      rows: [
+        { name: 'p₀ = ab̄', lits: [1, 0, 0, 1], fn: (v) => (v[0] && !v[1]) ? 1 : 0 },
+        { name: 'p₁ (a·ā=0)', lits: [1, 1, 0, 0], fn: () => 0 },
+        { name: 'p₂ (a·ā=0)', lits: [1, 1, 0, 0], fn: () => 0 },
+      ],
+      outputs: [
+        { name: 'F (C)', rows: [1, 0, 0], inv: true },
+        { name: 'G (T)', rows: [1, 0, 0], inv: false },
+      ],
+    },
+    pal: {
+      tab: 'PAL (가변 AND · 고정 OR)',
+      inputs: ['x', 'y', 'z'],
+      desc: '<b>PAL 고정 OR 제한 (출력당 2곱항 예)</b>: p₀·p₁은 f₃(=xȳ+xz)에, p₂·p₃은 f₂(=z+x̄ȳ)에 고정 배선(•)되어 다른 출력의 남는 곱항선을 빌릴 수 없다.',
+      andFixed: false,
+      orFixed: true,
+      rows: [
+        { name: 'p₀ = xȳ', lits: [1, 0, 0, 1, 0, 0], fn: (v) => (v[0] && !v[1]) ? 1 : 0 },
+        { name: 'p₁ = xz',  lits: [1, 0, 0, 0, 1, 0], fn: (v) => (v[0] && v[2]) ? 1 : 0 },
+        { name: 'p₂ = z',   lits: [0, 0, 0, 0, 1, 0], fn: (v) => v[2] ? 1 : 0 },
+        { name: 'p₃ = x̄ȳ', lits: [0, 1, 0, 1, 0, 0], fn: (v) => (!v[0] && !v[1]) ? 1 : 0 },
+      ],
+      outputs: [
+        { name: 'f₃', rows: [1, 1, 0, 0], inv: false },
+        { name: 'f₂', rows: [0, 0, 1, 1], inv: false },
+      ],
+    },
+  };
+
+  let state = { dev: 'prom', bits: [1, 0, 1] };
+  const NS = 'http://www.w3.org/2000/svg';
+  const el = (t, a = {}, txt = null) => {
+    const n = document.createElementNS(NS, t);
+    for (const [k, v] of Object.entries(a)) n.setAttribute(k, v);
+    if (txt !== null) n.textContent = txt;
+    return n;
+  };
+
+  function mark(cx, cy, fixed, on) {
+    if (fixed) {
+      return el('circle', { cx, cy, r: 4, fill: on ? 'var(--accent)' : 'var(--blue)' });
+    }
+    const cls = 'wire' + (on ? ' on' : '');
+    const g = el('g');
+    g.append(
+      el('line', { x1: cx - 4, y1: cy - 4, x2: cx + 4, y2: cy + 4, class: cls }),
+      el('line', { x1: cx - 4, y1: cy + 4, x2: cx + 4, y2: cy - 4, class: cls })
+    );
+    return g;
+  }
+
+  function render() {
+    const d = DEVICES[state.dev];
+    const tabs = document.getElementById('tabs');
+    tabs.replaceChildren();
+    for (const [k, v] of Object.entries(DEVICES)) {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = state.dev === k ? 'is-active' : '';
+      b.textContent = v.tab;
+      b.onclick = () => { state.dev = k; render(); };
+      tabs.append(b);
+    }
+
+    const inBox = document.getElementById('in-bits');
+    inBox.replaceChildren();
+    d.inputs.forEach((nm, idx) => {
+      const lbl = document.createElement('span');
+      lbl.className = 'lbl';
+      lbl.textContent = `${nm}=`;
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'bit-btn' + (state.bits[idx] ? ' is-on' : '');
+      b.textContent = String(state.bits[idx]);
+      b.onclick = () => { state.bits[idx] = 1 - state.bits[idx]; render(); };
+      inBox.append(lbl, b);
+    });
+
+    document.getElementById('note').innerHTML = d.desc;
+
+    const svg = document.getElementById('svg');
+    svg.replaceChildren();
+
+    const cols = [];
+    d.inputs.forEach((nm, idx) => {
+      const v = state.bits[idx];
+      cols.push({ label: nm, val: v });
+      cols.push({ label: `${nm}̄`, val: 1 - v });
+    });
+
+    const colStartX = 48;
+    const colGap = cols.length <= 4 ? 42 : 30;
+    const andBoxX = colStartX + cols.length * colGap + 24;
+    const orStartX = andBoxX + 148;
+    const orGap = 84;
+    const topY = 34;
+    const rowStartY = 66;
+    const rowGap = 40;
+    const botY = rowStartY + (d.rows.length - 1) * rowGap + 24;
+
+    // Labels for arrays
+    svg.append(
+      el('text', { x: colStartX + (cols.length - 1) * colGap / 2, y: 15, 'text-anchor': 'middle', class: 'mono ' + (d.andFixed ? 'blue' : '') },
+         `AND 배열 (${d.andFixed ? '고정 •' : '가변 ×'})`),
+      el('text', { x: orStartX + (d.outputs.length - 1) * orGap / 2, y: 15, 'text-anchor': 'middle', class: 'mono ' + (d.orFixed ? 'blue' : '') },
+         `OR 배열 (${d.orFixed ? '고정 •' : '가변 ×'})`)
+    );
+
+    // Vertical input lines
+    cols.forEach((c, ci) => {
+      const x = colStartX + ci * colGap;
+      svg.append(
+        el('text', { x, y: topY - 4, 'text-anchor': 'middle', class: 'mono' + (c.val ? ' on' : '') }, `${c.label}=${c.val}`),
+        el('line', { x1: x, y1: topY + 2, x2: x, y2: botY, class: 'wire' + (c.val ? ' on' : '') })
+      );
+    });
+
+    // Product rows
+    const rowVals = d.rows.map((r) => r.fn(state.bits));
+    d.rows.forEach((r, ri) => {
+      const y = rowStartY + ri * rowGap;
+      const rVal = rowVals[ri];
+      const andEndX = orStartX + (d.outputs.length - 1) * orGap + 36;
+      svg.append(
+        el('line', { x1: colStartX - 10, y1: y, x2: andBoxX, y2: y, class: 'wire' + (rVal ? ' on' : '') }),
+        el('rect', { x: andBoxX, y: y - 12, width: 108, height: 24, rx: 2, class: 'box' }),
+        el('text', { x: andBoxX + 54, y: y + 4, 'text-anchor': 'middle', class: 'mono' + (rVal ? ' on' : '') }, `${r.name} = ${rVal}`),
+        el('line', { x1: andBoxX + 108, y1: y, x2: andEndX, y2: y, class: 'wire' + (rVal ? ' on' : '') })
+      );
+      r.lits.forEach((on, ci) => {
+        if (!on) return;
+        const cx = colStartX + ci * colGap;
+        svg.append(mark(cx, y, d.andFixed, rVal && cols[ci].val));
+      });
+    });
+
+    // Output columns
+    d.outputs.forEach((out, oi) => {
+      const x = orStartX + oi * orGap;
+      let orVal = 0;
+      out.rows.forEach((conn, ri) => { if (conn && rowVals[ri]) orVal = 1; });
+      const finalVal = out.inv ? (1 - orVal) : orVal;
+      svg.append(
+        el('line', { x1: x, y1: rowStartY - 16, x2: x, y2: botY + 8, class: 'wire' + (orVal ? ' on' : '') })
+      );
+      out.rows.forEach((conn, ri) => {
+        if (!conn) return;
+        const y = rowStartY + ri * rowGap;
+        svg.append(mark(x, y, d.orFixed, rowVals[ri] === 1));
+      });
+      if (state.dev === 'pla') {
+        svg.append(
+          el('rect', { x: x - 34, y: botY + 8, width: 68, height: 18, rx: 2, class: 'pill' }),
+          el('text', { x, y: botY + 21, 'text-anchor': 'middle', class: 'mono muted' }, out.inv ? 'XOR (C=1)' : 'XOR (T=0)')
+        );
+      }
+      const boxY = state.dev === 'pla' ? botY + 32 : botY + 12;
+      svg.append(
+        el('rect', { x: x - 31, y: boxY, width: 62, height: 24, rx: 2, class: 'pill' + (finalVal ? ' on' : '') }),
+        el('text', { x, y: boxY + 16, 'text-anchor': 'middle', class: 'mono' + (finalVal ? ' on' : '') }, `${out.name}=${finalVal}`)
+      );
+    });
+  }
+
+  render();
+</script>
+</body>
+</html>

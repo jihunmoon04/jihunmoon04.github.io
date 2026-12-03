@@ -1,0 +1,252 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="color-scheme" content="light dark" />
+<title>게이트형 D 래치 타이밍 제약 (펄스폭 · 셋업 · 홀드)</title>
+<style>
+  :root {
+    --ink: #141312;
+    --ink-2: #3a3835;
+    --muted: #6e6a63;
+    --rule: rgba(20, 19, 18, 0.16);
+    --panel: rgba(20, 19, 18, 0.04);
+    --bg: #f4f1ea;
+    --accent: #b3261e;
+    --accent-bg: rgba(179, 38, 30, 0.14);
+    --blue: #1f5fa8;
+    --ok: #2e7d32;
+    --ok-bg: rgba(46, 125, 50, 0.12);
+  }
+  :root[data-theme='night'] {
+    --ink: #ece9e2;
+    --ink-2: #c8c4bc;
+    --muted: #9a958d;
+    --rule: rgba(236, 233, 226, 0.18);
+    --panel: rgba(236, 233, 226, 0.05);
+    --bg: #141312;
+    --accent: #ff8a7a;
+    --accent-bg: rgba(255, 138, 122, 0.16);
+    --blue: #8cb8f0;
+    --ok: #6fd175;
+    --ok-bg: rgba(111, 209, 117, 0.14);
+  }
+  html { background: transparent; }
+  body {
+    margin: 0;
+    padding: 12px 12px 10px;
+    color: var(--ink);
+    font: 13px/1.5 'Noto Sans KR', system-ui, sans-serif;
+  }
+  .controls {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px 14px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--rule);
+  }
+  @media (max-width: 560px) {
+    .controls { grid-template-columns: 1fr; }
+  }
+  .ctrl {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font: 12px 'Noto Sans KR', system-ui, sans-serif;
+  }
+  .ctrl input[type='range'] { flex: 1; accent-color: var(--ink); }
+  .mono { font: 700 11.5px ui-monospace, 'JetBrains Mono', monospace; }
+  .presets {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    align-items: center;
+    margin-top: 8px;
+  }
+  button {
+    appearance: none;
+    border: 1px solid var(--rule);
+    background: transparent;
+    color: var(--ink);
+    padding: 3px 8px;
+    font: 11.5px 'Noto Sans KR', system-ui, sans-serif;
+    cursor: pointer;
+  }
+  button:hover { border-color: var(--ink); }
+  button.is-active { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+  svg { display: block; width: 100%; height: auto; margin-top: 8px; user-select: none; }
+  .status {
+    margin-top: 8px;
+    padding: 8px 10px;
+    border: 1px solid var(--rule);
+    background: var(--panel);
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    font: 12px/1.5 'Noto Sans KR', system-ui, sans-serif;
+  }
+  .badge {
+    font: 700 11px ui-monospace, 'JetBrains Mono', monospace;
+    padding: 2px 7px;
+    border: 1px solid currentColor;
+  }
+  .badge.ok { color: var(--ok); background: var(--ok-bg); }
+  .badge.warn { color: var(--accent); background: var(--accent-bg); }
+</style>
+</head>
+<body>
+<div class="controls">
+  <label class="ctrl">
+    <span>C 닫힘 시각 t<sub>c</sub>:</span>
+    <input id="tc-rng" type="range" min="15" max="24" step="1" value="20" />
+    <span id="tc-lbl" class="mono">20 ns</span>
+  </label>
+  <label class="ctrl">
+    <span>D 상승 시각 t<sub>D</sub>:</span>
+    <input id="td-rng" type="range" min="10" max="25" step="1" value="15" />
+    <span id="td-lbl" class="mono">15 ns</span>
+  </label>
+</div>
+<div class="presets">
+  <span class="mono" style="color:var(--muted)">조건: C 상승=12ns, t<sub>w(min)</sub>=6ns, t<sub>su</sub>=3ns, t<sub>h</sub>=2ns</span>
+  <button type="button" data-tc="20" data-td="15">정상 (t_D=15)</button>
+  <button type="button" data-tc="20" data-td="18">셋업 위반 (t_D=18)</button>
+  <button type="button" data-tc="20" data-td="21">홀드 위반 (t_D=21)</button>
+  <button type="button" data-tc="16" data-td="11">펄스폭 위반 (t_c=16)</button>
+</div>
+
+<svg id="svg" viewBox="0 0 720 230" role="img" aria-label="D 래치 셋업 홀드 펄스폭 타이밍도"></svg>
+
+<div class="status" id="status"></div>
+
+<script>
+  // C rises at 12 ns, falls at tc ns. tw_min = 6, tsu = 3, th = 2.
+  // D starts at 0, switches 0->1 at td ns and stays 1. Initial Q = 0.
+  const C_RISE = 12, TW_MIN = 6, TSU = 3, TH = 2;
+  const T0 = 8, T1 = 26;
+  const X0 = 96, W = 590;
+  const xOf = (t) => X0 + ((t - T0) / (T1 - T0)) * W;
+
+  const tcRng = document.getElementById('tc-rng');
+  const tdRng = document.getElementById('td-rng');
+
+  const NS = 'http://www.w3.org/2000/svg';
+  const el = (t, a = {}, txt = null) => {
+    const n = document.createElementNS(NS, t);
+    for (const [k, v] of Object.entries(a)) n.setAttribute(k, v);
+    if (txt !== null) n.textContent = txt;
+    return n;
+  };
+
+  function wavePath(pts, yHi, yLo) {
+    let d = `M${xOf(pts[0][0])} ${pts[0][1] ? yHi : yLo}`;
+    for (let i = 1; i < pts.length; i++) {
+      const [t, v] = pts[i];
+      const y = v ? yHi : yLo;
+      d += ` L${xOf(t)} ${pts[i - 1][1] ? yHi : yLo} L${xOf(t)} ${y}`;
+    }
+    return d;
+  }
+
+  function render() {
+    const tc = Number(tcRng.value);
+    const td = Number(tdRng.value);
+    document.getElementById('tc-lbl').textContent = `${tc} ns`;
+    document.getElementById('td-lbl').textContent = `${td} ns`;
+
+    document.querySelectorAll('.presets button').forEach((b) => {
+      b.classList.toggle('is-active', Number(b.dataset.tc) === tc && Number(b.dataset.td) === td);
+    });
+
+    const pw = tc - C_RISE;
+    const pwViol = pw < TW_MIN;
+    const suViol = td > tc - TSU && td <= tc;
+    const hViol = td > tc && td < tc + TH;
+    const viol = pwViol || suViol || hViol;
+
+    const svg = document.getElementById('svg');
+    svg.replaceChildren();
+
+    // Time grid
+    for (let t = T0; t <= T1; t += 2) {
+      const x = xOf(t);
+      svg.append(
+        el('line', { x1: x, y1: 18, x2: x, y2: 198, stroke: 'var(--rule)', 'stroke-width': 1 }),
+        el('text', { x, y: 214, 'text-anchor': 'middle', style: 'font:10px ui-monospace,monospace;fill:var(--muted)' }, `${t}`)
+      );
+    }
+    svg.append(el('text', { x: X0 + W + 14, y: 214, style: 'font:10px ui-monospace,monospace;fill:var(--muted)' }, 'ns'));
+
+    // Forbidden window [tc - tsu, tc + th]
+    const xSu = xOf(tc - TSU), xTc = xOf(tc), xTh = xOf(tc + TH);
+    svg.append(
+      el('rect', { x: xSu, y: 18, width: xTh - xSu, height: 180, fill: 'var(--accent-bg)' }),
+      el('line', { x1: xTc, y1: 18, x2: xTc, y2: 198, stroke: 'var(--accent)', 'stroke-width': 1.3, 'stroke-dasharray': '4 3' }),
+      el('text', { x: (xSu + xTc) / 2, y: 13, 'text-anchor': 'middle', style: 'font:700 10px ui-monospace,monospace;fill:var(--accent)' }, `t_su=${TSU}`),
+      el('text', { x: (xTc + xTh) / 2, y: 13, 'text-anchor': 'middle', style: 'font:700 10px ui-monospace,monospace;fill:var(--accent)' }, `t_h=${TH}`)
+    );
+
+    const rows = [
+      { name: 'C (제어)', sub: `폭 ${pw}ns`, yHi: 30, yLo: 60 },
+      { name: 'D (입력)', sub: `전이 ${td}ns`, yHi: 86, yLo: 116 },
+      { name: 'Q (출력)', sub: viol ? '예측 불가' : '정상 저장', yHi: 146, yLo: 176 },
+    ];
+    rows.forEach((r) => {
+      svg.append(
+        el('text', { x: 4, y: r.yHi + 13, style: 'font:700 12px ui-monospace,monospace;fill:var(--ink)' }, r.name),
+        el('text', { x: 4, y: r.yHi + 27, style: 'font:10px "Noto Sans KR",sans-serif;fill:var(--muted)' }, r.sub),
+        el('line', { x1: X0, y1: r.yLo + 7, x2: X0 + W, y2: r.yLo + 7, stroke: 'var(--rule)' })
+      );
+    });
+
+    const cPts = [[T0, 0], [C_RISE, 1], [tc, 0], [T1, 0]];
+    const dPts = [[T0, 0], [td, 1], [T1, 1]];
+    svg.append(
+      el('path', { d: wavePath(cPts, rows[0].yHi, rows[0].yLo), fill: 'none', stroke: 'var(--ink)', 'stroke-width': 2 }),
+      el('path', { d: wavePath(dPts, rows[1].yHi, rows[1].yLo), fill: 'none', stroke: 'var(--blue)', 'stroke-width': 2 })
+    );
+
+    // Q waveform: follows D during C=1 when td <= tc - tsu, otherwise hatched uncertainty after tc
+    if (!viol) {
+      const qValAfter = td <= tc - TSU ? 1 : 0;
+      const qPts = td < C_RISE
+        ? [[T0, 0], [C_RISE, 1], [T1, 1]]
+        : (td <= tc - TSU
+            ? [[T0, 0], [td, 1], [T1, 1]]
+            : [[T0, 0], [T1, 0]]);
+      svg.append(el('path', { d: wavePath(qPts, rows[2].yHi, rows[2].yLo), fill: 'none', stroke: 'var(--ok)', 'stroke-width': 2.2 }));
+      svg.append(el('text', { x: xOf(T1) - 6, y: (qValAfter ? rows[2].yHi : rows[2].yLo) - 4, 'text-anchor': 'end', style: 'font:700 10.5px ui-monospace,monospace;fill:var(--ok)' }, `Q=${qValAfter} 확정`));
+    } else {
+      const startUnk = pwViol ? C_RISE : Math.min(td, tc);
+      svg.append(
+        el('line', { x1: xOf(T0), y1: rows[2].yLo, x2: xOf(startUnk), y2: rows[2].yLo, stroke: 'var(--ink)', 'stroke-width': 2 }),
+        el('rect', { x: xOf(startUnk), y: rows[2].yHi, width: xOf(T1) - xOf(startUnk), height: 30, fill: 'var(--accent-bg)', stroke: 'var(--accent)', 'stroke-dasharray': '4 3' }),
+        el('text', { x: (xOf(startUnk) + xOf(T1)) / 2, y: rows[2].yHi + 19, 'text-anchor': 'middle', style: 'font:700 11px "Noto Sans KR",sans-serif;fill:var(--accent)' }, '0 / 1 / 준안정 (보장 불가)')
+      );
+    }
+
+    const errs = [];
+    if (pwViol) errs.push(`최소 펄스 폭 위반 (${pw}ns < ${TW_MIN}ns)`);
+    if (suViol) errs.push(`셋업 시간 위반 (${tc - TSU}ns < t_D=${td}ns ≤ ${tc}ns)`);
+    if (hViol) errs.push(`홀드 시간 위반 (${tc}ns < t_D=${td}ns < ${tc + TH}ns)`);
+
+    const st = document.getElementById('status');
+    const storedMsg = td <= tc - TSU ? 'Q = 1 정상 래치' : 'D 변화가 닫힌 뒤라 기존 Q = 0 유지';
+    st.innerHTML = `
+      <span>안정 유지 창: <b>[${tc - TSU}ns, ${tc + TH}ns]</b> · 펄스 폭: <b>${pw}ns</b> · ${viol ? errs.join(' / ') : storedMsg}</span>
+      <span class="badge ${viol ? 'warn' : 'ok'}">${viol ? '타이밍 위반 · 예측 불가' : '제약 만족'}</span>
+    `;
+  }
+
+  tcRng.oninput = render;
+  tdRng.oninput = render;
+  document.querySelectorAll('.presets button').forEach((b) => {
+    b.onclick = () => { tcRng.value = b.dataset.tc; tdRng.value = b.dataset.td; render(); };
+  });
+  render();
+</script>
+</body>
+</html>

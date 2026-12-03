@@ -1,0 +1,262 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="color-scheme" content="light dark" />
+<title>Mealy 순차회로 타이밍도와 거짓 출력(False Output)</title>
+<style>
+  :root {
+    --ink: #141312;
+    --ink-2: #3a3835;
+    --muted: #6e6a63;
+    --rule: rgba(20, 19, 18, 0.16);
+    --panel: rgba(20, 19, 18, 0.04);
+    --bg: #f4f1ea;
+    --accent: #b3261e;
+    --accent-bg: rgba(179, 38, 30, 0.16);
+    --blue: #1f5fa8;
+    --ok: #2e7d32;
+    --grey: rgba(110, 106, 99, 0.16);
+  }
+  :root[data-theme='night'] {
+    --ink: #ece9e2;
+    --ink-2: #c8c4bc;
+    --muted: #9a958d;
+    --rule: rgba(236, 233, 226, 0.18);
+    --panel: rgba(236, 233, 226, 0.05);
+    --bg: #141312;
+    --accent: #ff8a7a;
+    --accent-bg: rgba(255, 138, 122, 0.18);
+    --blue: #8cb8f0;
+    --ok: #6fd175;
+    --grey: rgba(154, 149, 141, 0.22);
+  }
+  html { background: transparent; }
+  body {
+    margin: 0;
+    padding: 12px 12px 10px;
+    color: var(--ink);
+    font: 13px/1.5 'Noto Sans KR', system-ui, sans-serif;
+  }
+  .bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 12px;
+    align-items: center;
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--rule);
+  }
+  .group { display: inline-flex; align-items: center; gap: 3px; flex-wrap: wrap; }
+  .lbl { font: 700 11px ui-monospace, 'JetBrains Mono', monospace; color: var(--muted); }
+  button {
+    appearance: none;
+    border: 1px solid var(--rule);
+    background: transparent;
+    color: var(--ink);
+    padding: 3px 7px;
+    font: 11.5px 'Noto Sans KR', system-ui, sans-serif;
+    cursor: pointer;
+  }
+  button:hover { border-color: var(--ink); }
+  .bit-btn {
+    width: 22px;
+    padding: 3px 0;
+    text-align: center;
+    font: 700 11.5px ui-monospace, 'JetBrains Mono', monospace;
+    border-color: var(--ink);
+  }
+  .bit-btn.is-on { background: var(--ink); color: var(--bg); }
+  input[type='range'] { width: 95px; accent-color: var(--ink); }
+  svg { display: block; width: 100%; height: auto; margin-top: 8px; user-select: none; }
+  .legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 14px;
+    margin-top: 8px;
+    padding: 7px 10px;
+    border: 1px solid var(--rule);
+    background: var(--panel);
+    font: 12px/1.5 'Noto Sans KR', system-ui, sans-serif;
+    color: var(--ink-2);
+  }
+  .swatch { display: inline-block; width: 12px; height: 10px; vertical-align: middle; margin-right: 4px; }
+  .legend code { font: 700 11.5px ui-monospace, 'JetBrains Mono', monospace; color: var(--ink); }
+</style>
+</head>
+<body>
+<div class="bar">
+  <div class="group">
+    <span class="lbl">입력열 x(1~10):</span>
+    <span id="seq-bits" class="group"></span>
+  </div>
+  <div class="group">
+    <span class="lbl">x 지연:</span>
+    <input id="lag-rng" type="range" min="0" max="40" step="5" value="25" />
+    <span id="lag-lbl" class="lbl" style="color:var(--ink)">25%</span>
+  </div>
+  <button id="reset-btn" type="button">기본 (0011011101)</button>
+</div>
+
+<svg id="svg" viewBox="0 0 720 245" role="img" aria-label="Mealy 거짓 출력 타이밍도"></svg>
+
+<div class="legend" id="legend"></div>
+
+<script>
+  const DEFAULT_SEQ = [0, 0, 1, 1, 0, 1, 1, 1, 0, 1];
+  const NAMES = ['A', 'B', 'C', 'D'];
+  let seq = DEFAULT_SEQ.slice();
+  let lagPct = 25; // % of clock period where input x transitions after rising edge
+
+  function stepCircuit(qCode, x) {
+    const Q1 = (qCode >> 1) & 1, Q2 = qCode & 1;
+    const D1 = ((!x && !Q2) || (!Q1 && Q2)) ? 1 : 0;
+    const D2 = ((x && !Q1) || (!Q1 && Q2)) ? 1 : 0;
+    const z = ((!x && Q1) || (x && !Q1 && !Q2)) ? 1 : 0;
+    return { nextQ: (D1 << 1) | D2, z };
+  }
+
+  function zOnly(qCode, x) {
+    const Q1 = (qCode >> 1) & 1, Q2 = qCode & 1;
+    return ((!x && Q1) || (x && !Q1 && !Q2)) ? 1 : 0;
+  }
+
+  const NS = 'http://www.w3.org/2000/svg';
+  const el = (t, a = {}, txt = null) => {
+    const n = document.createElementNS(NS, t);
+    for (const [k, v] of Object.entries(a)) n.setAttribute(k, v);
+    if (txt !== null) n.textContent = txt;
+    return n;
+  };
+
+  function render() {
+    const sb = document.getElementById('seq-bits');
+    sb.replaceChildren();
+    seq.forEach((v, i) => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'bit-btn' + (v ? ' is-on' : '');
+      b.textContent = String(v);
+      b.title = `주기 ${i + 1} 입력 x=${v}`;
+      b.onclick = () => { seq[i] = 1 - seq[i]; render(); };
+      sb.append(b);
+    });
+    document.getElementById('lag-lbl').textContent = `${lagPct}%`;
+
+    // Trace states and outputs
+    const states = [0]; // starts in A (00)
+    const settledZ = [];
+    for (let k = 0; k < 10; k++) {
+      const res = stepCircuit(states[k], seq[k]);
+      settledZ.push(res.z);
+      states.push(res.nextQ);
+    }
+
+    const svg = document.getElementById('svg');
+    svg.replaceChildren();
+
+    const X0 = 66, PW = 64;
+    const lagW = (lagPct / 100) * PW;
+
+    // Period grid & bands
+    const falseList = [];
+    for (let k = 0; k < 10; k++) {
+      const xStart = X0 + k * PW;
+      const hasOldX = k > 0 && lagW > 0 && seq[k] !== seq[k - 1];
+      const zTrans = hasOldX ? zOnly(states[k], seq[k - 1]) : settledZ[k];
+      const isPulse = hasOldX && zTrans !== settledZ[k - 1] && zTrans !== settledZ[k];
+      const isGrey = hasOldX && !isPulse && zTrans !== settledZ[k];
+
+      if (isPulse) {
+        falseList.push(`주기 ${k + 1} (${NAMES[states[k]]}, 옛 x=${seq[k - 1]} → 거짓 z=${zTrans})`);
+        svg.append(el('rect', { x: xStart, y: 20, width: lagW, height: 196, fill: 'var(--accent-bg)' }));
+      } else if (isGrey || (hasOldX && zTrans === settledZ[k])) {
+        svg.append(el('rect', { x: xStart, y: 20, width: lagW, height: 196, fill: 'var(--grey)' }));
+      }
+
+      svg.append(
+        el('line', { x1: xStart, y1: 20, x2: xStart, y2: 216, stroke: 'var(--rule)', 'stroke-dasharray': '3 3' }),
+        el('text', { x: xStart + PW / 2, y: 14, 'text-anchor': 'middle', style: 'font:700 10px ui-monospace,monospace;fill:var(--muted)' }, `${k + 1}`)
+      );
+
+      // State box
+      svg.append(
+        el('rect', { x: xStart + 2, y: 80, width: PW - 4, height: 24, rx: 2, fill: 'var(--panel)', stroke: 'var(--ink)', 'stroke-width': 1 }),
+        el('text', { x: xStart + PW / 2, y: 96, 'text-anchor': 'middle', style: 'font:700 11px ui-monospace,monospace;fill:var(--ink)' }, NAMES[states[k]])
+      );
+
+      // Settled z label at bottom
+      svg.append(
+        el('text', { x: xStart + PW - 10, y: 232, 'text-anchor': 'middle', style: 'font:700 11px ui-monospace,monospace;fill:var(--ok)' }, String(settledZ[k]))
+      );
+    }
+    svg.append(el('line', { x1: X0 + 10 * PW, y1: 20, x2: X0 + 10 * PW, y2: 216, stroke: 'var(--rule)', 'stroke-dasharray': '3 3' }));
+
+    // Row labels
+    svg.append(
+      el('text', { x: 6, y: 50, style: 'font:700 11px ui-monospace,monospace;fill:var(--ink)' }, 'CLK'),
+      el('text', { x: 6, y: 96, style: 'font:700 11px ui-monospace,monospace;fill:var(--ink)' }, 'State'),
+      el('text', { x: 6, y: 144, style: 'font:700 11px ui-monospace,monospace;fill:var(--blue)' }, '입력 x'),
+      el('text', { x: 6, y: 196, style: 'font:700 11px ui-monospace,monospace;fill:var(--accent)' }, '출력 z'),
+      el('text', { x: 6, y: 232, style: 'font:700 10px "Noto Sans KR",sans-serif;fill:var(--ok)' }, '유효 z')
+    );
+
+    // CLK waveform (rising edge at start of each period k)
+    let clkD = '';
+    for (let k = 0; k < 10; k++) {
+      const xs = X0 + k * PW;
+      clkD += (k === 0 ? `M${xs} 60` : ` L${xs} 60`) + ` L${xs} 34 L${xs + PW * 0.5} 34 L${xs + PW * 0.5} 60 L${xs + PW} 60`;
+    }
+    svg.append(el('path', { d: clkD, fill: 'none', stroke: 'var(--ink)', 'stroke-width': 1.7 }));
+
+    // x waveform (changes at xStart + lagW)
+    const xHi = 124, xLo = 152;
+    let xD = `M${X0} ${seq[0] ? xHi : xLo}`;
+    for (let k = 0; k < 10; k++) {
+      const xs = X0 + k * PW;
+      const sw = xs + lagW;
+      const prevV = k === 0 ? seq[0] : seq[k - 1];
+      const curV = seq[k];
+      if (k > 0 && curV !== prevV) {
+        xD += ` L${sw} ${prevV ? xHi : xLo} L${sw} ${curV ? xHi : xLo}`;
+      }
+      xD += ` L${xs + PW} ${curV ? xHi : xLo}`;
+    }
+    svg.append(el('path', { d: xD, fill: 'none', stroke: 'var(--blue)', 'stroke-width': 2 }));
+
+    // z waveform: reacts immediately at edge (new state, old x) and again at sw (new state, new x)
+    const zHi = 174, zLo = 204;
+    let zD = '';
+    for (let k = 0; k < 10; k++) {
+      const xs = X0 + k * PW;
+      const sw = xs + lagW;
+      const oldX = k === 0 ? seq[0] : seq[k - 1];
+      const z1 = lagW > 0 ? zOnly(states[k], oldX) : settledZ[k];
+      const z2 = settledZ[k];
+      const y1 = z1 ? zHi : zLo;
+      const y2 = z2 ? zHi : zLo;
+      if (k === 0) {
+        zD += `M${xs} ${y1}`;
+      } else {
+        zD += ` L${xs} ${y1}`;
+      }
+      if (lagW > 0 && z1 !== z2) {
+        zD += ` L${sw} ${y1} L${sw} ${y2}`;
+      }
+      zD += ` L${xs + PW} ${y2}`;
+    }
+    svg.append(el('path', { d: zD, fill: 'none', stroke: 'var(--accent)', 'stroke-width': 2.2 }));
+
+    document.getElementById('legend').innerHTML = `
+      <span><i class="swatch" style="background:var(--accent-bg);border:1px solid var(--accent)"></i>빨간 구간: 거짓 펄스 (${falseList.length ? falseList.join(', ') : '없음'})</span>
+      <span><i class="swatch" style="background:var(--grey);border:1px solid var(--muted)"></i>회색 구간: (새 상태, 옛 x)이지만 직전 또는 새 정식 출력과 같아 펄스 없음</span>
+      <span>상태열: <code>${states.map((s) => NAMES[s]).join('→')}</code> · 정식 출력열: <code>${settledZ.join('')}</code></span>
+    `;
+  }
+
+  document.getElementById('lag-rng').oninput = (e) => { lagPct = Number(e.target.value); render(); };
+  document.getElementById('reset-btn').onclick = () => { seq = DEFAULT_SEQ.slice(); lagPct = 25; document.getElementById('lag-rng').value = 25; render(); };
+  render();
+</script>
+</body>
+</html>

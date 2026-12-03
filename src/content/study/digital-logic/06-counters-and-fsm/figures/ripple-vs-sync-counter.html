@@ -1,0 +1,223 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="color-scheme" content="light dark" />
+<title>리플 카운터 vs 동기 카운터 전파 지연 비교</title>
+<style>
+  :root {
+    --ink: #141312;
+    --ink-2: #3a3835;
+    --muted: #6e6a63;
+    --rule: rgba(20, 19, 18, 0.16);
+    --panel: rgba(20, 19, 18, 0.04);
+    --bg: #f4f1ea;
+    --accent: #b3261e;
+    --accent-bg: rgba(179, 38, 30, 0.14);
+    --blue: #1f5fa8;
+    --ok: #2e7d32;
+    --ok-bg: rgba(46, 125, 50, 0.12);
+  }
+  :root[data-theme='night'] {
+    --ink: #ece9e2;
+    --ink-2: #c8c4bc;
+    --muted: #9a958d;
+    --rule: rgba(236, 233, 226, 0.18);
+    --panel: rgba(236, 233, 226, 0.05);
+    --bg: #141312;
+    --accent: #ff8a7a;
+    --accent-bg: rgba(255, 138, 122, 0.16);
+    --blue: #8cb8f0;
+    --ok: #6fd175;
+    --ok-bg: rgba(111, 209, 117, 0.14);
+  }
+  html { background: transparent; }
+  body {
+    margin: 0;
+    padding: 12px 12px 10px;
+    color: var(--ink);
+    font: 13px/1.5 'Noto Sans KR', system-ui, sans-serif;
+  }
+  .bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 12px;
+    align-items: center;
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--rule);
+  }
+  .group { display: inline-flex; align-items: center; gap: 5px; flex-wrap: wrap; }
+  .lbl { font: 700 11px ui-monospace, 'JetBrains Mono', monospace; color: var(--muted); }
+  button {
+    appearance: none;
+    border: 1px solid var(--rule);
+    background: transparent;
+    color: var(--ink);
+    padding: 3px 9px;
+    font: 11.5px 'Noto Sans KR', system-ui, sans-serif;
+    cursor: pointer;
+  }
+  button:hover { border-color: var(--ink); }
+  button.is-active { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+  input[type='range'] { width: 130px; accent-color: var(--ink); }
+  svg { display: block; width: 100%; height: auto; margin-top: 8px; user-select: none; }
+  .grid-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-top: 8px;
+  }
+  @media (max-width: 560px) {
+    .grid-2 { grid-template-columns: 1fr; }
+  }
+  .card {
+    border: 1px solid var(--rule);
+    background: var(--panel);
+    padding: 8px 10px;
+    font: 12px/1.55 'Noto Sans KR', system-ui, sans-serif;
+  }
+  .card b { font-family: ui-monospace, 'JetBrains Mono', monospace; }
+</style>
+</head>
+<body>
+<div class="bar">
+  <div class="group">
+    <span class="lbl">전이 케이스</span>
+    <span id="cases" class="group"></span>
+  </div>
+  <div class="group">
+    <span class="lbl">관찰 시각 t =</span>
+    <input id="t-rng" type="range" min="0" max="5" step="1" value="2" />
+    <span id="t-lbl" class="lbl" style="color:var(--ink)">2 t_pd</span>
+  </div>
+</div>
+
+<svg id="svg" viewBox="0 0 720 265" role="img" aria-label="리플 카운터와 동기 카운터 파형 비교"></svg>
+
+<div class="grid-2" id="cards"></div>
+
+<script>
+  const CASES = [
+    { id: 'c3', label: '0011 → 0100 (3t_pd)', init: [0, 0, 1, 1], target: [0, 1, 0, 0], toggles: 3 },
+    { id: 'c7', label: '0111 → 1000 (4t_pd)', init: [0, 1, 1, 1], target: [1, 0, 0, 0], toggles: 4 },
+    { id: 'c15', label: '1111 → 0000 (4t_pd)', init: [1, 1, 1, 1], target: [0, 0, 0, 0], toggles: 4 },
+  ];
+  let state = { caseId: 'c3', t: 2 };
+
+  const NS = 'http://www.w3.org/2000/svg';
+  const el = (t, a = {}, txt = null) => {
+    const n = document.createElementNS(NS, t);
+    for (const [k, v] of Object.entries(a)) n.setAttribute(k, v);
+    if (txt !== null) n.textContent = txt;
+    return n;
+  };
+
+  function rippleAt(c, step) {
+    // step 0: before clock edge; step k>=1: bits 0..min(k, toggles)-1 have toggled (LSB is index 3 in [Q3,Q2,Q1,Q0])
+    const arr = c.init.slice();
+    const flips = Math.min(step, c.toggles);
+    for (let b = 0; b < flips; b++) {
+      const idx = 3 - b;
+      arr[idx] = 1 - arr[idx];
+    }
+    return arr;
+  }
+
+  function syncAt(c, step) {
+    return step >= 1 ? c.target.slice() : c.init.slice();
+  }
+
+  function render() {
+    const c = CASES.find((x) => x.id === state.caseId);
+    const tRng = document.getElementById('t-rng');
+    state.t = Number(tRng.value);
+    document.getElementById('t-lbl').textContent = state.t === 0 ? '에지 직전 (0)' : `${state.t} t_pd`;
+
+    const cBox = document.getElementById('cases');
+    cBox.replaceChildren();
+    CASES.forEach((cs) => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = cs.id === state.caseId ? 'is-active' : '';
+      b.textContent = cs.label;
+      b.onclick = () => { state.caseId = cs.id; render(); };
+      cBox.append(b);
+    });
+
+    const svg = document.getElementById('svg');
+    svg.replaceChildren();
+
+    const X0 = 88, DX = 98; // steps 0..5 -> x = X0 .. X0 + 6*DX
+    // Time step columns (0: pre-edge, 1..5: after edge in t_pd)
+    for (let s = 0; s <= 5; s++) {
+      const x = X0 + s * DX;
+      svg.append(
+        el('line', { x1: x, y1: 16, x2: x, y2: 242, stroke: s === 1 ? 'var(--blue)' : 'var(--rule)', 'stroke-dasharray': s === 1 ? '4 3' : '' }),
+        el('text', { x: x + DX / 2, y: 256, 'text-anchor': 'middle', style: 'font:10.5px ui-monospace,monospace;fill:var(--muted)' },
+           s === 0 ? '에지 전' : `${s} t_pd`)
+      );
+    }
+    // Highlight current observed step
+    const obsX = X0 + state.t * DX;
+    svg.append(el('rect', { x: obsX, y: 16, width: DX, height: 226, fill: 'var(--accent-bg)', opacity: '0.55' }));
+
+    // Bit rows for Ripple (Q3..Q0) + Sync summary row
+    const bitNames = ['Q₃', 'Q₂', 'Q₁', 'Q₀'];
+    for (let r = 0; r < 4; r++) {
+      const yHi = 24 + r * 42, yLo = yHi + 22;
+      svg.append(
+        el('text', { x: 8, y: yHi + 15, style: 'font:700 11.5px ui-monospace,monospace;fill:var(--ink)' }, `리플 ${bitNames[r]}`),
+        el('line', { x1: X0, y1: yLo + 4, x2: X0 + 6 * DX, y2: yLo + 4, stroke: 'var(--rule)' })
+      );
+      let d = '';
+      for (let s = 0; s <= 5; s++) {
+        const val = rippleAt(c, s)[r];
+        const y = val ? yHi : yLo;
+        const x = X0 + s * DX;
+        d += (s === 0 ? `M${x} ${y}` : ` L${x} ${y}`) + ` L${x + DX} ${y}`;
+      }
+      svg.append(el('path', { d, fill: 'none', stroke: 'var(--accent)', 'stroke-width': 2 }));
+    }
+
+    // Step state labels row (Ripple vs Sync)
+    svg.append(el('text', { x: 8, y: 210, style: 'font:700 11px "Noto Sans KR",sans-serif;fill:var(--accent)' }, '리플 상태'));
+    svg.append(el('text', { x: 8, y: 233, style: 'font:700 11px "Noto Sans KR",sans-serif;fill:var(--ok)' }, '동기 상태'));
+    for (let s = 0; s <= 5; s++) {
+      const xMid = X0 + s * DX + DX / 2;
+      const rArr = rippleAt(c, s).join('');
+      const sArr = syncAt(c, s).join('');
+      const isTrans = s >= 1 && s < c.toggles;
+      svg.append(
+        el('rect', { x: xMid - 25, y: 196, width: 50, height: 18, rx: 2, fill: isTrans ? 'var(--accent-bg)' : 'var(--bg)', stroke: isTrans ? 'var(--accent)' : 'var(--rule)' }),
+        el('text', { x: xMid, y: 209, 'text-anchor': 'middle', style: `font:700 11px ui-monospace,monospace;fill:${isTrans ? 'var(--accent)' : 'var(--ink)'}` }, rArr),
+        el('rect', { x: xMid - 25, y: 219, width: 50, height: 18, rx: 2, fill: 'var(--ok-bg)', stroke: 'var(--ok)' }),
+        el('text', { x: xMid, y: 232, 'text-anchor': 'middle', style: 'font:700 11px ui-monospace,monospace;fill:var(--ok)' }, sArr)
+      );
+    }
+
+    const rNow = rippleAt(c, state.t).join('');
+    const sNow = syncAt(c, state.t).join('');
+    const isTransient = state.t >= 1 && state.t < c.toggles;
+    const seqList = [];
+    for (let s = 0; s <= c.toggles; s++) seqList.push(rippleAt(c, s).join(''));
+
+    document.getElementById('cards').innerHTML = `
+      <div class="card">
+        <div><b>리플 카운터 (비동기 체인)</b></div>
+        <div>전이 순서: <b>${seqList.join(' → ')}</b></div>
+        <div>시각 ${state.t} t_pd 출력: <b>${rNow}</b> (${isTransient ? '<span style="color:var(--accent)">중간 과도값!</span>' : '안정'})</div>
+      </div>
+      <div class="card">
+        <div><b>동기 카운터 (공통 클록)</b></div>
+        <div>전이 순서: <b>${c.init.join('')} → ${c.target.join('')}</b> (1회 에지에 동시 갱신)</div>
+        <div>시각 ${state.t} t_pd 출력: <b>${sNow}</b> (이상적 모델 기준 과도값 없음)</div>
+      </div>
+    `;
+  }
+
+  document.getElementById('t-rng').oninput = render;
+  render();
+</script>
+</body>
+</html>

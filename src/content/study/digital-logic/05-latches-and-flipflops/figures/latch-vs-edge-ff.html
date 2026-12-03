@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="color-scheme" content="light dark" />
+<title>D 래치 vs 상승 에지 D·T 플립플롭 파형 비교</title>
+<style>
+  :root {
+    --ink: #141312;
+    --muted: #6e6a63;
+    --grid: rgba(20, 19, 18, 0.12);
+    --edge: #b3261e;
+    --hi: rgba(179, 38, 30, 0.10);
+    --d: #1f5fa8;
+    --ok: #2e7d32;
+    --bg: #f3efe6;
+  }
+  :root[data-theme='night'] {
+    --ink: #ece9e2;
+    --muted: #9a958d;
+    --grid: rgba(236, 233, 226, 0.14);
+    --edge: #ff8a7a;
+    --hi: rgba(255, 138, 122, 0.12);
+    --d: #8cb8f0;
+    --ok: #6fd175;
+    --bg: #141312;
+  }
+  html { background: transparent; }
+  body {
+    margin: 0;
+    padding: 12px 12px 10px;
+    color: var(--ink);
+    font: 13px/1.5 'Noto Sans KR', system-ui, sans-serif;
+  }
+  svg { display: block; width: 100%; height: auto; user-select: none; }
+  .lab { font: 700 11.5px ui-monospace, 'JetBrains Mono', monospace; fill: var(--ink); }
+  .sub { font: 10px 'Noto Sans KR', system-ui, sans-serif; fill: var(--muted); }
+  .wave { fill: none; stroke: var(--ink); stroke-width: 2; stroke-linejoin: round; }
+  .wave.d { stroke: var(--d); }
+  .wave.tff { stroke: var(--ok); }
+  .grid { stroke: var(--grid); stroke-width: 1; }
+  .edge { stroke: var(--edge); stroke-width: 1; stroke-dasharray: 3 3; }
+  .dot { fill: var(--edge); }
+  .seg { fill: transparent; cursor: pointer; }
+  .seg:hover { fill: var(--hi); }
+  .bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 10px;
+    align-items: center;
+    margin-top: 8px;
+    color: var(--muted);
+    font-size: 12px;
+  }
+  button {
+    appearance: none;
+    border: 1px solid var(--ink);
+    background: transparent;
+    color: var(--ink);
+    padding: 3px 9px;
+    font: 11.5px 'Noto Sans KR', system-ui, sans-serif;
+    cursor: pointer;
+  }
+  button:hover { background: var(--ink); color: var(--bg); }
+  .key { display: inline-flex; align-items: center; gap: 5px; }
+  .key i { display: inline-block; width: 14px; border-top: 1px dashed var(--edge); }
+</style>
+</head>
+<body>
+<svg id="v" viewBox="0 0 720 325" role="img" aria-label="클럭, D 입력, D 래치, D 플립플롭, T 플립플롭 파형"></svg>
+<div class="bar">
+  <span>파란 입력 칸을 눌러 0·1을 바꾸세요.</span>
+  <span class="key"><i></i>상승 에지(↑)</span>
+  <button id="glitch" type="button">C=1 중 펄스 예제</button>
+  <button id="rand" type="button">무작위</button>
+  <button id="reset" type="button">초기 파형</button>
+</div>
+<script>
+  const Q = 32, X0 = 104, DX = 19;
+  const ROWS = [
+    { key: 'clk', name: 'CLK', sub: '클럭' },
+    { key: 'd', name: 'D / T', sub: '입력 (클릭)' },
+    { key: 'latch', name: 'Q 래치', sub: 'C=1 투명' },
+    { key: 'dff', name: 'Q D-FF', sub: '↑ 순간 D 저장' },
+    { key: 'tff', name: 'Q T-FF', sub: '↑ 순간 T=1 토글' },
+  ];
+  const START  = [0, 1, 1, 0, 1, 0, 0, 0, 1, 1, 0, 1, 1, 1, 0, 0];
+  const GLITCH = [0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 1, 0, 0];
+  let seg = START.slice();
+
+  const clk = (q) => Math.floor(q / 2) % 2;
+  const dAt = (q) => seg[Math.max(0, Math.floor((q - 1) / 2))];
+  const rising = (q) => q > 0 && clk(q) === 1 && clk(q - 1) === 0;
+
+  function series() {
+    const out = { clk: [], d: [], latch: [], dff: [], tff: [] };
+    let l = 0, df = 0, tf = 0;
+    for (let q = 0; q < Q; q++) {
+      const d = dAt(q);
+      if (clk(q)) l = d;
+      if (rising(q)) {
+        df = d;
+        if (d) tf = 1 - tf;
+      }
+      out.clk.push(clk(q));
+      out.d.push(d);
+      out.latch.push(l);
+      out.dff.push(df);
+      out.tff.push(tf);
+    }
+    return out;
+  }
+
+  const yOf = (row, v) => 26 + row * 60 + (v ? 0 : 28);
+  function path(vals, row) {
+    let d = `M${X0} ${yOf(row, vals[0])}`;
+    for (let q = 0; q < Q; q++) {
+      const x = X0 + q * DX;
+      if (q && vals[q] !== vals[q - 1]) d += ` L${x} ${yOf(row, vals[q])}`;
+      d += ` L${x + DX} ${yOf(row, vals[q])}`;
+    }
+    return d;
+  }
+
+  const NS = 'http://www.w3.org/2000/svg';
+  const el = (n, a = {}, txt = null) => {
+    const e = document.createElementNS(NS, n);
+    for (const [k, v] of Object.entries(a)) e.setAttribute(k, v);
+    if (txt !== null) e.textContent = txt;
+    return e;
+  };
+
+  function draw() {
+    const s = series();
+    const svg = document.getElementById('v');
+    svg.replaceChildren();
+    ROWS.forEach((r, i) => {
+      svg.append(
+        el('text', { x: 0, y: yOf(i, 1) + 12, class: 'lab' }, r.name),
+        el('text', { x: 0, y: yOf(i, 1) + 26, class: 'sub' }, r.sub),
+        el('line', { x1: X0, x2: X0 + Q * DX, y1: yOf(i, 0) + 7, y2: yOf(i, 0) + 7, class: 'grid' })
+      );
+    });
+    for (let q = 0; q < Q; q++) {
+      if (!rising(q)) continue;
+      const x = X0 + q * DX;
+      svg.append(
+        el('line', { x1: x, x2: x, y1: 14, y2: yOf(4, 0) + 8, class: 'edge' }),
+        el('circle', { cx: x, cy: yOf(1, s.d[q]), r: 3.5, class: 'dot' })
+      );
+    }
+    ROWS.forEach((r, i) => {
+      const extra = r.key === 'd' ? ' d' : (r.key === 'tff' ? ' tff' : '');
+      svg.append(el('path', { d: path(s[r.key], i), class: 'wave' + extra }));
+    });
+    seg.forEach((_, j) => {
+      const x = X0 + (j === 0 ? 0 : 2 * j + 1) * DX;
+      const w = Math.min((j === 0 ? 3 : 2) * DX, X0 + Q * DX - x);
+      const r = el('rect', { x, y: yOf(1, 1) - 8, width: w, height: 44, class: 'seg' });
+      r.append(el('title', {}, `입력 칸 ${j + 1}: ${seg[j]} → ${1 - seg[j]}`));
+      r.onclick = () => { seg[j] = 1 - seg[j]; draw(); };
+      svg.append(r);
+    });
+  }
+
+  document.getElementById('glitch').onclick = () => { seg = GLITCH.slice(); draw(); };
+  document.getElementById('rand').onclick = () => { seg = seg.map(() => (Math.random() < 0.5 ? 0 : 1)); draw(); };
+  document.getElementById('reset').onclick = () => { seg = START.slice(); draw(); };
+  draw();
+</script>
+</body>
+</html>

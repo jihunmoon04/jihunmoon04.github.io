@@ -1,0 +1,553 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="color-scheme" content="light dark" />
+<title>4비트 2의 보수 가감산기와 오버플로·빌림 판별</title>
+<style>
+  :root {
+    --ink: #141312;
+    --ink-2: #3a3835;
+    --muted: #6e6a63;
+    --rule: rgba(20, 19, 18, 0.16);
+    --panel: rgba(20, 19, 18, 0.04);
+    --bg: #f4f1ea;
+    --accent: #b3261e;
+    --accent-bg: rgba(179, 38, 30, 0.10);
+    --blue: #1f5fa8;
+    --blue-bg: rgba(31, 95, 168, 0.10);
+    --ok: #2e7d32;
+    --ok-bg: rgba(46, 125, 50, 0.10);
+  }
+  :root[data-theme='night'] {
+    --ink: #ece9e2;
+    --ink-2: #c8c4bc;
+    --muted: #9a958d;
+    --rule: rgba(236, 233, 226, 0.18);
+    --panel: rgba(236, 233, 226, 0.05);
+    --bg: #141312;
+    --accent: #ff8a7a;
+    --accent-bg: rgba(255, 138, 122, 0.14);
+    --blue: #8cb8f0;
+    --blue-bg: rgba(140, 184, 240, 0.14);
+    --ok: #6fd175;
+    --ok-bg: rgba(111, 209, 117, 0.14);
+  }
+  html { background: transparent; }
+  body {
+    margin: 0;
+    padding: 12px 12px 10px;
+    color: var(--ink);
+    font: 13px/1.5 'Noto Sans KR', system-ui, sans-serif;
+  }
+  .controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 12px;
+    align-items: center;
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--rule);
+  }
+  .group {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    flex-wrap: wrap;
+  }
+  .lbl {
+    font: 700 11px ui-monospace, 'JetBrains Mono', monospace;
+    color: var(--muted);
+    margin-right: 2px;
+  }
+  .val {
+    font: 11px ui-monospace, 'JetBrains Mono', monospace;
+    color: var(--ink-2);
+    margin-left: 2px;
+  }
+  button {
+    appearance: none;
+    border: 1px solid var(--rule);
+    background: transparent;
+    color: var(--ink);
+    padding: 3px 8px;
+    font: 12px/1.3 'Noto Sans KR', system-ui, sans-serif;
+    cursor: pointer;
+    transition: background 0.12s, color 0.12s, border-color 0.12s;
+  }
+  button:hover {
+    border-color: var(--ink);
+  }
+  .bit-btn {
+    width: 24px;
+    padding: 3px 0;
+    text-align: center;
+    font: 700 12px ui-monospace, 'JetBrains Mono', monospace;
+    border-color: var(--ink);
+  }
+  .bit-btn.is-on {
+    background: var(--ink);
+    color: var(--bg);
+  }
+  .mode-btn {
+    border-color: var(--blue);
+    color: var(--blue);
+    font: 700 12px ui-monospace, 'JetBrains Mono', monospace;
+    padding: 3px 10px;
+  }
+  .mode-btn.is-sub {
+    border-color: var(--accent);
+    color: var(--accent);
+    background: var(--accent-bg);
+  }
+  .mode-btn:not(.is-sub) {
+    background: var(--blue-bg);
+  }
+  .presets {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 8px;
+    align-items: center;
+  }
+  .preset-btn {
+    font-size: 11.5px;
+    color: var(--ink-2);
+  }
+  .preset-btn.is-active {
+    background: var(--ink);
+    color: var(--bg);
+    border-color: var(--ink);
+  }
+  svg {
+    display: block;
+    width: 100%;
+    height: auto;
+    margin-top: 6px;
+    user-select: none;
+  }
+  .wire {
+    fill: none;
+    stroke: var(--muted);
+    stroke-width: 1.6;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .wire.on {
+    stroke: var(--accent);
+    stroke-width: 2;
+  }
+  .wire.ctrl {
+    stroke: var(--blue);
+    stroke-width: 1.7;
+  }
+  .wire.ctrl.on {
+    stroke: var(--accent);
+    stroke-width: 2;
+  }
+  .box {
+    fill: var(--panel);
+    stroke: var(--ink);
+    stroke-width: 1.4;
+  }
+  .gate {
+    fill: var(--bg);
+    stroke: var(--ink);
+    stroke-width: 1.4;
+  }
+  .gate.on {
+    stroke: var(--accent);
+  }
+  .pill {
+    fill: var(--bg);
+    stroke: var(--rule);
+    stroke-width: 1;
+  }
+  .pill.on {
+    fill: var(--accent-bg);
+    stroke: var(--accent);
+  }
+  .pill.ok {
+    fill: var(--ok-bg);
+    stroke: var(--ok);
+  }
+  .mono {
+    font: 700 11px ui-monospace, 'JetBrains Mono', monospace;
+    fill: var(--ink);
+  }
+  .mono.muted {
+    fill: var(--muted);
+    font-weight: 600;
+  }
+  .mono.on {
+    fill: var(--accent);
+  }
+  .mono.ctrl {
+    fill: var(--blue);
+  }
+  .mono.ok {
+    fill: var(--ok);
+  }
+  .sub-txt {
+    font: 10px ui-monospace, 'JetBrains Mono', monospace;
+    fill: var(--muted);
+  }
+  .cards {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-top: 8px;
+  }
+  @media (max-width: 580px) {
+    .cards { grid-template-columns: 1fr; }
+  }
+  .card {
+    border: 1px solid var(--rule);
+    background: var(--panel);
+    padding: 9px 11px;
+  }
+  .card-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    padding-bottom: 5px;
+    margin-bottom: 6px;
+    border-bottom: 1px solid var(--rule);
+  }
+  .card-title {
+    font: 700 12px 'Noto Sans KR', system-ui, sans-serif;
+  }
+  .badge {
+    font: 700 10.5px ui-monospace, 'JetBrains Mono', monospace;
+    padding: 1px 6px;
+    border: 1px solid currentColor;
+  }
+  .badge.ok { color: var(--ok); background: var(--ok-bg); }
+  .badge.warn { color: var(--accent); background: var(--accent-bg); }
+  .card-body {
+    font: 12px/1.6 'Noto Sans KR', system-ui, sans-serif;
+    color: var(--ink-2);
+  }
+  .card-body code {
+    font: 700 11.5px ui-monospace, 'JetBrains Mono', monospace;
+    color: var(--ink);
+  }
+</style>
+</head>
+<body>
+<div class="controls">
+  <div class="group">
+    <span class="lbl">제어 S</span>
+    <button id="mode-btn" type="button" class="mode-btn"></button>
+  </div>
+  <div class="group">
+    <span class="lbl">A =</span>
+    <span id="a-bits" class="group"></span>
+    <span id="a-val" class="val"></span>
+  </div>
+  <div class="group">
+    <span class="lbl">B =</span>
+    <span id="b-bits" class="group"></span>
+    <span id="b-val" class="val"></span>
+  </div>
+</div>
+
+<div class="presets">
+  <span class="lbl">예제</span>
+  <span id="preset-list" class="group"></span>
+</div>
+
+<svg id="circuit" viewBox="0 0 720 250" role="img" aria-label="4비트 2의 보수 가감산기 회로도"></svg>
+
+<div class="cards" id="cards"></div>
+
+<script>
+  const PRESETS = [
+    { id: 'ex1', label: '예제 6−3', a: 0b0110, b: 0b0011, s: 1 },
+    { id: 'dual', label: '이중 해석 0110−1011', a: 0b0110, b: 0b1011, s: 1 },
+    { id: 'carry1', label: '캐리1·정상 (−1)+(−1)', a: 0b1111, b: 0b1111, s: 0 },
+    { id: 'ripple', label: '3자리 전파 0111+0001', a: 0b0111, b: 0b0001, s: 0 },
+  ];
+
+  let state = { a: PRESETS[0].a, b: PRESETS[0].b, s: PRESETS[0].s };
+
+  const bitAt = (val, i) => (val >> i) & 1;
+  const bin4 = (val) => val.toString(2).padStart(4, '0');
+  const toSigned4 = (val) => (val >= 8 ? val - 16 : val);
+
+  function simulate(a, b, s) {
+    const A = [0, 1, 2, 3].map((i) => bitAt(a, i));
+    const B = [0, 1, 2, 3].map((i) => bitAt(b, i));
+    const Y = B.map((bi) => bi ^ s);
+    const c = [s];
+    const sumBits = [];
+    for (let i = 0; i < 4; i++) {
+      const total = A[i] + Y[i] + c[i];
+      sumBits.push(total & 1);
+      c.push((total >> 1) & 1);
+    }
+    const sumVal = (sumBits[3] << 3) | (sumBits[2] << 2) | (sumBits[1] << 1) | sumBits[0];
+    const v = c[3] ^ c[4];
+    const yVal = (Y[3] << 3) | (Y[2] << 2) | (Y[1] << 1) | Y[0];
+    return { A, B, Y, c, sBits: sumBits, sumVal, yVal, v };
+  }
+
+  const NS = 'http://www.w3.org/2000/svg';
+  const svgEl = (tag, attrs = {}, text = null) => {
+    const el = document.createElementNS(NS, tag);
+    for (const [k, v] of Object.entries(attrs)) el.setAttribute(k, v);
+    if (text !== null) el.textContent = text;
+    return el;
+  };
+
+  function drawXorVertical(cx, topY, active) {
+    // 2 inputs at topY (cx-6, cx+6), output tip at topY+26 (cx)
+    const g = svgEl('g');
+    const cls = active ? 'gate on' : 'gate';
+    g.append(
+      svgEl('path', {
+        d: `M${cx - 12} ${topY - 3} Q${cx} ${topY + 4} ${cx + 12} ${topY - 3}`,
+        fill: 'none',
+        class: cls,
+      }),
+      svgEl('path', {
+        d: `M${cx - 12} ${topY + 2} Q${cx} ${topY + 9} ${cx + 12} ${topY + 2} Q${cx + 12} ${topY + 18} ${cx} ${topY + 26} Q${cx - 12} ${topY + 18} ${cx - 12} ${topY + 2} Z`,
+        class: cls,
+      })
+    );
+    return g;
+  }
+
+  function drawXorLeft(rightX, cy, active) {
+    // Inputs at rightX (cy-7, cy+7), output tip pointing left at rightX-28 (cy)
+    const g = svgEl('g');
+    const cls = active ? 'gate on' : 'gate';
+    g.append(
+      svgEl('path', {
+        d: `M${rightX + 3} ${cy - 12} Q${rightX - 4} ${cy} ${rightX + 3} ${cy + 12}`,
+        fill: 'none',
+        class: cls,
+      }),
+      svgEl('path', {
+        d: `M${rightX - 2} ${cy - 12} Q${rightX - 9} ${cy} ${rightX - 2} ${cy + 12} Q${rightX - 18} ${cy + 12} ${rightX - 28} ${cy} Q${rightX - 18} ${cy - 12} ${rightX - 2} ${cy - 12} Z`,
+        class: cls,
+      })
+    );
+    return g;
+  }
+
+  function renderControls() {
+    const modeBtn = document.getElementById('mode-btn');
+    modeBtn.textContent = state.s ? 'S = 1 (SUB · A + B̄ + 1)' : 'S = 0 (ADD · A + B)';
+    modeBtn.classList.toggle('is-sub', state.s === 1);
+
+    const makeBits = (containerId, val, setter) => {
+      const box = document.getElementById(containerId);
+      box.replaceChildren();
+      for (let i = 3; i >= 0; i--) {
+        const b = bitAt(val, i);
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'bit-btn' + (b ? ' is-on' : '');
+        btn.textContent = String(b);
+        btn.title = `비트 ${i} 토글`;
+        btn.onclick = () => setter(val ^ (1 << i));
+        box.append(btn);
+      }
+    };
+    makeBits('a-bits', state.a, (v) => { state.a = v; render(); });
+    makeBits('b-bits', state.b, (v) => { state.b = v; render(); });
+
+    document.getElementById('a-val').textContent = `(U:${state.a} / S:${toSigned4(state.a)})`;
+    document.getElementById('b-val').textContent = `(U:${state.b} / S:${toSigned4(state.b)})`;
+
+    const presetBox = document.getElementById('preset-list');
+    presetBox.replaceChildren();
+    PRESETS.forEach((p) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      const active = state.a === p.a && state.b === p.b && state.s === p.s;
+      btn.className = 'preset-btn' + (active ? ' is-active' : '');
+      btn.textContent = p.label;
+      btn.onclick = () => { state = { a: p.a, b: p.b, s: p.s }; render(); };
+      presetBox.append(btn);
+    });
+  }
+
+  function renderCircuit(sim) {
+    const svg = document.getElementById('circuit');
+    svg.replaceChildren();
+
+    const centers = { 3: 215, 2: 340, 1: 465, 0: 590 };
+    const faTop = 114, faH = 52, faMidY = 140;
+    const sBusY = 40;
+    const sX = 674;
+
+    // Control bus S (right side down to c0 and left to all 4 XORs)
+    const sOn = state.s === 1;
+    const sCls = 'wire ctrl' + (sOn ? ' on' : '');
+    svg.append(
+      svgEl('path', { d: `M${sX} ${sBusY} L${centers[3] + 24} ${sBusY}`, class: sCls }),
+      svgEl('path', { d: `M${sX} ${sBusY} L${sX} ${faMidY} L${centers[0] + 34} ${faMidY}`, class: sCls }),
+      svgEl('circle', { cx: sX, cy: sBusY, r: 3, fill: sOn ? 'var(--accent)' : 'var(--blue)' }),
+      svgEl('rect', { x: 642, y: 20, width: 66, height: 18, rx: 2, class: 'pill' + (sOn ? ' on' : '') }),
+      svgEl('text', { x: 675, y: 33, 'text-anchor': 'middle', class: 'mono ' + (sOn ? 'on' : 'ctrl') }, `S = ${state.s}`),
+      svgEl('text', { x: 649, y: faMidY - 7, 'text-anchor': 'middle', class: 'mono ' + (sOn ? 'on' : 'muted') }, `c₀=${sim.c[0]}`)
+    );
+
+    // Stages i = 3, 2, 1, 0
+    for (let i = 3; i >= 0; i--) {
+      const cx = centers[i];
+      const ax = cx - 22;
+      const bx = cx + 12;
+      const xorCx = cx + 18;
+      const aBit = sim.A[i];
+      const bBit = sim.B[i];
+      const yBit = sim.Y[i];
+      const sBit = sim.sBits[i];
+
+      // A_i wire (straight to FA)
+      svg.append(
+        svgEl('text', { x: ax, y: 15, 'text-anchor': 'middle', class: 'mono' + (aBit ? ' on' : '') }, `A${i}=${aBit}`),
+        svgEl('line', { x1: ax, y1: 21, x2: ax, y2: faTop, class: 'wire' + (aBit ? ' on' : '') })
+      );
+
+      // B_i wire into XOR + S tap into XOR
+      svg.append(
+        svgEl('text', { x: bx, y: 15, 'text-anchor': 'middle', class: 'mono' + (bBit ? ' on' : '') }, `B${i}=${bBit}`),
+        svgEl('line', { x1: bx, y1: 21, x2: bx, y2: 56, class: 'wire' + (bBit ? ' on' : '') }),
+        svgEl('line', { x1: xorCx + 6, y1: sBusY, x2: xorCx + 6, y2: 56, class: sCls }),
+        svgEl('circle', { cx: xorCx + 6, cy: sBusY, r: 2.6, fill: sOn ? 'var(--accent)' : 'var(--blue)' }),
+        drawXorVertical(xorCx, 54, yBit === 1),
+        svgEl('line', { x1: xorCx, y1: 80, x2: xorCx, y2: faTop, class: 'wire' + (yBit ? ' on' : '') }),
+        svgEl('rect', { x: xorCx - 17, y: 88, width: 34, height: 16, rx: 2, class: 'pill' + (yBit ? ' on' : '') }),
+        svgEl('text', { x: xorCx, y: 99.5, 'text-anchor': 'middle', class: 'mono' + (yBit ? ' on' : '') }, `Y${i}=${yBit}`)
+      );
+
+      // FA box
+      svg.append(
+        svgEl('rect', { x: cx - 34, y: faTop, width: 68, height: faH, rx: 2, class: 'box' }),
+        svgEl('text', { x: cx, y: faTop + 23, 'text-anchor': 'middle', class: 'mono' }, `FA${i}`),
+        svgEl('text', { x: cx, y: faTop + 39, 'text-anchor': 'middle', class: 'sub-txt' }, `${aBit}+${yBit}+${sim.c[i]}`)
+      );
+
+      // Sum output wire & pill
+      svg.append(
+        svgEl('line', { x1: cx, y1: faTop + faH, x2: cx, y2: 184, class: 'wire' + (sBit ? ' on' : '') }),
+        svgEl('rect', { x: cx - 22, y: 184, width: 44, height: 22, rx: 2, class: 'pill' + (sBit ? ' on' : '') }),
+        svgEl('text', { x: cx, y: 199, 'text-anchor': 'middle', class: 'mono' + (sBit ? ' on' : '') }, `s${i} = ${sBit}`)
+      );
+
+      // Carry link to left neighbor (c1, c2, c3)
+      if (i < 3) {
+        const rightEdge = cx - 34;
+        const leftNeighborEdge = centers[i + 1] + 34;
+        const cVal = sim.c[i + 1];
+        const midX = (rightEdge + leftNeighborEdge) / 2;
+        svg.append(
+          svgEl('line', { x1: rightEdge, y1: faMidY, x2: leftNeighborEdge, y2: faMidY, class: 'wire' + (cVal ? ' on' : '') }),
+          svgEl('polygon', {
+            points: `${leftNeighborEdge},${faMidY} ${leftNeighborEdge + 6},${faMidY - 3.5} ${leftNeighborEdge + 6},${faMidY + 3.5}`,
+            fill: cVal ? 'var(--accent)' : 'var(--muted)',
+          }),
+          svgEl('text', { x: midX, y: faMidY - 8, 'text-anchor': 'middle', class: 'mono' + (cVal ? ' on' : ' muted') }, `c${i + 1}=${cVal}`)
+        );
+      }
+    }
+
+    // c4 output wire on far left + tap to V XOR
+    const c4Val = sim.c[4];
+    const c3Val = sim.c[3];
+    const vVal = sim.v;
+    const c3TapX = (centers[3] + 34 + centers[2] - 34) / 2; // 277.5
+    const c4TapX = 128;
+
+    svg.append(
+      svgEl('line', { x1: centers[3] - 34, y1: faMidY, x2: 48, y2: faMidY, class: 'wire' + (c4Val ? ' on' : '') }),
+      svgEl('rect', { x: 10, y: faMidY - 11, width: 42, height: 22, rx: 2, class: 'pill' + (c4Val ? ' on' : '') }),
+      svgEl('text', { x: 31, y: faMidY + 4, 'text-anchor': 'middle', class: 'mono' + (c4Val ? ' on' : '') }, `c₄=${c4Val}`),
+
+      // c4 branch down into top input of V-XOR (y=189)
+      svgEl('circle', { cx: c4TapX, cy: faMidY, r: 2.8, fill: c4Val ? 'var(--accent)' : 'var(--muted)' }),
+      svgEl('path', { d: `M${c4TapX} ${faMidY} L${c4TapX} 189 L106 189`, class: 'wire' + (c4Val ? ' on' : '') }),
+
+      // c3 branch down under s3 (y=222) into bottom input of V-XOR (y=203)
+      svgEl('circle', { cx: c3TapX, cy: faMidY, r: 2.8, fill: c3Val ? 'var(--accent)' : 'var(--muted)' }),
+      svgEl('path', { d: `M${c3TapX} ${faMidY} L${c3TapX} 222 L${c4TapX} 222 L${c4TapX} 203 L106 203`, class: 'wire' + (c3Val ? ' on' : '') }),
+      svgEl('text', { x: 158, y: 235, 'text-anchor': 'middle', class: 'sub-txt' }, `c₃=${c3Val} 분기`),
+
+      drawXorLeft(108, 196, vVal === 1),
+      svgEl('line', { x1: 80, y1: 196, x2: 52, y2: 196, class: 'wire' + (vVal ? ' on' : '') }),
+      svgEl('rect', { x: 10, y: 185, width: 44, height: 22, rx: 2, class: 'pill' + (vVal ? ' on' : ' ok') }),
+      svgEl('text', { x: 32, y: 200, 'text-anchor': 'middle', class: 'mono ' + (vVal ? 'on' : 'ok') }, `V=${vVal}`)
+    );
+  }
+
+  function renderCards(sim) {
+    const cards = document.getElementById('cards');
+    const aU = state.a, bU = state.b;
+    const aS = toSigned4(aU), bS = toSigned4(bU);
+    const outBin = bin4(sim.sumVal);
+    const outU = sim.sumVal;
+    const outS = toSigned4(outU);
+
+    const exactU = state.s === 0 ? aU + bU : aU - bU;
+    let uBadgeClass = 'ok', uBadgeText = '정상';
+    if (state.s === 0) {
+      if (sim.c[4] === 1) { uBadgeClass = 'warn'; uBadgeText = '오버플로 (c₄=1)'; }
+      else { uBadgeClass = 'ok'; uBadgeText = '정상 (c₄=0)'; }
+    } else {
+      if (sim.c[4] === 1) { uBadgeClass = 'ok'; uBadgeText = '정상 · 빌림 없음 (c₄=1)'; }
+      else { uBadgeClass = 'warn'; uBadgeText = '빌림 발생 (c₄=0)'; }
+    }
+
+    const exactS = state.s === 0 ? aS + bS : aS - bS;
+    const sBadgeClass = sim.v ? 'warn' : 'ok';
+    const sBadgeText = sim.v ? '오버플로 (V=1)' : '정상 (V=0)';
+
+    const opSym = state.s === 0 ? '+' : '−';
+    const internalStr = `${bin4(aU)} + ${bin4(sim.yVal)} + ${sim.c[0]} = ${sim.c[4]} ${outBin}`;
+
+    cards.innerHTML = `
+      <div class="card">
+        <div class="card-head">
+          <span class="card-title">Unsigned 해석 (0 ~ 15)</span>
+          <span class="badge ${uBadgeClass}">${uBadgeText}</span>
+        </div>
+        <div class="card-body">
+          실제 산술값: <code>${aU} ${opSym} ${bU} = ${exactU}</code><br />
+          내부 덧셈: <code>${internalStr}</code><br />
+          4비트 출력 <code>${outBin}</code> → <strong>${outU}</strong>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-head">
+          <span class="card-title">Signed 2의 보수 해석 (−8 ~ +7)</span>
+          <span class="badge ${sBadgeClass}">${sBadgeText}</span>
+        </div>
+        <div class="card-body">
+          실제 산술값: <code>(${aS}) ${opSym} (${bS}) = ${exactS}</code><br />
+          플래그 판별: <code>V = c₃ ⊕ c₄ = ${sim.c[3]} ⊕ ${sim.c[4]} = ${sim.v}</code><br />
+          4비트 출력 <code>${outBin}</code> → <strong>${outS}</strong>
+        </div>
+      </div>
+    `;
+  }
+
+  function render() {
+    renderControls();
+    const sim = simulate(state.a, state.b, state.s);
+    renderCircuit(sim);
+    renderCards(sim);
+  }
+
+  document.getElementById('mode-btn').onclick = () => {
+    state.s = 1 - state.s;
+    render();
+  };
+
+  render();
+</script>
+</body>
+</html>

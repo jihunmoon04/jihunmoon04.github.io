@@ -1,0 +1,255 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="color-scheme" content="light dark" />
+<title>링 · 존슨 · 그레이 카운터 상태 순환기</title>
+<style>
+  :root {
+    --ink: #141312;
+    --ink-2: #3a3835;
+    --muted: #6e6a63;
+    --rule: rgba(20, 19, 18, 0.16);
+    --panel: rgba(20, 19, 18, 0.04);
+    --bg: #f4f1ea;
+    --accent: #b3261e;
+    --accent-bg: rgba(179, 38, 30, 0.14);
+    --blue: #1f5fa8;
+    --blue-bg: rgba(31, 95, 168, 0.10);
+    --ok: #2e7d32;
+  }
+  :root[data-theme='night'] {
+    --ink: #ece9e2;
+    --ink-2: #c8c4bc;
+    --muted: #9a958d;
+    --rule: rgba(236, 233, 226, 0.18);
+    --panel: rgba(236, 233, 226, 0.05);
+    --bg: #141312;
+    --accent: #ff8a7a;
+    --accent-bg: rgba(255, 138, 122, 0.16);
+    --blue: #8cb8f0;
+    --blue-bg: rgba(140, 184, 240, 0.14);
+    --ok: #6fd175;
+  }
+  html { background: transparent; }
+  body {
+    margin: 0;
+    padding: 12px 12px 10px;
+    color: var(--ink);
+    font: 13px/1.5 'Noto Sans KR', system-ui, sans-serif;
+  }
+  .bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 12px;
+    align-items: center;
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--rule);
+  }
+  .group { display: inline-flex; align-items: center; gap: 4px; flex-wrap: wrap; }
+  .lbl { font: 700 11px ui-monospace, 'JetBrains Mono', monospace; color: var(--muted); }
+  button {
+    appearance: none;
+    border: 1px solid var(--rule);
+    background: transparent;
+    color: var(--ink);
+    padding: 3px 9px;
+    font: 11.5px 'Noto Sans KR', system-ui, sans-serif;
+    cursor: pointer;
+  }
+  button:hover { border-color: var(--ink); }
+  button.is-active { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+  .clk-btn {
+    border-color: var(--accent);
+    color: var(--accent);
+    background: var(--accent-bg);
+    font-weight: 700;
+  }
+  .clk-btn:hover { background: var(--accent); color: var(--bg); }
+  .info {
+    margin-top: 8px;
+    padding: 7px 10px;
+    border: 1px solid var(--rule);
+    background: var(--panel);
+    font: 12px/1.55 'Noto Sans KR', system-ui, sans-serif;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .info code { font: 700 11.5px ui-monospace, 'JetBrains Mono', monospace; }
+  svg { display: block; width: 100%; height: auto; margin-top: 8px; user-select: none; }
+</style>
+</head>
+<body>
+<div class="bar">
+  <div class="group">
+    <span class="lbl">종류</span>
+    <span id="modes" class="group"></span>
+  </div>
+  <div class="group">
+    <button id="step-btn" type="button" class="clk-btn">클록 ↑ 한 칸</button>
+    <button id="zero-btn" type="button">0000(000) 넣기</button>
+    <button id="reset-btn" type="button">정상 시작</button>
+  </div>
+</div>
+
+<div class="info" id="info"></div>
+<svg id="svg" viewBox="0 0 720 190" role="img" aria-label="카운터 순환 상태도"></svg>
+
+<script>
+  const MODES = {
+    ring: {
+      name: '링 (mod-4)',
+      bits: 4,
+      init: [1, 0, 0, 0],
+      eq: 'D_A = Q_D',
+      cycle: ['1000', '0100', '0010', '0001'],
+      next: (q) => [q[3], q[0], q[1], q[2]],
+    },
+    johnson: {
+      name: '존슨 (mod-8)',
+      bits: 4,
+      init: [0, 0, 0, 0],
+      eq: 'D_A = Q_D̄',
+      cycle: ['0000', '1000', '1100', '1110', '1111', '0111', '0011', '0001'],
+      next: (q) => [1 - q[3], q[0], q[1], q[2]],
+    },
+    mod7: {
+      name: '존슨 변형 (mod-7)',
+      bits: 4,
+      init: [0, 0, 0, 0],
+      eq: 'D_A = Q_C̄ · Q_D̄',
+      cycle: ['0000', '1000', '1100', '1110', '0111', '0011', '0001'],
+      next: (q) => [(!q[2] && !q[3]) ? 1 : 0, q[0], q[1], q[2]],
+    },
+    gray: {
+      name: '그레이 3비트 (mod-8)',
+      bits: 3,
+      init: [0, 0, 0],
+      eq: 'D₂=Q₁Q₀̄+Q₂Q₀, D₁=Q₂̄Q₀+Q₁Q₀̄, D₀=(Q₂⊕Q₁)̄',
+      cycle: ['000', '001', '011', '010', '110', '111', '101', '100'],
+      next: (q) => {
+        const [q2, q1, q0] = q;
+        const d2 = ((q1 && !q0) || (q2 && q0)) ? 1 : 0;
+        const d1 = ((!q2 && q0) || (q1 && !q0)) ? 1 : 0;
+        const d0 = (q2 ^ q1) ? 0 : 1;
+        return [d2, d1, d0];
+      },
+    },
+  };
+
+  let state = { mode: 'johnson', q: MODES.johnson.init.slice(), step: 0, lastDiff: 0 };
+  const NS = 'http://www.w3.org/2000/svg';
+  const el = (t, a = {}, txt = null) => {
+    const n = document.createElementNS(NS, t);
+    for (const [k, v] of Object.entries(a)) n.setAttribute(k, v);
+    if (txt !== null) n.textContent = txt;
+    return n;
+  };
+
+  function hamming(a, b) {
+    let d = 0;
+    for (let i = 0; i < a.length; i++) if (a[i] !== b[i]) d++;
+    return d;
+  }
+
+  function render() {
+    const m = MODES[state.mode];
+    const mBox = document.getElementById('modes');
+    mBox.replaceChildren();
+    for (const [k, v] of Object.entries(MODES)) {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = state.mode === k ? 'is-active' : '';
+      b.textContent = v.name;
+      b.onclick = () => { state = { mode: k, q: v.init.slice(), step: 0, lastDiff: 0 }; render(); };
+      mBox.append(b);
+    }
+
+    const curStr = state.q.join('');
+    const nxt = m.next(state.q);
+    const nxtStr = nxt.join('');
+    const diffNext = hamming(state.q, nxt);
+    const inCycle = m.cycle.includes(curStr);
+
+    document.getElementById('info').innerHTML = `
+      <span>식: <code>${m.eq}</code></span>
+      <span>현재(클록 ${state.step}): <code>${curStr}</code> → 다음: <code>${nxtStr}</code> (변화 <b>${diffNext}비트</b>${inCycle ? '' : ' · <span style="color:var(--accent)">순환 밖 상태!</span>'})</span>
+    `;
+
+    const svg = document.getElementById('svg');
+    svg.replaceChildren();
+    const cyc = m.cycle;
+    const n = cyc.length;
+    const padX = 56, usableW = 720 - padX * 2;
+    const stepX = usableW / Math.max(1, n - 1);
+    const yNode = 76;
+
+    // Return arc from last to first
+    const xFirst = padX, xLast = padX + (n - 1) * stepX;
+    svg.append(
+      el('path', {
+        d: `M${xLast} ${yNode + 22} C${xLast} 152, ${xFirst} 152, ${xFirst} ${yNode + 22}`,
+        fill: 'none',
+        stroke: curStr === cyc[n - 1] ? 'var(--accent)' : 'var(--muted)',
+        'stroke-width': curStr === cyc[n - 1] ? 2.2 : 1.4,
+        'stroke-dasharray': '4 3',
+      }),
+      el('polygon', {
+        points: `${xFirst},${yNode + 22} ${xFirst - 4},${yNode + 30} ${xFirst + 4},${yNode + 30}`,
+        fill: curStr === cyc[n - 1] ? 'var(--accent)' : 'var(--muted)',
+      }),
+      el('text', { x: 360, y: 162, 'text-anchor': 'middle', style: 'font:10.5px "Noto Sans KR",sans-serif;fill:var(--muted)' },
+         `정상 반복 주기: mod-${n} (${cyc.join(' → ')})`)
+    );
+
+    cyc.forEach((lbl, idx) => {
+      const cx = padX + idx * stepX;
+      if (idx < n - 1) {
+        const nx = padX + (idx + 1) * stepX;
+        const activeEdge = curStr === lbl;
+        svg.append(
+          el('line', { x1: cx + 26, y1: yNode, x2: nx - 30, y2: yNode, stroke: activeEdge ? 'var(--accent)' : 'var(--muted)', 'stroke-width': activeEdge ? 2.2 : 1.4 }),
+          el('polygon', { points: `${nx - 26},${yNode} ${nx - 33},${yNode - 4} ${nx - 33},${yNode + 4}`, fill: activeEdge ? 'var(--accent)' : 'var(--muted)' })
+        );
+      }
+      const isCur = curStr === lbl;
+      svg.append(
+        el('rect', {
+          x: cx - 25, y: yNode - 20, width: 50, height: 40, rx: 4,
+          fill: isCur ? 'var(--accent-bg)' : 'var(--bg)',
+          stroke: isCur ? 'var(--accent)' : 'var(--ink)',
+          'stroke-width': isCur ? 2.2 : 1.3,
+        }),
+        el('text', { x: cx, y: yNode + 4, 'text-anchor': 'middle', style: `font:700 12px ui-monospace,monospace;fill:${isCur ? 'var(--accent)' : 'var(--ink)'}` }, lbl),
+        el('text', { x: cx, y: yNode - 28, 'text-anchor': 'middle', style: 'font:10px ui-monospace,monospace;fill:var(--muted)' }, `#${idx}`)
+      );
+    });
+  }
+
+  document.getElementById('step-btn').onclick = () => {
+    const m = MODES[state.mode];
+    const nxt = m.next(state.q);
+    state.lastDiff = hamming(state.q, nxt);
+    state.q = nxt;
+    state.step += 1;
+    render();
+  };
+  document.getElementById('zero-btn').onclick = () => {
+    const m = MODES[state.mode];
+    state.q = new Array(m.bits).fill(0);
+    state.step = 0;
+    render();
+  };
+  document.getElementById('reset-btn').onclick = () => {
+    const m = MODES[state.mode];
+    state.q = m.init.slice();
+    state.step = 0;
+    render();
+  };
+  render();
+</script>
+</body>
+</html>

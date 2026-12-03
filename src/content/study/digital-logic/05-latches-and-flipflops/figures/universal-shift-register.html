@@ -1,0 +1,262 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="color-scheme" content="light dark" />
+<title>4비트 범용 시프트 레지스터 시뮬레이터</title>
+<style>
+  :root {
+    --ink: #141312;
+    --ink-2: #3a3835;
+    --muted: #6e6a63;
+    --rule: rgba(20, 19, 18, 0.16);
+    --panel: rgba(20, 19, 18, 0.04);
+    --bg: #f4f1ea;
+    --accent: #b3261e;
+    --accent-bg: rgba(179, 38, 30, 0.12);
+    --blue: #1f5fa8;
+    --blue-bg: rgba(31, 95, 168, 0.10);
+    --ok: #2e7d32;
+  }
+  :root[data-theme='night'] {
+    --ink: #ece9e2;
+    --ink-2: #c8c4bc;
+    --muted: #9a958d;
+    --rule: rgba(236, 233, 226, 0.18);
+    --panel: rgba(236, 233, 226, 0.05);
+    --bg: #141312;
+    --accent: #ff8a7a;
+    --accent-bg: rgba(255, 138, 122, 0.14);
+    --blue: #8cb8f0;
+    --blue-bg: rgba(140, 184, 240, 0.14);
+    --ok: #6fd175;
+  }
+  html { background: transparent; }
+  body {
+    margin: 0;
+    padding: 12px 12px 10px;
+    color: var(--ink);
+    font: 13px/1.5 'Noto Sans KR', system-ui, sans-serif;
+  }
+  .bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 12px;
+    align-items: center;
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--rule);
+  }
+  .group { display: inline-flex; align-items: center; gap: 4px; flex-wrap: wrap; }
+  .lbl { font: 700 11px ui-monospace, 'JetBrains Mono', monospace; color: var(--muted); }
+  button {
+    appearance: none;
+    border: 1px solid var(--rule);
+    background: transparent;
+    color: var(--ink);
+    padding: 3px 9px;
+    font: 12px/1.3 'Noto Sans KR', system-ui, sans-serif;
+    cursor: pointer;
+  }
+  button:hover { border-color: var(--ink); }
+  button.is-active { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+  .bit-btn {
+    width: 24px;
+    padding: 3px 0;
+    text-align: center;
+    font: 700 12px ui-monospace, 'JetBrains Mono', monospace;
+    border-color: var(--ink);
+  }
+  .bit-btn.is-on { background: var(--ink); color: var(--bg); }
+  .clk-btn {
+    border-color: var(--accent);
+    color: var(--accent);
+    background: var(--accent-bg);
+    font-weight: 700;
+  }
+  .clk-btn:hover { background: var(--accent); color: var(--bg); }
+  svg { display: block; width: 100%; height: auto; margin-top: 8px; user-select: none; }
+  .hist {
+    margin-top: 8px;
+    padding: 7px 10px;
+    border: 1px solid var(--rule);
+    background: var(--panel);
+    font: 11.5px/1.6 ui-monospace, 'JetBrains Mono', monospace;
+    color: var(--ink-2);
+    overflow-x: auto;
+    white-space: nowrap;
+  }
+</style>
+</head>
+<body>
+<div class="bar">
+  <div class="group">
+    <span class="lbl">모드 S₁S₀:</span>
+    <span id="modes" class="group"></span>
+  </div>
+  <div class="group">
+    <span class="lbl">SIR=</span>
+    <button id="sir-btn" type="button" class="bit-btn"></button>
+    <span class="lbl">SIL=</span>
+    <button id="sil-btn" type="button" class="bit-btn"></button>
+  </div>
+  <div class="group">
+    <span class="lbl">병렬 I=</span>
+    <span id="par-bits" class="group"></span>
+  </div>
+  <div class="group">
+    <button id="step-btn" type="button" class="clk-btn">클록 ↑ 적용</button>
+    <button id="reset-btn" type="button">초기화 (1100)</button>
+  </div>
+</div>
+
+<svg id="svg" viewBox="0 0 720 205" role="img" aria-label="4비트 범용 시프트 레지스터 블록도"></svg>
+<div class="hist" id="hist"></div>
+
+<script>
+  const MODES = [
+    { id: 0, code: '00', name: '유지' },
+    { id: 1, code: '01', name: '우시프트 (→)' },
+    { id: 2, code: '10', name: '좌시프트 (←)' },
+    { id: 3, code: '11', name: '병렬 로드' },
+  ];
+
+  let state = {
+    q: [1, 1, 0, 0], // [QA, QB, QC, QD]
+    mode: 1,
+    sir: 0,
+    sil: 1,
+    par: [1, 0, 1, 0],
+    log: ['초기: 1100'],
+  };
+
+  function nextInputs() {
+    const q = state.q;
+    if (state.mode === 0) return [q[0], q[1], q[2], q[3]];
+    if (state.mode === 1) return [state.sir, q[0], q[1], q[2]];
+    if (state.mode === 2) return [q[1], q[2], q[3], state.sil];
+    return [...state.par];
+  }
+
+  const NS = 'http://www.w3.org/2000/svg';
+  const el = (t, a = {}, txt = null) => {
+    const n = document.createElementNS(NS, t);
+    for (const [k, v] of Object.entries(a)) n.setAttribute(k, v);
+    if (txt !== null) n.textContent = txt;
+    return n;
+  };
+
+  function render() {
+    const mBox = document.getElementById('modes');
+    mBox.replaceChildren();
+    MODES.forEach((m) => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = state.mode === m.id ? 'is-active' : '';
+      b.textContent = `${m.code} ${m.name}`;
+      b.onclick = () => { state.mode = m.id; render(); };
+      mBox.append(b);
+    });
+
+    const sirBtn = document.getElementById('sir-btn');
+    sirBtn.textContent = String(state.sir);
+    sirBtn.classList.toggle('is-on', state.sir === 1);
+
+    const silBtn = document.getElementById('sil-btn');
+    silBtn.textContent = String(state.sil);
+    silBtn.classList.toggle('is-on', state.sil === 1);
+
+    const pBox = document.getElementById('par-bits');
+    pBox.replaceChildren();
+    state.par.forEach((v, idx) => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'bit-btn' + (v ? ' is-on' : '');
+      b.textContent = String(v);
+      b.onclick = () => { state.par[idx] = 1 - state.par[idx]; render(); };
+      pBox.append(b);
+    });
+
+    const d = nextInputs();
+    const names = ['A', 'B', 'C', 'D'];
+    const xs = [115, 275, 435, 595];
+    const svg = document.getElementById('svg');
+    svg.replaceChildren();
+
+    // Common clock bus
+    svg.append(
+      el('path', { d: `M35 182 L${xs[3]} 182`, fill: 'none', stroke: 'var(--blue)', 'stroke-width': 1.5 }),
+      el('text', { x: 24, y: 186, 'text-anchor': 'middle', style: 'font:700 11px ui-monospace,monospace;fill:var(--blue)' }, 'CLK')
+    );
+
+    // Side SIR / SIL markers
+    svg.append(
+      el('text', { x: 24, y: 42, 'text-anchor': 'middle', style: `font:700 11px ui-monospace,monospace;fill:${state.mode === 1 ? 'var(--accent)' : 'var(--muted)'}` }, `SIR=${state.sir}`),
+      el('text', { x: 696, y: 42, 'text-anchor': 'middle', style: `font:700 11px ui-monospace,monospace;fill:${state.mode === 2 ? 'var(--accent)' : 'var(--muted)'}` }, `SIL=${state.sil}`)
+    );
+
+    const srcLabels = [
+      [`QA=${state.q[0]}`, `SIR=${state.sir}`, `QB=${state.q[1]}`, `IA=${state.par[0]}`],
+      [`QB=${state.q[1]}`, `QA=${state.q[0]}`, `QC=${state.q[2]}`, `IB=${state.par[1]}`],
+      [`QC=${state.q[2]}`, `QB=${state.q[1]}`, `QD=${state.q[3]}`, `IC=${state.par[2]}`],
+      [`QD=${state.q[3]}`, `QC=${state.q[2]}`, `SIL=${state.sil}`, `ID=${state.par[3]}`],
+    ];
+
+    xs.forEach((cx, i) => {
+      const qv = state.q[i];
+      const dv = d[i];
+      const selSrc = srcLabels[i][state.mode];
+
+      // 4:1 MUX box
+      svg.append(
+        el('rect', { x: cx - 46, y: 18, width: 92, height: 34, rx: 2, fill: 'var(--panel)', stroke: 'var(--ink)', 'stroke-width': 1.3 }),
+        el('text', { x: cx, y: 33, 'text-anchor': 'middle', style: 'font:700 10.5px ui-monospace,monospace;fill:var(--muted)' }, `4:1 MUX (${MODES[state.mode].code})`),
+        el('text', { x: cx, y: 46, 'text-anchor': 'middle', style: 'font:700 11px ui-monospace,monospace;fill:var(--blue)' }, `선택: ${selSrc}`)
+      );
+
+      // D wire
+      svg.append(
+        el('line', { x1: cx, y1: 52, x2: cx, y2: 88, stroke: dv ? 'var(--accent)' : 'var(--muted)', 'stroke-width': dv ? 2 : 1.5 }),
+        el('rect', { x: cx - 22, y: 61, width: 44, height: 17, rx: 2, fill: 'var(--bg)', stroke: dv ? 'var(--accent)' : 'var(--rule)' }),
+        el('text', { x: cx, y: 73, 'text-anchor': 'middle', style: `font:700 10.5px ui-monospace,monospace;fill:${dv ? 'var(--accent)' : 'var(--ink)'}` }, `D${names[i]}=${dv}`)
+      );
+
+      // D-FF box
+      svg.append(
+        el('rect', { x: cx - 34, y: 88, width: 68, height: 54, rx: 2, fill: 'var(--bg)', stroke: 'var(--ink)', 'stroke-width': 1.5 }),
+        el('text', { x: cx, y: 112, 'text-anchor': 'middle', style: 'font:700 12px ui-monospace,monospace;fill:var(--ink)' }, `FF ${names[i]}`),
+        el('text', { x: cx, y: 130, 'text-anchor': 'middle', style: `font:700 12px ui-monospace,monospace;fill:${qv ? 'var(--accent)' : 'var(--ink)'}` }, `Q${names[i]} = ${qv}`),
+        // Clock triangle & line
+        el('polygon', { points: `${cx - 5},142 ${cx},134 ${cx + 5},142`, fill: 'none', stroke: 'var(--blue)', 'stroke-width': 1.3 }),
+        el('line', { x1: cx, y1: 142, x2: cx, y2: 182, stroke: 'var(--blue)', 'stroke-width': 1.4 }),
+        el('circle', { cx, cy: 182, r: 2.5, fill: 'var(--blue)' })
+      );
+
+      // Current Q output below/side
+      svg.append(
+        el('text', { x: cx + 8, y: 164, 'text-anchor': 'start', style: 'font:10px ui-monospace,monospace;fill:var(--muted)' },
+           dv !== qv ? `다음 ↑: ${qv}→${dv}` : `다음 ↑: ${dv} 유지`)
+      );
+    });
+
+    document.getElementById('hist').textContent = state.log.join('  |  ');
+  }
+
+  document.getElementById('sir-btn').onclick = () => { state.sir = 1 - state.sir; render(); };
+  document.getElementById('sil-btn').onclick = () => { state.sil = 1 - state.sil; render(); };
+  document.getElementById('step-btn').onclick = () => {
+    const next = nextInputs();
+    state.q = next;
+    state.log.push(`${MODES[state.mode].code} → ${next.join('')}`);
+    if (state.log.length > 7) state.log = [state.log[0], ...state.log.slice(-6)];
+    render();
+  };
+  document.getElementById('reset-btn').onclick = () => {
+    state.q = [1, 1, 0, 0];
+    state.log = ['초기: 1100'];
+    render();
+  };
+  render();
+</script>
+</body>
+</html>

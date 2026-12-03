@@ -1,0 +1,384 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="color-scheme" content="light dark" />
+<title>4비트 캐리 룩어헤드(CLA) 경로와 지연 비교</title>
+<style>
+  :root {
+    --ink: #141312;
+    --ink-2: #3a3835;
+    --muted: #6e6a63;
+    --rule: rgba(20, 19, 18, 0.16);
+    --panel: rgba(20, 19, 18, 0.04);
+    --bg: #f4f1ea;
+    --accent: #b3261e;
+    --accent-bg: rgba(179, 38, 30, 0.10);
+    --blue: #1f5fa8;
+    --blue-bg: rgba(31, 95, 168, 0.10);
+    --ok: #2e7d32;
+    --ok-bg: rgba(46, 125, 50, 0.10);
+  }
+  :root[data-theme='night'] {
+    --ink: #ece9e2;
+    --ink-2: #c8c4bc;
+    --muted: #9a958d;
+    --rule: rgba(236, 233, 226, 0.18);
+    --panel: rgba(236, 233, 226, 0.05);
+    --bg: #141312;
+    --accent: #ff8a7a;
+    --accent-bg: rgba(255, 138, 122, 0.14);
+    --blue: #8cb8f0;
+    --blue-bg: rgba(140, 184, 240, 0.14);
+    --ok: #6fd175;
+    --ok-bg: rgba(111, 209, 117, 0.14);
+  }
+  html { background: transparent; }
+  body {
+    margin: 0;
+    padding: 12px 12px 10px;
+    color: var(--ink);
+    font: 13px/1.5 'Noto Sans KR', system-ui, sans-serif;
+  }
+  .controls, .presets {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 12px;
+    align-items: center;
+  }
+  .controls {
+    padding-bottom: 9px;
+    border-bottom: 1px solid var(--rule);
+  }
+  .presets { margin-top: 8px; }
+  .group { display: inline-flex; align-items: center; gap: 4px; flex-wrap: wrap; }
+  .lbl { font: 700 11px ui-monospace, 'JetBrains Mono', monospace; color: var(--muted); }
+  button {
+    appearance: none;
+    border: 1px solid var(--rule);
+    background: transparent;
+    color: var(--ink);
+    padding: 3px 8px;
+    font: 12px/1.3 'Noto Sans KR', system-ui, sans-serif;
+    cursor: pointer;
+  }
+  button:hover { border-color: var(--ink); }
+  .bit-btn {
+    width: 24px;
+    padding: 3px 0;
+    text-align: center;
+    font: 700 12px ui-monospace, 'JetBrains Mono', monospace;
+    border-color: var(--ink);
+  }
+  .bit-btn.is-on { background: var(--ink); color: var(--bg); }
+  .preset-btn { font-size: 11.5px; color: var(--ink-2); }
+  .preset-btn.is-active { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+
+  .stage-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+    margin-top: 10px;
+  }
+  @media (max-width: 560px) {
+    .stage-grid { grid-template-columns: repeat(2, 1fr); }
+  }
+  .scard {
+    border: 1px solid var(--rule);
+    background: var(--panel);
+    padding: 7px 9px;
+  }
+  .scard-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 4px;
+    font: 700 11.5px ui-monospace, 'JetBrains Mono', monospace;
+  }
+  .role {
+    font: 700 10px ui-monospace, 'JetBrains Mono', monospace;
+    padding: 1px 5px;
+    border: 1px solid currentColor;
+  }
+  .role.gen { color: var(--accent); background: var(--accent-bg); }
+  .role.prop { color: var(--blue); background: var(--blue-bg); }
+  .role.kill { color: var(--muted); }
+  .svals {
+    font: 11px/1.55 ui-monospace, 'JetBrains Mono', monospace;
+    color: var(--ink-2);
+  }
+  .eq-box {
+    margin-top: 10px;
+    border: 1px solid var(--rule);
+    background: var(--panel);
+    padding: 8px 10px;
+  }
+  .eq-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 4px 6px;
+    padding: 3px 0;
+    border-bottom: 1px dashed var(--rule);
+    font: 11.5px/1.5 ui-monospace, 'JetBrains Mono', monospace;
+  }
+  .eq-row:last-child { border-bottom: 0; }
+  .eq-lhs { font-weight: 700; min-width: 56px; }
+  .eq-lhs.on { color: var(--accent); }
+  .term {
+    padding: 1px 5px;
+    border: 1px solid var(--rule);
+    color: var(--muted);
+  }
+  .term.on {
+    border-color: var(--accent);
+    color: var(--accent);
+    background: var(--accent-bg);
+    font-weight: 700;
+  }
+  .plus { color: var(--muted); }
+
+  .delay-box {
+    margin-top: 10px;
+    border: 1px solid var(--rule);
+    padding: 8px 10px;
+  }
+  .delay-title {
+    font: 700 11.5px 'Noto Sans KR', system-ui, sans-serif;
+    margin-bottom: 6px;
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .bar-row {
+    display: grid;
+    grid-template-columns: 118px 1fr 78px;
+    align-items: center;
+    gap: 8px;
+    margin: 4px 0;
+    font: 11px ui-monospace, 'JetBrains Mono', monospace;
+  }
+  .segs {
+    display: grid;
+    grid-template-columns: repeat(8, 1fr);
+    gap: 3px;
+  }
+  .seg {
+    height: 18px;
+    border: 1px solid var(--rule);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font: 700 9.5px ui-monospace, 'JetBrains Mono', monospace;
+    color: var(--muted);
+  }
+  .seg.cla { border-color: var(--blue); background: var(--blue-bg); color: var(--blue); }
+  .seg.sum { border-color: var(--ok); background: var(--ok-bg); color: var(--ok); }
+  .seg.rip { border-color: var(--accent); background: var(--accent-bg); color: var(--accent); }
+</style>
+</head>
+<body>
+<div class="controls">
+  <div class="group">
+    <span class="lbl">X =</span>
+    <span id="x-bits" class="group"></span>
+    <span id="x-dec" class="lbl"></span>
+  </div>
+  <div class="group">
+    <span class="lbl">Y =</span>
+    <span id="y-bits" class="group"></span>
+    <span id="y-dec" class="lbl"></span>
+  </div>
+  <div class="group">
+    <span class="lbl">c₀ =</span>
+    <button id="c0-btn" type="button" class="bit-btn"></button>
+  </div>
+  <div class="group">
+    <span class="lbl" id="res-lbl"></span>
+  </div>
+</div>
+
+<div class="presets">
+  <span class="lbl">예제</span>
+  <span id="preset-list" class="group"></span>
+</div>
+
+<div class="stage-grid" id="stage-grid"></div>
+<div class="eq-box" id="eq-box"></div>
+
+<div class="delay-box">
+  <div class="delay-title">
+    <span>4비트 지연 단계 비교 (다입력 게이트 1개 = 1단계)</span>
+    <span id="block-gp" class="lbl"></span>
+  </div>
+  <div class="bar-row">
+    <span>CLA (c₄ 3 · 합 4)</span>
+    <div class="segs">
+      <div class="seg cla">1:g,p,h</div>
+      <div class="seg cla">2:AND</div>
+      <div class="seg cla">3:OR→c₄</div>
+      <div class="seg sum">4:XOR→s</div>
+      <div class="seg">·</div><div class="seg">·</div><div class="seg">·</div><div class="seg">·</div>
+    </div>
+    <span style="color:var(--ok);font-weight:700">c₄ 3 · 합 4</span>
+  </div>
+  <div class="bar-row">
+    <span>리플 (c₄ 8 · 합 7)</span>
+    <div class="segs">
+      <div class="seg rip">1:FA₀</div>
+      <div class="seg rip">2:c₁</div>
+      <div class="seg rip">3:FA₁</div>
+      <div class="seg rip">4:c₂</div>
+      <div class="seg rip">5:FA₂</div>
+      <div class="seg rip">6:c₃</div>
+      <div class="seg sum">7:s₃(합)</div>
+      <div class="seg rip">8:c₄</div>
+    </div>
+    <span style="color:var(--accent);font-weight:700">c₄ 8 · 합 7</span>
+  </div>
+</div>
+
+<script>
+  const PRESETS = [
+    { id: 'ex1', label: '0011 + 0001 (경로 차단)', x: 0b0011, y: 0b0001, c0: 0 },
+    { id: 'ex2', label: '0111 + 0001 (3자리 전파)', x: 0b0111, y: 0b0001, c0: 0 },
+    { id: 'ex3', label: '1010 + 0101, c₀=1 (P=1 관통)', x: 0b1010, y: 0b0101, c0: 1 },
+    { id: 'ex4', label: '1011 + 0110 (중간 발생)', x: 0b1011, y: 0b0110, c0: 0 },
+  ];
+
+  let state = { x: PRESETS[0].x, y: PRESETS[0].y, c0: PRESETS[0].c0 };
+  const bitAt = (v, i) => (v >> i) & 1;
+
+  function compute(x, y, c0) {
+    const X = [0, 1, 2, 3].map((i) => bitAt(x, i));
+    const Y = [0, 1, 2, 3].map((i) => bitAt(y, i));
+    const g = X.map((xi, i) => xi & Y[i]);
+    const p = X.map((xi, i) => xi | Y[i]);
+    const h = X.map((xi, i) => xi ^ Y[i]);
+
+    const t1 = [
+      { label: 'g₀', val: g[0] },
+      { label: 'p₀c₀', val: p[0] & c0 },
+    ];
+    const t2 = [
+      { label: 'g₁', val: g[1] },
+      { label: 'p₁g₀', val: p[1] & g[0] },
+      { label: 'p₁p₀c₀', val: p[1] & p[0] & c0 },
+    ];
+    const t3 = [
+      { label: 'g₂', val: g[2] },
+      { label: 'p₂g₁', val: p[2] & g[1] },
+      { label: 'p₂p₁g₀', val: p[2] & p[1] & g[0] },
+      { label: 'p₂p₁p₀c₀', val: p[2] & p[1] & p[0] & c0 },
+    ];
+    const t4 = [
+      { label: 'g₃', val: g[3] },
+      { label: 'p₃g₂', val: p[3] & g[2] },
+      { label: 'p₃p₂g₁', val: p[3] & p[2] & g[1] },
+      { label: 'p₃p₂p₁g₀', val: p[3] & p[2] & p[1] & g[0] },
+      { label: 'p₃p₂p₁p₀c₀', val: p[3] & p[2] & p[1] & p[0] & c0 },
+    ];
+    const orAll = (arr) => arr.some((t) => t.val === 1) ? 1 : 0;
+    const c = [c0, orAll(t1), orAll(t2), orAll(t3), orAll(t4)];
+    const s = h.map((hi, i) => hi ^ c[i]);
+    const G = g[3] | (p[3] & g[2]) | (p[3] & p[2] & g[1]) | (p[3] & p[2] & p[1] & g[0]);
+    const P = p[3] & p[2] & p[1] & p[0];
+    return { X, Y, g, p, h, c, s, terms: [t1, t2, t3, t4], G, P };
+  }
+
+  function render() {
+    const sim = compute(state.x, state.y, state.c0);
+    const makeBits = (id, val, onChange) => {
+      const box = document.getElementById(id);
+      box.replaceChildren();
+      for (let i = 3; i >= 0; i--) {
+        const b = bitAt(val, i);
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'bit-btn' + (b ? ' is-on' : '');
+        btn.textContent = String(b);
+        btn.onclick = () => onChange(val ^ (1 << i));
+        box.append(btn);
+      }
+    };
+    makeBits('x-bits', state.x, (v) => { state.x = v; render(); });
+    makeBits('y-bits', state.y, (v) => { state.y = v; render(); });
+    document.getElementById('x-dec').textContent = `(${state.x})`;
+    document.getElementById('y-dec').textContent = `(${state.y})`;
+
+    const c0Btn = document.getElementById('c0-btn');
+    c0Btn.textContent = String(state.c0);
+    c0Btn.classList.toggle('is-on', state.c0 === 1);
+
+    const sumStr = [3, 2, 1, 0].map((i) => sim.s[i]).join('');
+    document.getElementById('res-lbl').textContent =
+      `결과: c₄=${sim.c[4]}, s=${sumStr} (${(sim.c[4] << 4) | parseInt(sumStr, 2)})`;
+
+    const presetList = document.getElementById('preset-list');
+    presetList.replaceChildren();
+    PRESETS.forEach((pr) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      const active = state.x === pr.x && state.y === pr.y && state.c0 === pr.c0;
+      btn.className = 'preset-btn' + (active ? ' is-active' : '');
+      btn.textContent = pr.label;
+      btn.onclick = () => { state = { x: pr.x, y: pr.y, c0: pr.c0 }; render(); };
+      presetList.append(btn);
+    });
+
+    const stageGrid = document.getElementById('stage-grid');
+    stageGrid.replaceChildren();
+    for (let i = 3; i >= 0; i--) {
+      const card = document.createElement('div');
+      card.className = 'scard';
+      let roleCls = 'kill', roleTxt = '소멸 k';
+      if (sim.g[i]) { roleCls = 'gen'; roleTxt = '발생 g (p=1)'; }
+      else if (sim.p[i]) { roleCls = 'prop'; roleTxt = '전파 p'; }
+      card.innerHTML = `
+        <div class="scard-head">
+          <span>자리 ${i} (${sim.X[i]}, ${sim.Y[i]})</span>
+          <span class="role ${roleCls}">${roleTxt}</span>
+        </div>
+        <div class="svals">
+          g${i}=${sim.g[i]} · p${i}=${sim.p[i]}<br />
+          c${i}=${sim.c[i]} → c${i + 1}=${sim.c[i + 1]}, s${i}=${sim.s[i]}
+        </div>
+      `;
+      stageGrid.append(card);
+    }
+
+    const eqBox = document.getElementById('eq-box');
+    eqBox.replaceChildren();
+    sim.terms.forEach((rowTerms, idx) => {
+      const cVal = sim.c[idx + 1];
+      const row = document.createElement('div');
+      row.className = 'eq-row';
+      const lhs = document.createElement('span');
+      lhs.className = 'eq-lhs' + (cVal ? ' on' : '');
+      lhs.textContent = `c${idx + 1} = ${cVal} =`;
+      row.append(lhs);
+      rowTerms.forEach((t, ti) => {
+        if (ti > 0) {
+          const plus = document.createElement('span');
+          plus.className = 'plus';
+          plus.textContent = '+';
+          row.append(plus);
+        }
+        const sp = document.createElement('span');
+        sp.className = 'term' + (t.val ? ' on' : '');
+        sp.textContent = `${t.label}(${t.val})`;
+        row.append(sp);
+      });
+      eqBox.append(row);
+    });
+
+    document.getElementById('block-gp').textContent = `블록 G = ${sim.G}, 블록 P = ${sim.P}`;
+  }
+
+  document.getElementById('c0-btn').onclick = () => { state.c0 = 1 - state.c0; render(); };
+  render();
+</script>
+</body>
+</html>
