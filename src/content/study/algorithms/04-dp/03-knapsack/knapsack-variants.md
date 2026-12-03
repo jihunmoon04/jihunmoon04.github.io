@@ -3,8 +3,8 @@ title: '4.11 배낭 문제의 응용과 다항 시간 환원'
 course: '알고리즘 설계와 분석'
 courseSlug: 'algorithms'
 week: '03'
-summary: '공유 메모리 적재와 듀얼 코어 부하 균형 문제를 배낭·부분합으로 모델링하고, Partition ≤p Subset Sum ≤p 0-1 Knapsack 환원과 탐욕법의 한계를 정리합니다.'
-updatedAt: 2026-12-01
+summary: '공유 메모리 적재와 듀얼 코어 부하 균형 문제를 배낭·부분합으로 모델링하고, Partition을 Subset Sum, 0-1 Knapsack, Bin Packing으로 연결하는 다항 시간 환원과 탐욕법의 한계를 정리합니다.'
+updatedAt: 2026-12-03
 tags: ['동적 계획법', '다항 시간 환원', '0-1 Knapsack', 'Fractional Knapsack']
 ---
 
@@ -54,6 +54,26 @@ $|T_A - T_B|$를 줄이려면 두 코어 중 작업량이 적은 쪽(예: Core A
 
 즉 0-1 배낭(C)의 결정 버전을 다항 시간에 푸는 솔버가 있다면 부분합(B)과 분할 문제(A)도 모두 다항 시간에 풀린다.
 
+### Partition을 Bin Packing으로 환원하기
+
+**Bin Packing 판정 문제**는 주어진 물건을 모두 쪼개지 않고 용량 $C$인 상자 최대 $K$개에 담을 수 있는지 묻는다. Partition 입력이 양의 정수 $a_1,\dots,a_n$이고 합이 $L=\sum_i a_i$라면, 두 그룹의 목표 합은 각각 $L/2$이다.
+
+| 입력 형식 | 물건 크기 | 상자 하나의 용량 | 상자 수 |
+| :--- | :--- | :--- | :--- |
+| 강의 보충자료 | $w_i=a_i$ | $C=L/2$ | $K=2$ |
+| 2109 기말 4번 | $s_i=\dfrac{2a_i}{L}$ | $1$ | $k=2$ |
+
+강의에서는 상자의 용량을 입력으로 정할 수 있으므로 원래 수를 그대로 사용한다. 기출의 Problem H는 상자의 용량을 1로 고정하므로, 모든 물건 크기와 상자 용량을 같은 양수 $L/2$로 나눈다. 예를 들어 $\{2,3,5\}$는 강의 방식에서 용량 5인 두 상자에 $\{2,3\}$과 $\{5\}$로 담긴다. 기출 방식에서는 용량 1인 두 상자에 $0.4+0.6$과 $1$로 담긴다.
+
+**왜 두 답이 일치하는가?**
+
+- **Partition이 Yes이면** 합이 각각 $L/2$인 두 그룹을 상자 하나씩에 담으면 된다. 단위 용량으로 바꾼 경우에도 두 그룹의 변환 후 합은 각각 1이다.
+- **Bin Packing이 Yes이면** 물건 전체 크기의 합과 두 상자의 용량 합이 같다. 따라서 두 상자 모두 정확히 차야 한다. 각 상자의 물건을 원래 크기로 되돌리면 합이 각각 $L/2$인 두 그룹을 얻는다.
+
+$L$이 홀수이거나 어떤 $a_i$가 $L/2$보다 크면 Partition은 바로 No다. 기출처럼 물건 크기의 범위가 $0<s_i\le 1$로 정해진 문제에 항상 유효한 입력을 출력하려면, 이런 경우 크기가 모두 $2/3$인 물건 3개와 $k=2$를 갖는 **고정 No 입력**으로 보낼 수 있다. 한 상자에 두 물건이 들어갈 수 없어 상자가 3개 필요하기 때문이다. 나머지 입력은 $2a_i/L$을 정확한 분수로 표현하면 분자와 분모의 비트 길이가 입력 길이에 대해 다항으로 제한되므로 변환도 다항 시간에 할 수 있다.
+
+따라서 **Partition $\le_P$ Bin Packing**이다. 기출 4번 나에서는 **Problem H(Bin Packing)**를 다항 시간에 해결할 수 있으면 **Problem D(Partition)**도 다항 시간에 해결할 수 있다고 쓰면 된다.
+
 ## 3. 분할 가능 배낭(Fractional Knapsack)과의 경계
 
 물건을 쪼개어 비율 $r_i \in [0, 1]$만큼 담을 수 있는 **Fractional Knapsack**(5장 주제)은 단위 무게당 가치 $p_i / w_i$가 큰 순서대로 배낭이 찰 때까지 담는 **탐욕(Greedy) 알고리즘**으로 $O(n \log n)$에 항상 최적해를 얻는다.
@@ -67,7 +87,7 @@ $|T_A - T_B|$를 줄이려면 두 코어 중 작업량이 적은 쪽(예: Core A
 | **0-1 탐욕 2 ($p_i$ 큰 순)** | `3` (무게 9) | $12$ | 큰 이득 하나만 담고 남은 공간 1 활용 못 함 |
 | **0-1 DP (최적)** | **`3`, `4`** (총무게 10) | **15** | 모든 부분 문제를 고려한 최적해 ($O(nW)$) |
 
-> **다음 이야기**: 이처럼 다항 시간 해법이 알려지지 않은 NP-완전 문제들(Partition, Subset Sum, 0-1 Knapsack, Bin Packing 등)을 실제로 어떻게 증명하고 **근사 알고리즘(Approximation Algorithms)**으로 다루는지는 보충자료(`4강-58`, `4강-59`)를 다루는 후속 단원에서 이어진다.
+> 보충자료 `4강-58_Intractable_Problems_and_Approximation_Algorithms`에서는 이런 난해한 최적화 문제를 **근사 알고리즘(Approximation Algorithms)**으로 다루는 방법을 소개한다.
 
 **복습 문제.** 듀얼 코어 문제에서 작업 시간 목록이 $t = \{1, 3, 4, 5, 6, 7, 8, 10, 14\}$일 때, 두 코어의 종료 시간을 최소로 만들면 각각 몇 $\mu\text{s}$에 끝나는가?
 
@@ -80,4 +100,4 @@ $|T_A - T_B|$를 줄이려면 두 코어 중 작업량이 적은 쪽(예: Core A
 
 ---
 
-**보충자료(`4강-57`, `4강-58_Three_Intractable_Decision_Problems`, `4강-58_Two_Polynomial_Reductions`, `기타_GPU_Memory_Hierarchy`) & 강의자료 5 p.6–8** · 공유 메모리/듀얼 코어 응용 모델링, `Partition ≤p Subset Sum ≤p 0-1 Knapsack` 다항 시간 환원 및 Fractional Knapsack과의 비교.
+**보충자료(`4강-57`, `4강-58_Three_Intractable_Decision_Problems`, `4강-58_Two_Polynomial_Reductions`, `4강-59_Polynomial-Time_Reduction_Partition_to_Bin_Packing`, `기타_GPU_Memory_Hierarchy`) & 강의자료 5 p.6–8** · 공유 메모리/듀얼 코어 응용 모델링, `Partition ≤p Subset Sum ≤p 0-1 Knapsack` 다항 시간 환원, Partition에서 Bin Packing으로의 환원(p.59–60, 2109 기말 4번), Fractional Knapsack과의 비교.
