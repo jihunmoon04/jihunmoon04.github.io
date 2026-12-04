@@ -3,13 +3,13 @@ title: '5.2 좌표로 도형과 글자 그리기'
 course: 'Java 프로그래밍'
 courseSlug: 'java'
 summary: '선과 사각형부터 호, 다각형, RGB와 글자 기준선까지 Graphics 메서드의 인자를 해석한다.'
-updatedAt: '2026-12-02T11:00:00+09:00'
+updatedAt: 2026-12-04
 tags: ['Java', 'AWT', 'Graphics', 'Color', 'Font']
 ---
 
 강의자료 `Chapter 5 · Windows Programming` p.8–17 해설입니다. 창에 전달된 `Graphics` 객체로 좌표와 크기를 표현하고, 언제 현재 색이나 글꼴이 적용되는지 살펴봅니다.
 
-[ShapeDrawingDemo.java 다운로드](./examples/ShapeDrawingDemo.java)
+[ShapeDrawingDemo.java 다운로드](./examples/ShapeDrawingDemo.java) · [코드 보기](./examples/ShapeDrawingDemo.java)
 
 ```powershell
 javac -encoding UTF-8 ShapeDrawingDemo.java
@@ -161,9 +161,12 @@ g.setColor(new Color(150,200,250));
 `drawString`은 그래픽 문맥에 설정된 글꼴과 색으로 문자열을 그립니다. x는 문자열을 놓기 시작하는 위치이고 y는 글자가 올라앉는 **기준선**입니다. 대부분의 글자 획은 기준선 위에 놓이고, 일부 획은 아래로 내려갈 수 있습니다.
 
 ```java
+// 현재 Graphics 문맥의 기본 글꼴로 기준선 y=40에 그린다.
 graphics.drawString("Default font", 20, 40);
+// 이후 drawString 호출에 적용할 논리 글꼴(Dialog, 굵게, 30pt)을 설정한다.
 graphics.setFont(new Font("Dialog", Font.BOLD, 30));
 graphics.drawString("Bold 30 pt", 20, 80);
+// 굵게+기울임 스타일을 비트 OR(|)로 결합해 36pt로 그린다.
 graphics.setFont(new Font("Dialog", Font.BOLD | Font.ITALIC, 36));
 graphics.drawString("Bold italic 36 pt", 20, 130);
 ```

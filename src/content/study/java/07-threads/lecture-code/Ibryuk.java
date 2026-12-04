@@ -1,4 +1,4 @@
-// 7강 강의자료 7~9쪽
+// 7강 강의자료 7~9쪽 — BufferedReader와 try-catch 반복 검증으로 문자열·문자·정수·실수 입력 도우미 구현
 import java.io.BufferedReader;
 import java.io.EOFException;
 import java.io.IOException;

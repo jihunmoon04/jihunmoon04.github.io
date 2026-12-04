@@ -1,4 +1,4 @@
-// 7강 강의자료 5쪽
+// 7강 강의자료 5쪽 — 여러 실행 예외를 상위 catch 블록으로 처리하는 예제
 public class exCatch {
     public static void main(String[] args) {
         String[] str = {"JAVA", "Java", "java"};

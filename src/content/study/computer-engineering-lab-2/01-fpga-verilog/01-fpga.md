@@ -3,7 +3,7 @@ title: "FPGA에 올리기 · Vivado와 핀 제약"
 course: '컴퓨터공학실험2'
 week: 'WEEK 01'
 summary: "프로젝트 생성부터 FPGA Starter Kit III의 LED 검증까지 따라간다."
-updatedAt: 2026-12-03
+updatedAt: 2026-12-04
 ---
 
 
@@ -65,6 +65,8 @@ XDC는 Tcl 문법을 따른다. Tcl은 대괄호 `[ ]` 안의 명령을 먼저 �
 | LED0~7 / LED8~15 | F15, F13, F14, F16, E17, C14, C15, E13 / AA10, AA11, V10, W10, Y11, Y12, W11, W12. 1이 켜짐 |
 | 세그먼트 A~G, DP | D20, C20, C22, B22, B21, A21, E22, D22. 1이 켜짐 |
 | 자리 DIGIT1~8 | E14, E16, D16, D14, AB11, AB12, AA9, AB10. 1이 선택됨 |
+
+![실습 보드 장치별 FPGA 핀 배치와 활성 레벨](./figures/starter-kit-pins.html)
 
 ## 보드에서 어긋날 때
 

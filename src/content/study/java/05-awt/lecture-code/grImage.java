@@ -1,4 +1,4 @@
-// 강의 PDF p.19
+// 강의 PDF p.19 — Toolkit으로 GIF 이미지를 읽어 원본 크기와 지정 크기로 그리기
 import java.awt.*;
 
 public class grImage extends Frame {
@@ -10,16 +10,15 @@ public class grImage extends Frame {
     }
 
     public void paint(Graphics g) {
+        // (10, 30) 위치에 이미지 원본 크기 그대로 출력한다.
         g.drawImage(img, 10, 30, this);
-        //normal size
         // 뒤의 400, 150은 끝점이 아니라 출력 너비와 높이다.
         g.drawImage(img , 100, 100, 400, 150, this);
-        //enlargement
+        // 확대된 이미지의 실제 차지 영역을 테두리 사각형으로 표시한다.
         g.drawRect(100,100,400,150);
-    }  //border line
+    }
     public static void main(String[] args) {
         Frame frm =  new grImage("Image Processing");
-        // frame construction
         frm.setSize(500, 300);
         WindowDestroyer listener = new WindowDestroyer();
         frm.addWindowListener(listener);

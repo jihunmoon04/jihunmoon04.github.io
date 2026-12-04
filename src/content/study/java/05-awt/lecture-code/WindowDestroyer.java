@@ -1,13 +1,12 @@
-// 강의 PDF p.6
+// 강의 PDF p.6 — 창 닫기 요청 시 JVM을 종료하는 WindowAdapter 구현
 import java.awt.*;
 import java.awt.event.*;
+
 /********************************************************************
-*If you register an object of this class as a listener to any object
-*of the class Frame, then if the user clicks the close-window button
-*in the Frame, the object of this class will end the program and
-*close the Frame. (It will also respond to other "closing window"
-*events, but you need not worry about that now.)
+* Frame에 이 클래스의 객체를 리스너로 등록하면,
+* 사용자가 창의 닫기 버튼을 눌렀을 때 프로그램을 종료한다.
 ********************************************************************/
+// WindowAdapter를 상속하면 WindowListener의 7개 메서드 중 필요한 windowClosing()만 재정의하면 된다.
 public class WindowDestroyer extends WindowAdapter {
     // 닫기 요청을 받았을 때 AWT가 이 메서드를 호출한다.
     public void windowClosing(WindowEvent e) {

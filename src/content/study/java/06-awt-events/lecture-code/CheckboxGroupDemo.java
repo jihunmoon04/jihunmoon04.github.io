@@ -1,4 +1,4 @@
-// 6강 강의자료 p.25-26
+// 6강 강의자료 p.25-26 — CheckboxGroup으로 단일 선택(라디오 버튼) 체크박스 묶기
 import java.awt.*;
 import java.awt.event.*;
 
@@ -19,8 +19,8 @@ public class CheckboxGroupDemo implements ItemListener {
         f.add(two);
         f.add(three);
         f.pack();
+        // 창 닫기 버튼 클릭 시 프로그램을 종료하는 리스너를 등록한다.
         WindowDestroyer listener = new WindowDestroyer();
-        // window destroyer button
         f.addWindowListener(listener);
         f.setVisible(true);
     }

@@ -1,4 +1,4 @@
-// 7강 강의자료 14~16쪽
+// 7강 강의자료 14~16쪽 — 공마다 작업 스레드를 분리한 멀티스레드 바운스 예제
 import java.awt.Color;
 import java.awt.EventQueue;
 

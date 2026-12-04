@@ -1,4 +1,4 @@
-// 6강 강의자료 p.11-12
+// 6강 강의자료 p.11-12 — KeyListener의 keyTyped에서 입력 문자와 코드값 화면에 출력하기
 import java.awt.*;
 import java.awt.event.*;
 
@@ -18,10 +18,10 @@ public class evKbd implements KeyListener {
     public void keyTyped(KeyEvent e) {
         Graphics g = f.getGraphics();
         g.setFont(new Font("바탕체", Font.PLAIN, 20));
+        // 직전에 출력한 글자를 지우기 위해 영역 전체를 배경색으로 지운다.
         g.clearRect(0,0, 200,200);
-        // delete privious printed value
         g.drawString("키 : " + e.getKeyChar(), 30,100);
-        // 입력 문자의 숫자값을 표시한다. 물리 키를 식별하는 getKeyCode 값과는 의미가 다르다.
+        // 입력 문자의 문자 코드((int) char)를 표시한다. 가상 키 코드(VK_*)를 반환하는 getKeyCode()와는 다르다.
         g.drawString("키코드 : " + (int) e.getKeyChar(), 30,130);
     }
 
@@ -29,9 +29,9 @@ public class evKbd implements KeyListener {
     }
 
     public void keyReleased(KeyEvent e) {
-    }   //---------------------------------------------------------------------
+    }
+
     public static void main(String[] args) {
         evKbd mf = new evKbd();
-        // frame construction
     }
 }

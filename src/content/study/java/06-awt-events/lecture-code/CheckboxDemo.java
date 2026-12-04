@@ -1,4 +1,4 @@
-// 6강 강의자료 p.23-24
+// 6강 강의자료 p.23-24 — 독립 Checkbox의 ItemEvent 상태 변화 처리 예제
 import java.awt.*;
 import java.awt.event.*;
 

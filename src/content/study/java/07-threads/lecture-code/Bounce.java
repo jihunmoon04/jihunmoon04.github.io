@@ -1,4 +1,4 @@
-// 7강 강의자료 12~13쪽
+// 7강 강의자료 12~13쪽 — 별도 스레드 없이 이벤트 처리 스레드(EDT)에서 공을 움직여 응답 멈춤 비교하기
 import java.awt.BorderLayout;
 import java.awt.Button;
 import java.awt.Canvas;

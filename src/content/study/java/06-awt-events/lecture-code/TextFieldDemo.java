@@ -1,4 +1,4 @@
-// 6강 강의자료 p.37-38
+// 6강 강의자료 p.37-38 — 한 줄 TextField에서 숫자 키 입력을 차단하는 예제
 import java.awt.*;
 import java.awt.event.*;
 

@@ -1,4 +1,4 @@
-// 6강 강의자료 p.43
+// 6강 강의자료 p.43 — 스크롤 가능한 다중 선택 List 컴포넌트 구성하기
 import java.awt.*;
 import java.awt.event.*;
 

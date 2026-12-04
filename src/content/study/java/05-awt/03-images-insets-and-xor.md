@@ -3,13 +3,13 @@ title: '5.3 이미지, 창 안쪽 영역, XOR 이동'
 course: 'Java 프로그래밍'
 courseSlug: 'java'
 summary: '이미지 로딩과 표시 크기를 구분하고 Insets로 창 안을 계산한 뒤 XOR로 그림을 이동한다.'
-updatedAt: '2026-12-02T12:00:00+09:00'
+updatedAt: 2026-12-04
 tags: ['Java', 'AWT', 'Image', 'Insets', 'XOR']
 ---
 
 강의자료 `Chapter 5 · Windows Programming` p.18–26 해설입니다. 이미지 준비와 출력, 창 테두리와 안쪽 영역, 그림을 지우고 이동시키는 순서를 다룹니다.
 
-[ImageAndXorDemo.java 다운로드](./examples/ImageAndXorDemo.java)
+[ImageAndXorDemo.java 다운로드](./examples/ImageAndXorDemo.java) · [코드 보기](./examples/ImageAndXorDemo.java)
 
 ```powershell
 javac -encoding UTF-8 ImageAndXorDemo.java
@@ -27,8 +27,11 @@ java ImageAndXorDemo "C:\Pictures\sample.png"
 이미지 객체를 얻는 시점과 화면에 픽셀을 그리는 시점은 분리되어 있습니다. `Toolkit.getDefaultToolkit()`은 기본 AWT 도구 모음을 얻는 정적 호출입니다. 그 결과에 `getImage(String file)`을 호출하면 GIF·JPEG·PNG 같은 이미지 파일에서 픽셀을 얻을 `Image` 객체를 돌려줍니다. 상대 경로는 실행 작업 디렉터리를 기준으로 해석됩니다.
 
 ```java
+// 실행 작업 디렉터리 기준 상대 경로에서 비동기 로딩할 Image 객체를 얻는다.
 Image image = Toolkit.getDefaultToolkit().getImage("images/sample.png");
+// 원본 크기 그대로 (10, 30) 위치에 출력한다 (this는 ImageObserver).
 g.drawImage(image, 10, 30, this);
+// (100, 100) 위치에서 지정한 너비 400, 높이 150에 맞춰 크기를 조절해 그린다.
 g.drawImage(image, 100, 100, 400, 150, this);
 g.drawRect(100, 100, 400, 150);
 ```
@@ -80,8 +83,11 @@ ZIP의 `images/haema.GIF`와 `images/cha.GIF`는 실행에 필요한 경로와 �
 `grSizeInsets`는 전체 크기를 얻고 네 여백을 읽어 이미지 크기를 계산합니다. 이어 전체 너비·높이와 네 여백을 각각 출력합니다. p.20의 `size()`와 `insets()`는 예전 호출 형태입니다. p.21의 예제처럼 `getSize()`와 `getInsets()`를 사용합니다.
 
 ```java
+// 제목 표시줄과 테두리를 포함한 창 전체 크기를 구한다.
 Dimension size = frame.getSize();
+// 상·하·좌·우 창 장식(여백) 두께를 구한다.
 Insets insets = frame.getInsets();
+// 전체 크기에서 양쪽 여백을 빼 실제 그릴 수 있는 내부 너비와 높이를 계산한다.
 int width = size.width - insets.left - insets.right;
 int height = size.height - insets.top - insets.bottom;
 ```
@@ -121,13 +127,13 @@ g.drawImage(img, 30,30, cpok,cnpi, this);
 
 | 순서 | 호출과 화면 변화 |
 |---|---|
-| 1 | 현재 x에 그림을 XOR로 표시합니다. |
+| 1 | 현재 x에 그림을 XOR로 표시합니다(이미지가 이미 로드된 경우). |
 | 2 | 그림이 보이는 상태에서 잠시 기다립니다. |
 | 3 | 같은 x·y·크기와 XOR 설정으로 다시 그려 배경을 복원합니다. |
 | 4 | x에 10을 더하고 다음 반복에서 새 위치에 그립니다. |
 | 5 | 반복 종료 뒤 최종 위치에 한 번 그려 그림을 남깁니다. |
 
-원본 반복 조건인 `x + 100 < clientWidth - 20`은 그림의 오른쪽 끝과 오른쪽 여백을 비교합니다. 원본의 짧은 빈 반복문은 대기 역할을 흉내 냅니다. 실습은 이 간격을 버튼으로 제어하고, `BufferedImage`에 동일한 그림을 XOR로 그리므로 단계 사이에 창을 다시 그려도 배경이 통째로 바뀌지 않습니다. 버튼을 처음 누르면 왼쪽에 나타난 그림이 사라지고, 다음에 누르면 오른쪽으로 이동한 자리에서 다시 보입니다.
+`grYeeDong`의 반복문은 앞 절의 `drawImage()`처럼 반환값(`boolean`)을 확인하지 않으므로, `Toolkit.getImage()` 비동기 로드가 끝나기 전에는 첫 그리기와 XOR 배경 복원이 기대대로 완결되지 않을 수 있습니다. 원본 반복 조건인 `x + 100 < clientWidth - 20`은 그림의 오른쪽 끝과 오른쪽 여백을 비교합니다. 원본의 짧은 빈 반복문은 대기 역할을 흉내 냅니다. 실습은 이 간격을 버튼으로 제어하고, `BufferedImage`에 동일한 그림을 XOR로 그리므로 단계 사이에 창을 다시 그려도 배경이 통째로 바뀌지 않습니다. 버튼을 처음 누르면 왼쪽에 나타난 그림이 사라지고, 다음에 누르면 오른쪽으로 이동한 자리에서 다시 보입니다.
 
 **[`grXORmode.java`](./lecture-code/grXORmode.java)** — 빨간 사각형을 그린 뒤 파랑 XOR 색을 설정하고, 두 번째 사각형이 첫 번째와 겹치는 영역을 관찰합니다.
 

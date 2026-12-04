@@ -1,0 +1,541 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<meta name="color-scheme" content="light dark" />
+<title>7세그먼트 공통 캐소드 0~F 진리표와 카르노맵 식 탐색기</title>
+<style>
+  :root {
+    --bg: transparent;
+    --panel: #f5f1e8;
+    --card: #fdfbf6;
+    --card-alt: #ece6d9;
+    --text: #22262b;
+    --muted: #4c525b;
+    --border: #d6cfc0;
+    --accent: #7d3009;
+    --accent-bg: rgba(184, 83, 30, 0.12);
+    --teal: #0e5258;
+    --teal-bg: rgba(14, 82, 88, 0.12);
+    --bezel: #22252b;
+    --seg-off: #3a3f47;
+    --seg-on: #ff6a2b;
+    --seg-stroke-off: #4c525c;
+    --font: "Pretendard", "Noto Sans KR", system-ui, -apple-system, sans-serif;
+    --mono: ui-monospace, "SFMono-Regular", Consolas, monospace;
+  }
+  :root[data-theme="night"] {
+    --panel: #1f2226;
+    --card: #282c32;
+    --card-alt: #323740;
+    --text: #eceae4;
+    --muted: #b5bac2;
+    --border: #3d434d;
+    --accent: #ffb085;
+    --accent-bg: rgba(240, 138, 82, 0.15);
+    --teal: #7ce0e8;
+    --teal-bg: rgba(93, 201, 210, 0.14);
+    --bezel: #13161a;
+    --seg-off: #2c3138;
+    --seg-on: #ff7c43;
+    --seg-stroke-off: #3c424c;
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font);
+    line-height: 1.5;
+  }
+  .wrap {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 14px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .head {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 6px 12px;
+  }
+  .title { margin: 0; font-size: 0.96rem; font-weight: 700; }
+  .sub { font-size: 0.8rem; color: var(--muted); font-family: var(--mono); }
+  .main-grid {
+    display: grid;
+    grid-template-columns: 228px minmax(0, 1fr);
+    gap: 12px;
+    align-items: start;
+  }
+  @media (max-width: 640px) {
+    .main-grid { grid-template-columns: minmax(0, 1fr); }
+  }
+  .svg-card, .ctrl-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 10px 12px;
+  }
+  .svg-card svg {
+    display: block;
+    width: 100%;
+    max-width: 210px;
+    margin: 0 auto;
+    height: auto;
+  }
+  .seg-shape {
+    fill: var(--seg-off);
+    stroke: var(--seg-stroke-off);
+    stroke-width: 1;
+    transition: fill 0.14s, stroke 0.14s;
+  }
+  .seg-shape.on {
+    fill: var(--seg-on);
+    stroke: #ffd5c2;
+  }
+  .seg-cap {
+    font-family: var(--mono);
+    font-size: 9px;
+    font-weight: 700;
+    fill: #c6ccd6;
+  }
+  .seg-cap.on { fill: #ffbfa3; }
+  .digit-bar {
+    margin-top: 8px;
+    padding-top: 8px;
+    border-top: 1px solid var(--border);
+    font-family: var(--mono);
+    font-size: 0.75rem;
+    color: var(--muted);
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+  }
+  .ctrl-card {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .sw-row {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 6px;
+  }
+  .sw-btn {
+    border: 1px solid var(--border);
+    background: var(--card-alt);
+    color: var(--text);
+    border-radius: 8px;
+    padding: 6px 4px;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+    font-family: var(--mono);
+    transition: border-color 0.14s, background-color 0.14s;
+  }
+  .sw-btn[aria-pressed="true"] {
+    background: var(--accent-bg);
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+  .sw-bit { font-size: 1rem; font-weight: 800; }
+  .sw-lbl { font-size: 0.72rem; font-weight: 700; }
+  .sw-pin { font-size: 0.68rem; color: var(--muted); }
+  .hex-grid {
+    display: grid;
+    grid-template-columns: repeat(8, minmax(0, 1fr));
+    gap: 5px;
+  }
+  .hex-btn {
+    border: 1px solid var(--border);
+    background: var(--card-alt);
+    color: var(--text);
+    border-radius: 6px;
+    padding: 5px 0;
+    font-family: var(--mono);
+    font-size: 0.84rem;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .hex-btn:hover { border-color: var(--accent); }
+  .hex-btn[aria-pressed="true"] {
+    background: var(--accent-bg);
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+  .out-strip {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: 5px;
+  }
+  .out-chip {
+    border: 1px solid var(--border);
+    background: var(--card-alt);
+    color: var(--text);
+    border-radius: 7px;
+    padding: 5px 2px;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 1px;
+    font-family: var(--mono);
+  }
+  .out-chip.is-on {
+    background: var(--teal-bg);
+    border-color: var(--teal);
+    color: var(--teal);
+  }
+  .out-chip[aria-pressed="true"] {
+    outline: 2px solid var(--accent);
+    outline-offset: 1px;
+  }
+  .out-name { font-size: 0.78rem; font-weight: 800; }
+  .out-val { font-size: 0.88rem; font-weight: 800; }
+  .out-pin { font-size: 0.66rem; color: var(--muted); }
+  .eq-box {
+    background: var(--card-alt);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 8px 10px;
+    font-size: 0.8rem;
+  }
+  .eq-title {
+    font-weight: 700;
+    margin-bottom: 4px;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 6px;
+  }
+  .terms {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+    font-family: var(--mono);
+    font-size: 0.75rem;
+  }
+  .term {
+    padding: 2px 6px;
+    border-radius: 5px;
+    border: 1px solid var(--border);
+    background: var(--card);
+    color: var(--muted);
+  }
+  .term.true {
+    background: var(--teal-bg);
+    border-color: var(--teal);
+    color: var(--teal);
+    font-weight: 700;
+  }
+  .truth-wrap {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 8px 10px;
+  }
+  .truth-title {
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: var(--muted);
+    margin-bottom: 6px;
+  }
+  .truth-grid {
+    display: grid;
+    grid-template-columns: repeat(8, minmax(0, 1fr));
+    gap: 4px;
+  }
+  @media (max-width: 560px) {
+    .truth-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  }
+  .t-cell {
+    border: 1px solid var(--border);
+    background: var(--card-alt);
+    border-radius: 6px;
+    padding: 3px 4px;
+    text-align: center;
+    font-family: var(--mono);
+    font-size: 0.71rem;
+    cursor: pointer;
+    color: var(--text);
+  }
+  .t-cell.active {
+    background: var(--accent-bg);
+    border-color: var(--accent);
+    color: var(--accent);
+    font-weight: 700;
+  }
+  .t-cell .h { display: block; font-size: 0.8rem; font-weight: 800; }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { transition: none !important; }
+  }
+</style>
+<script>
+  (function () {
+    var saved = null;
+    try { saved = localStorage.getItem('site-theme'); } catch (e) {}
+    var theme = saved === 'night' || saved === 'cyberpunk' ? 'night' : 'paper';
+    document.documentElement.setAttribute('data-theme', theme);
+  })();
+</script>
+</head>
+<body>
+<div class="wrap">
+  <div class="head">
+    <h1 class="title">7세그먼트 공통 캐소드 · {a,b,c,d} = sw 와 ABCDEFG 출력</h1>
+    <span class="sub" id="summary-bits">sw=4'h2 (0010) · {A..G}=1101101</span>
+  </div>
+
+  <div class="main-grid">
+    <div class="svg-card">
+      <svg viewBox="0 0 220 244" role="img" aria-label="7세그먼트 A부터 G와 DP 실시간 표시">
+        <rect x="6" y="6" width="208" height="232" rx="14" fill="var(--bezel)" />
+
+        <polygon id="svg-A" class="seg-shape" points="58,32 142,32 134,46 66,46" />
+        <polygon id="svg-F" class="seg-shape" points="48,40 62,48 62,114 48,120" />
+        <polygon id="svg-B" class="seg-shape" points="152,40 152,120 138,114 138,48" />
+        <polygon id="svg-G" class="seg-shape" points="58,117 142,117 148,124 142,131 58,131 52,124" />
+        <polygon id="svg-E" class="seg-shape" points="48,128 62,134 62,200 48,208" />
+        <polygon id="svg-C" class="seg-shape" points="152,128 152,208 138,200 138,134" />
+        <polygon id="svg-D" class="seg-shape" points="66,202 134,202 142,216 58,216" />
+        <circle id="svg-DP" class="seg-shape" cx="176" cy="206" r="7" />
+
+        <text id="cap-A" class="seg-cap" x="100" y="25" text-anchor="middle">A (D20)</text>
+        <text id="cap-F" class="seg-cap" x="28" y="79" text-anchor="middle">F</text>
+        <text class="seg-cap" x="28" y="90" text-anchor="middle">A21</text>
+        <text id="cap-B" class="seg-cap" x="172" y="79" text-anchor="middle">B</text>
+        <text class="seg-cap" x="172" y="90" text-anchor="middle">C20</text>
+        <text id="cap-G" class="seg-cap" x="100" y="112" text-anchor="middle">G (E22)</text>
+        <text id="cap-E" class="seg-cap" x="28" y="165" text-anchor="middle">E</text>
+        <text class="seg-cap" x="28" y="176" text-anchor="middle">B21</text>
+        <text id="cap-C" class="seg-cap" x="172" y="165" text-anchor="middle">C</text>
+        <text class="seg-cap" x="172" y="176" text-anchor="middle">C22</text>
+        <text id="cap-D" class="seg-cap" x="100" y="230" text-anchor="middle">D (B22)</text>
+        <text class="seg-cap" x="176" y="230" text-anchor="middle">DP=0 (D22)</text>
+      </svg>
+      <div class="digit-bar">
+        <span>dp = 1'b0 (D22 소등 고정)</span>
+        <span>digit = 8'b00000001 (digit[0]=E14 활성)</span>
+      </div>
+    </div>
+
+    <div class="ctrl-card">
+      <div class="sw-row" role="group" aria-label="입력 스위치 sw[3:0] 토글">
+        <button type="button" class="sw-btn" data-bit="3" aria-pressed="false">
+          <span class="sw-lbl">a = sw[3]</span>
+          <span class="sw-bit" id="bit-3">0</span>
+          <span class="sw-pin">DIP0 · J4</span>
+        </button>
+        <button type="button" class="sw-btn" data-bit="2" aria-pressed="false">
+          <span class="sw-lbl">b = sw[2]</span>
+          <span class="sw-bit" id="bit-2">0</span>
+          <span class="sw-pin">DIP1 · L3</span>
+        </button>
+        <button type="button" class="sw-btn" data-bit="1" aria-pressed="true">
+          <span class="sw-lbl">c = sw[1]</span>
+          <span class="sw-bit" id="bit-1">1</span>
+          <span class="sw-pin">DIP2 · K3</span>
+        </button>
+        <button type="button" class="sw-btn" data-bit="0" aria-pressed="false">
+          <span class="sw-lbl">d = sw[0]</span>
+          <span class="sw-bit" id="bit-0">0</span>
+          <span class="sw-pin">DIP3 · M2</span>
+        </button>
+      </div>
+
+      <div class="hex-grid" id="hex-buttons" role="group" aria-label="16진수 0~F 직접 선택"></div>
+
+      <div class="out-strip" id="seg-chips" role="group" aria-label="세그먼트 A~G 논리식 선택"></div>
+
+      <div class="eq-box" aria-live="polite">
+        <div class="eq-title">
+          <span id="eq-heading">세그먼트 A 최소화 논리식 (핀 D20)</span>
+          <span id="eq-result" style="font-family:var(--mono);">A = 1</span>
+        </div>
+        <div class="terms" id="eq-terms"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="truth-wrap">
+    <div class="truth-title">0~F 전체 진리표 (b, d는 소문자로 표시 · 클릭하면 보드 스위치와 파형 상태 전환)</div>
+    <div class="truth-grid" id="truth-grid"></div>
+  </div>
+</div>
+
+<script>
+(function () {
+  var LABELS = ['0','1','2','3','4','5','6','7','8','9','A','b','C','d','E','F'];
+  var TABLE = [
+    '1111110','0110000','1101101','1111001',
+    '0110011','1011011','1011111','1110000',
+    '1111111','1111011','1110111','0011111',
+    '1001110','0111101','1001111','1000111'
+  ];
+
+  var SEG_META = [
+    { key:'A', pin:'D20', terms:[
+      { txt:'~a & b & d', fn:function (a,b,c,d){ return !a && b && d; } },
+      { txt:'~a & c',     fn:function (a,b,c,d){ return !a && c; } },
+      { txt:'a & ~b & ~c',fn:function (a,b,c,d){ return a && !b && !c; } },
+      { txt:'a & ~d',     fn:function (a,b,c,d){ return a && !d; } },
+      { txt:'~b & ~d',    fn:function (a,b,c,d){ return !b && !d; } },
+      { txt:'b & c',      fn:function (a,b,c,d){ return b && c; } }
+    ]},
+    { key:'B', pin:'C20', terms:[
+      { txt:'~a & ~b',     fn:function (a,b,c,d){ return !a && !b; } },
+      { txt:'~a & ~c & ~d',fn:function (a,b,c,d){ return !a && !c && !d; } },
+      { txt:'~a & c & d',  fn:function (a,b,c,d){ return !a && c && d; } },
+      { txt:'a & ~c & d',  fn:function (a,b,c,d){ return a && !c && d; } },
+      { txt:'~b & ~d',     fn:function (a,b,c,d){ return !b && !d; } }
+    ]},
+    { key:'C', pin:'C22', terms:[
+      { txt:'~a & b',  fn:function (a,b,c,d){ return !a && b; } },
+      { txt:'~a & ~c', fn:function (a,b,c,d){ return !a && !c; } },
+      { txt:'~a & d',  fn:function (a,b,c,d){ return !a && d; } },
+      { txt:'a & ~b',  fn:function (a,b,c,d){ return a && !b; } },
+      { txt:'~c & d',  fn:function (a,b,c,d){ return !c && d; } }
+    ]},
+    { key:'D', pin:'B22', terms:[
+      { txt:'~a & ~b & ~d', fn:function (a,b,c,d){ return !a && !b && !d; } },
+      { txt:'a & ~c',       fn:function (a,b,c,d){ return a && !c; } },
+      { txt:'~b & c & d',   fn:function (a,b,c,d){ return !b && c && d; } },
+      { txt:'b & ~c & d',   fn:function (a,b,c,d){ return b && !c && d; } },
+      { txt:'b & c & ~d',   fn:function (a,b,c,d){ return b && c && !d; } }
+    ]},
+    { key:'E', pin:'B21', terms:[
+      { txt:'a & b',    fn:function (a,b,c,d){ return a && b; } },
+      { txt:'a & c',    fn:function (a,b,c,d){ return a && c; } },
+      { txt:'~b & ~d',  fn:function (a,b,c,d){ return !b && !d; } },
+      { txt:'c & ~d',   fn:function (a,b,c,d){ return c && !d; } }
+    ]},
+    { key:'F', pin:'A21', terms:[
+      { txt:'~a & b & ~c', fn:function (a,b,c,d){ return !a && b && !c; } },
+      { txt:'a & ~b',      fn:function (a,b,c,d){ return a && !b; } },
+      { txt:'a & c',       fn:function (a,b,c,d){ return a && c; } },
+      { txt:'b & ~d',      fn:function (a,b,c,d){ return b && !d; } },
+      { txt:'~c & ~d',     fn:function (a,b,c,d){ return !c && !d; } }
+    ]},
+    { key:'G', pin:'E22', terms:[
+      { txt:'~a & b & ~c', fn:function (a,b,c,d){ return !a && b && !c; } },
+      { txt:'a & ~b',      fn:function (a,b,c,d){ return a && !b; } },
+      { txt:'a & d',       fn:function (a,b,c,d){ return a && d; } },
+      { txt:'~b & c',      fn:function (a,b,c,d){ return !b && c; } },
+      { txt:'c & ~d',      fn:function (a,b,c,d){ return c && !d; } }
+    ]}
+  ];
+
+  var val = 2; // 본문 예제 sw = 4'h2 ({A..G} = 1101101)
+  var inspectIdx = 0;
+
+  var hexWrap = document.getElementById('hex-buttons');
+  var chipWrap = document.getElementById('seg-chips');
+  var truthWrap = document.getElementById('truth-grid');
+  var swBtns = document.querySelectorAll('.sw-btn');
+
+  var hexBtns = [];
+  for (var i = 0; i < 16; i++) {
+    (function (idx) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'hex-btn';
+      b.textContent = LABELS[idx];
+      b.setAttribute('aria-pressed', 'false');
+      b.addEventListener('click', function () { val = idx; render(); });
+      hexWrap.appendChild(b);
+      hexBtns.push(b);
+
+      var c = document.createElement('button');
+      c.type = 'button';
+      c.className = 't-cell';
+      c.innerHTML = '<span class="h">' + LABELS[idx] + '</span><span>' + TABLE[idx] + '</span>';
+      c.addEventListener('click', function () { val = idx; render(); });
+      truthWrap.appendChild(c);
+    })(i);
+  }
+
+  var chipEls = [];
+  SEG_META.forEach(function (s, idx) {
+    var btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'out-chip';
+    btn.setAttribute('aria-pressed', idx === 0 ? 'true' : 'false');
+    btn.innerHTML = '<span class="out-name">' + s.key + '</span><span class="out-val">0</span><span class="out-pin">' + s.pin + '</span>';
+    btn.addEventListener('click', function () { inspectIdx = idx; render(); });
+    chipWrap.appendChild(btn);
+    chipEls.push(btn);
+  });
+
+  swBtns.forEach(function (btn) {
+    var bit = Number(btn.getAttribute('data-bit'));
+    btn.addEventListener('click', function () {
+      val ^= (1 << bit);
+      render();
+    });
+  });
+
+  function render() {
+    var a = (val >> 3) & 1;
+    var b = (val >> 2) & 1;
+    var c = (val >> 1) & 1;
+    var d = val & 1;
+    var bitsStr = '' + a + b + c + d;
+    var pat = TABLE[val];
+    var hexChar = val.toString(16).toUpperCase();
+
+    document.getElementById('summary-bits').textContent =
+      "sw=4'h" + hexChar + " (" + bitsStr + ", 표시 '" + LABELS[val] + "') · {A..G}=" + pat;
+
+    [3, 2, 1, 0].forEach(function (bit) {
+      var on = ((val >> bit) & 1) === 1;
+      document.getElementById('bit-' + bit).textContent = on ? '1' : '0';
+      document.querySelector('.sw-btn[data-bit="' + bit + '"]').setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+
+    hexBtns.forEach(function (btn, idx) {
+      btn.setAttribute('aria-pressed', idx === val ? 'true' : 'false');
+    });
+
+    var truthCells = truthWrap.children;
+    for (var t = 0; t < 16; t++) {
+      truthCells[t].classList.toggle('active', t === val);
+    }
+
+    SEG_META.forEach(function (s, idx) {
+      var isOn = s.terms.some(function (tm) { return tm.fn(a, b, c, d); });
+      document.getElementById('svg-' + s.key).classList.toggle('on', isOn);
+      document.getElementById('cap-' + s.key).classList.toggle('on', isOn);
+      chipEls[idx].classList.toggle('is-on', isOn);
+      chipEls[idx].setAttribute('aria-pressed', idx === inspectIdx ? 'true' : 'false');
+      chipEls[idx].querySelector('.out-val').textContent = isOn ? '1' : '0';
+    });
+
+    var sel = SEG_META[inspectIdx];
+    var selOn = pat[inspectIdx] === '1';
+    document.getElementById('eq-heading').textContent = '세그먼트 ' + sel.key + ' 최소화 논리식 (핀 ' + sel.pin + ')';
+    document.getElementById('eq-result').textContent = sel.key + ' = ' + (selOn ? '1 (켜짐)' : '0 (꺼짐)');
+
+    var termsEl = document.getElementById('eq-terms');
+    termsEl.innerHTML = '';
+    sel.terms.forEach(function (tm) {
+      var sp = document.createElement('span');
+      sp.className = 'term' + (tm.fn(a, b, c, d) ? ' true' : '');
+      sp.textContent = tm.txt;
+      termsEl.appendChild(sp);
+    });
+  }
+
+  render();
+})();
+</script>
+</body>
+</html>

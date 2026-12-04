@@ -1,4 +1,4 @@
-// 6강 강의자료 p.49-50
+// 6강 강의자료 p.49-50 — 비모달(non-modal) Dialog 버튼으로 부모 프레임 배경색 변경하기
 import java.awt.*;
 import java.awt.event.*;
 
@@ -10,7 +10,6 @@ public class DialogDemo implements ActionListener {
         f = new Frame("Dialog Test");
         // 대화상자의 소유자는 f이며 false이면 부모 창과 함께 조작할 수 있다.
         saekDlg = new Dialog(f, "프레임 바탕색 설정", false);
-        // dialog box saekDlg const.
         pal = new Button("빨강");
         saekDlg.add(pal);
         cho = new Button("초록");
@@ -24,8 +23,8 @@ public class DialogDemo implements ActionListener {
         pa.addActionListener(this);
         done.addActionListener(this);
         saekDlg.setLayout(new FlowLayout(FlowLayout.RIGHT));
+        // 대화상자 자체의 배경색을 밝은 회색으로 설정한다.
         saekDlg.setBackground(Color.lightGray);
-        // background change
         saekDlg.addWindowListener(new WindowAdapter() {
             public void windowClosing(WindowEvent e) {
                 saekDlg.dispose();
@@ -49,14 +48,12 @@ public class DialogDemo implements ActionListener {
             saekDlg.dispose();
             return;
         }
+        // 고른 색으로 부모 프레임 배경을 바꾸고 다시 그려 화면을 갱신한다.
         f.setBackground(new Color(r, g, b));
-        // background change
         f.repaint();
-        // frame renewal
     }
 
     public static void main(String[] args) {
         DialogDemo dd = new DialogDemo();
-        // frame construction
     }
 }

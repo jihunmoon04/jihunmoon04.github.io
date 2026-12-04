@@ -3,13 +3,13 @@ title: '5.4 Panel과 레이아웃으로 창 구성하기'
 course: 'Java 프로그래밍'
 courseSlug: 'java'
 summary: 'AWT 컴포넌트 계층을 읽고 Flow·Border·Grid·Card 레이아웃으로 버튼과 패널을 배치한다.'
-updatedAt: '2026-12-02T13:00:00+09:00'
+updatedAt: 2026-12-04
 tags: ['Java', 'AWT', 'Panel', 'Layout']
 ---
 
 강의자료 `Chapter 5 · Windows Programming` p.27–42 해설입니다. 앞에서 사용한 `Frame`과 `Canvas`를 AWT 계층에서 찾고, 구성 요소를 담는 컨테이너가 어떤 규칙으로 그 위치와 크기를 정하는지 살펴봅니다.
 
-[LayoutDemo.java 다운로드](./examples/LayoutDemo.java)
+[LayoutDemo.java 다운로드](./examples/LayoutDemo.java) · [코드 보기](./examples/LayoutDemo.java)
 
 ```powershell
 javac -encoding UTF-8 LayoutDemo.java
@@ -85,9 +85,11 @@ pan.setSize(100,100);
 `FlowLayout`은 보통 각 구성 요소의 선호 크기를 쓰고 왼쪽부터 추가 순서대로 놓습니다. 현재 줄에 들어가지 않으면 다음 줄로 넘기며 기본으로 각 줄을 가운데 정렬합니다. `new FlowLayout(FlowLayout.LEFT, 10, 5)`를 쓰면 왼쪽 정렬에 가로 10, 세로 5의 간격을 줍니다.
 
 ```java
+// Frame의 기본 배치(BorderLayout)를 왼쪽부터 차례로 놓는 FlowLayout으로 바꾼다.
 frame.setLayout(new FlowLayout());
 frame.add(new Button("Press Me"));
 frame.add(new Button("Don't Press Me"));
+// 추가된 버튼의 선호 크기와 여백에 맞춰 창 크기를 자동 계산한다.
 frame.pack();
 ```
 

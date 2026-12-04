@@ -1,4 +1,4 @@
-// 6강 강의자료 p.28-29
+// 6강 강의자료 p.28-29 — Canvas 키 입력으로 배경색을 순환 전환하는 예제
 import java.awt.*;
 import java.awt.event.*;
 

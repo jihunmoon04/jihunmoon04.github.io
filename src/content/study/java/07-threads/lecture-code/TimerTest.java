@@ -1,4 +1,4 @@
-// 7강 강의자료 36~39쪽
+// 7강 강의자료 36~39쪽 — 6개 도시 시간대를 독립 데몬 타이머 스레드로 표시하는 시계 예제
 import java.awt.Canvas;
 import java.awt.Color;
 import java.awt.EventQueue;

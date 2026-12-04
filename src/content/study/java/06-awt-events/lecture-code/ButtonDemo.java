@@ -1,4 +1,4 @@
-// 6강 강의자료 p.22
+// 6강 강의자료 p.22 — Button 클릭 ActionEvent 처리 예제
 import java.awt.*;
 import java.awt.event.*;
 

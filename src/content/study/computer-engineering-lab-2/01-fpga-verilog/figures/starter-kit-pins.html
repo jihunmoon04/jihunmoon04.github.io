@@ -1,0 +1,552 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<meta name="color-scheme" content="light dark" />
+<title>FPGA Starter Kit III 핀 맵과 활성 레벨</title>
+<style>
+  :root {
+    --bg: transparent;
+    --panel: #f5f1e8;
+    --card: #fdfbf6;
+    --card-alt: #ece6d9;
+    --text: #22262b;
+    --muted: #4c525b;
+    --border: #d6cfc0;
+    --accent: #7d3009;
+    --accent-bg: rgba(184, 83, 30, 0.12);
+    --teal: #0e5258;
+    --teal-bg: rgba(14, 82, 88, 0.12);
+    --amber: #6d4100;
+    --amber-bg: rgba(109, 65, 0, 0.12);
+    --board: #e8e2d4;
+    --chip: #2c3138;
+    --chip-text: #f3efe6;
+    --font: "Pretendard", "Noto Sans KR", system-ui, -apple-system, sans-serif;
+    --mono: ui-monospace, "SFMono-Regular", Consolas, monospace;
+  }
+  :root[data-theme="night"] {
+    --panel: #1f2226;
+    --card: #282c32;
+    --card-alt: #323740;
+    --text: #eceae4;
+    --muted: #b5bac2;
+    --border: #3d434d;
+    --accent: #ffb085;
+    --accent-bg: rgba(240, 138, 82, 0.15);
+    --teal: #7ce0e8;
+    --teal-bg: rgba(93, 201, 210, 0.14);
+    --amber: #f5c973;
+    --amber-bg: rgba(234, 179, 84, 0.14);
+    --board: #23272c;
+    --chip: #14171a;
+    --chip-text: #f0ede6;
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font);
+    line-height: 1.5;
+  }
+  .wrap {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 14px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .head {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 6px 12px;
+  }
+  .title {
+    margin: 0;
+    font-size: 0.96rem;
+    font-weight: 700;
+  }
+  .sub {
+    font-size: 0.8rem;
+    color: var(--muted);
+    font-family: var(--mono);
+  }
+  .controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .btn {
+    border: 1px solid var(--border);
+    background: var(--card);
+    color: var(--text);
+    font-family: var(--font);
+    font-size: 0.8rem;
+    font-weight: 600;
+    padding: 5px 10px;
+    border-radius: 7px;
+    cursor: pointer;
+    transition: background-color 0.15s, border-color 0.15s, color 0.15s;
+  }
+  .btn:hover { border-color: var(--accent); }
+  .btn[aria-pressed="true"] {
+    background: var(--accent-bg);
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+  .board-box {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 8px;
+    overflow-x: auto;
+  }
+  svg {
+    display: block;
+    width: 100%;
+    min-width: 540px;
+    height: auto;
+  }
+  .pin-btn { cursor: pointer; }
+  .pin-btn:focus-visible rect {
+    stroke: var(--accent);
+    stroke-width: 2.2;
+  }
+  .pin-btn rect {
+    fill: var(--card);
+    stroke: var(--border);
+    stroke-width: 1;
+    transition: fill 0.14s, stroke 0.14s, stroke-width 0.14s;
+  }
+  .pin-btn:hover rect {
+    stroke: var(--accent);
+    stroke-width: 1.5;
+  }
+  .pin-btn.in-group rect {
+    fill: var(--teal-bg);
+    stroke: var(--teal);
+  }
+  .pin-btn.is-active rect {
+    fill: var(--accent-bg);
+    stroke: var(--accent);
+    stroke-width: 2;
+  }
+  .pin-btn.is-low rect {
+    stroke-dasharray: 3 2;
+  }
+  .pin-lbl {
+    font-family: var(--font);
+    font-size: 9px;
+    font-weight: 700;
+    fill: var(--text);
+    text-anchor: middle;
+    pointer-events: none;
+  }
+  .pin-code {
+    font-family: var(--mono);
+    font-size: 7.5px;
+    font-weight: 600;
+    fill: var(--muted);
+    text-anchor: middle;
+    pointer-events: none;
+  }
+  .pin-btn.is-active .pin-lbl,
+  .pin-btn.is-active .pin-code {
+    fill: var(--accent);
+  }
+  .zone-rect {
+    fill: var(--board);
+    stroke: var(--border);
+    stroke-width: 1;
+  }
+  .zone-title {
+    font-family: var(--font);
+    font-size: 10px;
+    font-weight: 700;
+    fill: var(--muted);
+  }
+  .detail {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 11px 13px;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 8px;
+  }
+  .detail-top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px 12px;
+  }
+  .detail-name {
+    font-size: 0.94rem;
+    font-weight: 700;
+  }
+  .badges {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .badge {
+    font-family: var(--mono);
+    font-size: 0.76rem;
+    font-weight: 600;
+    padding: 2px 8px;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: var(--card-alt);
+  }
+  .badge.high { color: var(--teal); border-color: var(--teal); background: var(--teal-bg); }
+  .badge.low { color: var(--accent); border-color: var(--accent); background: var(--accent-bg); }
+  .badge.clk { color: var(--amber); border-color: var(--amber); background: var(--amber-bg); }
+  .detail-desc {
+    margin: 0;
+    font-size: 0.85rem;
+    color: var(--muted);
+  }
+  .xdc-box {
+    margin: 0;
+    padding: 9px 11px;
+    background: var(--card-alt);
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    font-family: var(--mono);
+    font-size: 0.78rem;
+    line-height: 1.55;
+    white-space: pre-wrap;
+    word-break: break-all;
+    color: var(--text);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { transition: none !important; }
+  }
+</style>
+<script>
+  (function () {
+    var saved = null;
+    try { saved = localStorage.getItem('site-theme'); } catch (e) {}
+    var theme = saved === 'night' || saved === 'cyberpunk' ? 'night' : 'paper';
+    document.documentElement.setAttribute('data-theme', theme);
+  })();
+</script>
+</head>
+<body>
+<div class="wrap">
+  <div class="head">
+    <h1 class="title">FPGA Starter Kit III 보드 핀 맵 탐색기</h1>
+    <span class="sub">Artix-7 · xc7a75tfgg484-1 · LVCMOS33</span>
+  </div>
+
+  <div class="controls" role="group" aria-label="장치 분류 및 실습 예제 선택">
+    <button type="button" class="btn" data-preset="not" aria-pressed="true">NOT 실습 (G21 → F15)</button>
+    <button type="button" class="btn" data-preset="clk" aria-pressed="false">클록 · 전용 리셋 (R4, U7)</button>
+    <button type="button" class="btn" data-preset="btn" aria-pressed="false">푸시 버튼 5개</button>
+    <button type="button" class="btn" data-preset="dip" aria-pressed="false">DIP0~15 스위치</button>
+    <button type="button" class="btn" data-preset="led" aria-pressed="false">LED0~15 출력</button>
+    <button type="button" class="btn" data-preset="seg" aria-pressed="false">세그먼트 A~DP · DIGIT1~8</button>
+  </div>
+
+  <div class="board-box">
+    <svg id="board-svg" viewBox="0 0 680 332" role="group" aria-label="FPGA Starter Kit III 부품별 핀 제어 그룹">
+      <rect x="8" y="8" width="664" height="316" rx="14" fill="none" stroke="var(--border)" stroke-width="1.4" />
+      <text x="22" y="29" class="zone-title" style="font-size:11px; fill:var(--text);">FPGA Starter Kit III 물리 핀 배치 (각 부품을 클릭하면 XDC 줄 확인)</text>
+      <text x="658" y="29" class="pin-code" style="font-size:8.5px; text-anchor:end;">점선 테두리 = 활성 Low (U7)</text>
+
+      <rect x="20" y="40" width="272" height="128" rx="10" class="zone-rect" />
+      <text x="30" y="56" class="zone-title">7세그먼트 자리 선택 (DIGIT1~8, 1이 선택됨)</text>
+      <text x="30" y="110" class="zone-title">세그먼트 획 A~G, DP (1이 켜짐)</text>
+      <g id="layer-seg"></g>
+
+      <rect x="302" y="40" width="144" height="128" rx="10" class="zone-rect" />
+      <text x="312" y="56" class="zone-title">클록 · 전용 리셋</text>
+      <rect x="312" y="64" width="124" height="22" rx="5" fill="var(--chip)" />
+      <text x="374" y="79" text-anchor="middle" style="font-family:var(--mono); font-size:8.5px; font-weight:700; fill:var(--chip-text);">xc7a75tfgg484-1</text>
+      <g id="layer-sys"></g>
+
+      <rect x="456" y="40" width="204" height="128" rx="10" class="zone-rect" />
+      <text x="466" y="56" class="zone-title">푸시 버튼 5방향 (눌렀을 때 1)</text>
+      <g id="layer-btn"></g>
+
+      <rect x="20" y="176" width="314" height="64" rx="10" class="zone-rect" />
+      <text x="30" y="191" class="zone-title">LED0~7 (1이 켜짐)</text>
+      <rect x="346" y="176" width="314" height="64" rx="10" class="zone-rect" />
+      <text x="356" y="191" class="zone-title">LED8~15 (1이 켜짐)</text>
+      <g id="layer-led"></g>
+
+      <rect x="20" y="248" width="314" height="64" rx="10" class="zone-rect" />
+      <text x="30" y="263" class="zone-title">DIP0~7 (켜면 1 / 끄면 0)</text>
+      <rect x="346" y="248" width="314" height="64" rx="10" class="zone-rect" />
+      <text x="356" y="263" class="zone-title">DIP8~15 (켜면 1 / 끄면 0)</text>
+      <g id="layer-dip"></g>
+    </svg>
+  </div>
+
+  <div class="detail" aria-live="polite">
+    <div class="detail-top">
+      <div class="detail-name" id="d-title">NOT 실습: 가운데 버튼(G21) → LED0(F15)</div>
+      <div class="badges" id="d-badges"></div>
+    </div>
+    <p class="detail-desc" id="d-desc"></p>
+    <pre class="xdc-box" id="d-xdc"></pre>
+  </div>
+</div>
+
+<script>
+(function () {
+  var svgNS = 'http://www.w3.org/2000/svg';
+
+  var DIP_PINS = ['J4','L3','K3','M2','K6','J6','L5','L4','Y16','AA16','AB16','AB17','AA13','AB13','AA15','AB15'];
+  var LED_PINS = ['F15','F13','F14','F16','E17','C14','C15','E13','AA10','AA11','V10','W10','Y11','Y12','W11','W12'];
+  var SEG_PINS = [
+    { id:'SEG_A', label:'A', pin:'D20', port:'A', desc:'7세그먼트 위쪽 가로 획입니다. 1을 주면 켜집니다.' },
+    { id:'SEG_B', label:'B', pin:'C20', port:'B', desc:'7세그먼트 오른쪽 위 세로 획입니다. 1을 주면 켜집니다.' },
+    { id:'SEG_C', label:'C', pin:'C22', port:'C', desc:'7세그먼트 오른쪽 아래 세로 획입니다. 1을 주면 켜집니다.' },
+    { id:'SEG_D', label:'D', pin:'B22', port:'D', desc:'7세그먼트 아래쪽 가로 획입니다. 1을 주면 켜집니다.' },
+    { id:'SEG_E', label:'E', pin:'B21', port:'E', desc:'7세그먼트 왼쪽 아래 세로 획입니다. 1을 주면 켜집니다.' },
+    { id:'SEG_F', label:'F', pin:'A21', port:'F', desc:'7세그먼트 왼쪽 위 세로 획입니다. 1을 주면 켜집니다.' },
+    { id:'SEG_G', label:'G', pin:'E22', port:'G', desc:'7세그먼트 가운데 가로 획입니다. 1을 주면 켜집니다.' },
+    { id:'SEG_DP', label:'DP', pin:'D22', port:'dp', desc:'소수점 LED입니다. 1을 주면 켜집니다.' }
+  ];
+  var DIGIT_PINS = ['E14','E16','D16','D14','AB11','AB12','AA9','AB10'];
+  var BTNS = [
+    { id:'BTN_U', label:'위', pin:'E21', x:529, y:62, w:58, h:30, port:'btn_u', desc:'위 방향 푸시 버튼입니다. 누르면 1, 떼면 0이 들어옵니다.' },
+    { id:'BTN_L', label:'왼쪽', pin:'D21', x:465, y:96, w:58, h:30, port:'btn_l', desc:'왼쪽 푸시 버튼입니다. 누르면 1, 떼면 0이 들어옵니다.' },
+    { id:'BTN_C', label:'중앙', pin:'G21', x:529, y:96, w:58, h:30, port:'a', desc:'가운데 푸시 버튼입니다. NOT 실습에서 입력 a로 사용하며 누르면 1입니다.' },
+    { id:'BTN_R', label:'오른쪽', pin:'G22', x:593, y:96, w:58, h:30, port:'btn_r', desc:'오른쪽 푸시 버튼입니다. 누르면 1, 떼면 0이 들어옵니다.' },
+    { id:'BTN_D', label:'아래', pin:'F21', x:529, y:130, w:58, h:30, port:'btn_d', desc:'아래 방향 푸시 버튼입니다. 누르면 1, 떼면 0이 들어옵니다.' }
+  ];
+
+  var ITEMS = {};
+
+  ITEMS.CLK = {
+    id:'CLK', group:'clk', name:'100 MHz 보드 클록 (SYS_CLK)', pin:'R4', level:'100 MHz (10 ns)', levelClass:'clk',
+    desc:'100 MHz 발진기가 연결된 전용 클록 핀입니다. 순차회로 실습에서는 PACKAGE_PIN 지정과 함께 create_clock 제약을 추가합니다.',
+    xdc:'set_property -dict {PACKAGE_PIN R4 IOSTANDARD LVCMOS33} [get_ports {SYS_CLK}]\ncreate_clock -name board_clk -period 10.000 [get_ports {SYS_CLK}]'
+  };
+  ITEMS.RST = {
+    id:'RST', group:'clk', name:'전용 리셋 버튼 (RESET)', pin:'U7', level:'활성 Low (0이 리셋)', levelClass:'low',
+    desc:'일반 버튼과 달리 누르거나 리셋 상태일 때 0이 되는 활성 Low 핀입니다. Verilog에서 ~rst_n 형태로 다루는 경우에 맞습니다.',
+    xdc:'set_property -dict {PACKAGE_PIN U7 IOSTANDARD LVCMOS33} [get_ports {rst_n}]'
+  };
+
+  BTNS.forEach(function (b) {
+    ITEMS[b.id] = {
+      id:b.id, group:'btn', name:'푸시 버튼 · ' + b.label, pin:b.pin, level:'활성 High (누르면 1)', levelClass:'high',
+      desc:b.desc,
+      xdc:'set_property -dict {PACKAGE_PIN ' + b.pin + ' IOSTANDARD LVCMOS33} [get_ports {' + b.port + '}]'
+    };
+  });
+
+  DIP_PINS.forEach(function (pin, i) {
+    ITEMS['DIP_' + i] = {
+      id:'DIP_' + i, group:'dip', name:'슬라이드 스위치 DIP' + i, pin:pin, level:'켜면 1 / 끄면 0', levelClass:'high',
+      desc: i === 0
+        ? 'DIP0 스위치입니다. NOT 실습 입력을 버튼(G21) 대신 DIP0으로 바꾸려면 a의 핀을 G21에서 J4로 교체합니다.'
+        : 'DIP' + i + ' 입력 스위치입니다. 토글 상태에 따라 FPGA 입력 포트에 1 또는 0을 안정적으로 인가합니다.',
+      xdc:'set_property -dict {PACKAGE_PIN ' + pin + ' IOSTANDARD LVCMOS33} [get_ports {sw[' + i + ']}]'
+    };
+  });
+
+  LED_PINS.forEach(function (pin, i) {
+    ITEMS['LED_' + i] = {
+      id:'LED_' + i, group:'led', name:'보드 출력 LED' + i, pin:pin, level:'1이 켜짐 (Active High)', levelClass:'high',
+      desc: i === 0
+        ? 'LED0 출력입니다. NOT 실습에서 y 포트에 연결하면 버튼을 떼었을 때(a=0, y=1) 켜지고 누르면 꺼집니다.'
+        : 'LED' + i + ' 출력입니다. FPGA 출력 포트가 1일 때 점등하고 0일 때 소등합니다.',
+      xdc:'set_property -dict {PACKAGE_PIN ' + pin + ' IOSTANDARD LVCMOS33} [get_ports {' + (i === 0 ? 'y' : 'led[' + i + ']') + '}]'
+    };
+  });
+
+  SEG_PINS.forEach(function (s) {
+    ITEMS[s.id] = {
+      id:s.id, group:'seg', name:'7세그먼트 ' + s.label + ' 획', pin:s.pin, level:'1이 켜짐 (공통 캐소드)', levelClass:'high',
+      desc:s.desc,
+      xdc:'set_property -dict {PACKAGE_PIN ' + s.pin + ' IOSTANDARD LVCMOS33} [get_ports {' + s.port + '}]'
+    };
+  });
+
+  DIGIT_PINS.forEach(function (pin, i) {
+    ITEMS['DIG_' + (i + 1)] = {
+      id:'DIG_' + (i + 1), group:'seg', name:'자리 선택 DIGIT' + (i + 1) + ' (digit[' + i + '])', pin:pin, level:'1이 선택됨', levelClass:'high',
+      desc:'8자리 7세그먼트 중 ' + (i + 1) + '번째 자리를 활성화하는 신호입니다. 해당 비트가 1인 자리만 획 출력이 표시됩니다.',
+      xdc:'set_property -dict {PACKAGE_PIN ' + pin + ' IOSTANDARD LVCMOS33} [get_ports {digit[' + i + ']}]'
+    };
+  });
+
+  var PRESETS = {
+    not: {
+      title:'NOT 실습: 가운데 버튼(G21) → LED0(F15)',
+      pins:['BTN_C', 'LED_0'],
+      badges:[{text:'a: G21 (누르면 1)', cls:'high'}, {text:'y: F15 (1이면 점등)', cls:'high'}],
+      desc:'두 XDC 줄을 적용하면 버튼을 떼면 a=0 → y=1로 LED0이 켜지고, 누르면 a=1 → y=0으로 꺼집니다. DIP0으로 바꾸려면 G21을 J4로 수정합니다.',
+      xdc:'set_property -dict {PACKAGE_PIN G21 IOSTANDARD LVCMOS33} [get_ports {a}]\nset_property -dict {PACKAGE_PIN F15 IOSTANDARD LVCMOS33} [get_ports {y}]'
+    },
+    clk: {
+      title:'100 MHz 클록(R4) · 전용 리셋(U7)',
+      pins:['CLK', 'RST'],
+      badges:[{text:'SYS_CLK: R4 (100 MHz)', cls:'clk'}, {text:'전용 리셋: U7 (활성 Low)', cls:'low'}],
+      desc:'R4에는 100 MHz(주기 10 ns) 시스템 클록이 들어오며 create_clock으로 타이밍 제약을 줍니다. U7은 0일 때 리셋되는 활성 Low 핀입니다.',
+      xdc:ITEMS.CLK.xdc + '\n' + ITEMS.RST.xdc
+    },
+    btn: {
+      title:'푸시 버튼 5개 (E21 · D21 · G21 · G22 · F21)',
+      pins:BTNS.map(function (b) { return b.id; }),
+      badges:[{text:'눌렀을 때 1', cls:'high'}, {text:'5개 방향 버튼', cls:''}],
+      desc:'위(E21), 왼쪽(D21), 가운데(G21), 오른쪽(G22), 아래(F21) 버튼은 모두 누르면 1, 떼면 0이 들어옵니다.',
+      xdc:BTNS.map(function (b) { return ITEMS[b.id].xdc; }).join('\n')
+    },
+    dip: {
+      title:'DIP0~7 / DIP8~15 슬라이드 스위치 (16비트 입력)',
+      pins:DIP_PINS.map(function (_, i) { return 'DIP_' + i; }),
+      badges:[{text:'DIP0~7: J4..L4', cls:'high'}, {text:'DIP8~15: Y16..AB15', cls:'high'}],
+      desc:'DIP0~7은 J4, L3, K3, M2, K6, J6, L5, L4이고 DIP8~15는 Y16, AA16, AB16, AB17, AA13, AB13, AA15, AB15입니다. 아래 각 스위치를 클릭해 핀을 확인하세요.',
+      xdc:'# 예: 하위 4비트 스위치 연결\n' + [0,1,2,3].map(function (i) { return ITEMS['DIP_' + i].xdc; }).join('\n')
+    },
+    led: {
+      title:'LED0~7 / LED8~15 (16비트 출력, 1이 켜짐)',
+      pins:LED_PINS.map(function (_, i) { return 'LED_' + i; }),
+      badges:[{text:'LED0~7: F15..E13', cls:'high'}, {text:'LED8~15: AA10..W12', cls:'high'}],
+      desc:'LED0~7은 F15, F13, F14, F16, E17, C14, C15, E13이며 LED8~15는 AA10, AA11, V10, W10, Y11, Y12, W11, W12입니다. 1을 출력하면 켜집니다.',
+      xdc:'# 예: 하위 4비트 LED 출력\n' + [0,1,2,3].map(function (i) {
+        return 'set_property -dict {PACKAGE_PIN ' + LED_PINS[i] + ' IOSTANDARD LVCMOS33} [get_ports {led[' + i + ']}]';
+      }).join('\n')
+    },
+    seg: {
+      title:'7세그먼트 A~G, DP (1이 켜짐) · 자리 DIGIT1~8 (1이 선택)',
+      pins:SEG_PINS.map(function (s) { return s.id; }).concat(DIGIT_PINS.map(function (_, i) { return 'DIG_' + (i + 1); })),
+      badges:[{text:'A~G, DP: D20..D22', cls:'high'}, {text:'DIGIT1~8: E14..AB10', cls:'high'}],
+      desc:'공통 캐소드 구조이므로 획(D20~E22, DP=D22)과 자리 선택(E14~AB10) 모두 1일 때 활성화됩니다.',
+      xdc:'set_property -dict {PACKAGE_PIN D20 IOSTANDARD LVCMOS33} [get_ports {A}]\nset_property -dict {PACKAGE_PIN E14 IOSTANDARD LVCMOS33} [get_ports {digit[0]}]'
+    }
+  };
+
+  function el(tag, attrs, parent) {
+    var node = document.createElementNS(svgNS, tag);
+    Object.keys(attrs).forEach(function (k) { node.setAttribute(k, attrs[k]); });
+    if (parent) parent.appendChild(node);
+    return node;
+  }
+
+  var btnEls = {};
+  function makePinBox(parent, id, x, y, w, h, topLabel, subLabel, isLow) {
+    var g = el('g', {
+      class: 'pin-btn' + (isLow ? ' is-low' : ''),
+      tabindex: '0',
+      role: 'button',
+      'data-id': id,
+      'aria-label': ITEMS[id].name + ' 핀 ' + subLabel
+    }, parent);
+    el('rect', { x:x, y:y, width:w, height:h, rx:6 }, g);
+    var t1 = el('text', { x: x + w / 2, y: y + h * 0.44, class:'pin-lbl' }, g);
+    t1.textContent = topLabel;
+    var t2 = el('text', { x: x + w / 2, y: y + h * 0.80, class:'pin-code' }, g);
+    t2.textContent = subLabel;
+    g.addEventListener('click', function () { selectPin(id); });
+    g.addEventListener('keydown', function (ev) {
+      if (ev.key === 'Enter' || ev.key === ' ') {
+        ev.preventDefault();
+        selectPin(id);
+      }
+    });
+    btnEls[id] = g;
+  }
+
+  var layerSeg = document.getElementById('layer-seg');
+  DIGIT_PINS.forEach(function (pin, i) {
+    makePinBox(layerSeg, 'DIG_' + (i + 1), 28 + i * 32, 62, 30, 32, 'D' + (i + 1), pin, false);
+  });
+  SEG_PINS.forEach(function (s, i) {
+    makePinBox(layerSeg, s.id, 28 + i * 32, 118, 30, 36, s.label, s.pin, false);
+  });
+
+  var layerSys = document.getElementById('layer-sys');
+  makePinBox(layerSys, 'CLK', 312, 92, 124, 30, '100 MHz 클록', 'R4', false);
+  makePinBox(layerSys, 'RST', 312, 128, 124, 30, '전용 리셋 (Low)', 'U7', true);
+
+  var layerBtn = document.getElementById('layer-btn');
+  BTNS.forEach(function (b) {
+    makePinBox(layerBtn, b.id, b.x, b.y, b.w, b.h, b.label, b.pin, false);
+  });
+
+  var layerLed = document.getElementById('layer-led');
+  var layerDip = document.getElementById('layer-dip');
+  for (var i = 0; i < 8; i++) {
+    makePinBox(layerLed, 'LED_' + i, 28 + i * 37.5, 198, 34, 34, 'L' + i, LED_PINS[i], false);
+    makePinBox(layerLed, 'LED_' + (i + 8), 354 + i * 37.5, 198, 34, 34, 'L' + (i + 8), LED_PINS[i + 8], false);
+    makePinBox(layerDip, 'DIP_' + i, 28 + i * 37.5, 270, 34, 34, 'D' + i, DIP_PINS[i], false);
+    makePinBox(layerDip, 'DIP_' + (i + 8), 354 + i * 37.5, 270, 34, 34, 'D' + (i + 8), DIP_PINS[i + 8], false);
+  }
+
+  var titleEl = document.getElementById('d-title');
+  var badgesEl = document.getElementById('d-badges');
+  var descEl = document.getElementById('d-desc');
+  var xdcEl = document.getElementById('d-xdc');
+  var presetBtns = document.querySelectorAll('[data-preset]');
+
+  function clearPinMarks() {
+    Object.keys(btnEls).forEach(function (k) {
+      btnEls[k].classList.remove('in-group', 'is-active');
+    });
+  }
+
+  function renderBadges(list) {
+    badgesEl.innerHTML = '';
+    list.forEach(function (b) {
+      var span = document.createElement('span');
+      span.className = 'badge' + (b.cls ? ' ' + b.cls : '');
+      span.textContent = b.text;
+      badgesEl.appendChild(span);
+    });
+  }
+
+  function selectPreset(key) {
+    var p = PRESETS[key];
+    presetBtns.forEach(function (btn) {
+      btn.setAttribute('aria-pressed', btn.getAttribute('data-preset') === key ? 'true' : 'false');
+    });
+    clearPinMarks();
+    p.pins.forEach(function (pid) {
+      if (btnEls[pid]) btnEls[pid].classList.add(key === 'not' || key === 'clk' ? 'is-active' : 'in-group');
+    });
+    titleEl.textContent = p.title;
+    renderBadges(p.badges);
+    descEl.textContent = p.desc;
+    xdcEl.textContent = p.xdc;
+  }
+
+  function selectPin(id) {
+    var item = ITEMS[id];
+    if (!item) return;
+    presetBtns.forEach(function (btn) { btn.setAttribute('aria-pressed', 'false'); });
+    clearPinMarks();
+    if (btnEls[id]) btnEls[id].classList.add('is-active');
+    titleEl.textContent = item.name + ' · 핀 ' + item.pin;
+    renderBadges([
+      { text: 'PACKAGE_PIN ' + item.pin, cls: '' },
+      { text: item.level, cls: item.levelClass }
+    ]);
+    descEl.textContent = item.desc;
+    xdcEl.textContent = item.xdc;
+  }
+
+  presetBtns.forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      selectPreset(btn.getAttribute('data-preset'));
+    });
+  });
+
+  selectPreset('not');
+})();
+</script>
+</body>
+</html>

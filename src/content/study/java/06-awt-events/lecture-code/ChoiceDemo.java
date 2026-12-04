@@ -1,4 +1,4 @@
-// 6강 강의자료 p.27
+// 6강 강의자료 p.27 — Choice 드롭다운 목록과 ItemListener로 선택 항목 감지하기
 import java.awt.*;
 import java.awt.event.*;
 

@@ -14,7 +14,9 @@ import java.awt.event.MouseEvent;
 import java.awt.event.WindowAdapter;
 import java.awt.event.WindowEvent;
 
+// 수동 배치(null), Flow, Border, Grid, Card, 중첩 Panel 레이아웃을 인자로 골라 실행하는 예제
 public class LayoutDemo {
+    // 레이아웃을 끄고(null) 좌표를 직접 지정하기 위해 Panel을 Frame 안쪽에 배치한다.
     private static Panel configurePanel(Frame frame) {
         frame.setLayout(null);
         frame.setBackground(Color.BLUE);
@@ -26,6 +28,7 @@ public class LayoutDemo {
         return panel;
     }
 
+    // FlowLayout: 추가한 순서대로 가로로 나열하고 줄이 차면 다음 줄로 넘긴다.
     private static void configureFlow(Frame frame) {
         frame.setLayout(new FlowLayout());
         frame.add(new Button("Press Me"));
@@ -33,6 +36,7 @@ public class LayoutDemo {
         frame.pack();
     }
 
+    // BorderLayout: 동·서·남·북·중앙 5개 영역으로 나누어 배치한다.
     private static void configureBorder(Frame frame) {
         frame.setLayout(new BorderLayout(4, 4));
         frame.add(new Button("North"), BorderLayout.NORTH);
@@ -43,6 +47,7 @@ public class LayoutDemo {
         frame.setSize(340, 220);
     }
 
+    // GridLayout: 3행 2열의 균등한 격자 칸에 순서대로 컴포넌트를 채운다.
     private static void configureGrid(Frame frame) {
         frame.setLayout(new GridLayout(3, 2, 4, 4));
         for (int number = 1; number <= 6; number++) {
@@ -51,6 +56,7 @@ public class LayoutDemo {
         frame.pack();
     }
 
+    // CardLayout: 여러 Panel을 겹쳐 두고 클릭할 때마다 다음 카드를 보여준다.
     private static void configureCards(Frame frame) {
         CardLayout cards = new CardLayout();
         frame.setLayout(cards);
@@ -77,6 +83,7 @@ public class LayoutDemo {
         frame.setSize(350, 220);
     }
 
+    // 복합 배치: BorderLayout의 NORTH 영역에 FlowLayout을 쓰는 Panel을 넣어 도구 모음을 만든다.
     private static void configureNested(Frame frame) {
         frame.setLayout(new BorderLayout());
         frame.add(new Button("West"), BorderLayout.WEST);
@@ -98,6 +105,7 @@ public class LayoutDemo {
         });
         if (mode.equals("panel")) {
             Panel panel = configurePanel(frame);
+            // 이 예제에서는 창을 표시해 OS 장식 여백이 잡힌 뒤 getInsets()로 제목 표시줄 아래 좌표를 잡는다. (pack()만으로도 장식 프레임의 피어가 생성될 수 있다.)
             frame.setVisible(true);
             Insets insets = frame.getInsets();
             panel.setBounds(insets.left, insets.top, 100, 100);

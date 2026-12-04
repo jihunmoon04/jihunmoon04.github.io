@@ -15,8 +15,7 @@ public class PrintDemo extends Frame {
         Toolkit t = f.getToolkit();
         // 인쇄 설정 대화상자를 사용해 작업을 연다. 취소되면 null이다.
         PrintJob job = t.getPrintJob(f, "MyPrintJob", null);
-        if (job == null) return;
-        // 사용자가 인쇄 대화상자를 취소함
+        if (job == null) return; // 사용자가 인쇄 대화상자를 취소하면 즉시 종료한다.
         try {
             Graphics g = job.getGraphics();
             if (g != null) {

@@ -1,4 +1,4 @@
-// 7강 강의자료 25~27쪽
+// 7강 강의자료 25~27쪽 — 1초마다 이벤트 스레드로 캔버스 색상을 바꾸는 타이머 예제
 import java.awt.Canvas;
 import java.awt.Color;
 import java.awt.EventQueue;

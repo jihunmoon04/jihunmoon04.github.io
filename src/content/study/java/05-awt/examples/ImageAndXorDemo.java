@@ -18,6 +18,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Random;
 
+// 이미지 크기 조절, 창 안쪽 영역(Insets) 계산, XOR 모드를 이용한 도형 이동을 확인하는 예제
 public class ImageAndXorDemo extends Canvas {
     private static final int START_X = 20;
     private static final int IMAGE_Y = 30;
@@ -30,12 +31,15 @@ public class ImageAndXorDemo extends Canvas {
     private boolean imageVisible = true;
 
     public ImageAndXorDemo(String path) {
+        // 외부 이미지 경로가 없으면 직접 그린 icon을 기본 이미지로 사용한다.
         source = path == null ? icon : Toolkit.getDefaultToolkit().getImage(path);
         setBackground(Color.WHITE);
         setPreferredSize(new Dimension(500, 270));
+        // 초기 위치에 XOR로 아이콘을 한 번 그려 둔다.
         toggleImage();
     }
 
+    // XOR 모드에서 같은 위치에 같은 그림을 한 번 더 그리면 원래 배경이 복원된다.
     private void toggleImage() {
         Graphics graphics = scene.createGraphics();
         try {
@@ -46,6 +50,7 @@ public class ImageAndXorDemo extends Canvas {
         }
     }
 
+    // 버튼 클릭 시: 보이면 현재 위치를 지우고, 지워져 있으면 다음 좌표로 이동해 다시 그린다.
     private void advance() {
         if (imageVisible) {
             toggleImage();
@@ -64,14 +69,20 @@ public class ImageAndXorDemo extends Canvas {
     public void paint(Graphics graphics) {
         graphics.drawString("Original size", 20, 20);
         graphics.drawString("Scaled image", 120, 20);
+
+        // create(x, y, w, h)로 클리핑된 하위 Graphics를 만들어 원본 크기로 그린다.
         Graphics original = graphics.create(20, 30, 85, 100);
         try {
             original.drawImage(source, 0, 0, this);
         } finally {
             original.dispose();
         }
+
+        // 너비 150, 높이 75를 지정해 이미지를 지정 크기에 맞게 늘여 그린다.
         graphics.drawImage(source, 120, 30, 150, 75, this);
         graphics.drawRect(120, 30, 150, 75);
+
+        // 두 번째 사각형 전체에 XOR 모드를 적용해 첫 사각형(빨강)과 겹치는 곳과 흰 배경 위의 색 반전을 비교한다.
         graphics.drawString("XOR overlap", 315, 20);
         Graphics overlap = graphics.create(315, 30, 140, 75);
         try {
@@ -84,10 +95,12 @@ public class ImageAndXorDemo extends Canvas {
         } finally {
             overlap.dispose();
         }
+
         graphics.drawString("XOR movement", 20, 135);
         graphics.drawImage(scene, 20, 145, this);
     }
 
+    // 기본 아이콘용 60x42 비트맵 생성
     private static BufferedImage createIcon() {
         BufferedImage image = new BufferedImage(60, 42, BufferedImage.TYPE_INT_RGB);
         Graphics graphics = image.createGraphics();
@@ -104,6 +117,7 @@ public class ImageAndXorDemo extends Canvas {
         return image;
     }
 
+    // 랜덤 원 500개로 배경 캔버스 생성 (XOR 지우기·복원을 눈으로 확인하기 위함)
     private static BufferedImage createScene() {
         BufferedImage image = new BufferedImage(460, 100, BufferedImage.TYPE_INT_RGB);
         Graphics graphics = image.createGraphics();
@@ -124,6 +138,7 @@ public class ImageAndXorDemo extends Canvas {
         return image;
     }
 
+    // 창 전체 크기에서 제목 표시줄·테두리(Insets)를 뺀 실제 내부 가용 크기를 계산한다.
     private static String describeSize(Frame window) {
         Dimension size = window.getSize();
         Insets insets = window.getInsets();
@@ -158,6 +173,7 @@ public class ImageAndXorDemo extends Canvas {
                     window.dispose();
                 }
             });
+            // 이 예제에서는 창을 표시한 뒤 OS 장식이 반영된 getInsets()로 실제 크기를 읽는다. (장식된 프레임은 pack()만으로도 피어가 생성될 수 있다.)
             window.setVisible(true);
             size.setText(describeSize(window));
         });

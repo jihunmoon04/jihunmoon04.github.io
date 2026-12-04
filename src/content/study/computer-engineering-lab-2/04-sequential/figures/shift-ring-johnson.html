@@ -1,0 +1,528 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<meta name="color-scheme" content="light dark" />
+<title>shift4 · ring4 · johnson4 상태 전이 및 되먹임 비교</title>
+<style>
+  :root {
+    --bg: transparent;
+    --panel: #f5f1e8;
+    --card: #fdfbf6;
+    --card-alt: #ece6d9;
+    --text: #22262b;
+    --muted: #4c525b;
+    --border: #d6cfc0;
+    --accent: #7d3009;
+    --accent-bg: rgba(184, 83, 30, 0.12);
+    --teal: #0e5258;
+    --teal-bg: rgba(14, 82, 88, 0.12);
+    --purple: #533878;
+    --purple-bg: rgba(83, 56, 120, 0.12);
+    --wire: #6f7782;
+    --font: "Pretendard", "Noto Sans KR", system-ui, -apple-system, sans-serif;
+    --mono: ui-monospace, "SFMono-Regular", Consolas, monospace;
+  }
+  :root[data-theme="night"] {
+    --panel: #1f2226;
+    --card: #282c32;
+    --card-alt: #323740;
+    --text: #eceae4;
+    --muted: #b5bac2;
+    --border: #3d434d;
+    --accent: #ffb085;
+    --accent-bg: rgba(240, 138, 82, 0.15);
+    --teal: #7ce0e8;
+    --teal-bg: rgba(93, 201, 210, 0.14);
+    --purple: #cab8f5;
+    --purple-bg: rgba(177, 151, 230, 0.14);
+    --wire: #8f98a4;
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font);
+    line-height: 1.5;
+  }
+  .wrap {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 14px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 11px;
+  }
+  .head {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 6px 12px;
+  }
+  .title { margin: 0; font-size: 0.96rem; font-weight: 700; }
+  .sub { font-size: 0.8rem; color: var(--muted); font-family: var(--mono); }
+  .controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+  }
+  .btn {
+    border: 1px solid var(--border);
+    background: var(--card);
+    color: var(--text);
+    font-family: var(--font);
+    font-size: 0.8rem;
+    font-weight: 600;
+    padding: 5px 10px;
+    border-radius: 7px;
+    cursor: pointer;
+  }
+  .btn:hover:not(:disabled) { border-color: var(--accent); }
+  .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+  .btn[aria-pressed="true"] {
+    background: var(--accent-bg);
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+  .sep { flex: 1 1 auto; }
+  .svg-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 8px;
+  }
+  .svg-card svg {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+  .band { fill: var(--card-alt); stroke: var(--border); stroke-width: 1; }
+  .band-title { font-family: var(--mono); font-size: 10.5px; font-weight: 800; fill: var(--text); }
+  .band-rule { font-family: var(--mono); font-size: 9px; font-weight: 600; fill: var(--muted); }
+  .ff-box { fill: var(--card); stroke: var(--border); stroke-width: 1.2; }
+  .ff-box.bit1 { stroke: var(--accent); fill: var(--accent-bg); }
+  .ff-box.ring1 { stroke: var(--teal); fill: var(--teal-bg); }
+  .ff-box.john1 { stroke: var(--purple); fill: var(--purple-bg); }
+  .ff-bit { font-family: var(--mono); font-size: 13px; font-weight: 800; fill: var(--text); text-anchor: middle; }
+  .ff-idx { font-family: var(--mono); font-size: 8px; font-weight: 600; fill: var(--muted); text-anchor: middle; }
+  .wire { fill: none; stroke: var(--wire); stroke-width: 1.6; }
+  .wire-in { fill: none; stroke: var(--accent); stroke-width: 2; }
+  .wire-ring { fill: none; stroke: var(--teal); stroke-width: 2; }
+  .wire-john { fill: none; stroke: var(--purple); stroke-width: 2; }
+  .io-pill { font-family: var(--mono); font-size: 9.5px; font-weight: 700; fill: var(--text); }
+  .tbl-wrap {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 8px 10px;
+    overflow-x: auto;
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-family: var(--mono);
+    font-size: 0.78rem;
+    text-align: center;
+  }
+  th, td {
+    padding: 5px 4px;
+    border-bottom: 1px solid var(--border);
+    white-space: nowrap;
+  }
+  th:first-child, td:first-child { text-align: left; font-weight: 700; }
+  tr:last-child td { border-bottom: none; }
+  th.cur-col, td.cur-col {
+    background: var(--accent-bg);
+    color: var(--accent);
+    font-weight: 800;
+  }
+  .col-btn {
+    border: 1px solid var(--border);
+    background: var(--card-alt);
+    color: var(--text);
+    border-radius: 5px;
+    padding: 2px 6px;
+    font-family: var(--mono);
+    font-size: 0.74rem;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  th.cur-col .col-btn {
+    border-color: var(--accent);
+    background: var(--card);
+    color: var(--accent);
+  }
+  .in-toggle {
+    border: 1px solid var(--border);
+    background: var(--card-alt);
+    color: var(--text);
+    border-radius: 5px;
+    padding: 1px 7px;
+    font-family: var(--mono);
+    font-size: 0.76rem;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .in-toggle.is-one {
+    border-color: var(--accent);
+    background: var(--accent-bg);
+    color: var(--accent);
+  }
+  .note {
+    margin: 0;
+    font-size: 0.84rem;
+    color: var(--muted);
+  }
+</style>
+<script>
+  (function () {
+    var saved = null;
+    try { saved = localStorage.getItem('site-theme'); } catch (e) {}
+    var theme = saved === 'night' || saved === 'cyberpunk' ? 'night' : 'paper';
+    document.documentElement.setAttribute('data-theme', theme);
+  })();
+</script>
+</head>
+<body>
+<div class="wrap">
+  <div class="head">
+    <h1 class="title">시프트 · 링 · 존슨 카운터 (MSB q[3] → LSB q[0] 이동 비교)</h1>
+    <span class="sub" id="status-line">Reset 후 에지 0</span>
+  </div>
+
+  <div class="controls" role="group" aria-label="클록 에지 및 serial_in 제어">
+    <button type="button" class="btn" id="btn-prev">이전 에지</button>
+    <button type="button" class="btn" id="btn-next">다음 클록 에지 (+1)</button>
+    <button type="button" class="btn" id="btn-reset">Reset 상태로 (에지 0)</button>
+    <span class="sep"></span>
+    <button type="button" class="btn" id="btn-tb-restore">본문 · TB 입력 복원 (10110000)</button>
+  </div>
+
+  <div class="svg-card">
+    <svg viewBox="0 0 640 282" role="img" aria-label="shift4, ring4, johnson4 플립플롭 연결과 현재 상태">
+      <defs>
+        <marker id="arr-wire" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto">
+          <path d="M0,1 L5,3 L0,5 Z" fill="var(--wire)" />
+        </marker>
+        <marker id="arr-in" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto">
+          <path d="M0,1 L5,3 L0,5 Z" fill="var(--accent)" />
+        </marker>
+        <marker id="arr-ring" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto">
+          <path d="M0,1 L5,3 L0,5 Z" fill="var(--teal)" />
+        </marker>
+        <marker id="arr-john" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto">
+          <path d="M0,1 L5,3 L0,5 Z" fill="var(--purple)" />
+        </marker>
+      </defs>
+      <g id="viz-root"></g>
+    </svg>
+  </div>
+
+  <div class="tbl-wrap">
+    <table aria-label="에지별 serial_in 및 시프트·링·존슨 상태 표">
+      <thead>
+        <tr id="tbl-head"></tr>
+      </thead>
+      <tbody id="tbl-body"></tbody>
+    </table>
+  </div>
+
+  <p class="note" id="step-note"></p>
+</div>
+
+<script>
+(function () {
+  var DEFAULT_INPUTS = [1, 0, 1, 1, 0, 0, 0, 0]; // TB: input_bits = 7'b1011000, i=7 -> 0
+  var inputs = DEFAULT_INPUTS.slice();
+  var step = 3; // 기본 표시: 에지 3까지 진행한 상태 (101 -> 1010)
+  var svgNS = 'http://www.w3.org/2000/svg';
+
+  function computeStates() {
+    var s = [[0,0,0,0]];
+    var r = [[1,0,0,0]];
+    var j = [[0,0,0,0]];
+    for (var i = 0; i < 8; i++) {
+      var prevS = s[i], prevR = r[i], prevJ = j[i];
+      s.push([inputs[i], prevS[0], prevS[1], prevS[2]]);
+      r.push([prevR[3], prevR[0], prevR[1], prevR[2]]);
+      j.push([prevJ[3] ? 0 : 1, prevJ[0], prevJ[1], prevJ[2]]);
+    }
+    return { shift: s, ring: r, johnson: j };
+  }
+
+  function bitsToStr(b) { return '' + b[0] + b[1] + b[2] + b[3]; }
+  function bitsToHex(b) { return ((b[0] << 3) | (b[1] << 2) | (b[2] << 1) | b[3]).toString(16).toUpperCase(); }
+
+  function el(tag, attrs, parent, txt) {
+    var n = document.createElementNS(svgNS, tag);
+    Object.keys(attrs).forEach(function (k) { n.setAttribute(k, attrs[k]); });
+    if (txt !== undefined) n.textContent = txt;
+    if (parent) parent.appendChild(n);
+    return n;
+  }
+
+  function drawChain(root, opts) {
+    var y = opts.y;
+    var g = el('g', {}, root);
+    el('rect', { x:8, y:y, width:624, height:84, rx:9, class:'band' }, g);
+    el('text', { x:20, y:y + 18, class:'band-title' }, g, opts.title);
+    el('text', { x:185, y:y + 18, class:'band-rule' }, g, opts.rule);
+    el('text', { x:618, y:y + 18, class:'band-title', 'text-anchor':'end' }, g,
+      'Q = ' + bitsToStr(opts.bits) + ' (4\'h' + bitsToHex(opts.bits) + ')');
+
+    var boxXs = [190, 290, 390, 490];
+    var boxY = y + 27;
+    var boxW = 48;
+    var boxH = 34;
+
+    // Input wire to q[3]
+    el('path', {
+      d: 'M ' + (boxXs[0] - 58) + ',' + (boxY + 17) + ' L ' + (boxXs[0] - 4) + ',' + (boxY + 17),
+      class: opts.inClass,
+      'marker-end': 'url(#' + opts.inMarker + ')'
+    }, g);
+    el('text', { x: boxXs[0] - 64, y: boxY + 20, class:'io-pill', 'text-anchor':'end' }, g, opts.inText);
+
+    // FF3..FF0
+    for (var k = 0; k < 4; k++) {
+      var bx = boxXs[k];
+      var cls = 'ff-box';
+      if (opts.bits[k] === 1) cls += ' ' + opts.bitClass;
+      el('rect', { x:bx, y:boxY, width:boxW, height:boxH, rx:6, class:cls }, g);
+      el('text', { x: bx + boxW / 2, y: boxY + 17, class:'ff-bit' }, g, String(opts.bits[k]));
+      el('text', { x: bx + boxW / 2, y: boxY + 29, class:'ff-idx' }, g, 'q[' + (3 - k) + ']');
+      if (k < 3) {
+        el('path', {
+          d: 'M ' + (bx + boxW) + ',' + (boxY + 17) + ' L ' + (boxXs[k + 1] - 4) + ',' + (boxY + 17),
+          class: 'wire',
+          'marker-end': 'url(#arr-wire)'
+        }, g);
+      }
+    }
+
+    // Output / feedback from q[0]
+    var rightX = boxXs[3] + boxW;
+    if (opts.mode === 'shift') {
+      el('path', {
+        d: 'M ' + rightX + ',' + (boxY + 17) + ' L 572,' + (boxY + 17),
+        class: 'wire',
+        'marker-end': 'url(#arr-wire)'
+      }, g);
+      el('text', { x:578, y:boxY + 20, class:'io-pill' }, g, 'out=' + opts.bits[3]);
+    } else {
+      var fbY = y + 73;
+      var tapX = 562;
+      var leftReturn = boxXs[0] - 58;
+      el('path', {
+        d: 'M ' + rightX + ',' + (boxY + 17) + ' L ' + tapX + ',' + (boxY + 17) +
+           ' L ' + tapX + ',' + fbY + ' L ' + leftReturn + ',' + fbY +
+           ' L ' + leftReturn + ',' + (boxY + 17),
+        class: opts.inClass
+      }, g);
+      if (opts.mode === 'johnson') {
+        // Inverter bubble (~) along feedback path
+        el('polygon', {
+          points: '374,' + (fbY - 6) + ' 374,' + (fbY + 6) + ' 360,' + fbY,
+          fill: 'var(--card)', stroke: 'var(--purple)', 'stroke-width':'1.6'
+        }, g);
+        el('circle', {
+          cx:357, cy:fbY, r:3.2,
+          fill: 'var(--card)', stroke: 'var(--purple)', 'stroke-width':'1.6'
+        }, g);
+        el('rect', { x:200, y:fbY - 8, width:148, height:16, rx:4, fill:'var(--card-alt)' }, g);
+        el('text', { x:344, y:fbY + 3.5, class:'band-rule', 'text-anchor':'end', style:'fill:var(--purple);' }, g,
+          '~q[0] = ' + (opts.bits[3] ? 0 : 1) + ' (다음 입력)');
+      } else {
+        el('rect', { x:275, y:fbY - 8, width:144, height:16, rx:4, fill:'var(--card-alt)' }, g);
+        el('text', { x:347, y:fbY + 3.5, class:'band-rule', 'text-anchor':'middle', style:'fill:var(--teal);' }, g,
+          '직접 되먹임 q[0] = ' + opts.bits[3]);
+      }
+      el('text', { x:tapX + 8, y:boxY + 20, class:'io-pill' }, g, 'q[0]=' + opts.bits[3]);
+    }
+  }
+
+  // Persistent table cell refs so clicking/toggling never drops keyboard focus
+  var colThs = [], colBtns = [], inTds = [], inBtns = [], rowCells = [[], [], []];
+
+  function initTable() {
+    var thead = document.getElementById('tbl-head');
+    var tbody = document.getElementById('tbl-body');
+    var th0 = document.createElement('th');
+    th0.textContent = '에지 번호';
+    thead.appendChild(th0);
+
+    for (var c = 0; c <= 8; c++) {
+      (function (colIdx) {
+        var th = document.createElement('th');
+        var b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'col-btn';
+        b.textContent = colIdx === 0 ? 'Rst' : String(colIdx);
+        b.title = colIdx === 0 ? 'reset=1 상태' : '에지 ' + colIdx + ' (TB i=' + (colIdx - 1) + ')';
+        b.setAttribute('aria-label', colIdx === 0 ? 'Reset 상태 선택' : '클록 에지 ' + colIdx + ' 선택');
+        b.addEventListener('click', function () { step = colIdx; render(); });
+        th.appendChild(b);
+        thead.appendChild(th);
+        colThs.push(th);
+        colBtns.push(b);
+      })(c);
+    }
+
+    var trIn = document.createElement('tr');
+    var tdIn0 = document.createElement('td');
+    tdIn0.textContent = '입력 (shift4)';
+    trIn.appendChild(tdIn0);
+    for (var c = 0; c <= 8; c++) {
+      (function (colIdx) {
+        var td = document.createElement('td');
+        if (colIdx === 0) {
+          td.textContent = '—';
+          inBtns.push(null);
+        } else {
+          var tbtn = document.createElement('button');
+          tbtn.type = 'button';
+          tbtn.className = 'in-toggle';
+          tbtn.title = '클릭해 에지 ' + colIdx + '의 serial_in 반전';
+          tbtn.addEventListener('click', function () {
+            inputs[colIdx - 1] = inputs[colIdx - 1] ? 0 : 1;
+            step = colIdx;
+            render();
+          });
+          td.appendChild(tbtn);
+          inBtns.push(tbtn);
+        }
+        trIn.appendChild(td);
+        inTds.push(td);
+      })(c);
+    }
+    tbody.appendChild(trIn);
+
+    ['시프트 Q', '링 Q', '존슨 Q'].forEach(function (name, rIdx) {
+      var tr = document.createElement('tr');
+      var td0 = document.createElement('td');
+      td0.textContent = name;
+      tr.appendChild(td0);
+      for (var c = 0; c <= 8; c++) {
+        var td = document.createElement('td');
+        tr.appendChild(td);
+        rowCells[rIdx].push(td);
+      }
+      tbody.appendChild(tr);
+    });
+  }
+
+  function render() {
+    var st = computeStates();
+    var root = document.getElementById('viz-root');
+    root.innerHTML = '';
+
+    var curS = st.shift[step];
+    var curR = st.ring[step];
+    var curJ = st.johnson[step];
+    var nextIn = step < 8 ? inputs[step] : 0;
+
+    document.getElementById('status-line').textContent =
+      step === 0
+        ? '초기 리셋 (reset=1): shifted=0000, ring=1000, johnson=0000'
+        : '에지 ' + step + ' 후 (입력 serial_in=' + inputs[step - 1] + ') · ' +
+          "16진 Q = " + bitsToHex(curS) + ' / ' + bitsToHex(curR) + ' / ' + bitsToHex(curJ);
+
+    drawChain(root, {
+      y: 8,
+      title: 'shift4 (시프트)',
+      rule: 'q <= {serial_in, q[3:1]}',
+      bits: curS,
+      mode: 'shift',
+      bitClass: 'bit1',
+      inClass: 'wire-in',
+      inMarker: 'arr-in',
+      inText: step < 8 ? '다음 in=' + nextIn : '완료 (in=0)'
+    });
+
+    drawChain(root, {
+      y: 99,
+      title: 'ring4 (링 · 4클록)',
+      rule: 'q <= {q[0], q[3:1]} (reset 1000)',
+      bits: curR,
+      mode: 'ring',
+      bitClass: 'ring1',
+      inClass: 'wire-ring',
+      inMarker: 'arr-ring',
+      inText: '피드백=' + curR[3]
+    });
+
+    drawChain(root, {
+      y: 190,
+      title: 'johnson4 (존슨 · 8클록)',
+      rule: 'q <= {~q[0], q[3:1]} (reset 0000)',
+      bits: curJ,
+      mode: 'johnson',
+      bitClass: 'john1',
+      inClass: 'wire-john',
+      inMarker: 'arr-john',
+      inText: '반전피드백=' + (curJ[3] ? 0 : 1)
+    });
+
+    document.getElementById('btn-prev').disabled = step === 0;
+    document.getElementById('btn-next').disabled = step === 8;
+
+    var datasets = [st.shift, st.ring, st.johnson];
+    for (var c = 0; c <= 8; c++) {
+      var isCur = c === step;
+      colThs[c].className = isCur ? 'cur-col' : '';
+      colBtns[c].setAttribute('aria-pressed', isCur ? 'true' : 'false');
+      inTds[c].className = isCur ? 'cur-col' : '';
+      if (inBtns[c]) {
+        var isOne = inputs[c - 1] === 1;
+        inBtns[c].className = 'in-toggle' + (isOne ? ' is-one' : '');
+        inBtns[c].textContent = String(inputs[c - 1]);
+        inBtns[c].setAttribute('aria-pressed', isOne ? 'true' : 'false');
+        inBtns[c].setAttribute('aria-label', '에지 ' + c + ' serial_in ' + inputs[c - 1] + ' (클릭해 반전)');
+      }
+      for (var rIdx = 0; rIdx < 3; rIdx++) {
+        rowCells[rIdx][c].className = isCur ? 'cur-col' : '';
+        rowCells[rIdx][c].textContent = bitsToStr(datasets[rIdx][c]);
+      }
+    }
+
+    var noteEl = document.getElementById('step-note');
+    var seqStr = inputs.join('');
+    if (step === 0) {
+      noteEl.textContent = '리셋 직후 ring4만 원핫 1000으로 초기화되고 shift4와 johnson4는 0000입니다. 다음 클록 에지를 눌러 8클록 시퀀스를 확인하세요.';
+    } else if (step <= 7) {
+      noteEl.textContent = '에지 ' + step + ': shift4는 왼쪽(q[3])으로 serial_in=' + inputs[step - 1] +
+        '이 들어오고, ring4는 q[0]을 직접 되먹임하며, johnson4는 ~q[0]을 되먹임해 0이 1로 채워지다가 다시 0으로 돌아옵니다.';
+    } else if (seqStr === DEFAULT_INPUTS.join('')) {
+      noteEl.textContent = '에지 8(TB 종료 시점): 기본 입력 ' + seqStr + '에서 shift4=' + bitsToStr(curS) + '(32\'h84AD6310 끝), ring4=' + bitsToStr(curR) + '(4클록 2회전), johnson4=' + bitsToStr(curJ) + '(8클록 1주기 완성)입니다.';
+    } else {
+      noteEl.textContent = '에지 8(수정된 입력 ' + seqStr + '): shift4=' + bitsToStr(curS) + ' (4\'h' + bitsToHex(curS) + '), ring4=' + bitsToStr(curR) + ', johnson4=' + bitsToStr(curJ) + '입니다.';
+    }
+  }
+
+  document.getElementById('btn-prev').addEventListener('click', function () {
+    if (step > 0) { step--; render(); }
+  });
+  document.getElementById('btn-next').addEventListener('click', function () {
+    if (step < 8) { step++; render(); }
+  });
+  document.getElementById('btn-reset').addEventListener('click', function () {
+    step = 0; render();
+  });
+  document.getElementById('btn-tb-restore').addEventListener('click', function () {
+    inputs = DEFAULT_INPUTS.slice();
+    step = 3;
+    render();
+  });
+
+  initTable();
+  render();
+})();
+</script>
+</body>
+</html>

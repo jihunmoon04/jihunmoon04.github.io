@@ -3,13 +3,13 @@ title: '5.1 AWT 창을 만들고 그리기'
 course: 'Java 프로그래밍'
 courseSlug: 'java'
 summary: 'Frame을 생성하고 Graphics로 그린 뒤, WindowAdapter로 창 닫기 요청을 처리한다.'
-updatedAt: '2026-12-02T10:00:00+09:00'
+updatedAt: '2026-12-04T10:00:00+09:00'
 tags: ['Java', 'AWT', 'Frame', 'Graphics']
 ---
 
 강의자료 `Chapter 5 · Windows Programming` p.1–7 해설입니다. 이 장의 전반부는 AWT 창과 그래픽 출력을 다루고, 후반부는 `Panel`과 레이아웃으로 창 안의 구성 요소를 배치합니다. 여기서는 창을 하나 만들고, 사각형이 그려지는 시점과 창을 닫는 시점을 따라갑니다.
 
-[FramePaintDemo.java 다운로드](./examples/FramePaintDemo.java)
+[FramePaintDemo.java 다운로드](./examples/FramePaintDemo.java) · [코드 보기](./examples/FramePaintDemo.java)
 
 네 기사에 있는 예제는 JDK 21과 화면을 표시할 수 있는 데스크톱에서 실행합니다. 파일을 내려받은 폴더에서 아래 명령을 실행하면 창이 열립니다. 이 예제에서는 창을 닫으면 프로그램이 종료됩니다.
 
@@ -33,8 +33,11 @@ java grPrgYeJe
 AWT(Abstract Window Toolkit)는 창·버튼 같은 GUI 구성 요소와 그래픽 기능을 제공하는 Java 도구 모음입니다. `java.awt.Frame`은 제목 표시줄과 테두리가 붙는 최상위 창입니다. 강의의 `NotHellowWorld1` 예제는 창 객체를 만든 다음 크기와 표시 여부를 설정합니다.
 
 ```java
+// 제목 표시줄이 있는 최상위 창 객체를 생성한다.
 Frame window = new Frame("Example window");
+// 창의 너비(300px)와 높이(200px)를 정한다. 아직 화면에는 보이지 않는다.
 window.setSize(300, 200);
+// 크기가 정해진 창을 실제 화면에 표시한다.
 window.setVisible(true);
 ```
 
@@ -46,9 +49,11 @@ window.setVisible(true);
 <summary>NotHellowWorld1 핵심 코드</summary>
 
 ```java
-// 너비와 높이를 정한다. 이 단계에서는 창이 표시되지 않는다.
-f.setSize(300, 200) ;
-// 크기를 지정한 창을 화면에 표시한다.
+// 제목 표시줄이 "ex window"인 빈 최상위 창 객체를 생성한다.
+Frame f = new Frame("ex window");
+// 너비와 높이를 정한다. 이 단계에서는 창이 화면에 표시되지 않는다.
+f.setSize(300, 200);
+// 크기를 지정한 창을 화면에 표시한다. (닫기 리스너가 없어 콘솔에서 Ctrl+C로 종료한다.)
 f.setVisible(true);
 ```
 
@@ -66,14 +71,19 @@ f.setVisible(true);
 창을 그리는 동작을 정의하려면 `Frame`을 상속한 클래스에서 `paint`를 재정의할 수 있습니다. 생성자의 `super(title)`은 부모인 `Frame`의 생성자에 창 제목을 전달합니다. AWT는 창을 처음 표시하거나 크기가 바뀌어 다시 그려야 할 때 `paint(Graphics g)`를 호출할 수 있습니다. 여기서 `g`는 현재 색, 글꼴, 그릴 수 있는 영역 등의 상태와 그리기 메서드를 제공하는 그래픽 문맥입니다.
 
 ```java
+// Frame을 상속해 직접 그림을 그리는 사용자 정의 창 클래스
 class DrawingFrame extends Frame {
     DrawingFrame(String title) {
+        // 부모 클래스(Frame)의 생성자에 창 제목을 넘긴다.
         super(title);
     }
 
+    // 창이 처음 보이거나 크기가 바뀔 때 AWT가 자동으로 호출한다.
     @Override
     public void paint(Graphics graphics) {
+        // 부모의 기본 그리기 동작을 먼저 수행한다.
         super.paint(graphics);
+        // 왼쪽 위 (50, 70)에서 너비 160, 높이 100인 사각형 윤곽을 그린다.
         graphics.drawRect(50, 70, 160, 100);
     }
 }
@@ -122,14 +132,17 @@ frm.addWindowListener(listener);
 창의 닫기 버튼을 누르면 AWT가 창을 닫으려는 요청을 이벤트로 전달합니다. 콜백은 요청을 받았을 때 AWT가 대신 호출해 주는 메서드입니다. `WindowAdapter`는 창 관련 콜백에 빈 기본 구현을 제공하므로 강의의 `WindowDestroyer`는 닫기에 필요한 메서드만 재정의합니다.
 
 ```java
+// WindowAdapter를 상속하면 WindowListener의 7개 메서드 중 windowClosing()만 재정의하면 된다.
 class WindowDestroyer extends WindowAdapter {
+    // 닫기 버튼 클릭 등 창 종료 요청이 오면 AWT가 호출한다.
     @Override
     public void windowClosing(WindowEvent event) {
+        // 프로그램 전체(JVM)를 즉시 종료한다.
         System.exit(0);
     }
 }
 
-// Frame을 초기화하는 코드 안에서 등록합니다.
+// Frame을 초기화하는 코드 안에서 닫기 리스너 객체를 등록한다.
 window.addWindowListener(new WindowDestroyer());
 ```
 
@@ -143,10 +156,15 @@ window.addWindowListener(new WindowDestroyer());
 <summary>WindowDestroyer 핵심 코드</summary>
 
 ```java
-// 닫기 요청을 받았을 때 AWT가 이 메서드를 호출한다.
-public void windowClosing(WindowEvent e) {
-// 강의 예제에서 사용하는 종료 정책이다. 열린 창과 관계없이 JVM을 종료한다.
-System.exit(0);
+// WindowAdapter를 상속해 필요한 windowClosing()만 재정의한다.
+public class WindowDestroyer extends WindowAdapter {
+    // 닫기 요청을 받았을 때 AWT가 이 메서드를 호출한다.
+    @Override
+    public void windowClosing(WindowEvent e) {
+        // 강의 예제에서 사용하는 종료 정책이다. 열린 창과 관계없이 JVM을 종료한다.
+        System.exit(0);
+    }
+}
 ```
 
 </details>

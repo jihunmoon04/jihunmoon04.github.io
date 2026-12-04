@@ -1,4 +1,4 @@
-// 7강 강의자료 20~22쪽
+// 7강 강의자료 20~22쪽 — 펭귄(pgwin.gif)과 차(CHA.GIF)를 각각 독립 스레드로 움직이는 애니메이션 창
 import java.awt.BorderLayout;
 import java.awt.Button;
 import java.awt.Canvas;

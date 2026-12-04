@@ -1,4 +1,4 @@
-// 6강 강의자료 p.54-55
+// 6강 강의자료 p.54-55 — FileDialog로 이미지 파일을 선택해 프레임에 출력하기
 import java.awt.*;
 
 public class FDialogDemo extends Frame {
@@ -26,9 +26,8 @@ public class FDialogDemo extends Frame {
 
     public static void main(String[] args) {
         FDialogDemo frm =  new FDialogDemo("파일 대화상자");
-        //frame construction
+        // 프레임 크기를 500×300으로 지정하고 창을 표시한다.
         frm.setSize(500, 300);
-        // frame size : 500*300(pixel)
         frm.setVisible(true);
         WindowDestroyer listener = new WindowDestroyer();
         frm.addWindowListener(listener);

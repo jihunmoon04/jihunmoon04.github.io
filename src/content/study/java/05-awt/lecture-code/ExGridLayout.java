@@ -1,4 +1,4 @@
-// 강의 PDF p.38
+// 강의 PDF p.38 — 3행 2열 GridLayout 격자에 버튼 6개를 순서대로 배치
 import java.awt.*;
 
 public class ExGridLayout extends Frame {
@@ -16,6 +16,7 @@ public class ExGridLayout extends Frame {
         Button b4 = new Button("B4");
         Button b5 = new Button("B5");
         Button b6 = new Button("B6");
+        // 추가 순서(왼쪽→오른쪽, 위→아래)대로 3×2 칸을 채운다.
         f.add(b1);
         f.add(b2);
         f.add(b3);

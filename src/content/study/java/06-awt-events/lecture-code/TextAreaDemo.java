@@ -1,4 +1,4 @@
-// 6강 강의자료 p.33-34
+// 6강 강의자료 p.33-34 — TextArea에서 숫자 키 입력을 소비하는 KeyAdapter 예제
 import java.awt.*;
 import java.awt.event.*;
 

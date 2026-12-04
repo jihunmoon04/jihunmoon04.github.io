@@ -1,4 +1,4 @@
-// 강의 PDF p.25–26: 슬라이드의 불필요한 닫는 괄호 수정
+// 강의 PDF p.25–26: 슬라이드의 불필요한 닫는 괄호 수정 — 무작위 배경 위에서 XOR 모드로 그림 지우고 이동하기
 import java.awt.*;
 
 public class grYeeDong extends Frame {
@@ -6,15 +6,15 @@ public class grYeeDong extends Frame {
     public grYeeDong(String str) {
         super(str);
         setBackground(Color.white);
-    }     // frame background color -> white
+    }
     public void paint(Graphics g) {
         Dimension d  = getSize();
         Insets    in = getInsets();
+        // 실제 내부 그리기 영역의 너비와 높이를 구한다.
         int cpok = d.width - in.left - in.right;
-        // width, height
         int cnpi = d.height - in.top - in.bottom;
         int x,y,l, R,G,B, i;
-        // draw circles with random color of 500
+        // 무작위 색과 크기의 작은 원 500개를 먼저 그려 복잡한 배경을 만든다.
         for (i=0 ; i<500 ; i++) {
             x = (int)(Math.random()*cpok);
             y = (int)(Math.random()*cnpi);
@@ -27,30 +27,28 @@ public class grYeeDong extends Frame {
         }  x = 10;
         // 이후 같은 설정에서 두 번 적용하면 배경을 복원할 수 있다.
         g.setXORMode(Color.white);
-        for (i=0 ; x+100<cpok-20 ; i++)  // move haema to right direction
+        for (i=0 ; x+100<cpok-20 ; i++)
         {
+            // 현재 x 위치에 이미지를 그린다. (반환값을 확인하지 않으므로 비동기 로드 중에는 일부만 그려질 수 있다.)
             g.drawImage(haema, x,30, 100, 200, this);
-            // draw haema
-            for (int j=0 ; j<30000 ; j++)  // wait for a short time
+            // 이동 장면을 눈으로 확인하기 위해 잠시 지연한다.
+            for (int j=0 ; j<30000 ; j++)
             ;
+            // 같은 위치에 한 번 더 그려 직전 이미지를 지우고 배경 원을 복원한다. (로딩 완료 전에는 복원이 불완전할 수 있다.)
             g.drawImage(haema, x,30, 100, 200, this);
-            // delete haeme drawed
             // 기존 좌표에서 배경을 복원한 뒤에만 x를 이동시킨다.
             x += 10;
-            // move to right direction
-        } g.drawImage(haema, x,30, 100, 200, this);
-        // redraw haema deleted
+        }
+        // 최종 도착 위치에 이미지를 다시 남겨 둔다.
+        g.drawImage(haema, x,30, 100, 200, this);
     }
 
     public static void main(String[] args) {
         Frame frm =  new grYeeDong("그림이동");
-        // frame construction
+        // 프레임 크기를 500×300으로 지정하고 닫기 리스너를 연결한다.
         frm.setSize(500, 300);
-        // size of the frame
         WindowDestroyer listener = new WindowDestroyer();
-        // window destroy button
         frm.addWindowListener(listener);
         frm.setVisible(true);
-        // indication of frame
     }
 }
