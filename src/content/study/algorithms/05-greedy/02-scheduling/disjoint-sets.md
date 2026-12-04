@@ -4,7 +4,7 @@ course: '알고리즘 설계와 분석'
 courseSlug: 'algorithms'
 week: '04'
 summary: '분할된 집합들을 역방향 트리로 관리하는 서로소 집합 자료구조의 세 연산(Makeset, Find, Union), 랭크 기반 합치기(O(log n))와 경로 압축을 결합한 O(α(n)) 분할 상환 복잡도를 정리합니다.'
-updatedAt: 2026-12-01
+updatedAt: 2026-12-04
 tags: ['서로소 집합', 'Union-Find', 'Union by Rank', '경로 압축']
 ---
 
@@ -29,7 +29,7 @@ tags: ['서로소 집합', 'Union-Find', 'Union by Rank', '경로 압축']
 - **`Makeset(x)`**: `parent(x) := x; rank(x) := 0;` — 상수 시간 **$O(1)$**.
 - **`Find(x)`**: `x == parent(x)`가 될 때까지 부모를 따라 루트까지 거슬러 올라간다 — 트리의 **$x$의 깊이(depth)**에 비례하는 **$O(\text{depth}(x))$** 시간.
 
-여기서 `Union(x, y)`를 어떻게 구현하느냐에 따라 트리 높이가 극적으로 달라진다.
+여기서 `Union(x, y)`를 어떻게 구현하느냐에 따라 트리 높이가 극적으로 달라진다. 아래 표는 단순 합치기와 랭크 기반 합치기의 동작 방식과 최악 시간 복잡도를 비교한 것이다.
 
 | `Union` 전략 | 동작 방식 | 최악 시간 (`Find`/`Union`) |
 | :--- | :--- | :---: |
@@ -46,7 +46,9 @@ tags: ['서로소 집합', 'Union-Find', 'Union by Rank', '경로 압축']
 
 전체 원소가 $n$개라면 어떤 트리의 원소 수도 $n$을 넘을 수 없으므로 $2^r \le n \implies r \le \log_2 n$이다. 경로 압축이 없을 때 트리의 높이는 정확히 루트의 랭크와 같으므로, `Find`와 `Union`(2번의 `Find` + $O(1)$) 모두 최악 **$O(\log n)$** 시간에 수행된다.
 
-예를 들어 `{A, B, C, D, E, F, G}`(초기 랭크 모두 `0`)에서 `union(A,D), union(B,E), union(C,F)`를 실행하면 랭크 `1`인 트리 `D^1(A^0), E^1(B^0), F^1(C^0)`와 `G^0`가 만들어진다. 이어서 `union(C,G)`는 `G^0`를 `F^1` 아래 붙여 랭크 `1`을 유지하지만, `union(E,A)`는 두 랭크 `1` 트리(`E^1`과 `D^1`)를 합치므로 `D^2`의 랭크가 `2`로 오른다. 마지막 `union(B,G)`는 `F^1`을 `D^2` 아래 붙여 랭크 `2`가 그대로 유지된다.
+예를 들어 `{A, B, C, D, E, F, G}`(초기 랭크 모두 `0`)에서 `union(A,D), union(B,E), union(C,F)`를 실행하면 랭크 `1`인 트리 `D^1(A^0), E^1(B^0), F^1(C^0)`와 `G^0`가 만들어진다. 이어서 `union(C,G)`는 `G^0`를 `F^1` 아래 붙여 랭크 `1`을 유지하지만, `union(E,A)`는 두 랭크 `1` 트리(`E^1`과 `D^1`)를 합치므로 `D^2`의 랭크가 `2`로 오른다. 마지막 `union(B,G)`는 `F^1`을 `D^2` 아래 붙여 랭크 `2`가 그대로 유지된다. 아래 도판의 단계 버튼을 눌러 각 `union` 연산마다 포레스트와 `parent`/`rank` 배열이 어떻게 변하는지, 그리고 이어서 `find(B)`에 경로 압축을 적용할 때 트리가 어떻게 평탄화되는지 추적해 보자.
+
+![서로소 집합 Union by Rank와 경로 압축 단계별 추적](./figures/disjoint-sets-trace.html)
 
 ## 경로 압축(Path Compression)과 $O(\alpha(n))$ 분할 상환 시간
 
@@ -54,7 +56,7 @@ tags: ['서로소 집합', 'Union-Find', 'Union by Rank', '경로 압축']
 
 예를 들어 루트 `A^3` 아래 `E^2 → F^1 → I^0`와 `E^2 → G^1 → K^0` 경로가 있을 때, `find(I)`를 호출하면 `I`와 `F`의 부모가 모두 `A`로 바뀌고(`E`는 이미 `A`가 부모), 이어서 `find(K)`를 호출하면 `K`와 `G`의 부모까지 직접 `A`로 붙어 트리의 깊이가 급격히 줄어든다. (경로 압축을 써도 `rank` 값은 실제 높이가 아닌 **높이의 상한**으로 계속 유지하며 고치지 않는다.)
 
-**랭크 기반 합치기(Union by Rank)**와 **경로 압축(Path Compression)**을 함께 사용하면 `Union`과 `Find` 연산을 **분할 상환 시간(amortized time) $O(\alpha(n))$**에 수행할 수 있음이 알려져 있다(증명 생략). 여기서 $\alpha(n)$은 폭발적으로 커지는 아커만 함수(Ackermann function) $A(k, k)$의 역함수다.
+**랭크 기반 합치기(Union by Rank)**와 **경로 압축(Path Compression)**을 함께 사용하면 `Union`과 `Find` 연산을 **분할 상환 시간(amortized time) $O(\alpha(n))$**에 수행할 수 있음이 알려져 있다(증명 생략). 여기서 $\alpha(n)$은 폭발적으로 커지는 아커만 함수(Ackermann function) $A(k, k)$의 역함수이며, 강의자료 p.40은 입력 크기 $n$에 따른 $\alpha(n)$ 값의 규모를 다음과 같이 정리한다.
 
 | 입력 크기 $n$ | $\alpha(n)$ | 규모 맥락 (강의자료 p.40) |
 | :--- | :---: | :--- |
@@ -121,6 +123,90 @@ function Find(x) is                    // 반복문 버전 (2-pass)
     end while
     return root
 end function
+```
+
+## 예시 코드 (C)
+
+아래 코드는 `parent[]`와 `rank[]` 배열로 서로소 집합을 관리하며, 본문 `{A..G}` 예제의 6번의 `union` 연산을 순서대로 실행해 최종 트리(루트 `D`, 랭크 `2`)를 확인한 뒤 경로 압축 `find_pc(&ds, 1)`(`B`의 인덱스 `1`)로 `parent[B]`가 `E`에서 `D`로 평탄화되는 모습을 출력한다.
+
+```c
+#include <stdio.h>
+
+#define MAXN 32
+
+typedef struct {
+    int parent[MAXN];
+    int rank[MAXN];
+    int n;
+} DisjointSet;
+
+static void makeset_all(DisjointSet *ds, int n) {
+    ds->n = n;
+    for (int i = 0; i < n; i++) {
+        ds->parent[i] = i;
+        ds->rank[i] = 0;
+    }
+}
+
+/* 경로 압축 없는 기본 Find (랭크·높이 성질 확인용) */
+static int find_plain(const DisjointSet *ds, int x) {
+    while (ds->parent[x] != x) {
+        x = ds->parent[x];
+    }
+    return x;
+}
+
+/* 경로 압축을 포함한 Find (재귀 버전) */
+static int find_pc(DisjointSet *ds, int x) {
+    if (ds->parent[x] != x) {
+        ds->parent[x] = find_pc(ds, ds->parent[x]);
+    }
+    return ds->parent[x];
+}
+
+/* 랭크 기반 합치기 (Union by Rank): 같은 랭크면 두 번째 루트 아래에 붙이고 랭크 +1 */
+static void unite(DisjointSet *ds, int x, int y, int use_pc) {
+    int x0 = use_pc ? find_pc(ds, x) : find_plain(ds, x);
+    int y0 = use_pc ? find_pc(ds, y) : find_plain(ds, y);
+    if (x0 == y0) return;
+
+    if (ds->rank[x0] > ds->rank[y0]) {
+        ds->parent[y0] = x0;
+    } else {
+        ds->parent[x0] = y0;
+        if (ds->rank[x0] == ds->rank[y0]) {
+            ds->rank[y0]++;
+        }
+    }
+}
+
+static void print_state(const DisjointSet *ds, const char *label) {
+    printf("[%s]\n  원소:  ", label);
+    for (int i = 0; i < ds->n; i++) printf(" %c", 'A' + i);
+    printf("\n  parent:");
+    for (int i = 0; i < ds->n; i++) printf(" %c", 'A' + ds->parent[i]);
+    printf("\n  rank:  ");
+    for (int i = 0; i < ds->n; i++) printf(" %d", ds->rank[i]);
+    printf("\n");
+}
+
+int main(void) {
+    DisjointSet ds;
+    makeset_all(&ds, 7); /* 0=A .. 6=G */
+
+    unite(&ds, 0, 3, 0); /* union(A, D) */
+    unite(&ds, 1, 4, 0); /* union(B, E) */
+    unite(&ds, 2, 5, 0); /* union(C, F) */
+    unite(&ds, 2, 6, 0); /* union(C, G) */
+    unite(&ds, 4, 0, 0); /* union(E, A) -> D^2 */
+    unite(&ds, 1, 6, 0); /* union(B, G) -> D^2 아래 F^1 부착 */
+    print_state(&ds, "Union by Rank 6회 직후 (압축 전)");
+
+    int root = find_pc(&ds, 1); /* find(B): 경로 B -> E -> D를 B -> D로 압축 */
+    printf("\nfind_pc(B) 대표 루트 = %c\n", 'A' + root);
+    print_state(&ds, "find_pc(B) 경로 압축 직후");
+    return 0;
+}
 ```
 
 **복습 문제.** 경로 압축 없이 **Union by Rank**만 사용했을 때, 원소 $n = 16$개로 만들 수 있는 트리의 최대 랭크(높이)는 얼마이며, 그러한 트리를 만드는 연산 예시의 핵심 규칙은 무엇인가?

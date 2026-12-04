@@ -7,7 +7,10 @@ import remarkGfm from 'remark-gfm';
 import remarkCjkFriendly from 'remark-cjk-friendly';
 import rehypeKatex from 'rehype-katex';
 import fs from 'node:fs';
-import { contentAssetsIntegration, remarkContentAssets } from './src/lib/content-assets.mjs';
+import { contentAssetsIntegration, rehypeCodeBlocks, remarkContentAssets } from './src/lib/content-assets.mjs';
+import { getShikiThemes } from './src/lib/shiki-themes.mjs';
+
+const shikiThemes = await getShikiThemes();
 
 // 옮긴 단원 폴더의 예전 주소 → 새 주소 (2026-12-01, 알고리즘 4·5장 단원을 장 폴더로 묶음). 예전 링크도 그 글로 감
 const MOVED = {
@@ -53,12 +56,12 @@ export default defineConfig({
       // GFM은 직접 켬: 물결표 하나(~)는 범위 표시(1~8MB)로 두고, 취소선은 ~~두 개~~일 때만
       gfm: false,
       remarkPlugins: [[remarkGfm, { singleTilde: false }], remarkCjkFriendly, remarkMath, remarkContentAssets],
-      rehypePlugins: [rehypeKatex],
+      rehypePlugins: [rehypeKatex, rehypeCodeBlocks],
     }),
     shikiConfig: {
       themes: {
-        light: 'min-light',
-        dark: 'min-dark',
+        light: shikiThemes.light,
+        dark: shikiThemes.dark,
       },
     },
   },

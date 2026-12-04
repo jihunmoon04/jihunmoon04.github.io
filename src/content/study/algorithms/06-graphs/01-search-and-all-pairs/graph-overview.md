@@ -4,7 +4,7 @@ course: '알고리즘 설계와 분석'
 courseSlug: 'algorithms'
 week: '01'
 summary: '그래프 탐색, 최단 경로, 최소 신장 트리가 각각 무엇을 구하는지 비교하고 6장의 학습 순서를 정리합니다.'
-updatedAt: 2026-12-03
+updatedAt: 2026-12-04
 tags: ['그래프', '그래프 탐색', '최단 경로', '최소 신장 트리']
 ---
 
@@ -36,11 +36,11 @@ tags: ['그래프', '그래프 탐색', '최단 경로', '최소 신장 트리']
 | | 6.1 | [그래프의 정의와 표현](/study/algorithms/06-graphs/01-search-and-all-pairs/graph-representation) | 강의 6 p.5–15 |
 | | 6.2 | [깊이 우선 탐색 (DFS)](/study/algorithms/06-graphs/01-search-and-all-pairs/dfs) | 강의 6 p.14–19 |
 | | 6.3 | [너비 우선 탐색 (BFS)](/study/algorithms/06-graphs/01-search-and-all-pairs/bfs) | 강의 6 p.14–15, p.20–21, p.52 |
-| | 6.4 | [플로이드–워셜 알고리즘](/study/algorithms/06-graphs/01-search-and-all-pairs/floyd-warshall) | 강의 6 p.22–26 |
-| **최소 신장 트리와 단일 출발점 최단 경로** | 6.5 | [최소 신장 트리와 컷 정리](/study/algorithms/06-graphs/02-mst-and-shortest-paths/mst-cut-property) | 강의 6 p.27–37 |
-| | 6.6 | [크루스칼 알고리즘](/study/algorithms/06-graphs/02-mst-and-shortest-paths/kruskal) | 강의 6 p.36, p.38–42 |
-| | 6.7 | [프림 알고리즘](/study/algorithms/06-graphs/02-mst-and-shortest-paths/prim) | 강의 6 p.37, p.43–49 |
-| | 6.8 | [다익스트라 알고리즘](/study/algorithms/06-graphs/02-mst-and-shortest-paths/dijkstra) | 강의 6 p.50–63 |
+| | 6.4 | [플로이드–워셜 알고리즘 (Floyd–Warshall)](/study/algorithms/06-graphs/01-search-and-all-pairs/floyd-warshall) | 강의 6 p.22–26 |
+| **최소 신장 트리와 단일 출발점 최단 경로** | 6.5 | [최소 신장 트리와 컷 정리 (MST & Cut Property)](/study/algorithms/06-graphs/02-mst-and-shortest-paths/mst-cut-property) | 강의 6 p.27–37 |
+| | 6.6 | [크루스칼 알고리즘 (Kruskal)](/study/algorithms/06-graphs/02-mst-and-shortest-paths/kruskal) | 강의 6 p.36, p.38–42 |
+| | 6.7 | [프림 알고리즘 (Prim)](/study/algorithms/06-graphs/02-mst-and-shortest-paths/prim) | 강의 6 p.37, p.43–49 |
+| | 6.8 | [다익스트라 알고리즘 (Dijkstra)](/study/algorithms/06-graphs/02-mst-and-shortest-paths/dijkstra) | 강의 6 p.50–63 |
 
 ---
 

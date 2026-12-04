@@ -1,0 +1,318 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="color-scheme" content="light dark" />
+<title>다익스트라(Dijkstra) 알고리즘 단계별 추적</title>
+<style>
+  :root {
+    --ink: #141312;
+    --ink-2: #3a3835;
+    --muted: #6e6a63;
+    --rule: rgba(20, 19, 18, 0.18);
+    --panel: rgba(20, 19, 18, 0.045);
+    --bg: #e9e5dc;
+    --paper: #f4f1ea;
+    --accent: #b3261e;
+    --accent-bg: rgba(179, 38, 30, 0.12);
+    --blue: #1f5fa8;
+    --blue-bg: rgba(31, 95, 168, 0.14);
+    --ok: #2e7d32;
+    --ok-bg: rgba(46, 125, 50, 0.14);
+  }
+  :root[data-theme='night'] {
+    --ink: #ece9e2;
+    --ink-2: #c8c4bc;
+    --muted: #9a958d;
+    --rule: rgba(236, 233, 226, 0.2);
+    --panel: rgba(236, 233, 226, 0.05);
+    --bg: #212120;
+    --paper: #171716;
+    --accent: #ff8a7a;
+    --accent-bg: rgba(255, 138, 122, 0.16);
+    --blue: #8cb8f0;
+    --blue-bg: rgba(140, 184, 240, 0.18);
+    --ok: #6fd175;
+    --ok-bg: rgba(111, 209, 117, 0.18);
+  }
+  html { background: transparent; }
+  body {
+    margin: 0;
+    padding: 12px;
+    color: var(--ink);
+    font: 13px/1.5 'Noto Sans KR', system-ui, sans-serif;
+  }
+  .controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+    align-items: center;
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--rule);
+  }
+  button {
+    appearance: none;
+    border: 1px solid var(--rule);
+    background: transparent;
+    color: var(--ink);
+    padding: 3px 8px;
+    font: 500 12px/1.3 'Noto Sans KR', system-ui, sans-serif;
+    cursor: pointer;
+  }
+  button:hover:not(:disabled) { border-color: var(--ink); }
+  button:disabled { opacity: 0.35; cursor: default; }
+  button.active {
+    background: var(--ink);
+    color: var(--bg);
+    border-color: var(--ink);
+    font-weight: 700;
+  }
+  .grid {
+    display: grid;
+    grid-template-columns: minmax(300px, 1.45fr) minmax(210px, 1fr);
+    gap: 12px;
+    align-items: center;
+    margin-top: 10px;
+  }
+  @media (max-width: 640px) { .grid { grid-template-columns: 1fr; } }
+  svg { display: block; width: 100%; height: auto; user-select: none; }
+  .edge { fill: none; stroke: var(--muted); stroke-width: 1.7; }
+  .edge.tree { stroke: var(--ink); stroke-width: 3.1; }
+  .edge.relax { stroke: var(--accent); stroke-width: 3.1; }
+  .w-bg { fill: var(--bg); }
+  .w-txt {
+    font: 700 11px ui-monospace, 'JetBrains Mono', monospace;
+    fill: var(--ink-2);
+    text-anchor: middle;
+    dominant-baseline: central;
+  }
+  .w-txt.relax { fill: var(--accent); }
+  .node-c { fill: var(--paper); stroke: var(--muted); stroke-width: 2; }
+  .node-c.est { fill: var(--blue-bg); stroke: var(--blue); stroke-width: 2.2; }
+  .node-c.fixed { fill: var(--ink); stroke: var(--ink); stroke-width: 2; }
+  .node-c.cur { fill: var(--ok); stroke: var(--ok); stroke-width: 2.4; }
+  .node-d {
+    font: 700 13px ui-monospace, 'JetBrains Mono', monospace;
+    fill: var(--ink);
+    text-anchor: middle;
+    dominant-baseline: central;
+  }
+  .node-d.inv { fill: var(--bg); }
+  .node-lbl {
+    font: 700 13px ui-monospace, 'JetBrains Mono', monospace;
+    fill: var(--ink);
+    text-anchor: middle;
+  }
+  table.dist {
+    width: 100%;
+    border-collapse: collapse;
+    font: 12px/1.45 'Noto Sans KR', system-ui, sans-serif;
+  }
+  table.dist th, table.dist td {
+    padding: 5px 6px;
+    border-bottom: 1px solid var(--rule);
+    text-align: center;
+  }
+  table.dist th {
+    font-size: 11px;
+    color: var(--muted);
+    border-bottom: 1.5px solid var(--ink);
+  }
+  table.dist tr.cur { background: var(--ok-bg); font-weight: 700; }
+  table.dist tr.upd { background: var(--accent-bg); }
+  table.dist tr.fixed { background: var(--panel); }
+  .mono { font-family: ui-monospace, 'JetBrains Mono', monospace; }
+  .info {
+    margin-top: 10px;
+    padding: 8px 10px;
+    background: var(--panel);
+    border-left: 3px solid var(--ink);
+    font-size: 12.5px;
+  }
+  .legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 8px;
+    font-size: 11.5px;
+    color: var(--muted);
+  }
+  .dot {
+    display: inline-block;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    vertical-align: -1px;
+    margin-right: 4px;
+    border: 1.5px solid var(--ink);
+  }
+</style>
+</head>
+<body>
+<div class="controls">
+  <button type="button" id="prev">◀ 이전</button>
+  <div id="steps" style="display:flex;flex-wrap:wrap;gap:4px;"></div>
+  <button type="button" id="next">다음 ▶</button>
+</div>
+<div class="grid">
+  <svg id="svg" viewBox="0 0 430 250" role="img" aria-label="강의자료 p.58 다익스트라 5정점 방향 가중 그래프 추적"></svg>
+  <table class="dist" aria-label="정점별 최단 거리 추정값과 직전 정점">
+    <thead><tr><th>정점</th><th>확정 여부</th><th>d[v]</th><th>π[v]</th></tr></thead>
+    <tbody id="tbody"></tbody>
+  </table>
+</div>
+<div class="info" id="info"></div>
+<div class="legend">
+  <span><i class="dot" style="background:var(--paper);border-color:var(--muted)"></i>미발견 (∞)</span>
+  <span><i class="dot" style="background:var(--blue-bg);border-color:var(--blue)"></i>후보 거리 있음</span>
+  <span><i class="dot" style="background:var(--ok)"></i>이번에 확정</span>
+  <span><i class="dot" style="background:var(--ink)"></i>확정 집합 S</span>
+  <span><span style="color:var(--accent)">━ 이번에 완화된 간선</span> · ━ 최단 경로 트리</span>
+</div>
+<script>
+(() => {
+  const nodes = [
+    { id: 's', x: 52,  y: 128, lx: 52,  ly: 96  },
+    { id: 't', x: 190, y: 46,  lx: 190, ly: 16  },
+    { id: 'y', x: 190, y: 208, lx: 190, ly: 240 },
+    { id: 'x', x: 365, y: 46,  lx: 365, ly: 16  },
+    { id: 'z', x: 365, y: 208, lx: 365, ly: 240 },
+  ];
+  const edges = [
+    { id:'s-t', w:'10', path:'M 70 117 L 170 57',             lx:116, ly:77  },
+    { id:'s-y', w:'5',  path:'M 70 139 L 170 197',            lx:116, ly:178 },
+    { id:'t-y', w:'2',  path:'M 178 65 Q 154 127 178 187',    lx:157, ly:127 },
+    { id:'y-t', w:'3',  path:'M 202 187 Q 226 127 202 65',    lx:223, ly:127 },
+    { id:'t-x', w:'1',  path:'M 212 46 L 342 46',             lx:277, ly:33  },
+    { id:'y-x', w:'9',  path:'M 206 194 L 348 62',            lx:282, ly:112 },
+    { id:'y-z', w:'2',  path:'M 212 208 L 342 208',           lx:277, ly:223 },
+    { id:'z-s', w:'7',  path:'M 345 199 Q 204 142 74 132',    lx:260, ly:161 },
+    { id:'x-z', w:'4',  path:'M 353 65 Q 332 127 353 187',    lx:334, ly:127 },
+    { id:'z-x', w:'6',  path:'M 377 187 Q 398 127 377 65',    lx:396, ly:127 },
+  ];
+  const order = ['s','t','y','z','x'];
+  const steps = [
+    {
+      label: '(a) 초기화', cur: null, fixed: [], upd: [], tree: [], relax: [],
+      d: { s:'0', t:'∞', y:'∞', z:'∞', x:'∞' },
+      pi: { s:'—', t:'—', y:'—', z:'—', x:'—' },
+      desc: '출발점 s의 거리만 0으로 두고 나머지는 ∞로 초기화합니다. 아직 확정된 정점(S)은 없습니다.'
+    },
+    {
+      label: '(b) s 확정 (0)', cur: 's', fixed: ['s'], upd: ['t','y'], tree: ['s-t','s-y'], relax: ['s-t','s-y'],
+      d: { s:'0', t:'10', y:'5', z:'∞', x:'∞' },
+      pi: { s:'—', t:'s', y:'s', z:'—', x:'—' },
+      desc: '가장 작은 d[s]=0인 s를 확정합니다. 나가는 간선 s→t(10), s→y(5)를 완화해 d[t]=10, d[y]=5로 갱신합니다.'
+    },
+    {
+      label: '(c) y 확정 (5)', cur: 'y', fixed: ['s','y'], upd: ['t','x','z'], tree: ['s-y','y-t','y-z','y-x'], relax: ['y-t','y-x','y-z'],
+      d: { s:'0', t:'8', y:'5', z:'7', x:'14' },
+      pi: { s:'—', t:'y', y:'s', z:'y', x:'y' },
+      desc: '미확정 정점 중 최솟값 y(5)를 확정합니다. y→t(5+3=8 < 10), y→x(5+9=14), y→z(5+2=7)를 모두 완화해 부모 π를 y로 바꿉니다.'
+    },
+    {
+      label: '(d) z 확정 (7)', cur: 'z', fixed: ['s','y','z'], upd: ['x'], tree: ['s-y','y-t','y-z','z-x'], relax: ['z-x'],
+      d: { s:'0', t:'8', y:'5', z:'7', x:'13' },
+      pi: { s:'—', t:'y', y:'s', z:'y', x:'z' },
+      desc: '미확정 정점 중 최솟값 z(7)를 확정합니다. z→s는 s가 이미 확정이라 건너뛰고, z→x(7+6=13 < 14)로 d[x]=13, π[x]=z를 갱신합니다.'
+    },
+    {
+      label: '(e) t 확정 (8)', cur: 't', fixed: ['s','y','z','t'], upd: ['x'], tree: ['s-y','y-t','y-z','t-x'], relax: ['t-x'],
+      d: { s:'0', t:'8', y:'5', z:'7', x:'9' },
+      pi: { s:'—', t:'y', y:'s', z:'y', x:'t' },
+      desc: '미확정 정점 중 최솟값 t(8)를 확정합니다. t→y는 y가 확정이라 건너뛰고, t→x(8+1=9 < 13)로 d[x]=9, π[x]=t를 갱신합니다.'
+    },
+    {
+      label: '(f) x 확정 (9)', cur: 'x', fixed: ['s','y','z','t','x'], upd: [], tree: ['s-y','y-t','y-z','t-x'], relax: [],
+      d: { s:'0', t:'8', y:'5', z:'7', x:'9' },
+      pi: { s:'—', t:'y', y:'s', z:'y', x:'t' },
+      desc: '마지막 정점 x(9)를 확정해 모든 정점의 최단 거리(0, 5, 7, 8, 9)와 최단 경로 트리 s→y→t→x, s→y→z를 완성합니다.'
+    }
+  ];
+
+  let idx = 0;
+  const ns = 'http://www.w3.org/2000/svg';
+  const el = (tag, attrs, text) => {
+    const n = document.createElementNS(ns, tag);
+    for (const [k, v] of Object.entries(attrs || {})) n.setAttribute(k, v);
+    if (text !== undefined) n.textContent = text;
+    return n;
+  };
+
+  function render() {
+    const st = steps[idx];
+    document.getElementById('prev').disabled = idx === 0;
+    document.getElementById('next').disabled = idx === steps.length - 1;
+    const stepsEl = document.getElementById('steps');
+    stepsEl.innerHTML = '';
+    steps.forEach((s, i) => {
+      const b = document.createElement('button');
+      b.textContent = s.label;
+      if (i === idx) b.className = 'active';
+      b.onclick = () => { idx = i; render(); };
+      stepsEl.appendChild(b);
+    });
+
+    const svg = document.getElementById('svg');
+    svg.innerHTML = `
+      <defs>
+        <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto">
+          <path d="M 1 2 L 9 5 L 1 8 z" fill="var(--muted)"></path>
+        </marker>
+        <marker id="arr-tree" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto">
+          <path d="M 1 2 L 9 5 L 1 8 z" fill="var(--ink)"></path>
+        </marker>
+        <marker id="arr-rel" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto">
+          <path d="M 1 2 L 9 5 L 1 8 z" fill="var(--accent)"></path>
+        </marker>
+      </defs>`;
+
+    for (const e of edges) {
+      const isRel = st.relax.includes(e.id);
+      const isTree = st.tree.includes(e.id);
+      let cls = 'edge', marker = 'url(#arr)';
+      if (isRel) { cls += ' relax'; marker = 'url(#arr-rel)'; }
+      else if (isTree) { cls += ' tree'; marker = 'url(#arr-tree)'; }
+      svg.appendChild(el('path', { d: e.path, class: cls, 'marker-end': marker }));
+      svg.appendChild(el('rect', { x: e.lx - 11, y: e.ly - 8, width: 22, height: 16, rx: 4, class: 'w-bg' }));
+      svg.appendChild(el('text', { x: e.lx, y: e.ly, class: 'w-txt' + (isRel ? ' relax' : '') }, e.w));
+    }
+
+    for (const n of nodes) {
+      const isCur = st.cur === n.id;
+      const isFixed = st.fixed.includes(n.id);
+      const hasEst = st.d[n.id] !== '∞';
+      let cCls = 'node-c', dCls = 'node-d';
+      if (isCur) { cCls += ' cur'; dCls += ' inv'; }
+      else if (isFixed) { cCls += ' fixed'; dCls += ' inv'; }
+      else if (hasEst) { cCls += ' est'; }
+      svg.appendChild(el('circle', { cx: n.x, cy: n.y, r: 20, class: cCls }));
+      svg.appendChild(el('text', { x: n.x, y: n.y, class: dCls }, st.d[n.id]));
+      svg.appendChild(el('text', { x: n.lx, y: n.ly, class: 'node-lbl' }, n.id));
+    }
+
+    const tbody = document.getElementById('tbody');
+    tbody.innerHTML = '';
+    for (const v of order) {
+      const tr = document.createElement('tr');
+      const isCur = st.cur === v;
+      const isFixed = st.fixed.includes(v);
+      const isUpd = st.upd.includes(v);
+      if (isCur) tr.className = 'cur';
+      else if (isUpd) tr.className = 'upd';
+      else if (isFixed) tr.className = 'fixed';
+      tr.innerHTML = `<td class="mono"><strong>${v}</strong></td><td>${isFixed ? '확정(S)' : '후보'}</td><td class="mono">${st.d[v]}</td><td class="mono">${st.pi[v]}</td>`;
+      tbody.appendChild(tr);
+    }
+
+    document.getElementById('info').textContent = st.desc;
+  }
+
+  document.getElementById('prev').onclick = () => { if (idx > 0) { idx--; render(); } };
+  document.getElementById('next').onclick = () => { if (idx < steps.length - 1) { idx++; render(); } };
+  render();
+})();
+</script>
+</body>
+</html>

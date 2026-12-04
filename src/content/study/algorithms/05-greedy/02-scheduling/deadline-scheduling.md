@@ -1,10 +1,10 @@
 ---
-title: '5.6 마감 시간이 있는 작업 스케줄링'
+title: '5.6 마감 시간이 있는 작업 스케줄링 (Scheduling with Deadlines)'
 course: '알고리즘 설계와 분석'
 courseSlug: 'algorithms'
 week: '03'
 summary: '각 작업이 단위 시간 1을 차지하고 마감 시간 내 완료 시 이득을 얻을 때, 이득 내림차순 그리디와 실행 가능성(feasibility) 판별, 연결 리스트 O(n²) 구현과 특수 조건 복잡도, 그리고 정당성 증명을 정리합니다.'
-updatedAt: 2026-12-01
+updatedAt: 2026-12-04
 tags: ['그리디', '마감 스케줄링', '실행 가능성']
 ---
 
@@ -94,6 +94,102 @@ $O \cup \{g\}$는 $O$의 최적성 때문에 실행 불가능해야 하므로(�
 - $t \ge t^*$ 구간은 $d_x, d_g \le t^*$이므로 $x$가 빠지고 $g$가 들어와 개수가 변하지 않는다.
 
 결국 $O'$는 실행 가능하며 총이득도 $P(O') = P(O) - p_x + p_g \ge P(O)$로 최적이고, $G$에 속한 $g$가 들어오고 $G$에 속하지 않는 $x$가 빠졌으므로 $|G \cap O'| = |G \cap O| + 1$이 되어 $O$의 선택에 **모순**이다. 따라서 $G = O$, 즉 그리디 해는 반드시 최적해다.
+
+## 예시 코드 (C)
+
+아래 코드는 작업을 이득 $p_i$ 내림차순으로 정렬한 뒤, 현재 선택 집합의 마감 순 배열에 후보를 임시 삽입해 `pos + 1 <= deadline` 실행 가능성 조건을 검사하는 $O(n^2)$ 구현이다. 본문 p.30의 9개 작업 예제에서 선택 목록 `[7, 4, 3, 6, 5, 2]`와 총이득 `550`을 재현한다.
+
+```c
+#include <stdio.h>
+#include <stdlib.h>
+
+typedef struct {
+    int id;
+    int deadline;
+    int profit;
+} Job;
+
+/* 이득 내림차순(동률 시 마감 오름차순·번호 순) 비교 */
+static int cmp_profit_desc(const void *a, const void *b) {
+    const Job *x = (const Job *)a;
+    const Job *y = (const Job *)b;
+    if (x->profit != y->profit) return (x->profit > y->profit) ? -1 : 1;
+    if (x->deadline != y->deadline) return (x->deadline < y->deadline) ? -1 : 1;
+    return x->id - y->id;
+}
+
+static long long deadline_scheduling(Job jobs[], int n, Job chosen[], int *chosen_len) {
+    if (n <= 0) {
+        *chosen_len = 0;
+        return 0;
+    }
+    qsort(jobs, (size_t)n, sizeof(jobs[0]), cmp_profit_desc);
+
+    Job *trial = (Job *)malloc((size_t)n * sizeof(Job));
+    if (!trial) {
+        fprintf(stderr, "메모리 할당 실패\n");
+        exit(EXIT_FAILURE);
+    }
+
+    int len = 0;
+    for (int i = 0; i < n; i++) {
+        /* 마감 시간 비감소 순서를 유지하도록 삽입 위치 탐색 */
+        int pos = len;
+        for (int k = 0; k < len; k++) {
+            trial[k] = chosen[k];
+        }
+        while (pos > 0 && trial[pos - 1].deadline > jobs[i].deadline) {
+            trial[pos] = trial[pos - 1];
+            pos--;
+        }
+        trial[pos] = jobs[i];
+
+        /* 모든 슬롯(1..len+1)이 마감 조건 k <= d_k를 만족하는지 검증 */
+        int feasible = 1;
+        for (int k = 0; k < len + 1; k++) {
+            if (trial[k].deadline < k + 1) {
+                feasible = 0;
+                break;
+            }
+        }
+        if (feasible) {
+            len++;
+            for (int k = 0; k < len; k++) {
+                chosen[k] = trial[k];
+            }
+        }
+    }
+
+    free(trial);
+    *chosen_len = len;
+    long long total_profit = 0;
+    for (int k = 0; k < len; k++) {
+        total_profit += chosen[k].profit;
+    }
+    return total_profit;
+}
+
+int main(void) {
+    Job jobs[] = {
+        {1, 1, 100}, {2, 6,  80}, {3, 3,  90},
+        {4, 3, 120}, {5, 5,  40}, {6, 4, 105},
+        {7, 1, 115}, {8, 2,  85}, {9, 4,  50}
+    };
+    enum { N = (int)(sizeof(jobs) / sizeof(jobs[0])) };
+    Job chosen[N];
+    int m = 0;
+
+    long long total = deadline_scheduling(jobs, N, chosen, &m);
+    printf("선택된 작업 (마감 순): ");
+    for (int i = 0; i < m; i++) {
+        printf("작업%d(d=%d,p=%d)%s",
+               chosen[i].id, chosen[i].deadline, chosen[i].profit,
+               (i + 1 < m) ? ", " : "\n");
+    }
+    printf("최대 총이득 = %lld\n", total);
+    return 0;
+}
+```
 
 **복습 문제.** 위 9개 작업 예제에서 작업 `7`의 마감이 $1$이 아니라 $2$로 바뀐다면, 이득 내림차순 그리디가 최종적으로 선택하는 작업들과 총이득은 어떻게 변하는가?
 

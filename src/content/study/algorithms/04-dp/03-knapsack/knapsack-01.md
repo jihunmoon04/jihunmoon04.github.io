@@ -1,10 +1,10 @@
 ---
-title: '4.9 0-1 배낭 문제'
+title: '4.9 0-1 배낭 문제 (0-1 Knapsack)'
 course: '알고리즘 설계와 분석'
 courseSlug: 'algorithms'
 week: '01'
 summary: '각 물건을 통째로 넣거나 빼는 0-1 배낭 문제의 O(nW) DP 풀이와 해 복원, 그리고 O(nW)가 다항 시간이 아닌 이유(의사 다항 시간)를 정리합니다.'
-updatedAt: 2026-12-01
+updatedAt: 2026-12-04
 tags: ['동적 계획법', '0-1 Knapsack', '의사 다항 시간']
 ---
 

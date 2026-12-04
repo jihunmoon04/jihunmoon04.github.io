@@ -1,10 +1,10 @@
 ---
-title: '5.1 분수 배낭 문제'
+title: '5.1 분수 배낭 문제 (Fractional Knapsack)'
 course: '알고리즘 설계와 분석'
 courseSlug: 'algorithms'
 week: '02'
 summary: '물건을 쪼개어 담을 수 있는 분수 배낭 문제의 단위 무게당 이득 기반 그리디 풀이와 정렬·힙 구현의 복잡도를 비교하고, 같은 전략이 0-1 배낭 문제에서 실패하는 이유를 확인합니다.'
-updatedAt: 2026-12-01
+updatedAt: 2026-12-04
 tags: ['그리디', 'Fractional Knapsack', '0-1 Knapsack']
 ---
 
@@ -72,6 +72,72 @@ $\{w_1, w_2, w_3\} = \{5, 10, 20\}$, $\{p_1, p_2, p_3\} = \{50, 60, 140\}$, $W =
 그리디 1은 $p_i/w_i$가 가장 큰 `4, 2, 6`을 담았지만 남은 용량 $5$에 다음 후보인 `3`($w_3=9$)을 넣지 못해 총이득이 $11$에 그쳤다. 그리디 2는 이득이 제일 큰 `3`($p_3=12, w_3=9$)을 먼저 집었다가, 그다음 이득인 `2`($w_2=2$)가 남은 용량 $1$을 넘어 멈추면서 총이득 $12$에 머물렀다. 반면 DP는 **남은 용량 $1$에 꼭 맞는 물건 `4`($w_4=1, p_4=3$)를 물건 `3`과 조합해** 최적해 **15**를 찾아낸다.
 
 강의자료의 두 그리디는 **들어가지 않는 물건을 만나면 그 자리에서 멈추는** 방식으로 계산했다. 들어가지 않는 물건은 건너뛰고 끝까지 훑는 방식이라면 이 예제에서는 둘 다 $15$에 도달한다(그리디 1: `4, 2, 6` 뒤에 `1`을 더 담아 $3+5+3+4$, 그리디 2: `3` 뒤에 `4`를 더 담아 $12+3$). 하지만 건너뛰기 방식도 최적을 보장하지는 못한다. $w = (1, 10)$, $p = (2, 10)$, $W = 10$이면 단위 이득이 $2$로 더 큰 물건 1(무게 $1$)을 먼저 담는 순간 물건 2(무게 $10$)가 들어갈 자리가 없어져 이득이 $2$에 그치지만, 최적은 물건 2만 담은 $10$이다.
+
+## 예시 코드 (C)
+
+아래 코드는 물건을 단위 무게당 이득($p_i / w_i$) 내림차순으로 정렬한 뒤, 본문의 $W = 30$ 예제($\{5, 10, 20\}, \{50, 60, 140\}$)에서 각 물건을 통째로 넣거나 마지막 물건을 잘라 담아 최대 이득 `220.00`을 구한다.
+
+```c
+#include <stdio.h>
+#include <stdlib.h>
+
+typedef struct {
+    int id;
+    int weight;
+    int profit;
+} Item;
+
+/* p_i / w_i 내림차순 비교 (정수 나눗셈 오차와 오버플로를 피하기 위해 교차 곱셈 사용) */
+static int cmp_unit_profit_desc(const void *a, const void *b) {
+    const Item *ia = (const Item *)a;
+    const Item *ib = (const Item *)b;
+    long long lhs = (long long)ib->profit * ia->weight;
+    long long rhs = (long long)ia->profit * ib->weight;
+    if (lhs < rhs) return -1;
+    if (lhs > rhs) return 1;
+    return ia->id - ib->id;
+}
+
+static double fractional_knapsack(Item items[], int n, int capacity) {
+    qsort(items, (size_t)n, sizeof(items[0]), cmp_unit_profit_desc);
+
+    double total_profit = 0.0;
+    int remain = capacity;
+
+    for (int i = 0; i < n && remain > 0; i++) {
+        if (items[i].weight <= remain) {
+            /* 물건 전체를 넣을 수 있는 경우 */
+            remain -= items[i].weight;
+            total_profit += items[i].profit;
+            printf("물건 %d 전체 선택: 무게 %d, 이득 %d (남은 용량 %d)\n",
+                   items[i].id, items[i].weight, items[i].profit, remain);
+        } else {
+            /* 마지막 물건은 남은 용량만큼만 비례해 잘라 넣는다 */
+            double ratio = (double)remain / items[i].weight;
+            double gain = items[i].profit * ratio;
+            total_profit += gain;
+            printf("물건 %d 일부 선택 (%.2f%%): 무게 %d, 이득 %.2f (남은 용량 0)\n",
+                   items[i].id, ratio * 100.0, remain, gain);
+            remain = 0;
+        }
+    }
+    return total_profit;
+}
+
+int main(void) {
+    Item items[] = {
+        {1,  5,  50},
+        {2, 10,  60},
+        {3, 20, 140}
+    };
+    int n = (int)(sizeof(items) / sizeof(items[0]));
+    int W = 30;
+
+    double ans = fractional_knapsack(items, n, W);
+    printf("총 최대 이득 = %.2f\n", ans);
+    return 0;
+}
+```
 
 **복습 문제.** 위 0-1 예제($n=6, W=10$)에서 만약 물건 `3`을 쪼갤 수 없는 대신 무게 $w_3$이 $9$가 아니라 $5$였다면, 0-1 그리디 1($p_i/w_i$ 순)의 총이득과 DP의 최적 이득은 각각 얼마가 되는가?
 

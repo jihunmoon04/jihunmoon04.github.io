@@ -1,0 +1,247 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="color-scheme" content="light dark" />
+<title>너비 우선 탐색(BFS) 층별 탐색 추적</title>
+<style>
+  :root {
+    --ink: #141312;
+    --ink-2: #3a3835;
+    --muted: #6e6a63;
+    --rule: rgba(20, 19, 18, 0.18);
+    --panel: rgba(20, 19, 18, 0.045);
+    --bg: #e9e5dc;
+    --paper: #f4f1ea;
+    --accent: #b3261e;
+    --accent-bg: rgba(179, 38, 30, 0.12);
+    --blue: #1f5fa8;
+    --blue-bg: rgba(31, 95, 168, 0.12);
+  }
+  :root[data-theme='night'] {
+    --ink: #ece9e2;
+    --ink-2: #c8c4bc;
+    --muted: #9a958d;
+    --rule: rgba(236, 233, 226, 0.2);
+    --panel: rgba(236, 233, 226, 0.05);
+    --bg: #212120;
+    --paper: #171716;
+    --accent: #ff8a7a;
+    --accent-bg: rgba(255, 138, 122, 0.16);
+    --blue: #8cb8f0;
+    --blue-bg: rgba(140, 184, 240, 0.16);
+  }
+  html { background: transparent; }
+  body {
+    margin: 0;
+    padding: 12px;
+    color: var(--ink);
+    font: 13px/1.5 'Noto Sans KR', system-ui, sans-serif;
+  }
+  .controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+    align-items: center;
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--rule);
+  }
+  button {
+    appearance: none;
+    border: 1px solid var(--rule);
+    background: transparent;
+    color: var(--ink);
+    padding: 3px 8px;
+    font: 500 12px/1.3 'Noto Sans KR', system-ui, sans-serif;
+    cursor: pointer;
+  }
+  button:hover:not(:disabled) { border-color: var(--ink); }
+  button:disabled { opacity: 0.35; cursor: default; }
+  button.active {
+    background: var(--ink);
+    color: var(--bg);
+    border-color: var(--ink);
+    font-weight: 700;
+  }
+  svg {
+    display: block;
+    width: 100%;
+    height: auto;
+    margin-top: 8px;
+    user-select: none;
+  }
+  .edge { stroke: var(--rule); stroke-width: 2; }
+  .edge.tree { stroke: var(--ink); stroke-width: 3.2; }
+  .edge.active { stroke: var(--accent); stroke-width: 3.4; }
+  .node-c { fill: var(--paper); stroke: var(--muted); stroke-width: 2; }
+  .node-c.queued { fill: var(--blue-bg); stroke: var(--blue); stroke-width: 2.4; }
+  .node-c.cur { fill: var(--accent); stroke: var(--accent); stroke-width: 2.6; }
+  .node-c.done { fill: var(--ink); stroke: var(--ink); stroke-width: 2; }
+  .node-t {
+    font: 700 14px ui-monospace, 'JetBrains Mono', monospace;
+    fill: var(--ink);
+    text-anchor: middle;
+    dominant-baseline: central;
+  }
+  .node-t.inv { fill: var(--bg); }
+  .dist-tag {
+    font: 700 11px ui-monospace, 'JetBrains Mono', monospace;
+    fill: var(--ink-2);
+    text-anchor: middle;
+  }
+  .panel {
+    margin-top: 8px;
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 10px;
+    align-items: center;
+    padding: 8px 10px;
+    background: var(--panel);
+    border-left: 3px solid var(--ink);
+    font-size: 12.5px;
+  }
+  @media (max-width: 560px) { .panel { grid-template-columns: 1fr; } }
+  .q-box {
+    font: 12px ui-monospace, 'JetBrains Mono', monospace;
+    color: var(--ink);
+    white-space: nowrap;
+  }
+  .legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 8px;
+    font-size: 11.5px;
+    color: var(--muted);
+  }
+  .dot {
+    display: inline-block;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    vertical-align: -1px;
+    margin-right: 4px;
+    border: 1.5px solid var(--ink);
+  }
+</style>
+</head>
+<body>
+<div class="controls">
+  <button type="button" id="prev">◀ 이전</button>
+  <div id="steps" style="display:flex;flex-wrap:wrap;gap:4px;"></div>
+  <button type="button" id="next">다음 ▶</button>
+</div>
+<svg id="svg" viewBox="0 0 600 225" role="img" aria-label="BFS 실행 추적 그래프"></svg>
+<div class="panel">
+  <div id="desc"></div>
+  <div class="q-box" id="queue"></div>
+</div>
+<div class="legend">
+  <span><i class="dot" style="background:var(--paper);border-color:var(--muted)"></i>미발견 (d=∞)</span>
+  <span><i class="dot" style="background:var(--accent)"></i>현재 꺼낸 정점</span>
+  <span><i class="dot" style="background:var(--blue-bg);border-color:var(--blue)"></i>큐 대기 중</span>
+  <span><i class="dot" style="background:var(--ink)"></i>처리 완료</span>
+  <span>━ BFS 최단 경로 트리 간선</span>
+</div>
+<script>
+(() => {
+  const nodes = [
+    { id: 'A', x: 70,  y: 115, ly: 78  },
+    { id: 'B', x: 185, y: 58,  ly: 22  },
+    { id: 'C', x: 185, y: 174, ly: 212 },
+    { id: 'D', x: 300, y: 115, ly: 78  },
+    { id: 'E', x: 412, y: 115, ly: 78  },
+    { id: 'F', x: 525, y: 68,  ly: 32  },
+    { id: 'G', x: 525, y: 164, ly: 202 },
+  ];
+  const edges = [['A','B'],['A','C'],['B','D'],['C','D'],['D','E'],['F','G']];
+  const steps = [
+    {
+      label: '초기', cur: null, queued: ['A'], done: [], tree: [], active: [],
+      dist: { A:'d=0', B:'∞', C:'∞', D:'∞', E:'∞', F:'∞', G:'∞' }, q: ['A'],
+      desc: '출발점 A의 거리를 0으로 기록해 큐에 넣고, 나머지 정점의 거리는 ∞로 초기화합니다.'
+    },
+    {
+      label: '1. A 꺼냄', cur: 'A', queued: ['B','C'], done: [], tree: ['A-B','A-C'], active: ['A-B','A-C'],
+      dist: { A:'d=0', B:'d=1', C:'d=1', D:'∞', E:'∞', F:'∞', G:'∞' }, q: ['B','C'],
+      desc: 'A를 꺼내 이웃 B, C를 발견합니다. 큐에 넣는 순간 d=1을 확정하므로 나중에 중복 삽입되지 않습니다.'
+    },
+    {
+      label: '2. B 꺼냄', cur: 'B', queued: ['C','D'], done: ['A'], tree: ['A-B','A-C','B-D'], active: ['B-D'],
+      dist: { A:'d=0', B:'d=1', C:'d=1', D:'d=2', E:'∞', F:'∞', G:'∞' }, q: ['C','D'],
+      desc: 'B를 꺼내 미발견 이웃 D를 거리 d=2로 발견하고 큐 뒤에 넣습니다.'
+    },
+    {
+      label: '3. C 꺼냄', cur: 'C', queued: ['D'], done: ['A','B'], tree: ['A-B','A-C','B-D'], active: [],
+      dist: { A:'d=0', B:'d=1', C:'d=1', D:'d=2', E:'∞', F:'∞', G:'∞' }, q: ['D'],
+      desc: 'C를 꺼내 이웃 A, D를 확인하지만 둘 다 이미 발견되어(d≠∞) 큐에 새로 넣지 않고 건너뜁니다.'
+    },
+    {
+      label: '4. D 꺼냄', cur: 'D', queued: ['E'], done: ['A','B','C'], tree: ['A-B','A-C','B-D','D-E'], active: ['D-E'],
+      dist: { A:'d=0', B:'d=1', C:'d=1', D:'d=2', E:'d=3', F:'∞', G:'∞' }, q: ['E'],
+      desc: 'D를 꺼내 이웃 E를 거리 d=3으로 발견합니다. 최단 경로 A→B→D→E가 만들어집니다.'
+    },
+    {
+      label: '5. E 종료', cur: 'E', queued: [], done: ['A','B','C','D','E'], tree: ['A-B','A-C','B-D','D-E'], active: [],
+      dist: { A:'d=0', B:'d=1', C:'d=1', D:'d=2', E:'d=3', F:'∞', G:'∞' }, q: [],
+      desc: 'E를 끝으로 큐가 비어 A에서의 탐색이 끝납니다. 연결되지 않은 F, G는 거리 ∞로 남습니다.'
+    }
+  ];
+
+  let idx = 0;
+  const ns = 'http://www.w3.org/2000/svg';
+  const el = (tag, attrs, text) => {
+    const node = document.createElementNS(ns, tag);
+    for (const [k, v] of Object.entries(attrs || {})) node.setAttribute(k, v);
+    if (text !== undefined) node.textContent = text;
+    return node;
+  };
+  const key = (u, v) => [u, v].sort().join('-');
+
+  function render() {
+    const st = steps[idx];
+    document.getElementById('prev').disabled = idx === 0;
+    document.getElementById('next').disabled = idx === steps.length - 1;
+    const stepsEl = document.getElementById('steps');
+    stepsEl.innerHTML = '';
+    steps.forEach((s, i) => {
+      const b = document.createElement('button');
+      b.textContent = s.label;
+      if (i === idx) b.className = 'active';
+      b.onclick = () => { idx = i; render(); };
+      stepsEl.appendChild(b);
+    });
+
+    const svg = document.getElementById('svg');
+    svg.innerHTML = '';
+    const map = Object.fromEntries(nodes.map((n) => [n.id, n]));
+    for (const [u, v] of edges) {
+      const k = key(u, v);
+      let cls = 'edge';
+      if (st.active.includes(k)) cls += ' active';
+      else if (st.tree.includes(k)) cls += ' tree';
+      svg.appendChild(el('line', { x1: map[u].x, y1: map[u].y, x2: map[v].x, y2: map[v].y, class: cls }));
+    }
+
+    for (const n of nodes) {
+      let cCls = 'node-c', tCls = 'node-t';
+      if (st.cur === n.id) { cCls += ' cur'; tCls += ' inv'; }
+      else if (st.done.includes(n.id)) { cCls += ' done'; tCls += ' inv'; }
+      else if (st.queued.includes(n.id)) { cCls += ' queued'; }
+      svg.appendChild(el('circle', { cx: n.x, cy: n.y, r: 20, class: cCls }));
+      svg.appendChild(el('text', { x: n.x, y: n.y, class: tCls }, n.id));
+      svg.appendChild(el('text', { x: n.x, y: n.ly, class: 'dist-tag' }, st.dist[n.id]));
+    }
+
+    document.getElementById('desc').textContent = st.desc;
+    document.getElementById('queue').textContent = '큐(FIFO): [' + (st.q.join(', ') || '비어 있음') + ']';
+  }
+
+  document.getElementById('prev').onclick = () => { if (idx > 0) { idx--; render(); } };
+  document.getElementById('next').onclick = () => { if (idx < steps.length - 1) { idx++; render(); } };
+  render();
+})();
+</script>
+</body>
+</html>

@@ -1,6 +1,8 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { createHighlighter } from 'shiki';
+import { getShikiThemes } from './shiki-themes.mjs';
 
 const CONTENT_EXTS = new Set(['.md', '.mdx']);
 const IGNORED_FILES = new Set(['_course.json', '_project.json', '_unit.json', '_part.json', '.DS_Store', 'Thumbs.db']);
@@ -12,6 +14,7 @@ const MIME_TYPES = {
   '.css': 'text/css; charset=utf-8',
   '.js': 'application/javascript; charset=utf-8',
   '.json': 'application/json; charset=utf-8',
+  '.java': 'text/plain; charset=utf-8',
   '.png': 'image/png',
   '.jpg': 'image/jpeg',
   '.jpeg': 'image/jpeg',
@@ -22,6 +25,334 @@ const MIME_TYPES = {
   '.zip': 'application/zip',
   '.pptx': 'application/vnd.openxmlformats-officedocument.presentationml.presentation',
 };
+
+const LANG_LABELS = {
+  c: 'C',
+  cpp: 'C++',
+  java: 'Java',
+  verilog: 'Verilog',
+  systemverilog: 'SystemVerilog',
+  tcl: 'Tcl / XDC',
+  powershell: 'PowerShell',
+  bash: 'Bash',
+  sh: 'Shell',
+  ts: 'TypeScript',
+  tsx: 'TSX',
+  js: 'JavaScript',
+  jsx: 'JSX',
+  json: 'JSON',
+  css: 'CSS',
+  html: 'HTML',
+  python: 'Python',
+  text: 'Text',
+  plaintext: 'Text',
+};
+
+let javaHighlighterPromise = null;
+
+async function getJavaHighlighter() {
+  if (!javaHighlighterPromise) {
+    javaHighlighterPromise = (async () => {
+      const themes = await getShikiThemes();
+      const highlighter = await createHighlighter({
+        themes: [themes.light, themes.dark],
+        langs: ['java'],
+      });
+      return { highlighter, themes };
+    })();
+  }
+  return javaHighlighterPromise;
+}
+
+async function disposeJavaHighlighter() {
+  if (!javaHighlighterPromise) return;
+  const { highlighter } = await javaHighlighterPromise;
+  javaHighlighterPromise = null;
+  highlighter.dispose();
+}
+
+function escapeHtml(text) {
+  return String(text)
+    .replaceAll('&', '&amp;')
+    .replaceAll('<', '&lt;')
+    .replaceAll('>', '&gt;')
+    .replaceAll('"', '&quot;');
+}
+
+function resolveBackHref(contentRoot, javaFullPath) {
+  let dir = path.dirname(javaFullPath);
+  while (dir.startsWith(contentRoot)) {
+    const mdFiles = fs
+      .readdirSync(dir, { withFileTypes: true })
+      .filter((e) => e.isFile() && CONTENT_EXTS.has(path.extname(e.name).toLowerCase()))
+      .map((e) => e.name)
+      .sort();
+    if (mdFiles.length > 0) {
+      const rel = path.relative(contentRoot, path.join(dir, mdFiles[0])).split(path.sep).join('/');
+      const slug = rel.replace(/\.mdx?$/i, '').replace(/\/index$/i, '');
+      return `/${slug}`;
+    }
+    if (dir === contentRoot) break;
+    const parent = path.dirname(dir);
+    if (parent === dir) break;
+    dir = parent;
+  }
+  return '/study';
+}
+
+async function renderJavaViewerHtml(source, { fileName, relPath, rawHref, backHref }) {
+  const { highlighter, themes } = await getJavaHighlighter();
+  const highlighted = highlighter.codeToHtml(source, {
+    lang: 'java',
+    themes: { light: themes.light, dark: themes.dark },
+  });
+  const rawJson = JSON.stringify(source).replace(/</g, '\\u003c');
+
+  return `<!doctype html>
+<html lang="ko" data-theme="paper">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="color-scheme" content="light dark" />
+<title>${escapeHtml(fileName)} — The Moon Ledger</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Noto+Sans+KR:wght@400;500;700&family=Noto+Serif+KR:wght@700;900&display=swap" />
+<script>
+(() => {
+  let saved = null;
+  try { saved = localStorage.getItem('site-theme'); } catch {}
+  document.documentElement.dataset.theme = saved === 'night' || saved === 'cyberpunk' ? 'night' : 'paper';
+})();
+</script>
+<style>
+  :root,
+  html[data-theme='paper'] {
+    color-scheme: light;
+    --paper: #f4f1ea;
+    --paper-2: #e9e5dc;
+    --ink: #141312;
+    --ink-2: #3a3835;
+    --muted: #6e6a63;
+    --code-muted: #5c5851;
+    --rule: #141312;
+    --rule-soft: rgba(20, 19, 18, 0.18);
+  }
+  html[data-theme='night'] {
+    color-scheme: dark;
+    --paper: #171716;
+    --paper-2: #212120;
+    --ink: #ece9e2;
+    --ink-2: #c8c4bc;
+    --muted: #8f8b84;
+    --code-muted: #9b968e;
+    --rule: #ece9e2;
+    --rule-soft: rgba(236, 233, 226, 0.2);
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--paper);
+    color: var(--ink);
+    font: 14px/1.6 'Noto Sans KR', system-ui, sans-serif;
+  }
+  main {
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 24px 18px 56px;
+  }
+  .topbar {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px 16px;
+    padding-bottom: 14px;
+    border-bottom: 1.5px solid var(--rule);
+  }
+  .title-wrap { min-width: 0; }
+  h1 {
+    margin: 0;
+    font: 900 20px/1.25 'JetBrains Mono', ui-monospace, monospace;
+    overflow-wrap: anywhere;
+  }
+  .path {
+    display: block;
+    margin-top: 2px;
+    font: 12px/1.4 'JetBrains Mono', ui-monospace, monospace;
+    color: var(--muted);
+    overflow-wrap: anywhere;
+  }
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+  }
+  .btn {
+    appearance: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 5px 11px;
+    border: 1px solid var(--rule-soft);
+    background: transparent;
+    color: var(--ink);
+    text-decoration: none;
+    font: 500 12.5px/1.3 'Noto Sans KR', system-ui, sans-serif;
+    cursor: pointer;
+    transition: background 0.14s, border-color 0.14s;
+  }
+  .btn:hover {
+    border-color: var(--rule);
+    background: var(--paper-2);
+  }
+  .status-msg {
+    font-size: 12px;
+    color: var(--muted);
+  }
+  .sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+  }
+  .code-frame {
+    margin-top: 16px;
+    border: 1px solid var(--rule-soft);
+    background: var(--paper-2);
+    overflow-x: auto;
+  }
+  .shiki {
+    margin: 0;
+    padding: 14px 16px;
+    background-color: var(--paper-2) !important;
+    font-family: 'JetBrains Mono', ui-monospace, 'SFMono-Regular', monospace;
+    font-size: 13.5px;
+    line-height: 1.65;
+    tab-size: 4;
+  }
+  html[data-theme='night'] .shiki,
+  html[data-theme='night'] .shiki span {
+    color: var(--shiki-dark) !important;
+  }
+  .shiki code {
+    display: block;
+    counter-reset: line;
+  }
+  .shiki .line {
+    display: inline-block;
+    width: 100%;
+  }
+  .shiki .line::before {
+    counter-increment: line;
+    content: counter(line);
+    display: inline-block;
+    width: 2.6em;
+    margin-right: 14px;
+    text-align: right;
+    color: var(--code-muted);
+    user-select: none;
+  }
+</style>
+</head>
+<body>
+<main>
+  <header class="topbar">
+    <div class="title-wrap">
+      <h1>${escapeHtml(fileName)}</h1>
+      <span class="path">${escapeHtml(relPath)}</span>
+    </div>
+    <div class="actions">
+      <a class="btn" id="back-link" href="${escapeHtml(backHref)}">← 단원 글로</a>
+      <button type="button" class="btn" id="copy-btn">코드 복사</button>
+      <a class="btn" href="${escapeHtml(rawHref)}" download="${escapeHtml(fileName)}">원본 .java 다운로드</a>
+      <button type="button" class="btn" id="theme-btn">야간판</button>
+      <span class="status-msg sr-only" id="copy-status" role="status" aria-live="polite"></span>
+    </div>
+  </header>
+  <div class="code-frame">${highlighted}</div>
+</main>
+<script type="application/json" id="raw-code">${rawJson}</script>
+<script>
+(() => {
+  const raw = JSON.parse(document.getElementById('raw-code').textContent);
+  const copyBtn = document.getElementById('copy-btn');
+  const copyStatus = document.getElementById('copy-status');
+  const themeBtn = document.getElementById('theme-btn');
+  const backLink = document.getElementById('back-link');
+
+  try {
+    if (document.referrer) {
+      const ref = new URL(document.referrer);
+      if (
+        ref.origin === location.origin &&
+        ref.pathname.startsWith('/') &&
+        !ref.pathname.startsWith('//') &&
+        ref.pathname !== location.pathname
+      ) {
+        backLink.href = ref.pathname + ref.search + ref.hash;
+      }
+    }
+  } catch {}
+
+  let resetTimer = 0;
+  copyBtn.addEventListener('click', async () => {
+    try {
+      await navigator.clipboard.writeText(raw);
+      copyBtn.textContent = '복사됨';
+      copyStatus.textContent = '코드가 클립보드에 복사되었습니다.';
+    } catch {
+      let selected = false;
+      try {
+        const codeEl = document.querySelector('.shiki code');
+        const sel = window.getSelection();
+        if (codeEl && sel) {
+          const range = document.createRange();
+          range.selectNodeContents(codeEl);
+          sel.removeAllRanges();
+          sel.addRange(range);
+          selected = sel.rangeCount > 0;
+        }
+      } catch {}
+      if (selected) {
+        copyBtn.textContent = '선택됨';
+        copyStatus.textContent = '코드가 선택되었습니다. Ctrl+C(또는 Command+C)를 눌러 복사하세요.';
+        copyStatus.classList.remove('sr-only');
+      } else {
+        copyBtn.textContent = '복사 실패';
+        copyStatus.textContent = '자동 복사에 실패했습니다. 코드를 직접 선택해 복사하세요.';
+        copyStatus.classList.remove('sr-only');
+      }
+    }
+    clearTimeout(resetTimer);
+    resetTimer = setTimeout(() => {
+      copyBtn.textContent = '코드 복사';
+    }, 1800);
+  });
+
+  const syncThemeLabel = () => {
+    const night = document.documentElement.dataset.theme === 'night';
+    themeBtn.textContent = night ? '주간판' : '야간판';
+  };
+  syncThemeLabel();
+
+  themeBtn.addEventListener('click', () => {
+    const next = document.documentElement.dataset.theme === 'night' ? 'paper' : 'night';
+    document.documentElement.dataset.theme = next;
+    try { localStorage.setItem('site-theme', next); } catch {}
+    syncThemeLabel();
+  });
+})();
+</script>
+</body>
+</html>`;
+}
 
 function isAssetFile(fileName) {
   const ext = path.extname(fileName).toLowerCase();
@@ -47,6 +378,7 @@ function walkAssets(dir, baseDir, results = []) {
 /**
  * Astro integration that serves colocated non-Markdown files (PDF, HTML slides, images, etc.)
  * inside `src/content/**` during dev and copies them into `dist/**` during build.
+ * For `.java` files, also emits `<file>.java.html` UTF-8 syntax-highlighted viewer pages.
  */
 export function contentAssetsIntegration() {
   let contentRoot = '';
@@ -63,7 +395,7 @@ export function contentAssetsIntegration() {
               {
                 name: 'serve-content-assets',
                 configureServer(server) {
-                  server.middlewares.use((req, res, next) => {
+                  server.middlewares.use(async (req, res, next) => {
                     const rawUrl = req.url?.split('?')[0];
                     if (!rawUrl || rawUrl === '/') return next();
 
@@ -72,6 +404,31 @@ export function contentAssetsIntegration() {
                       decoded = decodeURIComponent(rawUrl).replace(/^\/+/, '');
                     } catch {
                       return next();
+                    }
+
+                    if (decoded.endsWith('.java.html')) {
+                      const javaRel = decoded.slice(0, -5);
+                      const javaCandidate = path.resolve(contentRoot, javaRel);
+                      if (
+                        javaCandidate.startsWith(contentRoot + path.sep) &&
+                        fs.existsSync(javaCandidate) &&
+                        fs.statSync(javaCandidate).isFile()
+                      ) {
+                        try {
+                          const source = fs.readFileSync(javaCandidate, 'utf8');
+                          const html = await renderJavaViewerHtml(source, {
+                            fileName: path.basename(javaCandidate),
+                            relPath: javaRel,
+                            rawHref: encodeSitePath(`/${javaRel}`),
+                            backHref: resolveBackHref(contentRoot, javaCandidate),
+                          });
+                          res.setHeader('Content-Type', 'text/html; charset=utf-8');
+                          res.end(html);
+                          return;
+                        } catch (err) {
+                          return next(err);
+                        }
+                      }
                     }
 
                     const candidate = path.resolve(contentRoot, decoded);
@@ -89,16 +446,51 @@ export function contentAssetsIntegration() {
           },
         });
       },
-      'astro:build:done': ({ dir }) => {
+      'astro:build:done': async ({ dir }) => {
         const outDir = fileURLToPath(dir);
-        for (const asset of walkAssets(contentRoot, contentRoot)) {
-          const dest = path.join(outDir, asset.relPath);
-          fs.mkdirSync(path.dirname(dest), { recursive: true });
-          fs.copyFileSync(asset.fullPath, dest);
+        try {
+          for (const asset of walkAssets(contentRoot, contentRoot)) {
+            const dest = path.join(outDir, asset.relPath);
+            fs.mkdirSync(path.dirname(dest), { recursive: true });
+            fs.copyFileSync(asset.fullPath, dest);
+
+            if (path.extname(asset.fullPath).toLowerCase() === '.java') {
+              const source = fs.readFileSync(asset.fullPath, 'utf8');
+              const html = await renderJavaViewerHtml(source, {
+                fileName: path.basename(asset.fullPath),
+                relPath: asset.relPath,
+                rawHref: encodeSitePath(`/${asset.relPath}`),
+                backHref: resolveBackHref(contentRoot, asset.fullPath),
+              });
+              fs.writeFileSync(`${dest}.html`, html, 'utf8');
+            }
+          }
+        } finally {
+          await disposeJavaHighlighter();
         }
       },
     },
   };
+}
+
+function splitUrlParts(url) {
+  const idx = url.search(/[?#]/);
+  return idx === -1 ? [url, ''] : [url.slice(0, idx), url.slice(idx)];
+}
+
+function safeDecodePath(rawPath) {
+  try {
+    return decodeURIComponent(rawPath);
+  } catch {
+    return rawPath;
+  }
+}
+
+function encodeSitePath(sitePath) {
+  return sitePath
+    .split('/')
+    .map((seg, i) => (i === 0 ? seg : encodeURIComponent(seg)))
+    .join('/');
 }
 
 function rewriteRelativeUrl(url, relDir) {
@@ -113,14 +505,38 @@ function rewriteRelativeUrl(url, relDir) {
   }
 
   // Only rewrite links targeting non-Markdown files (or explicit ./ relative assets)
-  const clean = url.split(/[?#]/)[0];
-  const ext = path.extname(clean).toLowerCase();
-  if (CONTENT_EXTS.has(ext) || (!ext && !url.startsWith('./') && !url.startsWith('../'))) {
+  const [rawPath, suffix] = splitUrlParts(url);
+  const decodedPath = safeDecodePath(rawPath);
+  const ext = path.extname(decodedPath).toLowerCase();
+  if (CONTENT_EXTS.has(ext) || (!ext && !rawPath.startsWith('./') && !rawPath.startsWith('../'))) {
     return url;
   }
 
-  const normalized = path.posix.normalize(path.posix.join('/', relDir, url));
-  return normalized;
+  const normalizedPath = path.posix.normalize(path.posix.join('/', relDir, rawPath));
+  return `${normalizedPath}${suffix}`;
+}
+
+function linkText(node) {
+  if (!node) return '';
+  if (typeof node.value === 'string') return node.value;
+  if (Array.isArray(node.children)) return node.children.map(linkText).join('');
+  return '';
+}
+
+function setLinkProps(node, props) {
+  node.data = {
+    ...node.data,
+    hProperties: {
+      ...(node.data?.hProperties || {}),
+      ...props,
+    },
+  };
+}
+
+function contentAssetExists(contentRoot, siteUrlPath) {
+  if (!siteUrlPath.startsWith('/') || siteUrlPath.startsWith('//')) return false;
+  const candidate = path.resolve(contentRoot, siteUrlPath.slice(1));
+  return candidate.startsWith(contentRoot + path.sep) && fs.existsSync(candidate) && fs.statSync(candidate).isFile();
 }
 
 /**
@@ -205,7 +621,44 @@ export function remarkContentAssets() {
 
     visitTree(tree, (node) => {
       if ((node.type === 'link' || node.type === 'image') && typeof node.url === 'string') {
-        node.url = rewriteRelativeUrl(node.url, relDir);
+        const rewritten = rewriteRelativeUrl(node.url, relDir);
+        const [rewrittenPath, suffix] = splitUrlParts(rewritten);
+        const decodedPath = rewrittenPath.startsWith('/') && !rewrittenPath.startsWith('//')
+          ? path.posix.normalize(safeDecodePath(rewrittenPath))
+          : '';
+        const ext = path.extname(decodedPath || rewrittenPath).toLowerCase();
+
+        if (node.type === 'link' && decodedPath && contentAssetExists(contentRoot, decodedPath)) {
+          const canonicalBase = encodeSitePath(decodedPath);
+          if (ext === '.java') {
+            if (linkText(node).includes('다운로드')) {
+              node.url = `${canonicalBase}${suffix}`;
+              setLinkProps(node, {
+                download: path.basename(decodedPath),
+                dataAstroPrefetch: 'false',
+              });
+            } else {
+              node.url = `${canonicalBase}.html${suffix}`;
+              setLinkProps(node, { dataAstroReload: '' });
+            }
+          } else if (ext === '.zip') {
+            node.url = `${canonicalBase}${suffix}`;
+            setLinkProps(node, {
+              download: path.basename(decodedPath),
+              dataAstroPrefetch: 'false',
+            });
+          } else if (ext === '.pdf') {
+            node.url = `${canonicalBase}${suffix}`;
+            setLinkProps(node, { dataAstroPrefetch: 'false' });
+          } else if (ext === '.html' || ext === '.htm') {
+            node.url = `${canonicalBase}${suffix}`;
+            setLinkProps(node, { dataAstroReload: '' });
+          } else {
+            node.url = rewritten;
+          }
+        } else {
+          node.url = rewritten;
+        }
       }
 
       if (
@@ -224,5 +677,50 @@ export function remarkContentAssets() {
       }
     });
     embedFigures(tree);
+  };
+}
+
+function hasClassName(node, token) {
+  const cls = node?.properties?.className ?? node?.properties?.class;
+  if (Array.isArray(cls)) return cls.includes(token);
+  if (typeof cls === 'string') return cls.split(/\s+/).includes(token);
+  return false;
+}
+
+/**
+ * 빌드 시 Shiki <pre class="astro-code"> 블록을 .code-block + .code-bar(언어 배지·복사 버튼·live status)로
+ * 감싸, 런타임 앵커 점프나 뒤로 가기 스크롤 복원 시 레이아웃 밀림이 생기지 않도록 합니다.
+ */
+export function rehypeCodeBlocks() {
+  return (tree) => {
+    const wrap = (parent) => {
+      if (!Array.isArray(parent.children)) return;
+      for (let i = 0; i < parent.children.length; i++) {
+        const child = parent.children[i];
+        if (!child || child.type !== 'element') continue;
+        const isShikiPre = child.tagName === 'pre' && hasClassName(child, 'astro-code');
+        const alreadyWrapped = parent.tagName === 'div' && hasClassName(parent, 'code-block');
+
+        if (isShikiPre && !alreadyWrapped) {
+          const rawLang = String(child.properties?.dataLanguage ?? child.properties?.['data-language'] ?? 'plaintext')
+            .trim()
+            .toLowerCase();
+          const label = LANG_LABELS[rawLang] ?? (rawLang ? rawLang.toUpperCase() : 'TEXT');
+          parent.children[i] = h('div', { className: ['code-block'] }, [
+            h('div', { className: ['code-bar'] }, [
+              h('span', { className: ['code-lang'] }, [t(label)]),
+              h('div', { className: ['code-actions'] }, [
+                h('span', { className: ['code-status'], role: 'status', ariaLive: 'polite' }, []),
+                h('button', { type: 'button', className: ['code-copy'], ariaLabel: `${label} 코드 복사` }, [t('복사')]),
+              ]),
+            ]),
+            child,
+          ]);
+        } else {
+          wrap(child);
+        }
+      }
+    };
+    wrap(tree);
   };
 }

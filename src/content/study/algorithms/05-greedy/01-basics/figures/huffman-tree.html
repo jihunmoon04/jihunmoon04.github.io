@@ -1,0 +1,348 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="color-scheme" content="light dark" />
+<title>허프만 트리 구성과 접두사 코드 단계별 추적</title>
+<script>
+(() => {
+  let s = null;
+  try { s = localStorage.getItem('site-theme'); } catch {}
+  document.documentElement.dataset.theme = s === 'night' || s === 'cyberpunk' ? 'night' : 'paper';
+})();
+</script>
+<style>
+  :root {
+    --ink: #141312;
+    --ink-2: #3a3835;
+    --muted: #5c5851;
+    --rule: rgba(20, 19, 18, 0.18);
+    --panel: rgba(20, 19, 18, 0.045);
+    --bg: #e9e5dc;
+    --paper: #f4f1ea;
+    --accent: #b3261e;
+    --accent-bg: rgba(179, 38, 30, 0.12);
+    --blue: #1f5fa8;
+    --blue-bg: rgba(31, 95, 168, 0.13);
+    --ok: #1b6b23;
+    --ok-bg: rgba(27, 107, 35, 0.12);
+  }
+  :root[data-theme='night'] {
+    --ink: #ece9e2;
+    --ink-2: #c8c4bc;
+    --muted: #a19c94;
+    --rule: rgba(236, 233, 226, 0.22);
+    --panel: rgba(236, 233, 226, 0.055);
+    --bg: #212120;
+    --paper: #171716;
+    --accent: #ff8a7a;
+    --accent-bg: rgba(255, 138, 122, 0.16);
+    --blue: #8cb8f0;
+    --blue-bg: rgba(140, 184, 240, 0.16);
+    --ok: #6fd175;
+    --ok-bg: rgba(111, 209, 117, 0.16);
+  }
+  html { background: transparent; }
+  body {
+    margin: 0;
+    padding: 12px;
+    color: var(--ink);
+    font: 13px/1.5 'Noto Sans KR', system-ui, sans-serif;
+  }
+  .controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+    align-items: center;
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--rule);
+  }
+  button {
+    appearance: none;
+    border: 1px solid var(--rule);
+    background: transparent;
+    color: var(--ink);
+    padding: 3px 8px;
+    font: 500 12px/1.3 'Noto Sans KR', system-ui, sans-serif;
+    cursor: pointer;
+  }
+  button:hover:not(:disabled) { border-color: var(--ink); }
+  button:disabled { opacity: 0.35; cursor: default; }
+  button.active {
+    background: var(--ink);
+    color: var(--bg);
+    border-color: var(--ink);
+    font-weight: 700;
+  }
+  .layout {
+    display: grid;
+    grid-template-columns: minmax(280px, 1.35fr) minmax(220px, 0.85fr);
+    gap: 12px;
+    align-items: start;
+    margin-top: 8px;
+  }
+  @media (max-width: 640px) { .layout { grid-template-columns: 1fr; } }
+  svg {
+    display: block;
+    width: 100%;
+    height: auto;
+    user-select: none;
+  }
+  .t-edge { stroke: var(--ink); stroke-width: 2; }
+  .t-edge.new { stroke: var(--accent); stroke-width: 2.8; }
+  .t-bit-bg { fill: var(--bg); }
+  .t-bit {
+    font: 700 11px ui-monospace, 'JetBrains Mono', monospace;
+    fill: var(--blue);
+    text-anchor: middle;
+    dominant-baseline: central;
+  }
+  .t-node { fill: var(--paper); stroke: var(--ink); stroke-width: 1.8; }
+  .t-node.leaf { fill: var(--bg); stroke: var(--ink-2); stroke-width: 1.8; }
+  .t-node.new { fill: var(--accent-bg); stroke: var(--accent); stroke-width: 2.4; }
+  .t-node.merged-child { fill: var(--ok-bg); stroke: var(--ok); stroke-width: 2.2; }
+  .t-txt {
+    font: 700 11.5px ui-monospace, 'JetBrains Mono', monospace;
+    fill: var(--ink);
+    text-anchor: middle;
+    dominant-baseline: central;
+  }
+  .t-sub {
+    font: 500 10px ui-monospace, 'JetBrains Mono', monospace;
+    fill: var(--muted);
+    text-anchor: middle;
+  }
+  .side {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .pq-box {
+    padding: 7px 9px;
+    background: var(--panel);
+    border: 1px solid var(--rule);
+    font-size: 12px;
+  }
+  .pq-title { font-weight: 700; margin-bottom: 4px; color: var(--ink-2); }
+  .chips { display: flex; flex-wrap: wrap; gap: 4px; }
+  .chip {
+    font: 600 11.5px ui-monospace, 'JetBrains Mono', monospace;
+    padding: 2px 6px;
+    border: 1px solid var(--rule);
+    background: var(--paper);
+  }
+  .chip.new { border-color: var(--accent); background: var(--accent-bg); color: var(--accent); }
+  table.codes {
+    width: 100%;
+    border-collapse: collapse;
+    font: 12px/1.4 ui-monospace, 'JetBrains Mono', monospace;
+  }
+  table.codes th, table.codes td {
+    padding: 4px 6px;
+    border-bottom: 1px solid var(--rule);
+    text-align: center;
+  }
+  table.codes th {
+    font-family: 'Noto Sans KR', system-ui, sans-serif;
+    font-weight: 700;
+    color: var(--muted);
+    font-size: 11px;
+  }
+  .desc {
+    margin-top: 8px;
+    padding: 8px 10px;
+    background: var(--panel);
+    border-left: 3px solid var(--ink);
+    font-size: 12.5px;
+  }
+</style>
+</head>
+<body>
+<div class="controls">
+  <button type="button" id="prev">◀ 이전</button>
+  <div id="steps" style="display:flex;flex-wrap:wrap;gap:4px;"></div>
+  <button type="button" id="next">다음 ▶</button>
+</div>
+
+<div class="layout">
+  <svg id="svg" viewBox="0 0 430 275" role="img" aria-label="허프만 트리 구성 과정"></svg>
+  <div class="side">
+    <div class="pq-box">
+      <div class="pq-title">현재 최소 힙(우선순위 큐)</div>
+      <div class="chips" id="pq"></div>
+    </div>
+    <table class="codes" aria-label="문자별 부호어 표">
+      <thead>
+        <tr><th>문자</th><th>빈도</th><th>현재 부호어</th><th>비트</th></tr>
+      </thead>
+      <tbody id="code-body"></tbody>
+    </table>
+  </div>
+</div>
+<div class="desc" id="desc"></div>
+
+<script>
+(() => {
+  /* 최종 트리 구조와 동일한 고정 좌표로 병합 과정이 부드럽게 이어지도록 배치 */
+  const nodes = {
+    a:  { id: 'a',  label: 'a:16', x: 46,  y: 150, leaf: true, freq: 16, sym: 'a' },
+    d:  { id: 'd',  label: 'd:17', x: 118, y: 150, leaf: true, freq: 17, sym: 'd' },
+    f:  { id: 'f',  label: 'f:25', x: 194, y: 150, leaf: true, freq: 25, sym: 'f' },
+    c:  { id: 'c',  label: 'c:12', x: 266, y: 200, leaf: true, freq: 12, sym: 'c' },
+    b:  { id: 'b',  label: 'b:5',  x: 334, y: 250, leaf: true, freq: 5,  sym: 'b' },
+    e:  { id: 'e',  label: 'e:10', x: 396, y: 250, leaf: true, freq: 10, sym: 'e' },
+    n15:{ id: 'n15', label: '15',  x: 365, y: 200, left: 'b',   right: 'e' },
+    n27:{ id: 'n27', label: '27',  x: 315, y: 150, left: 'c',   right: 'n15' },
+    n33:{ id: 'n33', label: '33',  x: 82,  y: 95,  left: 'a',   right: 'd' },
+    n52:{ id: 'n52', label: '52',  x: 254, y: 95,  left: 'f',   right: 'n27' },
+    n85:{ id: 'n85', label: '85',  x: 168, y: 34,  left: 'n33', right: 'n52' },
+  };
+  const leaves = ['a', 'd', 'f', 'c', 'b', 'e'];
+
+  const steps = [
+    {
+      label: '0. 초기화',
+      roots: ['b', 'e', 'c', 'a', 'd', 'f'],
+      newNode: null, picked: [],
+      desc: '6개 문자를 각각의 빈도를 가진 단일 노드 트리로 만들어 최소 힙에 넣습니다.'
+    },
+    {
+      label: '1. b(5)+e(10)',
+      roots: ['c', 'n15', 'a', 'd', 'f'],
+      newNode: 'n15', picked: ['b', 'e'],
+      desc: '가장 작은 두 트리 b:5와 e:10을 꺼내 새 내부 노드 15로 묶고 다시 큐에 삽입합니다.'
+    },
+    {
+      label: '2. c(12)+15',
+      roots: ['a', 'd', 'f', 'n27'],
+      newNode: 'n27', picked: ['c', 'n15'],
+      desc: '큐에서 가장 작은 c:12와 15를 합쳐 빈도 27의 부분트리를 만듭니다.'
+    },
+    {
+      label: '3. a(16)+d(17)',
+      roots: ['f', 'n27', 'n33'],
+      newNode: 'n33', picked: ['a', 'd'],
+      desc: '남은 값 중 가장 작은 a:16과 d:17을 합쳐 빈도 33의 부분트리를 만듭니다.'
+    },
+    {
+      label: '4. f(25)+27',
+      roots: ['n33', 'n52'],
+      newNode: 'n52', picked: ['f', 'n27'],
+      desc: 'f:25와 27을 합쳐 빈도 52의 부분트리를 만듭니다. 이제 큐에는 두 트리만 남습니다.'
+    },
+    {
+      label: '5. 33+52→완성',
+      roots: ['n85'],
+      newNode: 'n85', picked: ['n33', 'n52'],
+      desc: '마지막 두 트리 33과 52를 루트 85로 합쳐 완성합니다. 총 비트 수는 212비트입니다.'
+    }
+  ];
+
+  let idx = 0;
+  const ns = 'http://www.w3.org/2000/svg';
+  const el = (tag, attrs, text) => {
+    const n = document.createElementNS(ns, tag);
+    for (const [k, v] of Object.entries(attrs || {})) n.setAttribute(k, v);
+    if (text !== undefined) n.textContent = text;
+    return n;
+  };
+
+  function collectCodes(rootId, activeSet, codes, prefix) {
+    activeSet.add(rootId);
+    const n = nodes[rootId];
+    if (n.leaf) {
+      codes[rootId] = prefix || '—';
+      return;
+    }
+    collectCodes(n.left, activeSet, codes, prefix + '0');
+    collectCodes(n.right, activeSet, codes, prefix + '1');
+  }
+
+  function render() {
+    const st = steps[idx];
+    document.getElementById('prev').disabled = idx === 0;
+    document.getElementById('next').disabled = idx === steps.length - 1;
+
+    const stepsEl = document.getElementById('steps');
+    stepsEl.innerHTML = '';
+    steps.forEach((s, i) => {
+      const b = document.createElement('button');
+      b.textContent = s.label;
+      if (i === idx) b.className = 'active';
+      b.onclick = () => { idx = i; render(); };
+      stepsEl.appendChild(b);
+    });
+
+    const activeSet = new Set();
+    const codes = {};
+    for (const r of st.roots) collectCodes(r, activeSet, codes, '');
+
+    const svg = document.getElementById('svg');
+    svg.innerHTML = '';
+
+    for (const id of activeSet) {
+      const n = nodes[id];
+      if (n.leaf) continue;
+      for (const [childId, bit] of [[n.left, '0'], [n.right, '1']]) {
+        const c = nodes[childId];
+        const isNew = st.newNode === id;
+        svg.appendChild(el('line', {
+          x1: n.x, y1: n.y, x2: c.x, y2: c.y,
+          class: isNew ? 't-edge new' : 't-edge'
+        }));
+        const mx = (n.x + c.x) / 2, my = (n.y + c.y) / 2;
+        svg.appendChild(el('circle', { cx: mx, cy: my, r: 7.5, class: 't-bit-bg' }));
+        svg.appendChild(el('text', { x: mx, y: my, class: 't-bit' }, bit));
+      }
+    }
+
+    for (const id of activeSet) {
+      const n = nodes[id];
+      let cls = n.leaf ? 't-node leaf' : 't-node';
+      if (st.newNode === id) cls = 't-node new';
+      else if (st.picked.includes(id)) cls = 't-node merged-child';
+      svg.appendChild(el('circle', { cx: n.x, cy: n.y, r: n.leaf ? 18 : 16, class: cls }));
+      svg.appendChild(el('text', { x: n.x, y: n.y, class: 't-txt' }, n.label));
+    }
+
+    const pqEl = document.getElementById('pq');
+    pqEl.innerHTML = '';
+    for (const r of st.roots) {
+      const chip = document.createElement('span');
+      chip.className = 'chip' + (st.newNode === r ? ' new' : '');
+      chip.textContent = nodes[r].label;
+      pqEl.appendChild(chip);
+    }
+
+    const tbody = document.getElementById('code-body');
+    tbody.innerHTML = '';
+    let totalBits = 0;
+    const isComplete = st.roots.length === 1;
+    for (const lid of leaves) {
+      const n = nodes[lid];
+      const cw = codes[lid];
+      const len = cw === '—' ? 0 : cw.length;
+      totalBits += n.freq * len;
+      const tr = document.createElement('tr');
+      tr.innerHTML = `<td>${n.sym}</td><td>${n.freq}</td><td>${cw}</td><td>${len ? n.freq + '×' + len + '=' + (n.freq * len) : '—'}</td>`;
+      tbody.appendChild(tr);
+    }
+    const trSum = document.createElement('tr');
+    if (isComplete) {
+      trSum.innerHTML = `<td colspan="3" style="text-align:right;font-weight:700;">완성 총 비트 합</td><td style="font-weight:700;">${totalBits}</td>`;
+    } else {
+      trSum.innerHTML = `<td colspan="3" style="text-align:right;font-weight:700;">부분트리 내 비트 합</td><td style="font-weight:700;">${totalBits} (병합 중)</td>`;
+    }
+    tbody.appendChild(trSum);
+
+    document.getElementById('desc').textContent = st.desc;
+  }
+
+  document.getElementById('prev').onclick = () => { if (idx > 0) { idx--; render(); } };
+  document.getElementById('next').onclick = () => { if (idx < steps.length - 1) { idx++; render(); } };
+  render();
+})();
+</script>
+</body>
+</html>

@@ -4,15 +4,22 @@ course: '알고리즘 설계와 분석'
 courseSlug: 'algorithms'
 week: '04'
 summary: '큐로 시작점 주변을 층별로 탐색하고, 처음 발견한 거리가 무가중치 최단 거리인 이유와 경로 복원법을 살펴봅니다.'
-updatedAt: 2026-12-03
+updatedAt: 2026-12-04
 tags: ['BFS', '큐', '무가중치 최단 경로', '이분 그래프']
 ---
 
-출발점에서 간선을 한 번 건너 갈 수 있는 정점부터 보고, 다음에는 두 번, 그다음에는 세 번 건너 갈 수 있는 정점을 본다. **너비 우선 탐색(Breadth-First Search, BFS)**은 먼저 발견한 정점을 먼저 처리하는 **큐(FIFO)**로 이 순서를 만든다. 모든 이동을 간선 하나로 셀 때, 정점의 첫 발견 층이 출발점으로부터의 최단 거리다.
+**너비 우선 탐색(Breadth-First Search, BFS)**은 시작점에서 가까운 정점부터 차례대로 넓혀 가며 방문하는 알고리즘이다. 모든 간선의 이동 비용이 같을 때(무가중치 그래프), 출발점에서 간선을 1번 건너 갈 수 있는 정점들을 먼저 다 보고, 그다음에 2번, 3번 건너 갈 수 있는 정점을 차례대로 확인한다. 따라서 어떤 정점을 **처음 발견한 순간의 간선 수**가 출발점에서의 최단 거리가 된다.
+
+## 자연어로 보는 동작 순서
+
+1. 출발점은 거리 $0$으로 정하고 대기열(큐)에 넣는다. 나머지 모든 정점은 아직 발견되지 않은 상태(거리 $\infty$)로 둔다.
+2. 대기열 맨 앞에서 정점 하나를 꺼낸다.
+3. 그 정점과 직접 연결된 이웃 중 아직 발견되지 않은 정점을 모두 찾아, 지금 꺼낸 정점의 거리에 $+1$을 기록하고 대기열 맨 뒤에 줄 세운다.
+4. 대기열이 빌 때까지 2~3번을 반복한다. 끝났을 때도 거리가 $\infty$로 남은 정점은 출발점에서 갈 수 없는 정점이다.
 
 ## 큐에 넣는 순간 발견 처리하기
 
-시작점 $s$는 거리 $0$으로 두고, 나머지 정점은 거리 $\infty$로 초기화한다. 큐에서 꺼낸 $u$의 미발견 이웃 $v$에는 $d[v]=d[u]+1$을 기록한다. **큐에 넣기 전에 거리를 기록**하면 여러 정점이 같은 이웃을 발견해도 큐에 한 번만 들어간다.
+먼저 발견한 정점을 먼저 꺼내는 **선입선출(FIFO) 큐**가 위 층별 순서를 자동으로 보장한다. 특히 **큐에 넣기 직전에 거리를 기록(방문 표시)**하는 점이 중요하다. 6.2절 p.19의 스택 DFS처럼 꺼낼 때 표시하지 않고 넣을 때 표시하기 때문에, 여러 정점이 같은 이웃을 바라보더라도 그 이웃은 큐에 **딱 한 번만** 들어간다.
 
 ```text
 BFS(G, s)
@@ -31,13 +38,17 @@ BFS(G, s)
 
 ## 같은 그래프에서 DFS와 BFS 비교
 
-[6.2절 DFS](/study/algorithms/06-graphs/01-search-and-all-pairs/dfs)와 같은 무방향 그래프($AB, AC, BD, CD, DE, FG$)를 $A$에서 시작해 알파벳 순으로 살핀다. 큐에서는 왼쪽 정점이 먼저 나온다.
+[6.2절 DFS](/study/algorithms/06-graphs/01-search-and-all-pairs/dfs)와 같은 무방향 그래프($AB, AC, BD, CD, DE, FG$)를 $A$에서 시작해 알파벳 순으로 살핀다. 아래 도판에서 큐의 내용이 층별로 어떻게 바뀌는지 확인할 수 있다.
 
-| 꺼낸 정점 | 새로 발견한 정점과 거리 | 처리 후 큐 |
+![너비 우선 탐색(BFS) 실행 추적](./figures/bfs-trace.html)
+
+아래 표는 큐에서 정점을 하나씩 꺼낼 때마다의 변화를 기록한 것이다. 각 행은 `꺼낸 정점`을 처리한 한 단계이며, 오른쪽 열은 그 단계에서 새로 발견해 거리를 기록한 정점과 처리 직후 큐에 남아 있는 대기 목록(왼쪽이 먼저 나옴)을 뜻한다.
+
+| 꺼낸 정점 | 새로 발견한 정점과 거리 | 처리 후 큐 (다음에 꺼낼 순서) |
 | :---: | :--- | :--- |
 | $A$ | $B,C$ ($d=1$) | $B,C$ |
 | $B$ | $D$ ($d=2$) | $C,D$ |
-| $C$ | — | $D$ |
+| $C$ | — (이미 모두 발견됨) | $D$ |
 | $D$ | $E$ ($d=3$) | $E$ |
 | $E$ | — | 비어 있음 |
 
@@ -52,6 +63,147 @@ DFS에서는 $C$의 부모가 $D$였지만, BFS에서는 $A$의 이웃을 먼저
 ## 복잡도 분석
 
 $n=|V|$, $m=|E|$일 때 전체 그래프를 탐색하는 데 인접 리스트는 **$O(n+m)$**, 인접 행렬은 **$O(n^2)$** 시간이 든다. 정점은 한 번씩만 큐에 들어가므로 거리·부모 배열과 큐에 쓰는 추가 공간은 **$O(n)$**이다. 간선마다 비용이 다르면 거리의 기준도 달라진다. 가중치가 모두 음이 아닌 경우에는 [다익스트라](/study/algorithms/06-graphs/02-mst-and-shortest-paths/dijkstra)가 누적 비용을 기준으로 정점을 꺼낸다.
+
+## 예시 코드 (C)
+
+아래 코드는 인접 리스트와 선형 배열 큐를 이용해 본문과 같은 무방향 그래프($AB, AC, BD, CD, DE, FG$)에서 정점 $A$부터 BFS를 수행하고, 각 정점의 최단 거리 `dist[]`·`parent[]`와 $A \to E$ 최단 경로를 복원해 출력한다.
+
+```c
+#include <stdio.h>
+#include <stdlib.h>
+
+#define MAXV 100
+#define INF (-1)
+
+typedef struct EdgeNode {
+    int y;                 /* 이웃 정점 인덱스 (0 = A) */
+    struct EdgeNode *next; /* 다음 인접 노드 */
+} EdgeNode;
+
+typedef struct {
+    EdgeNode *edges[MAXV];
+    int nvertices;
+} Graph;
+
+static void free_graph(Graph *g) {
+    for (int i = 0; i < g->nvertices; i++) {
+        EdgeNode *p = g->edges[i];
+        while (p != NULL) {
+            EdgeNode *next = p->next;
+            free(p);
+            p = next;
+        }
+        g->edges[i] = NULL;
+    }
+}
+
+/* 알파벳 오름차순으로 이웃을 방문하도록 정렬 삽입 */
+static void insert_arc_sorted(Graph *g, int u, int v) {
+    EdgeNode *node = (EdgeNode *)malloc(sizeof(EdgeNode));
+    if (!node) {
+        free_graph(g);
+        fprintf(stderr, "메모리 할당 실패\n");
+        exit(EXIT_FAILURE);
+    }
+    node->y = v;
+
+    EdgeNode **cur = &g->edges[u];
+    while (*cur != NULL && (*cur)->y < v) {
+        cur = &(*cur)->next;
+    }
+    node->next = *cur;
+    *cur = node;
+}
+
+static void add_undirected_edge(Graph *g, int u, int v) {
+    insert_arc_sorted(g, u, v);
+    insert_arc_sorted(g, v, u);
+}
+
+static void bfs(const Graph *g, int start, int dist[], int parent[]) {
+    int queue[MAXV];
+    int front = 0, rear = 0;
+
+    for (int i = 0; i < g->nvertices; i++) {
+        dist[i] = INF;
+        parent[i] = -1;
+    }
+
+    /* 큐에 넣기 직전에 거리(방문 표시)를 기록해 중복 삽입을 막는다 */
+    dist[start] = 0;
+    queue[rear++] = start;
+
+    while (front < rear) {
+        int u = queue[front++];
+        printf("꺼냄: %c (d=%d) -> 새로 발견:", 'A' + u, dist[u]);
+        int found_any = 0;
+
+        for (EdgeNode *p = g->edges[u]; p != NULL; p = p->next) {
+            int v = p->y;
+            if (dist[v] == INF) {
+                dist[v] = dist[u] + 1;
+                parent[v] = u;
+                queue[rear++] = v;
+                printf(" %c(d=%d)", 'A' + v, dist[v]);
+                found_any = 1;
+            }
+        }
+        if (!found_any) printf(" 없음");
+        printf("\n");
+    }
+}
+
+static void print_path(int start, int target, const int dist[], const int parent[]) {
+    if (dist[target] == INF) {
+        printf("%c -> %c: 도달 불가\n", 'A' + start, 'A' + target);
+        return;
+    }
+
+    int path[MAXV];
+    int len = 0;
+    for (int cur = target; cur != -1; cur = parent[cur]) {
+        path[len++] = cur;
+    }
+
+    printf("%c -> %c 최단 경로 (간선 %d개): ", 'A' + start, 'A' + target, dist[target]);
+    for (int i = len - 1; i >= 0; i--) {
+        printf("%c%s", 'A' + path[i], i > 0 ? " -> " : "\n");
+    }
+}
+
+int main(void) {
+    Graph g = { .nvertices = 7 };
+
+    /* 0=A, 1=B, 2=C, 3=D, 4=E, 5=F, 6=G */
+    add_undirected_edge(&g, 0, 1); /* AB */
+    add_undirected_edge(&g, 0, 2); /* AC */
+    add_undirected_edge(&g, 1, 3); /* BD */
+    add_undirected_edge(&g, 2, 3); /* CD */
+    add_undirected_edge(&g, 3, 4); /* DE */
+    add_undirected_edge(&g, 5, 6); /* FG */
+
+    int dist[MAXV], parent[MAXV];
+    bfs(&g, 0, dist, parent);
+
+    printf("\n정점 | 거리 | 부모\n");
+    for (int v = 0; v < g.nvertices; v++) {
+        if (dist[v] == INF) {
+            printf("  %c  |  INF |  -\n", 'A' + v);
+        } else {
+            char p_ch = parent[v] >= 0 ? (char)('A' + parent[v]) : '-';
+            printf("  %c  |   %2d |  %c\n", 'A' + v, dist[v], p_ch);
+        }
+    }
+
+    print_path(0, 4, dist, parent); /* A -> E */
+    print_path(0, 5, dist, parent); /* A -> F */
+
+    free_graph(&g);
+    return 0;
+}
+```
+
+실행하면 $A, B, C, D, E$ 순으로 큐에서 꺼내며 `dist[E] = 3`과 최단 경로 `A -> B -> D -> E`를 출력하고, 분리된 성분의 $F, G$는 `INF`로 남는다.
 
 **복습 문제.** 예제에 $BC$를 추가하면 $A$에서 시작한 BFS의 거리와 이분 그래프 판정은 어떻게 바뀌는가?
 

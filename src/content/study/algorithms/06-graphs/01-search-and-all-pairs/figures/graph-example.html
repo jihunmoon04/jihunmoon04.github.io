@@ -1,0 +1,265 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="color-scheme" content="light dark" />
+<title>무방향 그래프와 인접 리스트·인접 행렬 대응</title>
+<style>
+  :root {
+    --ink: #141312;
+    --ink-2: #3a3835;
+    --muted: #6e6a63;
+    --rule: rgba(20, 19, 18, 0.18);
+    --panel: rgba(20, 19, 18, 0.045);
+    --bg: #e9e5dc;
+    --paper: #f4f1ea;
+    --accent: #b3261e;
+    --accent-bg: rgba(179, 38, 30, 0.11);
+    --blue: #1f5fa8;
+    --blue-bg: rgba(31, 95, 168, 0.11);
+  }
+  :root[data-theme='night'] {
+    --ink: #ece9e2;
+    --ink-2: #c8c4bc;
+    --muted: #9a958d;
+    --rule: rgba(236, 233, 226, 0.2);
+    --panel: rgba(236, 233, 226, 0.05);
+    --bg: #212120;
+    --paper: #171716;
+    --accent: #ff8a7a;
+    --accent-bg: rgba(255, 138, 122, 0.16);
+    --blue: #8cb8f0;
+    --blue-bg: rgba(140, 184, 240, 0.16);
+  }
+  html { background: transparent; }
+  body {
+    margin: 0;
+    padding: 12px;
+    color: var(--ink);
+    font: 13px/1.5 'Noto Sans KR', system-ui, sans-serif;
+  }
+  .controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    align-items: center;
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--rule);
+  }
+  .lbl {
+    font: 700 11px ui-monospace, 'JetBrains Mono', monospace;
+    color: var(--muted);
+    margin-right: 4px;
+  }
+  button {
+    appearance: none;
+    border: 1px solid var(--rule);
+    background: transparent;
+    color: var(--ink);
+    padding: 3px 9px;
+    font: 600 12px/1.3 ui-monospace, 'JetBrains Mono', monospace;
+    cursor: pointer;
+  }
+  button:hover { border-color: var(--ink); }
+  button.active {
+    background: var(--ink);
+    color: var(--bg);
+    border-color: var(--ink);
+  }
+  .grid {
+    display: grid;
+    grid-template-columns: minmax(260px, 1.25fr) minmax(240px, 1fr);
+    gap: 14px;
+    align-items: center;
+    margin-top: 10px;
+  }
+  @media (max-width: 620px) {
+    .grid { grid-template-columns: 1fr; }
+  }
+  svg {
+    display: block;
+    width: 100%;
+    height: auto;
+    user-select: none;
+  }
+  .edge {
+    stroke: var(--muted);
+    stroke-width: 2;
+    transition: stroke 0.15s, stroke-width 0.15s, opacity 0.15s;
+  }
+  .edge.hi {
+    stroke: var(--accent);
+    stroke-width: 3.2;
+  }
+  .edge.dim { opacity: 0.25; }
+  .node-g { cursor: pointer; }
+  .node-c {
+    fill: var(--paper);
+    stroke: var(--ink);
+    stroke-width: 2;
+    transition: fill 0.15s, stroke 0.15s;
+  }
+  .node-g.sel .node-c {
+    fill: var(--ink);
+    stroke: var(--ink);
+  }
+  .node-g.nbr .node-c {
+    fill: var(--blue-bg);
+    stroke: var(--blue);
+    stroke-width: 2.4;
+  }
+  .node-t {
+    font: 700 14px ui-monospace, 'JetBrains Mono', monospace;
+    fill: var(--ink);
+    text-anchor: middle;
+    dominant-baseline: central;
+  }
+  .node-g.sel .node-t { fill: var(--bg); }
+  .node-g.nbr .node-t { fill: var(--blue); }
+  .comp-box {
+    fill: none;
+    stroke: var(--rule);
+    stroke-dasharray: 4 3;
+  }
+  .comp-lbl {
+    font: 11px 'Noto Sans KR', system-ui, sans-serif;
+    fill: var(--muted);
+  }
+  table.rep {
+    width: 100%;
+    border-collapse: collapse;
+    font: 12px/1.45 ui-monospace, 'JetBrains Mono', monospace;
+  }
+  table.rep th, table.rep td {
+    padding: 4px 6px;
+    border-bottom: 1px solid var(--rule);
+    text-align: left;
+  }
+  table.rep th {
+    font: 700 11px 'Noto Sans KR', system-ui, sans-serif;
+    color: var(--muted);
+    border-bottom: 1.5px solid var(--ink);
+  }
+  table.rep tr.sel { background: var(--accent-bg); }
+  table.rep tr.nbr { background: var(--blue-bg); }
+  .info {
+    margin-top: 10px;
+    padding: 8px 10px;
+    background: var(--panel);
+    border-left: 3px solid var(--ink);
+    font-size: 12.5px;
+    color: var(--ink-2);
+  }
+  .info strong { color: var(--ink); }
+</style>
+</head>
+<body>
+<div class="controls">
+  <span class="lbl">정점 선택:</span>
+  <div id="btns" style="display:flex;flex-wrap:wrap;gap:4px;"></div>
+</div>
+<div class="grid">
+  <svg id="svg" viewBox="0 0 560 220" role="img" aria-label="정점 A~G의 무방향 그래프"></svg>
+  <table class="rep" aria-label="인접 리스트와 인접 행렬 행">
+    <thead>
+      <tr><th>정점</th><th>인접 리스트</th><th>행렬 행 (A–G)</th></tr>
+    </thead>
+    <tbody id="tbody"></tbody>
+  </table>
+</div>
+<div class="info" id="info"></div>
+<script>
+(() => {
+  const nodes = [
+    { id: 'A', x: 66,  y: 112 },
+    { id: 'B', x: 168, y: 54  },
+    { id: 'C', x: 168, y: 170 },
+    { id: 'D', x: 274, y: 112 },
+    { id: 'E', x: 374, y: 112 },
+    { id: 'F', x: 484, y: 66  },
+    { id: 'G', x: 484, y: 158 },
+  ];
+  const edges = [
+    ['A', 'B'], ['A', 'C'], ['B', 'D'], ['C', 'D'], ['D', 'E'], ['F', 'G'],
+  ];
+  const adj = Object.fromEntries(nodes.map((n) => [n.id, []]));
+  for (const [u, v] of edges) { adj[u].push(v); adj[v].push(u); }
+  const idxMap = Object.fromEntries(nodes.map((n, i) => [n.id, i]));
+  let selected = 'A';
+
+  const ns = 'http://www.w3.org/2000/svg';
+  const el = (tag, attrs, text) => {
+    const node = document.createElementNS(ns, tag);
+    for (const [k, v] of Object.entries(attrs || {})) node.setAttribute(k, v);
+    if (text !== undefined) node.textContent = text;
+    return node;
+  };
+
+  function render() {
+    const btns = document.getElementById('btns');
+    btns.innerHTML = '';
+    for (const id of ['ALL', ...nodes.map((n) => n.id)]) {
+      const b = document.createElement('button');
+      b.textContent = id === 'ALL' ? '전체' : id;
+      if (selected === id) b.className = 'active';
+      b.onclick = () => { selected = id; render(); };
+      btns.appendChild(b);
+    }
+
+    const svg = document.getElementById('svg');
+    svg.innerHTML = '';
+    svg.appendChild(el('rect', { x: 24, y: 16, width: 392, height: 190, rx: 6, class: 'comp-box' }));
+    svg.appendChild(el('text', { x: 34, y: 34, class: 'comp-lbl' }, '연결 성분 1: {A, B, C, D, E}'));
+    svg.appendChild(el('rect', { x: 432, y: 16, width: 106, height: 190, rx: 6, class: 'comp-box' }));
+    svg.appendChild(el('text', { x: 442, y: 34, class: 'comp-lbl' }, '성분 2: {F, G}'));
+
+    const neighbors = selected === 'ALL' ? new Set() : new Set(adj[selected]);
+
+    for (const [u, v] of edges) {
+      const nu = nodes[idxMap[u]], nv = nodes[idxMap[v]];
+      const isHi = selected !== 'ALL' && (u === selected || v === selected);
+      const isDim = selected !== 'ALL' && !isHi;
+      svg.appendChild(el('line', {
+        x1: nu.x, y1: nu.y, x2: nv.x, y2: nv.y,
+        class: 'edge' + (isHi ? ' hi' : '') + (isDim ? ' dim' : ''),
+      }));
+    }
+
+    for (const n of nodes) {
+      const cls = ['node-g'];
+      if (selected === n.id) cls.push('sel');
+      else if (neighbors.has(n.id)) cls.push('nbr');
+      const g = el('g', { class: cls.join(' ') });
+      g.onclick = () => { selected = n.id; render(); };
+      g.appendChild(el('circle', { cx: n.x, cy: n.y, r: 20, class: 'node-c' }));
+      g.appendChild(el('text', { x: n.x, y: n.y, class: 'node-t' }, n.id));
+      svg.appendChild(g);
+    }
+
+    const tbody = document.getElementById('tbody');
+    tbody.innerHTML = '';
+    for (const n of nodes) {
+      const tr = document.createElement('tr');
+      if (selected === n.id) tr.className = 'sel';
+      else if (neighbors.has(n.id)) tr.className = 'nbr';
+      tr.style.cursor = 'pointer';
+      tr.onclick = () => { selected = n.id; render(); };
+      const row = nodes.map((m) => (adj[n.id].includes(m.id) ? '1' : '0')).join(' ');
+      tr.innerHTML = `<td><strong>${n.id}</strong></td><td>${adj[n.id].join(', ')}</td><td>${row}</td>`;
+      tbody.appendChild(tr);
+    }
+
+    const info = document.getElementById('info');
+    if (selected === 'ALL') {
+      info.innerHTML = '<strong>전체 그래프:</strong> 정점 7개, 무방향 간선 6개(인접 리스트 총 12항목). 정점을 누르면 접속한 간선과 이웃 정점을 확인합니다.';
+    } else {
+      const list = adj[selected];
+      info.innerHTML = `<strong>정점 ${selected} (차수 ${list.length}):</strong> 이웃 정점은 <strong>${list.join(', ')}</strong>입니다. 인접 리스트는 <strong>${list.length}개</strong> 항목만 읽고, 인접 행렬은 ${selected}행의 <strong>7칸</strong>을 모두 확인합니다.`;
+    }
+  }
+  render();
+})();
+</script>
+</body>
+</html>

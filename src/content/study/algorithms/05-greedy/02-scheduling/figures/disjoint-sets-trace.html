@@ -1,0 +1,296 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="color-scheme" content="light dark" />
+<title>서로소 집합 Union by Rank와 경로 압축 단계별 추적</title>
+<script>
+(() => {
+  let s = null;
+  try { s = localStorage.getItem('site-theme'); } catch {}
+  document.documentElement.dataset.theme = s === 'night' || s === 'cyberpunk' ? 'night' : 'paper';
+})();
+</script>
+<style>
+  :root {
+    --ink: #141312;
+    --ink-2: #3a3835;
+    --muted: #5c5851;
+    --rule: rgba(20, 19, 18, 0.18);
+    --panel: rgba(20, 19, 18, 0.045);
+    --bg: #e9e5dc;
+    --paper: #f4f1ea;
+    --accent: #b3261e;
+    --accent-bg: rgba(179, 38, 30, 0.14);
+    --blue: #1f5fa8;
+    --ok: #1b6b23;
+    --ok-bg: rgba(27, 107, 35, 0.14);
+  }
+  :root[data-theme='night'] {
+    --ink: #ece9e2;
+    --ink-2: #c8c4bc;
+    --muted: #a19c94;
+    --rule: rgba(236, 233, 226, 0.22);
+    --panel: rgba(236, 233, 226, 0.055);
+    --bg: #212120;
+    --paper: #171716;
+    --accent: #ff8a7a;
+    --accent-bg: rgba(255, 138, 122, 0.18);
+    --blue: #8cb8f0;
+    --ok: #6fd175;
+    --ok-bg: rgba(111, 209, 117, 0.18);
+  }
+  html { background: transparent; }
+  body {
+    margin: 0;
+    padding: 12px;
+    color: var(--ink);
+    font: 13px/1.5 'Noto Sans KR', system-ui, sans-serif;
+  }
+  .controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+    align-items: center;
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--rule);
+  }
+  button {
+    appearance: none;
+    border: 1px solid var(--rule);
+    background: transparent;
+    color: var(--ink);
+    padding: 3px 8px;
+    font: 500 12px/1.3 'Noto Sans KR', system-ui, sans-serif;
+    cursor: pointer;
+  }
+  button:hover:not(:disabled) { border-color: var(--ink); }
+  button:disabled { opacity: 0.35; cursor: default; }
+  button.active {
+    background: var(--ink);
+    color: var(--bg);
+    border-color: var(--ink);
+    font-weight: 700;
+  }
+  svg {
+    display: block;
+    width: 100%;
+    height: auto;
+    margin-top: 8px;
+    user-select: none;
+  }
+  .ptr { stroke: var(--ink-2); stroke-width: 2.2; fill: none; }
+  .ptr.new { stroke: var(--accent); stroke-width: 3; }
+  .node-c { fill: var(--paper); stroke: var(--ink); stroke-width: 2; }
+  .node-c.root { fill: var(--ok-bg); stroke: var(--ok); stroke-width: 2.4; }
+  .node-c.hi { fill: var(--accent-bg); stroke: var(--accent); stroke-width: 2.5; }
+  .node-t {
+    font: 700 14px ui-monospace, 'JetBrains Mono', monospace;
+    fill: var(--ink);
+    text-anchor: middle;
+    dominant-baseline: central;
+  }
+  .rk {
+    font: 700 10.5px ui-monospace, 'JetBrains Mono', monospace;
+    fill: var(--blue);
+    text-anchor: start;
+    dominant-baseline: central;
+  }
+  table.arr {
+    width: 100%;
+    margin-top: 6px;
+    border-collapse: collapse;
+    font: 12px/1.4 ui-monospace, 'JetBrains Mono', monospace;
+  }
+  table.arr th, table.arr td {
+    border: 1px solid var(--rule);
+    padding: 4px 6px;
+    text-align: center;
+  }
+  table.arr th {
+    background: var(--panel);
+    font-family: 'Noto Sans KR', system-ui, sans-serif;
+    font-size: 11.5px;
+    color: var(--ink-2);
+  }
+  td.changed { background: var(--accent-bg); color: var(--accent); font-weight: 700; }
+  .desc {
+    margin-top: 8px;
+    padding: 8px 10px;
+    background: var(--panel);
+    border-left: 3px solid var(--ink);
+    font-size: 12.5px;
+  }
+</style>
+</head>
+<body>
+<div class="controls">
+  <button type="button" id="prev">◀ 이전</button>
+  <div id="steps" style="display:flex;flex-wrap:wrap;gap:4px;"></div>
+  <button type="button" id="next">다음 ▶</button>
+</div>
+
+<svg id="svg" viewBox="0 0 640 205" role="img" aria-label="서로소 집합 역방향 트리 변화"></svg>
+
+<table class="arr" aria-label="parent와 rank 배열 상태">
+  <tbody id="arr-body"></tbody>
+</table>
+
+<div class="desc" id="desc"></div>
+
+<script>
+(() => {
+  const ids = ['A', 'B', 'C', 'D', 'E', 'F', 'G'];
+
+  /* 각 단계별 parent/rank, 고정 노드 좌표(역방향 트리가 겹치지 않도록 계산) */
+  const steps = [
+    {
+      label: '0. Makeset',
+      parent: { A:'A', B:'B', C:'C', D:'D', E:'E', F:'F', G:'G' },
+      rank:   { A:0, B:0, C:0, D:0, E:0, F:0, G:0 },
+      pos:    { A:[46,95], B:[136,95], C:[226,95], D:[316,95], E:[406,95], F:[496,95], G:[586,95] },
+      changed: [], hi: [],
+      desc: '초기화: A~G 모두 자기 자신이 루트(parent[x]=x)이고 rank=0입니다.'
+    },
+    {
+      label: '1. union(A,D)',
+      parent: { A:'D', B:'B', C:'C', D:'D', E:'E', F:'F', G:'G' },
+      rank:   { A:0, B:0, C:0, D:1, E:0, F:0, G:0 },
+      pos:    { D:[85,52], A:[85,126], B:[170,95], C:[255,95], E:[340,95], F:[430,95], G:[520,95] },
+      changed: ['A'], hi: ['D','A'],
+      desc: 'A와 D의 rank가 0으로 같으므로 A를 D 아래에 붙이고 D의 rank가 1로 오릅니다.'
+    },
+    {
+      label: '2. union(B,E)',
+      parent: { A:'D', B:'E', C:'C', D:'D', E:'E', F:'F', G:'G' },
+      rank:   { A:0, B:0, C:0, D:1, E:1, F:0, G:0 },
+      pos:    { D:[85,52], A:[85,126], E:[200,52], B:[200,126], C:[315,95], F:[420,95], G:[520,95] },
+      changed: ['B'], hi: ['E','B'],
+      desc: 'B와 E의 rank가 같으므로 B를 E 아래에 붙이고 E의 rank가 1로 오릅니다.'
+    },
+    {
+      label: '3. union(C,F)',
+      parent: { A:'D', B:'E', C:'F', D:'D', E:'E', F:'F', G:'G' },
+      rank:   { A:0, B:0, C:0, D:1, E:1, F:1, G:0 },
+      pos:    { D:[90,52], A:[90,126], E:[220,52], B:[220,126], F:[360,52], C:[360,126], G:[500,95] },
+      changed: ['C'], hi: ['F','C'],
+      desc: 'C와 F를 합쳐 F^1(C^0) 트리를 만듭니다.'
+    },
+    {
+      label: '4. union(C,G)',
+      parent: { A:'D', B:'E', C:'F', D:'D', E:'E', F:'F', G:'F' },
+      rank:   { A:0, B:0, C:0, D:1, E:1, F:1, G:0 },
+      pos:    { D:[95,52], A:[95,126], E:[245,52], B:[245,126], F:[435,52], C:[390,126], G:[480,126] },
+      changed: ['G'], hi: ['F','G'],
+      desc: 'C의 루트 F(rank 1)과 G(rank 0)를 합칩니다. rank가 큰 F 아래 G가 붙어 rank는 1로 유지됩니다.'
+    },
+    {
+      label: '5. union(E,A)',
+      parent: { A:'D', B:'E', C:'F', D:'D', E:'D', F:'F', G:'F' },
+      rank:   { A:0, B:0, C:0, D:2, E:1, F:1, G:0 },
+      pos:    { D:[165,42], A:[105,112], E:[225,112], B:[225,176], F:[440,52], C:[395,126], G:[485,126] },
+      changed: ['E'], hi: ['D','E'],
+      desc: '두 rank 1 루트 E와 D(A의 루트)를 합칩니다. E가 D 아래 붙으며 D의 rank가 2가 됩니다.'
+    },
+    {
+      label: '6. union(B,G)',
+      parent: { A:'D', B:'E', C:'F', D:'D', E:'D', F:'D', G:'F' },
+      rank:   { A:0, B:0, C:0, D:2, E:1, F:1, G:0 },
+      pos:    { D:[300,38], A:[110,108], E:[250,108], B:[250,174], F:[440,108], C:[395,174], G:[485,174] },
+      changed: ['F'], hi: ['D','F'],
+      desc: 'B의 루트 D(rank 2)와 G의 루트 F(rank 1)를 합칩니다. rank가 작은 F가 D 아래 붙어 rank 2가 유지됩니다.'
+    },
+    {
+      label: '7. find(B) 경로압축',
+      parent: { A:'D', B:'D', C:'F', D:'D', E:'D', F:'D', G:'F' },
+      rank:   { A:0, B:0, C:0, D:2, E:1, F:1, G:0 },
+      pos:    { D:[300,42], A:[100,122], B:[200,122], E:[300,122], F:[450,122], C:[405,180], G:[495,180] },
+      changed: ['B'], hi: ['B','D'],
+      desc: 'find(B)를 경로 압축으로 호출하면 B → E → D 경로의 B가 루트 D를 직접 가리키도록 평탄화됩니다(rank 값은 상한으로 유지).'
+    }
+  ];
+
+  let idx = 0;
+  const ns = 'http://www.w3.org/2000/svg';
+  const el = (tag, attrs, text) => {
+    const n = document.createElementNS(ns, tag);
+    for (const [k, v] of Object.entries(attrs || {})) n.setAttribute(k, v);
+    if (text !== undefined) n.textContent = text;
+    return n;
+  };
+
+  function render() {
+    const st = steps[idx];
+    document.getElementById('prev').disabled = idx === 0;
+    document.getElementById('next').disabled = idx === steps.length - 1;
+
+    const stepsEl = document.getElementById('steps');
+    stepsEl.innerHTML = '';
+    steps.forEach((s, i) => {
+      const b = document.createElement('button');
+      b.textContent = s.label;
+      if (i === idx) b.className = 'active';
+      b.onclick = () => { idx = i; render(); };
+      stepsEl.appendChild(b);
+    });
+
+    const svg = document.getElementById('svg');
+    svg.innerHTML = '';
+
+    const defs = el('defs');
+    for (const [mid, color] of [['arr', 'var(--ink-2)'], ['arr-new', 'var(--accent)']]) {
+      const m = el('marker', { id: mid, viewBox: '0 0 10 10', refX: 8, refY: 5, markerWidth: 6, markerHeight: 6, orient: 'auto' });
+      m.appendChild(el('path', { d: 'M 0 1 L 9 5 L 0 9 z', fill: color }));
+      defs.appendChild(m);
+    }
+    svg.appendChild(defs);
+
+    const r = 18;
+    for (const id of ids) {
+      const p = st.parent[id];
+      if (p === id) continue;
+      const [x1, y1] = st.pos[id];
+      const [x2, y2] = st.pos[p];
+      const dx = x2 - x1, dy = y2 - y1, len = Math.hypot(dx, dy) || 1;
+      const sx = x1 + (dx / len) * (r + 1), sy = y1 + (dy / len) * (r + 1);
+      const ex = x2 - (dx / len) * (r + 3), ey = y2 - (dy / len) * (r + 3);
+      const isNew = st.changed.includes(id);
+      svg.appendChild(el('line', {
+        x1: sx, y1: sy, x2: ex, y2: ey,
+        class: isNew ? 'ptr new' : 'ptr',
+        'marker-end': isNew ? 'url(#arr-new)' : 'url(#arr)'
+      }));
+    }
+
+    for (const id of ids) {
+      const [x, y] = st.pos[id];
+      const isRoot = st.parent[id] === id;
+      let cls = 'node-c';
+      if (st.hi.includes(id)) cls += ' hi';
+      else if (isRoot) cls += ' root';
+      svg.appendChild(el('circle', { cx: x, cy: y, r, class: cls }));
+      svg.appendChild(el('text', { x, y, class: 'node-t' }, id));
+      svg.appendChild(el('text', { x: x + r + 4, y, class: 'rk' }, `r=${st.rank[id]}`));
+    }
+
+    const tbody = document.getElementById('arr-body');
+    tbody.innerHTML = '';
+    const hdr = document.createElement('tr');
+    hdr.innerHTML = '<th>노드</th>' + ids.map(i => `<th>${i}</th>`).join('');
+    const pRow = document.createElement('tr');
+    pRow.innerHTML = '<th>parent</th>' + ids.map(i => `<td class="${st.changed.includes(i) ? 'changed' : ''}">${st.parent[i]}</td>`).join('');
+    const rRow = document.createElement('tr');
+    rRow.innerHTML = '<th>rank</th>' + ids.map(i => `<td>${st.rank[i]}</td>`).join('');
+    tbody.append(hdr, pRow, rRow);
+
+    document.getElementById('desc').textContent = st.desc;
+  }
+
+  document.getElementById('prev').onclick = () => { if (idx > 0) { idx--; render(); } };
+  document.getElementById('next').onclick = () => { if (idx < steps.length - 1) { idx++; render(); } };
+  render();
+})();
+</script>
+</body>
+</html>

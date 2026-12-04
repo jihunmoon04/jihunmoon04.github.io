@@ -110,12 +110,14 @@ const paperJson = JSON.stringify(
     <script>
       import { turnBeforePreparation, turnAfterSwap } from '@/lib/pageturn';
       import { initTheme } from '@/lib/theme';
+      import { initCodeCopy } from '@/lib/code-copy';
 
       // 모든 면 이동(표지 ↔ 표지, 표지 ↔ 속지, 속지 ↔ 속지)은 종이 넘김으로 — src/lib/pageturn.ts (그리기는 src/lib/paper-canvas.ts)
       document.addEventListener('astro:before-preparation', turnBeforePreparation);
       document.addEventListener('astro:after-swap', turnAfterSwap);
       // 주간/야간 단추(날씨 칸 · 속지 상단): 문서에 한 번만 걸어 둠 — src/lib/theme.ts
       initTheme();
+      document.addEventListener('astro:page-load', initCodeCopy);
 
       // ---------- 목차(TOC)에서 지금 읽고 있는 절을 강조 ----------
       let observer: IntersectionObserver | undefined;

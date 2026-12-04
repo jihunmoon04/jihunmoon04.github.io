@@ -1,10 +1,10 @@
 ---
-title: '5.3 겹치지 않는 구간 최대 선택'
+title: '5.3 겹치지 않는 구간 최대 선택 (Interval Selection)'
 course: '알고리즘 설계와 분석'
 courseSlug: 'algorithms'
 week: '04'
 summary: '활동 선택 문제에서 여러 탐욕 기준의 반례를 살피고, 가장 일찍 끝나는 활동을 고르는 Earliest-Finish-First 전략의 O(n log n) 알고리즘과 귀류법 증명을 정리합니다.'
-updatedAt: 2026-12-01
+updatedAt: 2026-12-04
 tags: ['그리디', '활동 선택 문제', '구간 스케줄링']
 ---
 
@@ -31,7 +31,9 @@ tags: ['그리디', '활동 선택 문제', '구간 스케줄링']
 
 먼저 모든 활동을 종료 시각 $f_i$의 오름차순(비감소 순, $f_1 \le f_2 \le \dots \le f_n$)으로 정렬한다. 첫 번째 활동 $a_1$을 무조건 선택한 뒤, 정렬된 목록을 차례로 훑으면서 직전에 선택한 활동 $a_k$의 종료 시각 $f_k$ 이후에 시작하는($s_j \ge f_k$) 활동을 만날 때마다 $S$에 추가하고 $k \leftarrow j$로 갱신한다.
 
-강의자료 p.19·22의 11개 활동 예제($a_1 = [1, 4)$, $a_2 = [3, 5)$, $a_3 = [0, 6)$, $a_4 = [5, 7)$, $a_5 = [3, 8)$, $a_6 = [5, 9)$, $a_7 = [6, 10)$, $a_8 = [8, 11)$, $a_9 = [8, 12)$, $a_{10} = [2, 13)$, $a_{11} = [11, 14)$)를 따라가 보자(이미 $f_i$ 오름차순으로 번호가 붙어 있다).
+강의자료 p.19·22의 11개 활동 예제($a_1 = [1, 4)$, $a_2 = [3, 5)$, $a_3 = [0, 6)$, $a_4 = [5, 7)$, $a_5 = [3, 8)$, $a_6 = [5, 9)$, $a_7 = [6, 10)$, $a_8 = [8, 11)$, $a_9 = [8, 12)$, $a_{10} = [2, 13)$, $a_{11} = [11, 14)$)를 따라가 보자(이미 $f_i$ 오름차순으로 번호가 붙어 있다). 아래 도판에서 종료 시각 기준선 $f_k$가 오른쪽으로 이동하며 겹치는 활동을 건너뛰고 최대 집합을 고르는 과정을 확인할 수 있다.
+
+![종료 시각 우선(EFF) 활동 선택 단계별 추적](./figures/interval-selection.html)
 
 1. 초기 선택: 종료가 가장 빠른 **$a_1 = [1, 4)$** 선택 ($S = \{a_1\}, f_k = 4$).
 2. $a_2 = [3, 5)$ ($s_2 = 3 < 4$), $a_3 = [0, 6)$ ($s_3 = 0 < 4$)는 겹쳐서 건너뛰고, **$a_4 = [5, 7)$** ($s_4 = 5 \ge 4$) 선택 ($S = \{a_1, a_4\}, f_k = 7$).
@@ -70,6 +72,65 @@ Input: A = {a_1, a_2, ..., a_n} with a_i = [s_i, f_i) for 0 <= s_i < f_i < infin
 6.         S = S U {a_j};
 7.         k = j;
 8. return S;
+```
+
+## 예시 코드 (C)
+
+아래 코드는 활동들을 종료 시각 $f_i$ 오름차순으로 정렬한 뒤 직전 선택의 종료 시각 이후에 시작하는 활동만 채택하며, 본문의 11개 활동 예제에서 크기 `4`인 집합 `a1, a4, a8, a11`을 선택한다.
+
+```c
+#include <stdio.h>
+#include <stdlib.h>
+
+typedef struct {
+    int id;
+    int start;
+    int finish;
+} Activity;
+
+/* 종료 시각 오름차순(동률 시 시작 시각·번호 순) 비교 */
+static int cmp_finish_asc(const void *a, const void *b) {
+    const Activity *x = (const Activity *)a;
+    const Activity *y = (const Activity *)b;
+    if (x->finish != y->finish) return (x->finish < y->finish) ? -1 : 1;
+    if (x->start != y->start) return (x->start < y->start) ? -1 : 1;
+    return x->id - y->id;
+}
+
+static int select_intervals(Activity acts[], int n, int chosen[], int chosen_cap) {
+    if (n <= 0 || chosen_cap <= 0) return 0;
+    qsort(acts, (size_t)n, sizeof(acts[0]), cmp_finish_asc);
+
+    int count = 0;
+    chosen[count++] = acts[0].id;
+    int last_finish = acts[0].finish;
+
+    for (int j = 1; j < n && count < chosen_cap; j++) {
+        if (acts[j].start >= last_finish) {
+            chosen[count++] = acts[j].id;
+            last_finish = acts[j].finish;
+        }
+    }
+    return count;
+}
+
+int main(void) {
+    Activity acts[] = {
+        { 1,  1,  4}, { 2,  3,  5}, { 3,  0,  6}, { 4,  5,  7},
+        { 5,  3,  8}, { 6,  5,  9}, { 7,  6, 10}, { 8,  8, 11},
+        { 9,  8, 12}, {10,  2, 13}, {11, 11, 14}
+    };
+    enum { N = (int)(sizeof(acts) / sizeof(acts[0])) };
+    int chosen[N];
+
+    int k = select_intervals(acts, N, chosen, N);
+    printf("선택된 최대 활동 수: %d\n목록:", k);
+    for (int i = 0; i < k; i++) {
+        printf(" a%d", chosen[i]);
+    }
+    printf("\n");
+    return 0;
+}
 ```
 
 **복습 문제.** 활동이 $[1, 5)$, $[2, 3)$, $[4, 8)$, $[3, 6)$, $[6, 9)$로 주어졌을 때, Earliest-Finish-First 알고리즘이 선택하는 활동들과 최대 개수는 얼마인가?

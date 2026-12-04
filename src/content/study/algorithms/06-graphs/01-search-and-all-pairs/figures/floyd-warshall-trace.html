@@ -1,0 +1,293 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="color-scheme" content="light dark" />
+<title>플로이드–워셜 단계별 거리 행렬 갱신</title>
+<style>
+  :root {
+    --ink: #141312;
+    --ink-2: #3a3835;
+    --muted: #6e6a63;
+    --rule: rgba(20, 19, 18, 0.18);
+    --panel: rgba(20, 19, 18, 0.045);
+    --bg: #e9e5dc;
+    --paper: #f4f1ea;
+    --accent: #b3261e;
+    --accent-bg: rgba(179, 38, 30, 0.14);
+    --blue: #1f5fa8;
+    --blue-bg: rgba(31, 95, 168, 0.14);
+  }
+  :root[data-theme='night'] {
+    --ink: #ece9e2;
+    --ink-2: #c8c4bc;
+    --muted: #9a958d;
+    --rule: rgba(236, 233, 226, 0.2);
+    --panel: rgba(236, 233, 226, 0.05);
+    --bg: #212120;
+    --paper: #171716;
+    --accent: #ff8a7a;
+    --accent-bg: rgba(255, 138, 122, 0.18);
+    --blue: #8cb8f0;
+    --blue-bg: rgba(140, 184, 240, 0.18);
+  }
+  html { background: transparent; }
+  body {
+    margin: 0;
+    padding: 12px;
+    color: var(--ink);
+    font: 13px/1.5 'Noto Sans KR', system-ui, sans-serif;
+  }
+  .controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+    align-items: center;
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--rule);
+  }
+  button {
+    appearance: none;
+    border: 1px solid var(--rule);
+    background: transparent;
+    color: var(--ink);
+    padding: 3px 8px;
+    font: 500 12px/1.3 'Noto Sans KR', system-ui, sans-serif;
+    cursor: pointer;
+  }
+  button:hover:not(:disabled) { border-color: var(--ink); }
+  button:disabled { opacity: 0.35; cursor: default; }
+  button.active {
+    background: var(--ink);
+    color: var(--bg);
+    border-color: var(--ink);
+    font-weight: 700;
+  }
+  .grid {
+    display: grid;
+    grid-template-columns: minmax(250px, 1.15fr) minmax(220px, 1fr);
+    gap: 14px;
+    align-items: center;
+    margin-top: 10px;
+  }
+  @media (max-width: 600px) { .grid { grid-template-columns: 1fr; } }
+  svg {
+    display: block;
+    width: 100%;
+    height: auto;
+    user-select: none;
+  }
+  .edge { fill: none; stroke: var(--muted); stroke-width: 1.8; }
+  .edge.hi { stroke: var(--accent); stroke-width: 2.8; }
+  .w-bg { fill: var(--bg); }
+  .w-txt {
+    font: 700 11px ui-monospace, 'JetBrains Mono', monospace;
+    fill: var(--ink-2);
+    text-anchor: middle;
+    dominant-baseline: central;
+  }
+  .w-txt.hi { fill: var(--accent); }
+  .node-c { fill: var(--paper); stroke: var(--ink); stroke-width: 2; }
+  .node-c.allowed { fill: var(--blue-bg); stroke: var(--blue); stroke-width: 2.2; }
+  .node-c.k { fill: var(--accent); stroke: var(--accent); stroke-width: 2.4; }
+  .node-t {
+    font: 700 14px ui-monospace, 'JetBrains Mono', monospace;
+    fill: var(--ink);
+    text-anchor: middle;
+    dominant-baseline: central;
+  }
+  .node-t.inv { fill: var(--bg); }
+  table.mat {
+    width: 100%;
+    border-collapse: collapse;
+    font: 12.5px/1.4 ui-monospace, 'JetBrains Mono', monospace;
+    text-align: center;
+  }
+  table.mat th, table.mat td {
+    padding: 6px 4px;
+    border: 1px solid var(--rule);
+  }
+  table.mat th {
+    background: var(--panel);
+    font-weight: 700;
+  }
+  table.mat td.upd {
+    background: var(--accent-bg);
+    color: var(--accent);
+    font-weight: 700;
+  }
+  table.mat th.kcol {
+    background: var(--blue-bg);
+    color: var(--blue);
+  }
+  .info {
+    margin-top: 10px;
+    padding: 8px 10px;
+    background: var(--panel);
+    border-left: 3px solid var(--ink);
+    font-size: 12.5px;
+  }
+</style>
+</head>
+<body>
+<div class="controls">
+  <button type="button" id="prev">◀ 이전</button>
+  <div id="steps" style="display:flex;flex-wrap:wrap;gap:4px;"></div>
+  <button type="button" id="next">다음 ▶</button>
+</div>
+<div class="grid">
+  <svg id="svg" viewBox="0 0 320 235" role="img" aria-label="플로이드–워셜 4정점 방향 가중 그래프"></svg>
+  <table class="mat" aria-label="거리 행렬 D">
+    <thead id="mhead"></thead>
+    <tbody id="mbody"></tbody>
+  </table>
+</div>
+<div class="info" id="info"></div>
+<script>
+(() => {
+  const nodes = [
+    { id: 0, x: 58,  y: 48  },
+    { id: 1, x: 256, y: 48  },
+    { id: 2, x: 256, y: 188 },
+    { id: 3, x: 58,  y: 188 },
+  ];
+  const edges = [
+    { id: '0-1', u: 0, v: 1, w: '4',  path: 'M 78 48 L 234 48',              lx: 156, ly: 34  },
+    { id: '0-2', u: 0, v: 2, w: '10', path: 'M 74 60 L 238 175',             lx: 145, ly: 104 },
+    { id: '0-3', u: 0, v: 3, w: '15', path: 'M 58 68 L 58 166',              lx: 40,  ly: 118 },
+    { id: '1-2', u: 1, v: 2, w: '-2', path: 'M 256 68 L 256 166',            lx: 278, ly: 118 },
+    { id: '2-3', u: 2, v: 3, w: '3',  path: 'M 237 179 Q 157 148 77 179',    lx: 157, ly: 153 },
+    { id: '3-1', u: 3, v: 1, w: '4',  path: 'M 77 195 Q 190 226 247 68',     lx: 205, ly: 200 },
+  ];
+  const steps = [
+    {
+      label: '초기 A⁻¹', k: null, allowed: [], hiEdges: [], updated: [],
+      mat: [
+        [0, 4, 10, 15],
+        ['∞', 0, -2, '∞'],
+        ['∞', '∞', 0, 3],
+        ['∞', 4, '∞', 0],
+      ],
+      desc: '직접 간선만 허용한 초기 상태 A⁻¹입니다. 간선이 없는 쌍은 ∞입니다.'
+    },
+    {
+      label: 'k = 0', k: 0, allowed: [0], hiEdges: [], updated: [],
+      mat: [
+        [0, 4, 10, 15],
+        ['∞', 0, -2, '∞'],
+        ['∞', '∞', 0, 3],
+        ['∞', 4, '∞', 0],
+      ],
+      desc: '정점 0을 중간 경유지로 허용합니다. 다른 정점에서 0으로 들어오는 간선이 없어 갱신되는 값이 없습니다.'
+    },
+    {
+      label: 'k = 1', k: 1, allowed: [0,1], hiEdges: ['0-1','1-2','3-1'], updated: ['0-2','3-2'],
+      mat: [
+        [0, 4, 2, 15],
+        ['∞', 0, -2, '∞'],
+        ['∞', '∞', 0, 3],
+        ['∞', 4, 2, 0],
+      ],
+      desc: '정점 1 경유 허용: 0→1→2로 D[0,2]가 10→2로(음수 간선 4−2), 3→1→2로 D[3,2]가 ∞→2로 줄어듭니다.'
+    },
+    {
+      label: 'k = 2', k: 2, allowed: [0,1,2], hiEdges: ['0-1','1-2','2-3'], updated: ['0-3','1-3'],
+      mat: [
+        [0, 4, 2, 5],
+        ['∞', 0, -2, 1],
+        ['∞', '∞', 0, 3],
+        ['∞', 4, 2, 0],
+      ],
+      desc: '정점 2 경유 허용: 앞 단계의 D[0,2]=2와 2→3(3)을 이어 D[0,3]이 15→5로, D[1,3]이 ∞→1로 갱신됩니다.'
+    },
+    {
+      label: 'k = 3', k: 3, allowed: [0,1,2,3], hiEdges: ['2-3','3-1'], updated: ['2-1'],
+      mat: [
+        [0, 4, 2, 5],
+        ['∞', 0, -2, 1],
+        ['∞', 7, 0, 3],
+        ['∞', 4, 2, 0],
+      ],
+      desc: '정점 3 경유 허용: 2→3→1 경로로 D[2,1]이 ∞→7로 갱신되어 모든 정점 쌍의 최단 거리 A³가 완성됩니다.'
+    }
+  ];
+
+  let idx = 0;
+  const ns = 'http://www.w3.org/2000/svg';
+  const el = (tag, attrs, text) => {
+    const node = document.createElementNS(ns, tag);
+    for (const [k, v] of Object.entries(attrs || {})) node.setAttribute(k, v);
+    if (text !== undefined) node.textContent = text;
+    return node;
+  };
+
+  function render() {
+    const st = steps[idx];
+    document.getElementById('prev').disabled = idx === 0;
+    document.getElementById('next').disabled = idx === steps.length - 1;
+    const stepsEl = document.getElementById('steps');
+    stepsEl.innerHTML = '';
+    steps.forEach((s, i) => {
+      const b = document.createElement('button');
+      b.textContent = s.label;
+      if (i === idx) b.className = 'active';
+      b.onclick = () => { idx = i; render(); };
+      stepsEl.appendChild(b);
+    });
+
+    const svg = document.getElementById('svg');
+    svg.innerHTML = `
+      <defs>
+        <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+          <path d="M 1 2 L 9 5 L 1 8 z" fill="var(--muted)"></path>
+        </marker>
+        <marker id="arr-hi" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+          <path d="M 1 2 L 9 5 L 1 8 z" fill="var(--accent)"></path>
+        </marker>
+      </defs>`;
+    for (const e of edges) {
+      const hi = st.hiEdges.includes(e.id);
+      svg.appendChild(el('path', {
+        d: e.path,
+        class: 'edge' + (hi ? ' hi' : ''),
+        'marker-end': hi ? 'url(#arr-hi)' : 'url(#arr)',
+      }));
+      svg.appendChild(el('rect', { x: e.lx - 13, y: e.ly - 9, width: 26, height: 18, rx: 4, class: 'w-bg' }));
+      svg.appendChild(el('text', { x: e.lx, y: e.ly, class: 'w-txt' + (hi ? ' hi' : '') }, e.w));
+    }
+    for (const n of nodes) {
+      const isK = st.k === n.id;
+      const isAlw = st.allowed.includes(n.id);
+      let cCls = 'node-c', tCls = 'node-t';
+      if (isK) { cCls += ' k'; tCls += ' inv'; }
+      else if (isAlw) { cCls += ' allowed'; }
+      svg.appendChild(el('circle', { cx: n.x, cy: n.y, r: 19, class: cCls }));
+      svg.appendChild(el('text', { x: n.x, y: n.y, class: tCls }, String(n.id)));
+    }
+
+    const head = document.getElementById('mhead');
+    head.innerHTML = '<tr><th>i \\ j</th>' + [0,1,2,3].map((j) => `<th class="${st.k === j ? 'kcol' : ''}">${j}</th>`).join('') + '</tr>';
+    const body = document.getElementById('mbody');
+    body.innerHTML = '';
+    st.mat.forEach((row, i) => {
+      const tr = document.createElement('tr');
+      let html = `<th class="${st.k === i ? 'kcol' : ''}">${i}</th>`;
+      row.forEach((val, j) => {
+        const cls = st.updated.includes(`${i}-${j}`) ? 'upd' : '';
+        html += `<td class="${cls}">${val}</td>`;
+      });
+      tr.innerHTML = html;
+      body.appendChild(tr);
+    });
+
+    document.getElementById('info').textContent = st.desc;
+  }
+
+  document.getElementById('prev').onclick = () => { if (idx > 0) { idx--; render(); } };
+  document.getElementById('next').onclick = () => { if (idx < steps.length - 1) { idx++; render(); } };
+  render();
+})();
+</script>
+</body>
+</html>

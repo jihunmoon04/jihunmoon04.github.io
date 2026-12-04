@@ -1,10 +1,10 @@
 ---
-title: '4.4 체커보드 최소 비용 경로'
+title: '4.4 체커보드 최소 비용 경로 (Checkerboard)'
 course: '알고리즘 설계와 분석'
 courseSlug: 'algorithms'
 week: '05'
 summary: '첫 행의 임의 칸에서 출발해 세 방향으로 한 행씩 내려가는 체커보드 문제에서 경계 센티넬 처리와 방향 표 역추적을 정리합니다.'
-updatedAt: 2026-12-01
+updatedAt: 2026-12-04
 tags: ['동적 계획법', '격자 DP', 'Checkerboard']
 ---
 

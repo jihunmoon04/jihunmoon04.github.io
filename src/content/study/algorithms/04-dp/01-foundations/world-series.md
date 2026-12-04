@@ -1,10 +1,10 @@
 ---
-title: '4.1 월드 시리즈 우승 확률'
+title: '4.1 월드 시리즈 우승 확률 (World Series Odds)'
 course: '알고리즘 설계와 분석'
 courseSlug: 'algorithms'
 week: '02'
 summary: '분할 정복 재귀식이 지수 시간으로 폭발하는 이유를 확인하고, 남은 승수 테이블을 Bottom-up으로 채워 O(mn)에 우승 확률을 구합니다.'
-updatedAt: 2026-12-01
+updatedAt: 2026-12-04
 tags: ['동적 계획법', '확률', '메모이제이션']
 ---
 
@@ -62,6 +62,62 @@ $0 \le i, j \le 4$ 구간을 채운 결과는 다음과 같다.
 $P(m,n)$을 구할 때 채워야 하는 칸은 $(m+1)(n+1)$개이고, 각 칸은 덧셈과 나눗셈 한 번씩 상수 시간에 계산한다. 따라서 전체 시간 복잡도와 공간 복잡도는 모두 $O(mn)$이다($0 \le i, j \le n$이면 $O(n^2)$). 지수 시간 $O(2^{m+n})$에서 다항 시간으로 극적으로 줄어든다.
 
 > **일반화**: 매 경기 다저스의 승률이 $p$, 양키스의 승률이 $1-p$라면 점화식만 $P[i,j] = p\,P[i-1,j] + (1-p)\,P[i,j-1]$로 바꾸면 동일한 $O(mn)$ 구조로 풀린다.
+
+## 예시 코드 (C)
+
+아래 코드는 Bottom-up DP 테이블 `P[i][j]`를 채워 다저스가 `m`승, 양키스가 `n`승 남은 상태의 우승 확률을 구한다. 본문 예제(`m = 4, n = 4, p = 0.5`)를 실행하면 $0 \le i, j \le 4$ 테이블과 $P[2][3] = 0.6875$($11/16$), $P[4][2] = 0.1875$($3/16$)이 그대로 출력된다.
+
+```c
+#include <stdio.h>
+
+#define MAXW 16
+
+static double world_series_odds(int m, int n, double p, double P[][MAXW + 1]) {
+    if (m < 0 || n < 0 || m > MAXW || n > MAXW) return -1.0;
+    double q = 1.0 - p;
+
+    /* 기저 조건: 한 팀의 남은 승수가 0이면 승패가 이미 확정됨 */
+    P[0][0] = 0.0;
+    for (int j = 1; j <= n; j++) {
+        P[0][j] = 1.0;
+    }
+    for (int i = 1; i <= m; i++) {
+        P[i][0] = 0.0;
+    }
+
+    /* 행 우선으로 작은 부분 문제부터 채우기 */
+    for (int i = 1; i <= m; i++) {
+        for (int j = 1; j <= n; j++) {
+            P[i][j] = p * P[i - 1][j] + q * P[i][j - 1];
+        }
+    }
+    return P[m][n];
+}
+
+int main(void) {
+    const int m = 4, n = 4;
+    const double p = 0.5;
+    double P[MAXW + 1][MAXW + 1];
+
+    double ans = world_series_odds(m, n, p, P);
+
+    printf("i\\j ");
+    for (int j = 0; j <= n; j++) printf("     j=%d ", j);
+    printf("\n");
+    for (int i = 0; i <= m; i++) {
+        printf("i=%d ", i);
+        for (int j = 0; j <= n; j++) {
+            if (i == 0 && j == 0) printf("     --- ");
+            else printf(" %7.4f ", P[i][j]);
+        }
+        printf("\n");
+    }
+
+    printf("\nP[2][3] = %.4f (11/16), P[4][2] = %.4f (3/16), P[4][4] = %.4f\n",
+           P[2][3], P[4][2], ans);
+    return 0;
+}
+```
 
 **복습 문제.** 다저스에 4승, 양키스에 2승이 남았을 때 $P[4,2]$가 $3/16$이 나오는 이유를 점화식으로 계산해 보고, 실제 경기 시나리오(최대 5경기 안에 다저스가 이기는 경우의 수)로도 검산해 보자.
 

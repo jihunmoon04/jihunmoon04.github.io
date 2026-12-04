@@ -1,10 +1,10 @@
 ---
-title: '4.8 볼록 다각형 최소 삼각분할'
+title: '4.8 볼록 다각형 최소 삼각분할 (Minimal Triangulation)'
 course: '알고리즘 설계와 분석'
 courseSlug: 'algorithms'
 week: '04'
 summary: '볼록 n각형의 교차하지 않는 대각선 길이 합을 최소화하는 문제를 부분 다각형 S_{i,s} 점화식으로 풀어 O(n³)에 해결합니다.'
-updatedAt: 2026-12-01
+updatedAt: 2026-12-04
 tags: ['동적 계획법', '구간 DP', 'Minimal Triangulation']
 ---
 
@@ -48,6 +48,10 @@ $C_{i,s}$는 크기가 $s$보다 작은 $C_{i, k+1}$과 $C_{i+k, s-k}$만 참조
 - $D(v_1, v_3) = \sqrt{26} \approx 5.10$, $\quad D(v_1, v_4) = \sqrt{4^2+3^2} = 5$
 - $D(v_2, v_4) = \sqrt{17} \approx 4.12$
 
+아래 도판에서 크기 $s=4 \to 5$ 순서로 부분 다각형의 대각선 후보를 비교하며 최소 삼각분할 비용 `9.12`가 선택되는 과정을 단계별로 확인할 수 있다.
+
+![볼록 오각형 최소 삼각분할 DP 단계별 추적](./figures/minimal-triangulation.html)
+
 $s = 4 \to 5$ 순으로 표를 채우면:
 
 | $s \backslash i$ | 0 | 1 | 2 | 3 |
@@ -78,6 +82,92 @@ $$
 
 > **4.3 행렬 연쇄 곱셈과의 관계**: 행렬 $n-1$개를 곱하는 문제는 볼록 $n$각형의 삼각분할과 정확히 일대일 대응한다. 두 문제 모두 크기(또는 길이) 순으로 대각선/행 단위 채우기를 하며 $O(n^3)$ 시간, $O(n^2)$ 공간을 사용한다.
 
+## 예시 코드 (C)
+
+아래 코드는 크기 $s = 4 \dots n$ 순으로 비용 표 `C[i][s]`와 최적 분할점 `best_k[i][s]`를 채운 뒤, 재귀 호출로 실제 선택된 현(대각선)을 출력한다.
+
+```c
+#include <math.h>
+#include <stdio.h>
+
+#define MAXN 64
+#define INF  1e18
+
+typedef struct {
+    double x, y;
+} Point;
+
+static double C[MAXN][MAXN + 1];
+static int best_k[MAXN][MAXN + 1];
+
+/* 인접한 두 꼭짓점이면 0, 아니면 선분 (v_p, v_q)의 길이 D(v_p, v_q) 반환 */
+static double chord_len(const Point *v, int n, int p, int q) {
+    int diff = (p - q + n) % n;
+    if (diff <= 1 || diff == n - 1) return 0.0;
+    return hypot(v[p].x - v[q].x, v[p].y - v[q].y);
+}
+
+/* S_{i, s}를 분할하는 데 사용한 내부 현을 재귀적으로 출력 */
+static void print_chords(const Point *v, int n, int i, int s) {
+    int k, p, q;
+    if (s <= 3) return;
+
+    k = best_k[i][s];
+    p = i;
+    q = (i + k) % n;
+    if (chord_len(v, n, p, q) > 0.0) {
+        printf("chord (v%d, v%d) length = %.2f\n", p, q, chord_len(v, n, p, q));
+    }
+
+    p = (i + k) % n;
+    q = (i + s - 1) % n;
+    if (chord_len(v, n, p, q) > 0.0) {
+        printf("chord (v%d, v%d) length = %.2f\n", p, q, chord_len(v, n, p, q));
+    }
+
+    print_chords(v, n, i, k + 1);
+    print_chords(v, n, (i + k) % n, s - k);
+}
+
+double minimal_triangulation(const Point *v, int n) {
+    int i, s, k;
+
+    /* 크기 2, 3인 부분 다각형은 새로 그을 현이 없으므로 비용 0 */
+    for (i = 0; i < n; i++) {
+        C[i][2] = 0.0;
+        C[i][3] = 0.0;
+    }
+
+    /* s = 4..n 순서로 상향식(bottom-up) 테이블 채우기 */
+    for (s = 4; s <= n; s++) {
+        for (i = 0; i <= n - s; i++) {
+            C[i][s] = INF;
+            for (k = 1; k <= s - 2; k++) {
+                double cost = C[i][k + 1] + C[i + k][s - k]
+                            + chord_len(v, n, i, i + k)
+                            + chord_len(v, n, i + k, i + s - 1);
+                if (cost < C[i][s]) {
+                    C[i][s] = cost;
+                    best_k[i][s] = k;
+                }
+            }
+        }
+    }
+    return C[0][n];
+}
+
+int main(void) {
+    /* 본문 오각형 예제: min cost = 9.12, chord (v1, v4), chord (v2, v4) */
+    Point pentagon[] = {{0, 0}, {0, 3}, {3, 4}, {5, 2}, {4, 0}};
+    int n = (int)(sizeof(pentagon) / sizeof(pentagon[0]));
+
+    double min_cost = minimal_triangulation(pentagon, n);
+    printf("min cost = %.2f\n", min_cost);
+    print_chords(pentagon, n, 0, n);
+    return 0;
+}
+```
+
 **복습 문제.** $n=6$인 볼록 육각형에서 $C_{0,6}$을 구할 때 크기 $s=4$ 행과 $s=5$ 행에서는 각각 몇 개의 칸을 채워야 하며, 각 칸마다 $k$ 후보는 몇 개씩 비교하는가?
 
 <details>
@@ -90,4 +180,4 @@ $$
 
 ---
 
-**강의자료 4 p.42 & 보충자료(`4강-42_Minimal_Triangulation.pdf` p.1–7)** · 볼록 다각형 최소 삼각분할의 부분 문제 $S_{i,s}$, 3가지 분할 케이스, $C_{i,s}$ 점화식, $\frac{n^3}{6}+O(n^2)$ 복잡도 도출 및 $k$ 저장을 통한 해 복원. 본문의 오각형 좌표 예제는 직접 구성했다.
+**강의자료 4 p.42 & 보충자료(`4강-42_Minimal_Triangulation.pdf` p.1–7)** · 볼록 다각형 최소 삼각분할의 부분 문제 $S_{i,s}$, 3가지 분할 케이스, $C_{i,s}$ 점화식, $\frac{n^3}{6}+O(n^2)$ 복잡도 도출 및 $k$ 저장을 통한 해 복원. 본문의 오각형 좌표 예제와 C 예시 코드는 점화식을 바탕으로 직접 구성했다.

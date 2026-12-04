@@ -1,10 +1,10 @@
 ---
-title: '4.2 맨해튼 관광 문제'
+title: '4.2 맨해튼 관광 문제 (Manhattan Tourist)'
 course: '알고리즘 설계와 분석'
 courseSlug: 'algorithms'
 week: '03'
 summary: '오른쪽과 아래로만 이동하는 가중치 격자에서 탐욕 선택이 실패하는 이유를 보고, DP로 최대 가중치 경로를 구하고 역추적합니다.'
-updatedAt: 2026-12-01
+updatedAt: 2026-12-04
 tags: ['동적 계획법', 'Manhattan Tourist', '경로 복원']
 ---
 
@@ -49,7 +49,11 @@ $$
 
 ## 테이블 채우기와 실제 경로 복원
 
-기저 상태 $s_{0,0} = 0$에서 시작해 첫 행($i=0$)과 첫 열($j=0$)을 누적합으로 먼저 채운 뒤, 위($i-1,j$)와 왼쪽($i,j-1$)이 모두 준비된 순서(행 우선 또는 열 우선)로 내부 칸을 채운다. 위 예제 격자의 결과는 다음과 같다.
+기저 상태 $s_{0,0} = 0$에서 시작해 첫 행($i=0$)과 첫 열($j=0$)을 누적합으로 먼저 채운 뒤, 위($i-1,j$)와 왼쪽($i,j-1$)이 모두 준비된 순서(행 우선 또는 열 우선)로 내부 칸을 채운다. 아래 도판의 단계 버튼을 누르면 탐욕 선택이 `16`점에 갇히는 과정과 DP 테이블이 `21`점 경로를 찾아내는 과정을 비교할 수 있다.
+
+![맨해튼 관광 문제의 탐욕 함정과 DP 최적 경로 추적](./figures/manhattan-tourist.html)
+
+위 예제 격자의 최종 DP 테이블을 정리한 표는 다음과 같다.
 
 | 행 $i$ ＼ 열 $j$ | 0 | 1 | 2 |
 | :--- | ---: | ---: | ---: |
@@ -89,6 +93,123 @@ MANHATTANTOURIST(w_down, w_right, n, m)
 8          s[i, j] ← max( s[i - 1, j] + w_down[i, j],
 9                         s[i, j - 1] + w_right[i, j] )
 10 return s[n, m]
+```
+
+## 예시 코드 (C)
+
+아래 코드는 본문의 $2 \times 2$ 격자 예제에서 탐욕 전략의 점수(`16`)와 DP 테이블 계산(`21`) 및 역추적 경로 `(0,0) -> (0,1) -> (1,1) -> (2,1) -> (2,2)`를 함께 계산해 출력한다.
+
+```c
+#include <stdio.h>
+
+#define MAXN 8
+#define MAXM 8
+
+static long long greedy_tourist(int n, int m,
+                                int w_down[][MAXM + 1], int w_right[][MAXM + 1]) {
+    if (n < 0 || m < 0 || n > MAXN || m > MAXM) return -1;
+    int r = 0, c = 0;
+    long long score = 0;
+    printf("탐욕 경로: (0,0)");
+    while (r < n || c < m) {
+        if (r == n) {
+            score += w_right[r][++c];
+        } else if (c == m) {
+            score += w_down[++r][c];
+        } else if (w_right[r][c + 1] >= w_down[r + 1][c]) {
+            score += w_right[r][++c];
+        } else {
+            score += w_down[++r][c];
+        }
+        printf(" -> (%d,%d)", r, c);
+    }
+    printf(" | 총점 = %lld\n", score);
+    return score;
+}
+
+static long long manhattan_dp(int n, int m,
+                              int w_down[][MAXM + 1], int w_right[][MAXM + 1],
+                              long long s[][MAXM + 1], char from[][MAXM + 1]) {
+    if (n < 0 || m < 0 || n > MAXN || m > MAXM) return -1;
+    s[0][0] = 0;
+    from[0][0] = 'S';
+
+    /* 첫 열과 첫 행의 누적합 계산 */
+    for (int i = 1; i <= n; i++) {
+        s[i][0] = s[i - 1][0] + w_down[i][0];
+        from[i][0] = 'U'; /* 위쪽(Up)에서 내려옴 */
+    }
+    for (int j = 1; j <= m; j++) {
+        s[0][j] = s[0][j - 1] + w_right[0][j];
+        from[0][j] = 'L'; /* 왼쪽(Left)에서 옴 */
+    }
+
+    /* 내부 칸: 위쪽 후보 vs 왼쪽 후보 중 최댓값 선택 */
+    for (int i = 1; i <= n; i++) {
+        for (int j = 1; j <= m; j++) {
+            long long cand_up = s[i - 1][j] + w_down[i][j];
+            long long cand_left = s[i][j - 1] + w_right[i][j];
+            if (cand_up >= cand_left) {
+                s[i][j] = cand_up;
+                from[i][j] = 'U';
+            } else {
+                s[i][j] = cand_left;
+                from[i][j] = 'L';
+            }
+        }
+    }
+    return s[n][m];
+}
+
+static void print_dp_path(int n, int m, char from[][MAXM + 1]) {
+    int pr[MAXN + MAXM + 1], pc[MAXN + MAXM + 1], len = 0;
+    int r = n, c = m;
+    while (r > 0 || c > 0) {
+        pr[len] = r;
+        pc[len] = c;
+        len++;
+        if (from[r][c] == 'U') r--;
+        else c--;
+    }
+    printf("DP 최적 경로: (0,0)");
+    for (int i = len - 1; i >= 0; i--) {
+        printf(" -> (%d,%d)", pr[i], pc[i]);
+    }
+    printf("\n");
+}
+
+int main(void) {
+    const int n = 2, m = 2;
+    /* 가로 간선 w_right[r][c]: (r, c-1) -> (r, c) */
+    int w_right[MAXN + 1][MAXM + 1] = {
+        {0, 5, 9},
+        {0, 2, 3},
+        {0, 1, 8}
+    };
+    /* 세로 간선 w_down[r][c]: (r-1, c) -> (r, c) */
+    int w_down[MAXN + 1][MAXM + 1] = {
+        {0, 0, 0},
+        {3, 2, 1},
+        {4, 6, 1}
+    };
+
+    greedy_tourist(n, m, w_down, w_right);
+
+    long long s[MAXN + 1][MAXM + 1];
+    char from[MAXN + 1][MAXM + 1];
+    long long best = manhattan_dp(n, m, w_down, w_right, s, from);
+
+    printf("\nDP 테이블 s[i][j]:\n");
+    for (int i = 0; i <= n; i++) {
+        for (int j = 0; j <= m; j++) {
+            printf(" %2lld(%c)", s[i][j], from[i][j]);
+        }
+        printf("\n");
+    }
+    print_dp_path(n, m, from);
+    printf("DP 최대 총점 = %lld\n", best);
+    return 0;
+}
 ```
 
 **복습 문제.** 위 예제 격자에서 $(1,1)\to(1,2)$ 간선의 가중치만 $3$에서 $10$으로 바꾸면 최대 점수와 최적 경로는 어떻게 달라지는가?

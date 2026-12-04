@@ -4,7 +4,7 @@ course: '알고리즘 설계와 분석'
 courseSlug: 'algorithms'
 week: '02'
 summary: '마감 시한이 있는 작업들의 최대 지연 시간(maximum lateness)을 최소화할 때 짧은 작업·여유 시간 우선 전략이 실패하는 반례와 Earliest-Deadline-First(EDF)의 완전한 교환 논증 증명을 정리합니다.'
-updatedAt: 2026-12-01
+updatedAt: 2026-12-04
 tags: ['그리디', 'EDF', '최대 지연 최소화', '교환 논증']
 ---
 
@@ -85,6 +85,63 @@ EDF 스케줄은 마감 시한이 비감소 순서이므로 역전이 **하나�
 ## 복잡도 분석
 
 작업을 마감 시한 $d_i$의 비감소 순으로 정렬하는 데 **$O(n \log n)$**, 정렬된 순서대로 시작 시각 $s_i$와 지연 시간 $l_i$를 누적 계산하는 데 $O(n)$이 걸리므로 전체 시간 복잡도는 **$O(n \log n)$**이다.
+
+## 예시 코드 (C)
+
+아래 코드는 작업을 마감 시한 $d_i$ 오름차순(EDF)으로 정렬해 순차 실행하면서 각 작업의 실행 구간, 지연 시간 $l_i$, 그리고 최대 지연 시간 $L$을 계산한다. 본문 p.25–26의 6개 작업 예제에서 작업 `4`의 지연 `1`이 최대 지연으로 출력된다.
+
+```c
+#include <stdio.h>
+#include <stdlib.h>
+
+typedef struct {
+    int id;
+    int duration;
+    int deadline;
+} Job;
+
+/* 마감 시한 오름차순(EDF) 비교 */
+static int cmp_deadline_asc(const void *a, const void *b) {
+    const Job *x = (const Job *)a;
+    const Job *y = (const Job *)b;
+    if (x->deadline != y->deadline) return (x->deadline < y->deadline) ? -1 : 1;
+    if (x->duration != y->duration) return (x->duration < y->duration) ? -1 : 1;
+    return x->id - y->id;
+}
+
+static long long minimize_max_lateness(Job jobs[], int n) {
+    qsort(jobs, (size_t)n, sizeof(jobs[0]), cmp_deadline_asc);
+
+    long long cur_time = 0;
+    long long max_late = 0;
+    for (int i = 0; i < n; i++) {
+        long long start = cur_time;
+        long long finish = cur_time + jobs[i].duration;
+        long long late = (finish > jobs[i].deadline) ? (finish - jobs[i].deadline) : 0;
+        if (late > max_late) max_late = late;
+        printf("작업 %d: [%2lld, %2lld], d=%2d -> 지연 l=%lld\n",
+               jobs[i].id, start, finish, jobs[i].deadline, late);
+        cur_time = finish;
+    }
+    return max_late;
+}
+
+int main(void) {
+    Job jobs[] = {
+        {1, 3,  6},
+        {2, 2,  8},
+        {3, 1,  9},
+        {4, 4,  9},
+        {5, 3, 14},
+        {6, 2, 15}
+    };
+    int n = (int)(sizeof(jobs) / sizeof(jobs[0]));
+
+    long long ans = minimize_max_lateness(jobs, n);
+    printf("최소 최대 지연 시간 L = %lld\n", ans);
+    return 0;
+}
+```
 
 **복습 문제.** 네 작업의 $(t_i, d_i)$가 각각 $1:(4, 7)$, $2:(2, 4)$, $3:(3, 9)$, $4:(1, 5)$로 주어졌을 때, EDF 스케줄의 실행 순서와 최대 지연 시간 $L$은 얼마인가?
 

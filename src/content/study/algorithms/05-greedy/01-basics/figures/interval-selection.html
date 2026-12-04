@@ -1,0 +1,282 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="color-scheme" content="light dark" />
+<title>종료 시각 우선(EFF) 활동 선택 단계별 추적</title>
+<script>
+(() => {
+  let s = null;
+  try { s = localStorage.getItem('site-theme'); } catch {}
+  document.documentElement.dataset.theme = s === 'night' || s === 'cyberpunk' ? 'night' : 'paper';
+})();
+</script>
+<style>
+  :root {
+    --ink: #141312;
+    --ink-2: #3a3835;
+    --muted: #5c5851;
+    --rule: rgba(20, 19, 18, 0.18);
+    --panel: rgba(20, 19, 18, 0.045);
+    --bg: #e9e5dc;
+    --paper: #f4f1ea;
+    --accent: #b3261e;
+    --accent-bg: rgba(179, 38, 30, 0.14);
+    --blue: #1f5fa8;
+    --ok: #1b6b23;
+    --ok-bg: rgba(27, 107, 35, 0.16);
+  }
+  :root[data-theme='night'] {
+    --ink: #ece9e2;
+    --ink-2: #c8c4bc;
+    --muted: #a19c94;
+    --rule: rgba(236, 233, 226, 0.22);
+    --panel: rgba(236, 233, 226, 0.055);
+    --bg: #212120;
+    --paper: #171716;
+    --accent: #ff8a7a;
+    --accent-bg: rgba(255, 138, 122, 0.18);
+    --blue: #8cb8f0;
+    --ok: #6fd175;
+    --ok-bg: rgba(111, 209, 117, 0.18);
+  }
+  html { background: transparent; }
+  body {
+    margin: 0;
+    padding: 12px;
+    color: var(--ink);
+    font: 13px/1.5 'Noto Sans KR', system-ui, sans-serif;
+  }
+  .controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+    align-items: center;
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--rule);
+  }
+  button {
+    appearance: none;
+    border: 1px solid var(--rule);
+    background: transparent;
+    color: var(--ink);
+    padding: 3px 8px;
+    font: 500 12px/1.3 'Noto Sans KR', system-ui, sans-serif;
+    cursor: pointer;
+  }
+  button:hover:not(:disabled) { border-color: var(--ink); }
+  button:disabled { opacity: 0.35; cursor: default; }
+  button.active {
+    background: var(--ink);
+    color: var(--bg);
+    border-color: var(--ink);
+    font-weight: 700;
+  }
+  svg {
+    display: block;
+    width: 100%;
+    height: auto;
+    margin-top: 8px;
+    user-select: none;
+  }
+  .grid-line { stroke: var(--rule); stroke-width: 1; }
+  .sweep { stroke: var(--blue); stroke-width: 2; stroke-dasharray: 4 3; }
+  .sweep-lbl {
+    font: 700 11px ui-monospace, 'JetBrains Mono', monospace;
+    fill: var(--blue);
+    text-anchor: middle;
+  }
+  .axis-lbl {
+    font: 500 10.5px ui-monospace, 'JetBrains Mono', monospace;
+    fill: var(--muted);
+    text-anchor: middle;
+  }
+  .row-lbl {
+    font: 700 11px ui-monospace, 'JetBrains Mono', monospace;
+    fill: var(--ink-2);
+    text-anchor: end;
+    dominant-baseline: central;
+  }
+  .bar { fill: var(--paper); stroke: var(--ink-2); stroke-width: 1.4; }
+  .bar.ok { fill: var(--ok-bg); stroke: var(--ok); stroke-width: 2.2; }
+  .bar.rej { fill: var(--accent-bg); stroke: var(--accent); stroke-width: 1.6; stroke-dasharray: 4 3; opacity: 0.72; }
+  .bar.cur { fill: var(--ok); stroke: var(--ok); stroke-width: 2.2; }
+  .bar-txt {
+    font: 600 10.5px ui-monospace, 'JetBrains Mono', monospace;
+    fill: var(--ink);
+    dominant-baseline: central;
+  }
+  .bar-txt.inv { fill: var(--paper); font-weight: 700; }
+  .panel {
+    margin-top: 8px;
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 10px;
+    align-items: center;
+    padding: 8px 10px;
+    background: var(--panel);
+    border-left: 3px solid var(--ink);
+    font-size: 12.5px;
+  }
+  @media (max-width: 560px) { .panel { grid-template-columns: 1fr; } }
+  .state-box {
+    font: 700 12px ui-monospace, 'JetBrains Mono', monospace;
+    color: var(--ink);
+    white-space: nowrap;
+  }
+  .legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 8px;
+    font-size: 11.5px;
+    color: var(--muted);
+  }
+  .swatch {
+    display: inline-block;
+    width: 12px;
+    height: 9px;
+    vertical-align: -1px;
+    margin-right: 4px;
+    border: 1.5px solid var(--ink);
+  }
+</style>
+</head>
+<body>
+<div class="controls">
+  <button type="button" id="prev">◀ 이전</button>
+  <div id="steps" style="display:flex;flex-wrap:wrap;gap:4px;"></div>
+  <button type="button" id="next">다음 ▶</button>
+</div>
+
+<svg id="svg" viewBox="0 0 600 288" role="img" aria-label="종료 시각 정렬 후 활동 선택 타임라인"></svg>
+
+<div class="panel">
+  <div id="desc"></div>
+  <div class="state-box" id="state"></div>
+</div>
+
+<div class="legend">
+  <span><i class="swatch" style="background:var(--ok-bg);border-color:var(--ok)"></i>선택됨 (S)</span>
+  <span><i class="swatch" style="background:var(--accent-bg);border-color:var(--accent)"></i>겹쳐서 탈락</span>
+  <span><i class="swatch" style="background:var(--paper);border-color:var(--ink-2)"></i>대기 중</span>
+  <span style="color:var(--blue)">╌╌ 현재 선택의 종료 시각 <i>f<sub>k</sub></i></span>
+</div>
+
+<script>
+(() => {
+  const acts = [
+    { id: 1,  s: 1,  f: 4 },
+    { id: 2,  s: 3,  f: 5 },
+    { id: 3,  s: 0,  f: 6 },
+    { id: 4,  s: 5,  f: 7 },
+    { id: 5,  s: 3,  f: 8 },
+    { id: 6,  s: 5,  f: 9 },
+    { id: 7,  s: 6,  f: 10 },
+    { id: 8,  s: 8,  f: 11 },
+    { id: 9,  s: 8,  f: 12 },
+    { id: 10, s: 2,  f: 13 },
+    { id: 11, s: 11, f: 14 },
+  ];
+
+  const steps = [
+    {
+      label: '0. 정렬 상태', cur: null, fk: null, ok: [], rej: [],
+      desc: '11개 활동을 종료 시각 f_i 오름차순으로 정렬한 상태입니다.'
+    },
+    {
+      label: '1. a1 선택', cur: 1, fk: 4, ok: [1], rej: [],
+      desc: '가장 먼저 끝나는 a1=[1,4)을 무조건 선택하고 기준선 f_k = 4를 세웁니다.'
+    },
+    {
+      label: '2. a2·a3 탈락', cur: null, fk: 4, ok: [1], rej: [2, 3],
+      desc: 'a2=[3,5)와 a3=[0,6)은 시작 시각이 f_k=4보다 작아 겹치므로 건너뜁니다.'
+    },
+    {
+      label: '3. a4 선택', cur: 4, fk: 7, ok: [1, 4], rej: [2, 3],
+      desc: 'a4=[5,7)은 s_4 = 5 >= 4이므로 호환됩니다. S에 추가하고 f_k = 7로 전진합니다.'
+    },
+    {
+      label: '4. a5~a7 탈락', cur: null, fk: 7, ok: [1, 4], rej: [2, 3, 5, 6, 7],
+      desc: 'a5=[3,8), a6=[5,9), a7=[6,10) 모두 s < 7이라 탈락합니다.'
+    },
+    {
+      label: '5. a8 선택', cur: 8, fk: 11, ok: [1, 4, 8], rej: [2, 3, 5, 6, 7],
+      desc: 'a8=[8,11)은 s_8 = 8 >= 7이므로 선택하고 기준선을 f_k = 11로 옮깁니다.'
+    },
+    {
+      label: '6. a9·a10 탈락 → a11 선택', cur: 11, fk: 14, ok: [1, 4, 8, 11], rej: [2, 3, 5, 6, 7, 9, 10],
+      desc: 'a9, a10은 s < 11이라 건너뛰고, 마지막 a11=[11,14)은 s_11 = 11 >= 11이므로 선택해 총 4개로 마칩니다.'
+    }
+  ];
+
+  let idx = 0;
+  const ns = 'http://www.w3.org/2000/svg';
+  const el = (tag, attrs, text) => {
+    const n = document.createElementNS(ns, tag);
+    for (const [k, v] of Object.entries(attrs || {})) n.setAttribute(k, v);
+    if (text !== undefined) n.textContent = text;
+    return n;
+  };
+
+  function render() {
+    const st = steps[idx];
+    document.getElementById('prev').disabled = idx === 0;
+    document.getElementById('next').disabled = idx === steps.length - 1;
+
+    const stepsEl = document.getElementById('steps');
+    stepsEl.innerHTML = '';
+    steps.forEach((s, i) => {
+      const b = document.createElement('button');
+      b.textContent = s.label;
+      if (i === idx) b.className = 'active';
+      b.onclick = () => { idx = i; render(); };
+      stepsEl.appendChild(b);
+    });
+
+    const svg = document.getElementById('svg');
+    svg.innerHTML = '';
+    const leftX = 72, rightX = 576, topY = 26, rowH = 22;
+    const scaleX = t => leftX + (t / 14) * (rightX - leftX);
+
+    for (let t = 0; t <= 14; t++) {
+      const x = scaleX(t);
+      svg.appendChild(el('line', { x1: x, y1: topY - 6, x2: x, y2: topY + acts.length * rowH, class: 'grid-line' }));
+      svg.appendChild(el('text', { x, y: topY + acts.length * rowH + 14, class: 'axis-lbl' }, String(t)));
+    }
+
+    if (st.fk !== null) {
+      const sx = scaleX(st.fk);
+      svg.appendChild(el('line', { x1: sx, y1: topY - 8, x2: sx, y2: topY + acts.length * rowH, class: 'sweep' }));
+      svg.appendChild(el('text', { x: sx, y: 12, class: 'sweep-lbl' }, `f_k = ${st.fk}`));
+    }
+
+    acts.forEach((a, i) => {
+      const y = topY + i * rowH;
+      const x1 = scaleX(a.s), x2 = scaleX(a.f);
+      svg.appendChild(el('text', { x: leftX - 10, y: y + 9, class: 'row-lbl' }, `a${a.id}`));
+
+      let cls = 'bar', tCls = 'bar-txt';
+      if (st.cur === a.id) { cls += ' cur'; tCls += ' inv'; }
+      else if (st.ok.includes(a.id)) cls += ' ok';
+      else if (st.rej.includes(a.id)) cls += ' rej';
+
+      /* 불투명 바탕 rect로 기준선이 바·텍스트 뒤로 지나가게 가림 */
+      svg.appendChild(el('rect', { x: x1, y: y + 2, width: x2 - x1, height: 15, rx: 2, fill: 'var(--bg)' }));
+      svg.appendChild(el('rect', { x: x1, y: y + 2, width: x2 - x1, height: 15, rx: 2, class: cls }));
+      svg.appendChild(el('text', { x: x1 + 6, y: y + 9.5, class: tCls }, `[${a.s}, ${a.f})`));
+    });
+
+    document.getElementById('desc').textContent = st.desc;
+    document.getElementById('state').textContent =
+      `S = {${st.ok.map(k => 'a' + k).join(', ') || '∅'}} (${st.ok.length}개)`;
+  }
+
+  document.getElementById('prev').onclick = () => { if (idx > 0) { idx--; render(); } };
+  document.getElementById('next').onclick = () => { if (idx < steps.length - 1) { idx++; render(); } };
+  render();
+})();
+</script>
+</body>
+</html>

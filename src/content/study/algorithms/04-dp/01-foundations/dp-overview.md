@@ -4,7 +4,7 @@ course: '알고리즘 설계와 분석'
 courseSlug: 'algorithms'
 week: '01'
 summary: '최적 부분 구조와 중복 부분 문제라는 두 원칙부터 Top-down과 Bottom-up 구현의 차이, 테이블 설계 절차까지 정리합니다.'
-updatedAt: 2026-12-01
+updatedAt: 2026-12-04
 tags: ['동적 계획법', '최적 부분 구조', '중복 부분 문제']
 ---
 
@@ -67,12 +67,17 @@ DP를 구현하는 방식은 크게 두 가지로 나뉜다.
 | 단원 | 번호 | 주제 | 강의자료 범위 |
 | :--- | :--- | :--- | :--- |
 | **4-1. 원칙과 격자·연쇄** | 4 | DP의 정의와 원칙 | 강의 4 p.3–7, 23–27 + 스택 보충 |
-| | 4.1 | [월드 시리즈 우승 확률](/study/algorithms/04-dp/01-foundations/world-series) | 강의 4 p.8–11 |
-| | 4.2 | [맨해튼 관광 문제](/study/algorithms/04-dp/01-foundations/grid-dp) | 강의 4 p.12–16 |
-| | 4.3 | [행렬 연쇄 곱셈](/study/algorithms/04-dp/01-foundations/matrix-chain) | 강의 4 p.17–22 |
-| | 4.4 | [체커보드 최소 비용 경로](/study/algorithms/04-dp/01-foundations/checkerboard) | 강의 4 p.28–30 |
-| **4-2. 수열·다각형** | 4.5–4.8 | LCS, Gapped Alignment, LIS, 최소 삼각분할 | 강의 4 p.31–42 + 4강-42 보충 |
-| **4-3. 배낭과 복잡도** | 4.9–4.11 | 0-1 배낭, Subset Sum, 응용과 환원 | 강의 4 p.43–56 + 4강-50·57·58 보충 |
+| | 4.1 | [월드 시리즈 우승 확률 (World Series Odds)](/study/algorithms/04-dp/01-foundations/world-series) | 강의 4 p.8–11 |
+| | 4.2 | [맨해튼 관광 문제 (Manhattan Tourist)](/study/algorithms/04-dp/01-foundations/grid-dp) | 강의 4 p.12–16 |
+| | 4.3 | [행렬 연쇄 곱셈 (Matrix Chain Multiplication)](/study/algorithms/04-dp/01-foundations/matrix-chain) | 강의 4 p.17–22 |
+| | 4.4 | [체커보드 최소 비용 경로 (Checkerboard)](/study/algorithms/04-dp/01-foundations/checkerboard) | 강의 4 p.28–30 |
+| **4-2. 수열·다각형** | 4.5 | [최장 공통 부분 수열 (LCS)](/study/algorithms/04-dp/02-sequences/lcs) | 강의 4 p.31–38 |
+| | 4.6 | [서열 정렬 (Gapped Alignment)](/study/algorithms/04-dp/02-sequences/gapped-alignment) | 강의 4 p.39 |
+| | 4.7 | [최장 증가 부분 수열 (LIS)](/study/algorithms/04-dp/02-sequences/lis) | 강의 4 p.40–41 |
+| | 4.8 | [볼록 다각형 최소 삼각분할 (Minimal Triangulation)](/study/algorithms/04-dp/02-sequences/minimal-triangulation) | 강의 4 p.42 + 4강-42 보충 |
+| **4-3. 배낭과 복잡도** | 4.9 | [0-1 배낭 문제 (0-1 Knapsack)](/study/algorithms/04-dp/03-knapsack/knapsack-01) | 강의 4 p.43–50 + 4강-50 보충 |
+| | 4.10 | [부분합 문제 (Subset Sum)](/study/algorithms/04-dp/03-knapsack/subset-sum) | 강의 4 p.51–56 |
+| | 4.11 | [배낭 문제의 응용과 다항 시간 환원](/study/algorithms/04-dp/03-knapsack/knapsack-variants) | 4강-57·58·59 + GPU 보충 + 강의 5 p.6–8 |
 
 ---
 

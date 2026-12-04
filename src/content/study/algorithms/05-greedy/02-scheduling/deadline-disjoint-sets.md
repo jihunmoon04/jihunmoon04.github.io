@@ -4,7 +4,7 @@ course: '알고리즘 설계와 분석'
 courseSlug: 'algorithms'
 week: '05'
 summary: '각 작업을 마감 시간 이내의 가장 늦은 빈 슬롯에 배치하는 아이디어와 서로소 집합(Union-Find)의 small(S) 포인터를 결합해, 마감 스케줄링을 O(n log n)에 해결하는 방법과 예제를 추적합니다.'
-updatedAt: 2026-12-01
+updatedAt: 2026-12-04
 tags: ['그리디', '마감 스케줄링', '서로소 집합', 'Union-Find']
 ---
 
@@ -62,6 +62,146 @@ tags: ['그리디', '마감 스케줄링', '서로소 집합', 'Union-Find']
 - **서로소 집합 연산**: 최대 $n$번의 작업 스캔마다 상수 번의 `Find`와 `Union`을 호출하므로 총 **$O(n \cdot \alpha(m)) = O(n \cdot \alpha(n))$**
 
 5.7절에서 보았듯 $\alpha(n)$은 알고리즘 분석에서 사실상 상수이므로 서로소 집합 연산 비용은 사실상 $O(n)$에 불과하며, 지배 항은 정렬 비용인 **$O(n \log n)$**이 된다.
+
+## 예시 코드 (C)
+
+아래 코드는 서로소 집합의 루트마다 `small[root]` 포인터를 함께 유지해 마감 이내의 가장 늦은 빈 슬롯을 찾는 $O(n \log n)$ 마감 스케줄링 구현이다. 본문 p.44의 9개 작업 예제에서 슬롯 `1~6`에 작업 `7, 3, 4, 6, 5, 2`가 배정되고 총이득 `550`을 출력한다.
+
+```c
+#include <stdio.h>
+#include <stdlib.h>
+
+typedef struct {
+    int id;
+    int deadline;
+    int profit;
+} Job;
+
+typedef struct {
+    int *parent;
+    int *rank;
+    int *small; /* 각 집합의 가장 작은 슬롯 번호 (0은 빈 슬롯 없음 보초) */
+} SlotDS;
+
+static int cmp_profit_desc(const void *a, const void *b) {
+    const Job *x = (const Job *)a;
+    const Job *y = (const Job *)b;
+    if (x->profit != y->profit) return (x->profit > y->profit) ? -1 : 1;
+    if (x->deadline != y->deadline) return (x->deadline < y->deadline) ? -1 : 1;
+    return x->id - y->id;
+}
+
+static void init_slots(SlotDS *ds, int m) {
+    size_t sz = (size_t)(m + 1) * sizeof(int);
+    ds->parent = (int *)malloc(sz);
+    ds->rank   = (int *)malloc(sz);
+    ds->small  = (int *)malloc(sz);
+    if (!ds->parent || !ds->rank || !ds->small) {
+        free(ds->parent);
+        free(ds->rank);
+        free(ds->small);
+        fprintf(stderr, "메모리 할당 실패\n");
+        exit(EXIT_FAILURE);
+    }
+    for (int i = 0; i <= m; i++) {
+        ds->parent[i] = i;
+        ds->rank[i] = 0;
+        ds->small[i] = i;
+    }
+}
+
+static void free_slots(SlotDS *ds) {
+    free(ds->parent);
+    free(ds->rank);
+    free(ds->small);
+}
+
+static int find_slot(SlotDS *ds, int x) {
+    if (ds->parent[x] != x) {
+        ds->parent[x] = find_slot(ds, ds->parent[x]);
+    }
+    return ds->parent[x];
+}
+
+static void merge_slots(SlotDS *ds, int a_root, int b_root, int new_small) {
+    if (a_root == b_root) {
+        ds->small[a_root] = new_small;
+        return;
+    }
+    if (ds->rank[a_root] > ds->rank[b_root]) {
+        ds->parent[b_root] = a_root;
+        ds->small[a_root] = new_small;
+    } else {
+        ds->parent[a_root] = b_root;
+        if (ds->rank[a_root] == ds->rank[b_root]) {
+            ds->rank[b_root]++;
+        }
+        ds->small[b_root] = new_small;
+    }
+}
+
+static long long fast_deadline_scheduling(Job jobs[], int n, int slot_job[], int m) {
+    qsort(jobs, (size_t)n, sizeof(jobs[0]), cmp_profit_desc);
+
+    SlotDS ds;
+    init_slots(&ds, m);
+    for (int k = 1; k <= m; k++) slot_job[k] = 0;
+
+    long long total_profit = 0;
+    for (int i = 0; i < n; i++) {
+        int query = (jobs[i].deadline < m) ? jobs[i].deadline : m;
+        if (query <= 0) continue;
+
+        int s_root = find_slot(&ds, query);
+        int k = ds.small[s_root];
+        if (k == 0) {
+            printf("작업 %2d (d=%d, p=%3d) -> 거절\n",
+                   jobs[i].id, jobs[i].deadline, jobs[i].profit);
+            continue;
+        }
+
+        /* 슬롯 k에 작업 배정 후 S와 Find(k - 1) 집합 병합 */
+        slot_job[k] = jobs[i].id;
+        total_profit += jobs[i].profit;
+        int prev_root = find_slot(&ds, k - 1);
+        int updated_small = ds.small[prev_root];
+        merge_slots(&ds, s_root, prev_root, updated_small);
+        printf("작업 %2d (d=%d, p=%3d) -> 슬롯 %d 배정 (새 small=%d)\n",
+               jobs[i].id, jobs[i].deadline, jobs[i].profit, k, updated_small);
+    }
+
+    free_slots(&ds);
+    return total_profit;
+}
+
+int main(void) {
+    Job jobs[] = {
+        {1, 1, 100}, {2, 6,  80}, {3, 3,  90},
+        {4, 3, 120}, {5, 5,  40}, {6, 4, 105},
+        {7, 1, 115}, {8, 2,  85}, {9, 4,  50}
+    };
+    enum { N = (int)(sizeof(jobs) / sizeof(jobs[0])) };
+    int dmax = 0;
+    for (int i = 0; i < N; i++) {
+        if (jobs[i].deadline > dmax) dmax = jobs[i].deadline;
+    }
+    int m = (N < dmax) ? N : dmax;
+    int *slot_job = (int *)calloc((size_t)(m + 1), sizeof(int));
+    if (!slot_job) {
+        fprintf(stderr, "메모리 할당 실패\n");
+        return EXIT_FAILURE;
+    }
+
+    long long total = fast_deadline_scheduling(jobs, N, slot_job, m);
+    printf("\n슬롯별 배정 결과:\n");
+    for (int k = 1; k <= m; k++) {
+        printf("  슬롯 %d: 작업 %d\n", k, slot_job[k]);
+    }
+    printf("최대 총이득 = %lld\n", total);
+    free(slot_job);
+    return 0;
+}
+```
 
 **복습 문제.** 위 서로소 집합 기반 알고리즘에서 $m$을 $d_{\max}$가 아니라 $\min(n, d_{\max})$로 잡는 이유는 무엇인가? (예: $n = 3$, 작업들의 마감 시간이 $d = \{1000, 1000, 1000\}$일 때를 생각해 보자.)
 

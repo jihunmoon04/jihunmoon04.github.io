@@ -4,7 +4,7 @@ course: '알고리즘 설계와 분석'
 courseSlug: 'algorithms'
 week: '02'
 summary: '일치·불일치·공백(gap) 점수를 부여해 두 문자열의 전역 정렬 점수를 최대화하는 Gapped Alignment 점화식과 LCS와의 차이를 정리합니다.'
-updatedAt: 2026-12-01
+updatedAt: 2026-12-04
 tags: ['동적 계획법', '서열 정렬', 'Gapped Alignment']
 ---
 
@@ -60,6 +60,119 @@ $A = \texttt{ATCG}$($m=4$), $B = \texttt{ACG}$($n=3$)에 대해 점수 표를 �
 
 LCS와 마찬가지로 크기 $(m+1)\times(n+1)$ 표의 각 칸에서 대각선·위·왼쪽 세 후보만 비교하므로 시간과 공간 복잡도는 모두 **$O(mn)$**이다. 경로 역추적도 $O(m+n)$ 시간에 끝난다.
 
+## 예시 코드 (C)
+
+아래 코드는 점수 표 `S`와 방향 표 `R`을 함께 채운 뒤, `(m, n)`에서 `(0, 0)`으로 거슬러 올라가며 공백(`-`)을 포함한 두 정렬 결과를 복원한다.
+
+```c
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+
+#define MATCH    2
+#define MISMATCH (-1)
+#define GAP      (-2)
+
+#define DIAG 0
+#define UP   1
+#define LEFT 2
+
+static int pair_score(char a, char b) {
+    return (a == b) ? MATCH : MISMATCH;
+}
+
+void gapped_alignment(const char *a, const char *b) {
+    int m = (int)strlen(a);
+    int n = (int)strlen(b);
+    int i, j;
+
+    /* (m+1) x (n+1) 크기의 점수 표 S와 역추적 방향 표 R 할당 */
+    int **S = (int **)malloc((m + 1) * sizeof(int *));
+    int **R = (int **)malloc((m + 1) * sizeof(int *));
+    for (i = 0; i <= m; i++) {
+        S[i] = (int *)malloc((n + 1) * sizeof(int));
+        R[i] = (int *)malloc((n + 1) * sizeof(int));
+    }
+
+    /* 경계 초기화: 빈 문자열과 길이 k 문자열의 정렬은 공백 k개가 필요 */
+    S[0][0] = 0;
+    R[0][0] = DIAG;
+    for (i = 1; i <= m; i++) {
+        S[i][0] = GAP * i;
+        R[i][0] = UP;
+    }
+    for (j = 1; j <= n; j++) {
+        S[0][j] = GAP * j;
+        R[0][j] = LEFT;
+    }
+
+    /* 점화식에 따라 3방향(대각선·위·왼쪽) 후보 중 최댓값 선택 */
+    for (i = 1; i <= m; i++) {
+        for (j = 1; j <= n; j++) {
+            int diag = S[i - 1][j - 1] + pair_score(a[i - 1], b[j - 1]);
+            int up   = S[i - 1][j] + GAP;
+            int left = S[i][j - 1] + GAP;
+
+            S[i][j] = diag;
+            R[i][j] = DIAG;
+            if (up > S[i][j]) {
+                S[i][j] = up;
+                R[i][j] = UP;
+            }
+            if (left > S[i][j]) {
+                S[i][j] = left;
+                R[i][j] = LEFT;
+            }
+        }
+    }
+
+    /* (m, n)에서 역추적하여 정렬 문자열 복원 (최대 길이 m + n) */
+    char *aligned_a = (char *)malloc((m + n + 1) * sizeof(char));
+    char *aligned_b = (char *)malloc((m + n + 1) * sizeof(char));
+    int len = 0;
+    i = m;
+    j = n;
+    while (i > 0 || j > 0) {
+        if (R[i][j] == DIAG) {
+            aligned_a[len] = a[i - 1];
+            aligned_b[len] = b[j - 1];
+            i--;
+            j--;
+        } else if (R[i][j] == UP) {
+            aligned_a[len] = a[i - 1];
+            aligned_b[len] = '-';
+            i--;
+        } else {
+            aligned_a[len] = '-';
+            aligned_b[len] = b[j - 1];
+            j--;
+        }
+        len++;
+    }
+
+    printf("score = %d\n", S[m][n]);
+    for (i = len - 1; i >= 0; i--) putchar(aligned_a[i]);
+    putchar('\n');
+    for (i = len - 1; i >= 0; i--) putchar(aligned_b[i]);
+    putchar('\n');
+
+    free(aligned_a);
+    free(aligned_b);
+    for (i = 0; i <= m; i++) {
+        free(S[i]);
+        free(R[i]);
+    }
+    free(S);
+    free(R);
+}
+
+int main(void) {
+    /* 실행 결과: score = 4 / ATCG / A-CG */
+    gapped_alignment("ATCG", "ACG");
+    return 0;
+}
+```
+
 **복습 문제.** 위와 같은 점수 체계(일치 $+2$, 불일치 $-1$, 공백 $-2$)에서 두 길이가 $1$인 문자열 `A`와 `T`를 정렬할 때, 불일치로 맞대는 것과 공백 두 개(`A- / -T`)를 쓰는 것 중 어느 쪽이 유리하며 점수 표 $S(1,1)$은 얼마인가?
 
 <details>
@@ -71,4 +184,4 @@ LCS와 마찬가지로 크기 $(m+1)\times(n+1)$ 표의 각 칸에서 대각선�
 
 ---
 
-**강의자료 4 p.39** · The Gapped Alignment Problem의 점수 체계, 경계 조건($-2i, -2j$) 및 3방향 점화식. 본문의 `ATCG`/`ACG` 표와 복습 문제는 직접 구성한 예제다.
+**강의자료 4 p.39** · The Gapped Alignment Problem의 점수 체계, 경계 조건($-2i, -2j$) 및 3방향 점화식. 본문의 `ATCG`/`ACG` 표, C 예시 코드 및 복습 문제는 점화식을 바탕으로 직접 구성했다.

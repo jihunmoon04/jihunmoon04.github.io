@@ -4,7 +4,7 @@ course: '알고리즘 설계와 분석'
 courseSlug: 'algorithms'
 week: '01'
 summary: '매 순간 가장 좋아 보이는 국소 최적 선택을 내리는 그리디 방법의 원리와 장단점, DP와의 차이, 그리고 정당성을 증명하는 두 가지 핵심 기법을 정리합니다.'
-updatedAt: 2026-12-01
+updatedAt: 2026-12-04
 tags: ['그리디', '탐욕 선택 속성', '최적 부분 구조']
 ---
 
@@ -55,12 +55,12 @@ tags: ['그리디', '탐욕 선택 속성', '최적 부분 구조']
 | 단원 | 번호 | 주제 | 강의자료 범위 |
 | :--- | :--- | :--- | :--- |
 | **그리디 원리와 허프만 코드** | 5 | 그리디 방법의 개요와 증명 전략 | 강의 5 p.3–5, 9 |
-| | 5.1 | [분수 배낭 문제](/study/algorithms/05-greedy/01-basics/fractional-knapsack) | 강의 5 p.6–8 |
-| | 5.2 | [허프만 코드](/study/algorithms/05-greedy/01-basics/huffman) | 강의 5 p.10–18 |
-| | 5.3 | [겹치지 않는 구간 최대 선택](/study/algorithms/05-greedy/01-basics/interval-selection) | 강의 5 p.19–22 |
-| **스케줄링과 서로소 집합** | 5.4 | [시스템 내 총 시간 최소화](/study/algorithms/05-greedy/02-scheduling/min-total-time) | 강의 5 p.23–24 |
+| | 5.1 | [분수 배낭 문제 (Fractional Knapsack)](/study/algorithms/05-greedy/01-basics/fractional-knapsack) | 강의 5 p.6–8 |
+| | 5.2 | [허프만 코드 (Huffman Coding)](/study/algorithms/05-greedy/01-basics/huffman) | 강의 5 p.10–18 |
+| | 5.3 | [겹치지 않는 구간 최대 선택 (Interval Selection)](/study/algorithms/05-greedy/01-basics/interval-selection) | 강의 5 p.19–22 |
+| **스케줄링과 서로소 집합** | 5.4 | [시스템 내 총 시간 최소화 (Minimizing Total Time)](/study/algorithms/05-greedy/02-scheduling/min-total-time) | 강의 5 p.23–24 |
 | | 5.5 | [최대 지연 시간 최소화 (EDF)](/study/algorithms/05-greedy/02-scheduling/min-lateness) | 강의 5 p.25–27 + EDF 보충 |
-| | 5.6 | [마감 시간이 있는 작업 스케줄링](/study/algorithms/05-greedy/02-scheduling/deadline-scheduling) | 강의 5 p.28–33 |
+| | 5.6 | [마감 시간이 있는 작업 스케줄링 (Scheduling with Deadlines)](/study/algorithms/05-greedy/02-scheduling/deadline-scheduling) | 강의 5 p.28–33 |
 | | 5.7 | [서로소 집합 (Union-Find)](/study/algorithms/05-greedy/02-scheduling/disjoint-sets) | 강의 5 p.34–41 |
 | | 5.8 | [서로소 집합으로 구현한 마감 스케줄링](/study/algorithms/05-greedy/02-scheduling/deadline-disjoint-sets) | 강의 5 p.42–45 |
 

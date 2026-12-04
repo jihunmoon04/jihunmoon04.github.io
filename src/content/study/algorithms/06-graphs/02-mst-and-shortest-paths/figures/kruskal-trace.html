@@ -1,0 +1,258 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="color-scheme" content="light dark" />
+<title>크루스칼(Kruskal) 알고리즘 단계별 추적</title>
+<style>
+  :root {
+    --ink: #141312;
+    --ink-2: #3a3835;
+    --muted: #6e6a63;
+    --rule: rgba(20, 19, 18, 0.18);
+    --panel: rgba(20, 19, 18, 0.045);
+    --bg: #e9e5dc;
+    --paper: #f4f1ea;
+    --accent: #b3261e;
+    --accent-bg: rgba(179, 38, 30, 0.12);
+    --blue: #1f5fa8;
+    --blue-bg: rgba(31, 95, 168, 0.14);
+    --ok: #2e7d32;
+    --ok-bg: rgba(46, 125, 50, 0.14);
+  }
+  :root[data-theme='night'] {
+    --ink: #ece9e2;
+    --ink-2: #c8c4bc;
+    --muted: #9a958d;
+    --rule: rgba(236, 233, 226, 0.2);
+    --panel: rgba(236, 233, 226, 0.05);
+    --bg: #212120;
+    --paper: #171716;
+    --accent: #ff8a7a;
+    --accent-bg: rgba(255, 138, 122, 0.16);
+    --blue: #8cb8f0;
+    --blue-bg: rgba(140, 184, 240, 0.18);
+    --ok: #6fd175;
+    --ok-bg: rgba(111, 209, 117, 0.18);
+  }
+  html { background: transparent; }
+  body {
+    margin: 0;
+    padding: 12px;
+    color: var(--ink);
+    font: 13px/1.5 'Noto Sans KR', system-ui, sans-serif;
+  }
+  .controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+    align-items: center;
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--rule);
+  }
+  button {
+    appearance: none;
+    border: 1px solid var(--rule);
+    background: transparent;
+    color: var(--ink);
+    padding: 3px 8px;
+    font: 500 12px/1.3 'Noto Sans KR', system-ui, sans-serif;
+    cursor: pointer;
+  }
+  button:hover:not(:disabled) { border-color: var(--ink); }
+  button:disabled { opacity: 0.35; cursor: default; }
+  button.active {
+    background: var(--ink);
+    color: var(--bg);
+    border-color: var(--ink);
+    font-weight: 700;
+  }
+  .grid {
+    display: grid;
+    grid-template-columns: minmax(240px, 1fr) minmax(240px, 1.05fr);
+    gap: 14px;
+    align-items: center;
+    margin-top: 10px;
+  }
+  @media (max-width: 600px) { .grid { grid-template-columns: 1fr; } }
+  svg { display: block; width: 100%; height: auto; user-select: none; }
+  .edge { stroke: var(--rule); stroke-width: 2; }
+  .edge.kept { stroke: var(--ink); stroke-width: 3.6; }
+  .edge.pick { stroke: var(--ok); stroke-width: 4; }
+  .edge.skip { stroke: var(--accent); stroke-width: 2.8; stroke-dasharray: 5 4; }
+  .w-bg { fill: var(--bg); }
+  .w-txt {
+    font: 700 12px ui-monospace, 'JetBrains Mono', monospace;
+    fill: var(--ink-2);
+    text-anchor: middle;
+    dominant-baseline: central;
+  }
+  .w-txt.pick { fill: var(--ok); }
+  .w-txt.skip { fill: var(--accent); }
+  .node-c { fill: var(--paper); stroke: var(--ink); stroke-width: 2.2; }
+  .node-t {
+    font: 700 14px ui-monospace, 'JetBrains Mono', monospace;
+    fill: var(--ink);
+    text-anchor: middle;
+    dominant-baseline: central;
+  }
+  table.elist {
+    width: 100%;
+    border-collapse: collapse;
+    font: 12px/1.45 'Noto Sans KR', system-ui, sans-serif;
+  }
+  table.elist th, table.elist td {
+    padding: 5px 8px;
+    border-bottom: 1px solid var(--rule);
+    text-align: left;
+  }
+  table.elist th {
+    font-size: 11px;
+    color: var(--muted);
+    border-bottom: 1.5px solid var(--ink);
+  }
+  table.elist tr.cur-ok { background: var(--ok-bg); font-weight: 700; }
+  table.elist tr.cur-no { background: var(--accent-bg); font-weight: 700; }
+  .mono { font-family: ui-monospace, 'JetBrains Mono', monospace; }
+  .info {
+    margin-top: 10px;
+    padding: 8px 10px;
+    background: var(--panel);
+    border-left: 3px solid var(--ink);
+    font-size: 12.5px;
+  }
+</style>
+</head>
+<body>
+<div class="controls">
+  <button type="button" id="prev">◀ 이전</button>
+  <div id="steps" style="display:flex;flex-wrap:wrap;gap:4px;"></div>
+  <button type="button" id="next">다음 ▶</button>
+</div>
+<div class="grid">
+  <svg id="svg" viewBox="0 0 300 220" role="img" aria-label="크루스칼 알고리즘 4정점 그래프 추적"></svg>
+  <table class="elist" aria-label="정렬된 간선 검사 순서">
+    <thead><tr><th>간선</th><th>비용</th><th>검사 상태</th></tr></thead>
+    <tbody id="tbody"></tbody>
+  </table>
+</div>
+<div class="info" id="info"></div>
+<script>
+(() => {
+  const nodes = [
+    { id: 0, x: 68,  y: 48  },
+    { id: 1, x: 232, y: 48  },
+    { id: 2, x: 68,  y: 172 },
+    { id: 3, x: 232, y: 172 },
+  ];
+  const allEdges = [
+    { id:'2-3', u:2, v:3, w:4,  lx:150, ly:190 },
+    { id:'0-3', u:0, v:3, w:5,  lx:150, ly:110 },
+    { id:'0-2', u:0, v:2, w:6,  lx:46,  ly:110 },
+    { id:'0-1', u:0, v:1, w:10, lx:150, ly:30  },
+    { id:'1-3', u:1, v:3, w:15, lx:254, ly:110 },
+  ];
+  const groupPalette = [
+    { fill: 'var(--paper)', stroke: 'var(--muted)' },
+    { fill: 'var(--blue-bg)', stroke: 'var(--blue)' },
+    { fill: 'var(--ok-bg)', stroke: 'var(--ok)' },
+  ];
+  const steps = [
+    {
+      label: '초기', kept: [], pick: null, skip: null,
+      groups: { 0:0, 1:0, 2:0, 3:0 },
+      rows: ['대기','대기','대기','대기','대기'], curRow: -1,
+      desc: '정점 4개가 각각 독립된 트리 {0}, {1}, {2}, {3}으로 시작합니다. 간선을 가중치 오름차순(4, 5, 6, 10, 15)으로 정렬해 둡니다.'
+    },
+    {
+      label: '1. (2,3)=4', kept: ['2-3'], pick: '2-3', skip: null,
+      groups: { 0:0, 1:0, 2:1, 3:1 },
+      rows: ['채택 (비용 +4)','대기','대기','대기','대기'], curRow: 0,
+      desc: '가장 가벼운 간선 (2,3)을 봅니다. Find(2) ≠ Find(3)이므로 채택하고 {2,3}으로 합칩니다. (총비용 4)'
+    },
+    {
+      label: '2. (0,3)=5', kept: ['2-3','0-3'], pick: '0-3', skip: null,
+      groups: { 0:1, 1:0, 2:1, 3:1 },
+      rows: ['채택 완료','채택 (비용 +5)','대기','대기','대기'], curRow: 1,
+      desc: '간선 (0,3)을 봅니다. Find(0) ≠ Find(3)이므로 채택하고 {0}과 {2,3}을 {0,2,3}으로 합칩니다. (총비용 9)'
+    },
+    {
+      label: '3. (0,2)=6 건너뜀', kept: ['2-3','0-3'], pick: null, skip: '0-2',
+      groups: { 0:1, 1:0, 2:1, 3:1 },
+      rows: ['채택 완료','채택 완료','사이클 → 건너뜀','대기','대기'], curRow: 2,
+      desc: '간선 (0,2)를 보지만 0과 2가 이미 {0,2,3}에 함께 있어(0–3–2 경로 존재) 사이클이 생기므로 버립니다.'
+    },
+    {
+      label: '4. (0,1)=10 완성', kept: ['2-3','0-3','0-1'], pick: '0-1', skip: null,
+      groups: { 0:2, 1:2, 2:2, 3:2 },
+      rows: ['채택 완료','채택 완료','건너뜀','채택 (비용 +10)','종료로 생략'], curRow: 3,
+      desc: '간선 (0,1)으로 마지막 두 집합 {0,2,3}과 {1}을 합칩니다. 간선 3개(= n−1)가 모여 (1,3)=15를 보지 않고 MST(총비용 19)를 완성합니다.'
+    }
+  ];
+
+  let idx = 0;
+  const ns = 'http://www.w3.org/2000/svg';
+  const el = (tag, attrs, text) => {
+    const n = document.createElementNS(ns, tag);
+    for (const [k, v] of Object.entries(attrs || {})) n.setAttribute(k, v);
+    if (text !== undefined) n.textContent = text;
+    return n;
+  };
+  const map = Object.fromEntries(nodes.map((n) => [n.id, n]));
+
+  function render() {
+    const st = steps[idx];
+    document.getElementById('prev').disabled = idx === 0;
+    document.getElementById('next').disabled = idx === steps.length - 1;
+    const stepsEl = document.getElementById('steps');
+    stepsEl.innerHTML = '';
+    steps.forEach((s, i) => {
+      const b = document.createElement('button');
+      b.textContent = s.label;
+      if (i === idx) b.className = 'active';
+      b.onclick = () => { idx = i; render(); };
+      stepsEl.appendChild(b);
+    });
+
+    const svg = document.getElementById('svg');
+    svg.innerHTML = '';
+    for (const e of allEdges) {
+      let cls = 'edge';
+      if (st.pick === e.id) cls += ' pick';
+      else if (st.skip === e.id) cls += ' skip';
+      else if (st.kept.includes(e.id)) cls += ' kept';
+      svg.appendChild(el('line', { x1: map[e.u].x, y1: map[e.u].y, x2: map[e.v].x, y2: map[e.v].y, class: cls }));
+      svg.appendChild(el('rect', { x: e.lx - 13, y: e.ly - 10, width: 26, height: 20, rx: 4, class: 'w-bg' }));
+      const tcls = 'w-txt' + (st.pick === e.id ? ' pick' : st.skip === e.id ? ' skip' : '');
+      svg.appendChild(el('text', { x: e.lx, y: e.ly, class: tcls }, String(e.w)));
+    }
+
+    for (const n of nodes) {
+      const pal = groupPalette[st.groups[n.id]];
+      svg.appendChild(el('circle', {
+        cx: n.x, cy: n.y, r: 20, class: 'node-c',
+        style: `fill:${pal.fill};stroke:${pal.stroke};`
+      }));
+      svg.appendChild(el('text', { x: n.x, y: n.y, class: 'node-t' }, String(n.id)));
+    }
+
+    const tbody = document.getElementById('tbody');
+    tbody.innerHTML = '';
+    allEdges.forEach((e, i) => {
+      const tr = document.createElement('tr');
+      if (i === st.curRow) tr.className = st.skip ? 'cur-no' : 'cur-ok';
+      tr.innerHTML = `<td class="mono">(${e.u}, ${e.v})</td><td class="mono">${e.w}</td><td>${st.rows[i]}</td>`;
+      tbody.appendChild(tr);
+    });
+
+    document.getElementById('info').textContent = st.desc;
+  }
+
+  document.getElementById('prev').onclick = () => { if (idx > 0) { idx--; render(); } };
+  document.getElementById('next').onclick = () => { if (idx < steps.length - 1) { idx++; render(); } };
+  render();
+})();
+</script>
+</body>
+</html>

@@ -1,10 +1,10 @@
 ---
-title: '5.4 시스템 내 총 시간 최소화'
+title: '5.4 시스템 내 총 시간 최소화 (Minimizing Total Time)'
 course: '알고리즘 설계와 분석'
 courseSlug: 'algorithms'
 week: '01'
 summary: '단일 서버가 n명의 고객을 순서대로 처리할 때 대기 시간과 서비스 시간의 총합을 최소화하는 Shortest-Job-First(SJF) 전략과 교환 논증 기반 귀류법 증명을 정리합니다.'
-updatedAt: 2026-12-01
+updatedAt: 2026-12-04
 tags: ['그리디', '스케줄링', 'SJF']
 ---
 
@@ -57,6 +57,57 @@ C(S) - C(S') = \bigl(i \cdot s_{i+1} + (i + 1) \cdot s_i\bigr) - \bigl(i \cdot s
 $$
 
 즉 $C(S') < C(S)$가 되어 $S'$의 총 시간이 $S$보다 더 작다. 이는 $S$가 최적 스케줄이라는 가정에 **모순**이다. 그러므로 모든 최적 스케줄은 반드시 $s_1 \le s_2 \le \dots \le s_n$인 비감소 순서여야 하며, 소요 시간 오름차순 그리디 전략은 언제나 최적해를 보장한다.
+
+## 예시 코드 (C)
+
+아래 코드는 고객들의 소요 시간을 오름차순(SJF)으로 정렬한 뒤 누적 완료 시각을 더해 전체 시스템 내 총 시간을 계산한다. 본문 예제 `T = {5, 10, 4}`를 실행하면 순서 `[3(4), 1(5), 2(10)]`과 최소 총 시간 `32`를 출력한다.
+
+```c
+#include <stdio.h>
+#include <stdlib.h>
+
+typedef struct {
+    int id;
+    int duration;
+} Customer;
+
+/* 소요 시간 오름차순(동률 시 고객 번호 순) 비교 */
+static int cmp_duration_asc(const void *a, const void *b) {
+    const Customer *x = (const Customer *)a;
+    const Customer *y = (const Customer *)b;
+    if (x->duration != y->duration) return (x->duration < y->duration) ? -1 : 1;
+    return x->id - y->id;
+}
+
+static long long minimize_total_time(Customer list[], int n) {
+    qsort(list, (size_t)n, sizeof(list[0]), cmp_duration_asc);
+
+    long long elapsed = 0;
+    long long total_sum = 0;
+    printf("서비스 순서: ");
+    for (int i = 0; i < n; i++) {
+        elapsed += list[i].duration;
+        total_sum += elapsed;
+        printf("고객%d(t=%d, 완료=%lld)%s",
+               list[i].id, list[i].duration, elapsed,
+               (i + 1 < n) ? " -> " : "\n");
+    }
+    return total_sum;
+}
+
+int main(void) {
+    Customer customers[] = {
+        {1,  5},
+        {2, 10},
+        {3,  4}
+    };
+    int n = (int)(sizeof(customers) / sizeof(customers[0]));
+
+    long long total = minimize_total_time(customers, n);
+    printf("시스템 내 최소 총 시간 = %lld\n", total);
+    return 0;
+}
+```
 
 **복습 문제.** 소요 시간이 $T = \{7, 2, 5, 3\}$인 네 고객을 최적 순서로 서비스할 때 시스템 내 총 시간과 평균 체류 시간은 각각 얼마인가?
 

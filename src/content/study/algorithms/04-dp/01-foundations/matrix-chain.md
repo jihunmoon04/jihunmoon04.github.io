@@ -1,10 +1,10 @@
 ---
-title: '4.3 행렬 연쇄 곱셈'
+title: '4.3 행렬 연쇄 곱셈 (Matrix Chain Multiplication)'
 course: '알고리즘 설계와 분석'
 courseSlug: 'algorithms'
 week: '04'
 summary: '행렬 곱셈의 결합 순서에 따라 연산량이 크게 달라지는 문제를 구간 DP로 풀어 O(n³)에 최소 곱셈 횟수와 괄호 순서를 구합니다.'
-updatedAt: 2026-12-01
+updatedAt: 2026-12-04
 tags: ['동적 계획법', '구간 DP', 'Chained Matrix Multiplication']
 ---
 
