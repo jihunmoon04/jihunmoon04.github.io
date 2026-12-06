@@ -19,6 +19,11 @@ tags: ['디지털회로개론', '기말고사', '학습안내']
 - [같은 D 입력을 래치와 플립플롭에 넣으면 언제 따라가나?](/study/digital-logic/05-latches-and-flipflops/02-flipflops#same-d-waveform)
 - [BCD에서 왜 6을 더하고, MUX 데이터 입력은 어떻게 정하나?](/study/digital-logic/04-combinational-msi/03-bcd-comparator-msi#bcd-example) · [MUX 예제로 이동](/study/digital-logic/04-combinational-msi/03-bcd-comparator-msi#mux-example)
 
+## 다른 핵심 예제
+
+- **조합회로** · [같은 4비트 결과의 캐리와 오버플로 읽기](/study/digital-logic/04-combinational-msi/01-adders-and-subtractors#carry-vs-overflow) · [두 자리 캐리를 한 식으로 펼치기](/study/digital-logic/04-combinational-msi/02-carry-lookahead#lookahead-two-bits) · [같은 함수를 PROM·PLA·PAL에 연결하기](/study/digital-logic/04-combinational-msi/04-pld-prom-pla-pal#pld-same-functions)
+- **순차회로** · [래치가 닫히는 시각에서 셋업과 홀드 판정하기](/study/digital-logic/05-latches-and-flipflops/01-latches-and-timing#latch-close-window) · [시프트 레지스터의 에지 하나 추적하기](/study/digital-logic/05-latches-and-flipflops/03-registers-and-shift#shift-one-edge) · [피드백 한 비트로 카운터 상태 구하기](/study/digital-logic/06-counters-and-fsm/02-special-counters#counter-feedback)
+
 ## 단원 구성과 강의 대응
 
 | 단원 | 기사 | 강의 범위 | 핵심 주제와 검산 포인트 |
