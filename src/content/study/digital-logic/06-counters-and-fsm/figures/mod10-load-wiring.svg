@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="500" height="284" viewBox="0 0 500 284" role="img" aria-labelledby="title desc">
+<title id="title">mod-10 카운터 병렬 로드 회로</title>
+<desc id="desc">Q3과 Q0의 AND가 load에 되먹임된다. load가 1인 다음 에지에 0000을 병렬 로드한다.</desc>
+<defs>
+  <marker id="arrow" viewBox="0 0 9 8" refX="8" refY="4" markerWidth="5" markerHeight="5" orient="auto">
+    <path d="M 0 0 L 9 4 L 0 8 z" fill="#385a69"/>
+  </marker>
+</defs>
+<style>
+  text { fill: #112e3c; font: 17px system-ui, "Malgun Gothic", sans-serif; dominant-baseline: middle; }
+  .heading { font-size: 19px; font-weight: 700; }
+  .small { font-size: 15px; } .em { font-weight: 700; }
+  .wire,.clock,.feedback { fill: none; stroke: #385a69; stroke-width: 2.3; stroke-linecap: round; stroke-linejoin: round; }
+  .clock { stroke: #785095; } .feedback { stroke: #0c776c; }
+  .gate,.block { fill: #fffefa; stroke: #233d4b; stroke-width: 2.3; stroke-linejoin: round; }
+  .accent { fill: #e2f4ef; stroke: #16756c; stroke-width: 2.3; }
+  .junction { fill: #385a69; } .clock-dot { fill: #785095; } .feedback-dot { fill: #0c776c; }
+</style>
+<rect width="500" height="284" rx="10" fill="#f4f8f7"/>
+<text x="18" y="28" text-anchor="start" class="heading">mod-10 · 9에서 로드 신호를 준비</text>
+<rect x="140" y="68" width="200" height="125" rx="6" class="block"/>
+<text x="240.0" y="130.5" text-anchor="middle" class="em">4비트 동기 카운터</text>
+<path d="M91 86 L140 86" class="wire"/>
+<text x="84" y="86" text-anchor="end" class="">0000</text>
+<text x="148" y="86" text-anchor="start" class="small">병렬 입력</text>
+<path d="M91 116 L140 116" class="wire"/>
+<text x="84" y="116" text-anchor="end" class="">1</text>
+<text x="148" y="116" text-anchor="start" class="small">Count</text>
+<path d="M91 157 L140 157" class="clock"/>
+<text x="84" y="157" text-anchor="end" class="">CLK</text>
+<path d="M140 150 l9 7 l-9 7" class="wire"/>
+<path d="M340 94 L457 94" class="wire"/>
+<text x="463" y="94" text-anchor="start" class="">Q</text>
+<path d="M110 221 L182 221" class="wire"/>
+<text x="103" y="221" text-anchor="end" class="">Q₃</text>
+<path d="M110 245 L182 245" class="wire"/>
+<text x="103" y="245" text-anchor="end" class="">Q₀</text>
+<path d="M182 210 H204 Q234 210 234 233 Q234 256 204 256 H182 Z" class="gate"/>
+<path d="M234 233 L365 233 L365 171 L340 171" class="feedback" marker-end="url(#arrow)"/>
+<text x="330" y="171" text-anchor="end" class="small">Load</text>
+<text x="305" y="253" text-anchor="middle" class="small">Q₃ · Q₀</text>
+</svg>

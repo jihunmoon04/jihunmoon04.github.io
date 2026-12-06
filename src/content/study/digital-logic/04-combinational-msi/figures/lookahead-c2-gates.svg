@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="500" height="300" viewBox="0 0 500 300" role="img" aria-labelledby="title desc">
+<title id="title">두 자리 캐리 룩어헤드 회로</title>
+<desc id="desc">g1, p1g0, p1p0c0가 3입력 OR로 모여 c2가 된다.</desc>
+<defs>
+  <marker id="arrow" viewBox="0 0 9 8" refX="8" refY="4" markerWidth="5" markerHeight="5" orient="auto">
+    <path d="M 0 0 L 9 4 L 0 8 z" fill="#385a69"/>
+  </marker>
+</defs>
+<style>
+  text { fill: #112e3c; font: 17px system-ui, "Malgun Gothic", sans-serif; dominant-baseline: middle; }
+  .heading { font-size: 19px; font-weight: 700; }
+  .small { font-size: 15px; } .em { font-weight: 700; }
+  .wire,.clock,.feedback { fill: none; stroke: #385a69; stroke-width: 2.3; stroke-linecap: round; stroke-linejoin: round; }
+  .clock { stroke: #785095; } .feedback { stroke: #0c776c; }
+  .gate,.block { fill: #fffefa; stroke: #233d4b; stroke-width: 2.3; stroke-linejoin: round; }
+  .accent { fill: #e2f4ef; stroke: #16756c; stroke-width: 2.3; }
+  .junction { fill: #385a69; } .clock-dot { fill: #785095; } .feedback-dot { fill: #0c776c; }
+</style>
+<rect width="500" height="300" rx="10" fill="#f4f8f7"/>
+<text x="18" y="28" text-anchor="start" class="heading">두 자리 룩어헤드 · c₂ 계산</text>
+<path d="M359 125 Q391 125 404 148 Q391 171 359 171 Q376 148 359 125 Z" class="gate"/>
+<path d="M349 132 L366 132" class="wire"/>
+<path d="M349 148 L373 148" class="wire"/>
+<path d="M349 164 L366 164" class="wire"/>
+<path d="M404 148 L431 148" class="wire"/>
+<text x="437" y="148" text-anchor="start" class="">c₂</text>
+<path d="M84 83 L248 83" class="wire"/>
+<text x="77" y="83" text-anchor="end" class="">g₁</text>
+<path d="M248 83 L298 83 L298 132 L349 132" class="wire"/>
+<path d="M181 125 H203 Q233 125 233 148 Q233 171 203 171 H181 Z" class="gate"/>
+<path d="M106 136 L181 136" class="wire"/>
+<text x="99" y="136" text-anchor="end" class="">p₁</text>
+<path d="M106 160 L181 160" class="wire"/>
+<text x="99" y="160" text-anchor="end" class="">g₀</text>
+<path d="M233 148 L248 148" class="wire"/>
+<path d="M248 148 L280 148 L280 148 L349 148" class="wire"/>
+<path d="M181 190 H203 Q233 190 233 213 Q233 236 203 236 H181 Z" class="gate"/>
+<path d="M106 197 L181 197" class="wire"/>
+<text x="99" y="197" text-anchor="end" class="">p₁</text>
+<path d="M106 213 L181 213" class="wire"/>
+<text x="99" y="213" text-anchor="end" class="">p₀</text>
+<path d="M106 229 L181 229" class="wire"/>
+<text x="99" y="229" text-anchor="end" class="">c₀</text>
+<path d="M233 213 L248 213" class="wire"/>
+<path d="M248 213 L298 213 L298 164 L349 164" class="wire"/>
+<text x="18" y="276" text-anchor="start" class="small">곱항을 병렬로 만든다. 오른쪽 OR의 입력에 c₁은 없다.</text>
+</svg>

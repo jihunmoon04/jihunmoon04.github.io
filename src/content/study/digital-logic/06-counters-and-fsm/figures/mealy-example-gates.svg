@@ -1,0 +1,74 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="500" height="520" viewBox="0 0 500 520" role="img" aria-labelledby="title desc">
+<title id="title">Mealy 예제 7.1의 D 입력과 출력 회로</title>
+<desc id="desc">두 D 입력은 가운데 AND의 출력을 공유한다. z는 아래의 독립적인 조합 경로에서 결정된다.</desc>
+<defs>
+  <marker id="arrow" viewBox="0 0 9 8" refX="8" refY="4" markerWidth="5" markerHeight="5" orient="auto">
+    <path d="M 0 0 L 9 4 L 0 8 z" fill="#385a69"/>
+  </marker>
+</defs>
+<style>
+  text { fill: #112e3c; font: 17px system-ui, "Malgun Gothic", sans-serif; dominant-baseline: middle; }
+  .heading { font-size: 19px; font-weight: 700; }
+  .small { font-size: 15px; } .em { font-weight: 700; }
+  .wire,.clock,.feedback { fill: none; stroke: #385a69; stroke-width: 2.3; stroke-linecap: round; stroke-linejoin: round; }
+  .clock { stroke: #785095; } .feedback { stroke: #0c776c; }
+  .gate,.block { fill: #fffefa; stroke: #233d4b; stroke-width: 2.3; stroke-linejoin: round; }
+  .accent { fill: #e2f4ef; stroke: #16756c; stroke-width: 2.3; }
+  .junction { fill: #385a69; } .clock-dot { fill: #785095; } .feedback-dot { fill: #0c776c; }
+</style>
+<rect width="500" height="520" rx="10" fill="#f4f8f7"/>
+<text x="18" y="27" text-anchor="start" class="heading">D₁과 D₂ · 가운데 AND의 출력 공유</text>
+<path d="M169 83 H191 Q221 83 221 106 Q221 129 191 129 H169 Z" class="gate"/>
+<path d="M101 94 L169 94" class="wire"/>
+<text x="94" y="94" text-anchor="end" class="">x̅</text>
+<path d="M101 118 L169 118" class="wire"/>
+<text x="94" y="118" text-anchor="end" class="">Q̅₂</text>
+<path d="M169 179 H191 Q221 179 221 202 Q221 225 191 225 H169 Z" class="gate"/>
+<path d="M101 190 L169 190" class="wire"/>
+<text x="94" y="190" text-anchor="end" class="">Q̅₁</text>
+<path d="M101 214 L169 214" class="wire"/>
+<text x="94" y="214" text-anchor="end" class="">Q₂</text>
+<path d="M169 269 H191 Q221 269 221 292 Q221 315 191 315 H169 Z" class="gate"/>
+<path d="M101 280 L169 280" class="wire"/>
+<text x="94" y="280" text-anchor="end" class="">x</text>
+<path d="M101 304 L169 304" class="wire"/>
+<text x="94" y="304" text-anchor="end" class="">Q̅₁</text>
+<path d="M359 126 Q391 126 404 149 Q391 172 359 172 Q376 149 359 126 Z" class="gate"/>
+<path d="M349 137 L368 137" class="wire"/>
+<path d="M349 161 L368 161" class="wire"/>
+<path d="M404 149 L431 149" class="wire"/>
+<text x="437" y="149" text-anchor="start" class="">D₁</text>
+<path d="M359 229 Q391 229 404 252 Q391 275 359 275 Q376 252 359 229 Z" class="gate"/>
+<path d="M349 240 L368 240" class="wire"/>
+<path d="M349 264 L368 264" class="wire"/>
+<path d="M404 252 L431 252" class="wire"/>
+<text x="437" y="252" text-anchor="start" class="">D₂</text>
+<path d="M221 106 L267 106 L267 137 L349 137" class="wire"/>
+<path d="M221 202 L293 202 L293 161 L349 161" class="feedback"/>
+<path d="M293 202 L293 240 L349 240" class="feedback"/>
+<circle cx="293" cy="202" r="3.8" class="feedback-dot"/>
+<path d="M221 292 L267 292 L267 264 L349 264" class="wire"/>
+<text x="18" y="339" text-anchor="start" class="heading">z · 현재 입력과 상태에서 계산</text>
+<path d="M359 398 Q391 398 404 421 Q391 444 359 444 Q376 421 359 398 Z" class="gate"/>
+<path d="M349 409 L368 409" class="wire"/>
+<path d="M349 433 L368 433" class="wire"/>
+<path d="M404 421 L431 421" class="wire"/>
+<text x="437" y="421" text-anchor="start" class="">z</text>
+<path d="M181 359 H203 Q233 359 233 382 Q233 405 203 405 H181 Z" class="gate"/>
+<path d="M106 370 L181 370" class="wire"/>
+<text x="99" y="370" text-anchor="end" class="">x̅</text>
+<path d="M106 394 L181 394" class="wire"/>
+<text x="99" y="394" text-anchor="end" class="">Q₁</text>
+<path d="M233 382 L248 382" class="wire"/>
+<path d="M248 382 L298 382 L298 409 L349 409" class="wire"/>
+<path d="M181 437 H203 Q233 437 233 460 Q233 483 203 483 H181 Z" class="gate"/>
+<path d="M106 444 L181 444" class="wire"/>
+<text x="99" y="444" text-anchor="end" class="">x</text>
+<path d="M106 460 L181 460" class="wire"/>
+<text x="99" y="460" text-anchor="end" class="">Q̅₁</text>
+<path d="M106 476 L181 476" class="wire"/>
+<text x="99" y="476" text-anchor="end" class="">Q̅₂</text>
+<path d="M233 460 L248 460" class="wire"/>
+<path d="M248 460 L298 460 L298 433 L349 433" class="wire"/>
+<text x="18" y="500" text-anchor="start" class="small">두 D 플립플롭의 Q₁, Q₂는 공통 에지에서 바뀐다.</text>
+</svg>

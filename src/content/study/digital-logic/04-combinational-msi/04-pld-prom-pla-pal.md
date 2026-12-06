@@ -41,6 +41,8 @@ tags: ['PLD', 'PROM', 'PLA', 'PAL']
 
 입력 `10`으로 검산하면 PROM에서는 $m_2$가 두 출력을 켜고, PLA와 PAL에서는 $a=1$이 두 출력을 켠다. 세 경우 모두 $FG=\texttt{11}$이다.
 
+아래 배열 회로에서 왼쪽 교차점은 어떤 입력이 AND에 들어가는지, 오른쪽 교차점은 어떤 곱항이 각 OR로 나가는지 보여 준다. PROM·PLA·PAL 탭에서 고정 배선과 설정 가능한 배선을 비교해 보자.
+
 ![PROM·PLA·PAL 배열 구조 비교 — 탭을 바꾸고 입력 비트를 눌러 고정(•)·가변(×) 연결, 활성 곱항선, 출력 극성(T/C)을 확인한다](./figures/pld-array-compare.html)
 
 ## 2. PROM ($2^n \times m$): 모든 최소항에서 골라 쓰기
@@ -78,6 +80,8 @@ PROM은 입력 변수 $n$이 늘어나면 최소항이 $2^n$개로 폭발하고,
 - **검산**: $ab = \texttt{10}$이면 곱항 $a\overline{b} = 1 \Rightarrow F = \overline{1} = 0$, $G = 1$. $ab = \texttt{00}$이면 곱항 $= 0 \Rightarrow F = \overline{0} = 1$, $G = 0$.
 
 ## 4. PAL: 고정 OR 배열의 제약과 외부 피드백 우회
+
+![PAL 외부 피드백 회로. f₃의 부분합을 칩 입력으로 되돌리고 f₁에서 나머지 두 곱항과 합한다.](./figures/pal-external-feedback.svg)
 
 **PAL(Programmable Array Logic)** 은 AND 배열만 설정할 수 있고 OR 배열 배선은 고정되어 있다. PLA보다 가격이 싸고 프로그래밍이 쉽지만, **각 출력 OR 게이트가 받을 수 있는 곱항 수에 고정 상한**이 있어 다른 출력의 남는 AND 게이트를 빌려 쓸 수 없다.
 

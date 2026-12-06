@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="500" height="347" viewBox="0 0 500 347" role="img" aria-labelledby="title desc">
+<title id="title">한 자리 BCD 가산기 배선</title>
+<desc id="desc">두 가산기 사이에서 첫 가산기의 K와 P로 보정 신호 D를 만든다. 보정값은 0 D D 0이며 D는 십진 캐리에도 연결된다.</desc>
+<defs>
+  <marker id="arrow" viewBox="0 0 9 8" refX="8" refY="4" markerWidth="5" markerHeight="5" orient="auto">
+    <path d="M 0 0 L 9 4 L 0 8 z" fill="#385a69"/>
+  </marker>
+</defs>
+<style>
+  text { fill: #112e3c; font: 17px system-ui, "Malgun Gothic", sans-serif; dominant-baseline: middle; }
+  .heading { font-size: 19px; font-weight: 700; }
+  .small { font-size: 15px; } .em { font-weight: 700; }
+  .wire,.clock,.feedback { fill: none; stroke: #385a69; stroke-width: 2.3; stroke-linecap: round; stroke-linejoin: round; }
+  .clock { stroke: #785095; } .feedback { stroke: #0c776c; }
+  .gate,.block { fill: #fffefa; stroke: #233d4b; stroke-width: 2.3; stroke-linejoin: round; }
+  .accent { fill: #e2f4ef; stroke: #16756c; stroke-width: 2.3; }
+  .junction { fill: #385a69; } .clock-dot { fill: #785095; } .feedback-dot { fill: #0c776c; }
+</style>
+<rect width="500" height="347" rx="10" fill="#f4f8f7"/>
+<text x="18" y="28" text-anchor="start" class="heading">BCD 한 자리 · 덧셈 → 보정 → 일의 자리</text>
+<rect x="92" y="63" width="132" height="65" rx="6" class="block"/>
+<text x="158.0" y="95.5" text-anchor="middle" class="em">4비트 가산기 1</text>
+<path d="M61 83 L92 83" class="wire"/>
+<text x="54" y="83" text-anchor="end" class="">A, B</text>
+<path d="M61 112 L92 112" class="wire"/>
+<text x="54" y="112" text-anchor="end" class="">Cᵢₙ</text>
+<rect x="90" y="188" width="142" height="69" rx="6" class="block"/>
+<text x="161.0" y="212.5" text-anchor="middle" class="em">보정 검출</text>
+<text x="161.0" y="232.5" text-anchor="middle" class="small">K + P₃(P₂ + P₁)</text>
+<rect x="306" y="176" width="131" height="79" rx="6" class="block"/>
+<text x="371.5" y="215.5" text-anchor="middle" class="em">4비트 가산기 2</text>
+<path d="M177 128 L177 153 L335 153 L335 176" class="wire" marker-end="url(#arrow)"/>
+<text x="291" y="142" text-anchor="middle" class="">P₃…P₀</text>
+<path d="M177 153 L177 188" class="wire" marker-end="url(#arrow)"/>
+<circle cx="177" cy="153" r="3.8" class="junction"/>
+<path d="M121 128 L121 188" class="wire" marker-end="url(#arrow)"/>
+<text x="113" y="153" text-anchor="end" class="">K</text>
+<path d="M232 222 L306 222" class="feedback" marker-end="url(#arrow)"/>
+<text x="269" y="201" text-anchor="middle" class="small">0 D D 0</text>
+<path d="M256 222 L256 315 L319 315" class="feedback" marker-end="url(#arrow)"/>
+<circle cx="256" cy="222" r="3.8" class="feedback-dot"/>
+<text x="325" y="315" text-anchor="start" class="">D = Cₒᵤₜ</text>
+<path d="M437 202 L454 202" class="wire"/>
+<text x="460" y="202" text-anchor="start" class="">Z</text>
+<path d="M403 255 L403 269" class="wire"/>
+<text x="403" y="283" text-anchor="middle" class="small">c₄는 보정 가산기의 캐리</text>
+</svg>

@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="500" height="276" viewBox="0 0 500 276" role="img" aria-labelledby="title desc">
+<title id="title">그레이 카운터의 D 입력과 상태 되먹임</title>
+<desc id="desc">현재 세 비트에서 다음 세 비트를 계산한다. 다음 상태의 하위 비트는 Q2와 Q1을 XNOR한 값이다.</desc>
+<defs>
+  <marker id="arrow" viewBox="0 0 9 8" refX="8" refY="4" markerWidth="5" markerHeight="5" orient="auto">
+    <path d="M 0 0 L 9 4 L 0 8 z" fill="#385a69"/>
+  </marker>
+</defs>
+<style>
+  text { fill: #112e3c; font: 17px system-ui, "Malgun Gothic", sans-serif; dominant-baseline: middle; }
+  .heading { font-size: 19px; font-weight: 700; }
+  .small { font-size: 15px; } .em { font-weight: 700; }
+  .wire,.clock,.feedback { fill: none; stroke: #385a69; stroke-width: 2.3; stroke-linecap: round; stroke-linejoin: round; }
+  .clock { stroke: #785095; } .feedback { stroke: #0c776c; }
+  .gate,.block { fill: #fffefa; stroke: #233d4b; stroke-width: 2.3; stroke-linejoin: round; }
+  .accent { fill: #e2f4ef; stroke: #16756c; stroke-width: 2.3; }
+  .junction { fill: #385a69; } .clock-dot { fill: #785095; } .feedback-dot { fill: #0c776c; }
+</style>
+<rect width="500" height="276" rx="10" fill="#f4f8f7"/>
+<text x="18" y="27" text-anchor="start" class="heading">그레이 코드 · 다음 세 비트를 조합논리로 계산</text>
+<rect x="57" y="66" width="162" height="70" rx="6" class="block"/>
+<text x="138.0" y="101.0" text-anchor="middle" class="em">다음 상태 논리</text>
+<rect x="298" y="66" width="145" height="70" rx="6" class="block"/>
+<text x="370.5" y="101.0" text-anchor="middle" class="em">D 플립플롭 ×3</text>
+<path d="M219 101 L298 101" class="wire" marker-end="url(#arrow)"/>
+<text x="258.5" y="88" text-anchor="middle" class="small">D₂D₁D₀</text>
+<path d="M443 101 L465 101 L465 171 L112 171 L112 136" class="feedback" marker-end="url(#arrow)"/>
+<text x="405" y="157" text-anchor="middle" class="small">Q₂Q₁Q₀</text>
+<path d="M330 160 L330 136" class="clock" marker-end="url(#arrow)"/>
+<text x="323" y="155" text-anchor="end" class="small">CLK</text>
+<path d="M231 200 Q263 200 276 223 Q263 246 231 246 Q248 223 231 200 Z" class="gate"/>
+<path d="M224 200 Q241 223 224 246" class="wire"/>
+<path d="M221 211 L231 211" class="wire"/>
+<path d="M221 235 L231 235" class="wire"/>
+<circle cx="281" cy="223" r="5" class="gate"/>
+<path d="M153 211 L221 211" class="wire"/>
+<text x="146" y="211" text-anchor="end" class="">Q₂</text>
+<path d="M153 235 L221 235" class="wire"/>
+<text x="146" y="235" text-anchor="end" class="">Q₁</text>
+<path d="M286 223 L347 223" class="wire"/>
+<text x="353" y="223" text-anchor="start" class="">D₀</text>
+</svg>

@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="500" height="255" viewBox="0 0 500 255" role="img" aria-labelledby="title desc">
+<title id="title">공통 클록의 8비트 동기 카운터</title>
+<desc id="desc">하위 4비트의 CO가 상위 카운터의 Count 입력에 연결되고 두 블록 모두 공통 클록을 받는다.</desc>
+<defs>
+  <marker id="arrow" viewBox="0 0 9 8" refX="8" refY="4" markerWidth="5" markerHeight="5" orient="auto">
+    <path d="M 0 0 L 9 4 L 0 8 z" fill="#385a69"/>
+  </marker>
+</defs>
+<style>
+  text { fill: #112e3c; font: 17px system-ui, "Malgun Gothic", sans-serif; dominant-baseline: middle; }
+  .heading { font-size: 19px; font-weight: 700; }
+  .small { font-size: 15px; } .em { font-weight: 700; }
+  .wire,.clock,.feedback { fill: none; stroke: #385a69; stroke-width: 2.3; stroke-linecap: round; stroke-linejoin: round; }
+  .clock { stroke: #785095; } .feedback { stroke: #0c776c; }
+  .gate,.block { fill: #fffefa; stroke: #233d4b; stroke-width: 2.3; stroke-linejoin: round; }
+  .accent { fill: #e2f4ef; stroke: #16756c; stroke-width: 2.3; }
+  .junction { fill: #385a69; } .clock-dot { fill: #785095; } .feedback-dot { fill: #0c776c; }
+</style>
+<rect width="500" height="255" rx="10" fill="#f4f8f7"/>
+<text x="18" y="28" text-anchor="start" class="heading">동기 8비트 확장 · CO에서 Count로</text>
+<rect x="91" y="77" width="122" height="76" rx="6" class="block"/>
+<text x="152.0" y="105.0" text-anchor="middle" class="em">하위 4비트</text>
+<text x="152.0" y="125.0" text-anchor="middle" class="small">카운터</text>
+<rect x="307" y="77" width="122" height="76" rx="6" class="block"/>
+<text x="368.0" y="105.0" text-anchor="middle" class="em">상위 4비트</text>
+<text x="368.0" y="125.0" text-anchor="middle" class="small">카운터</text>
+<path d="M51 115 L91 115" class="wire"/>
+<text x="44" y="115" text-anchor="end" class="">1</text>
+<path d="M213 115 L307 115" class="wire" marker-end="url(#arrow)"/>
+<text x="260.0" y="102" text-anchor="middle" class="small">CO → Count</text>
+<path d="M54 193 L368 193" class="clock"/>
+<text x="46" y="193" text-anchor="end" class="small">CLK</text>
+<path d="M152 193 L152 153" class="clock" marker-end="url(#arrow)"/>
+<circle cx="152" cy="193" r="3.8" class="clock-dot"/>
+<path d="M368 193 L368 153" class="clock" marker-end="url(#arrow)"/>
+<circle cx="368" cy="193" r="3.8" class="clock-dot"/>
+<text x="18" y="227" text-anchor="start" class="small">상위 블록은 Count가 1인 공통 에지에서 한 번 증가한다.</text>
+</svg>

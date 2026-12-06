@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="500" height="430" viewBox="0 0 500 430" role="img" aria-labelledby="title desc">
+<title id="title">1비트 전가산기</title>
+<desc id="desc">위쪽 XOR 두 개가 합을 만들고, 아래쪽 AND 세 개와 OR가 캐리를 만든다.</desc>
+<defs>
+  <marker id="arrow" viewBox="0 0 9 8" refX="8" refY="4" markerWidth="5" markerHeight="5" orient="auto">
+    <path d="M 0 0 L 9 4 L 0 8 z" fill="#385a69"/>
+  </marker>
+</defs>
+<style>
+  text { fill: #112e3c; font: 17px system-ui, "Malgun Gothic", sans-serif; dominant-baseline: middle; }
+  .heading { font-size: 19px; font-weight: 700; }
+  .small { font-size: 15px; } .em { font-weight: 700; }
+  .wire,.clock,.feedback { fill: none; stroke: #385a69; stroke-width: 2.3; stroke-linecap: round; stroke-linejoin: round; }
+  .clock { stroke: #785095; } .feedback { stroke: #0c776c; }
+  .gate,.block { fill: #fffefa; stroke: #233d4b; stroke-width: 2.3; stroke-linejoin: round; }
+  .accent { fill: #e2f4ef; stroke: #16756c; stroke-width: 2.3; }
+  .junction { fill: #385a69; } .clock-dot { fill: #785095; } .feedback-dot { fill: #0c776c; }
+</style>
+<rect width="500" height="430" rx="10" fill="#f4f8f7"/>
+<text x="18" y="28" text-anchor="start" class="heading">전가산기 · 합과 캐리</text>
+<path d="M133 60 Q165 60 178 83 Q165 106 133 106 Q150 83 133 60 Z" class="gate"/>
+<path d="M126 60 Q143 83 126 106" class="wire"/>
+<path d="M123 71 L133 71" class="wire"/>
+<path d="M123 95 L133 95" class="wire"/>
+<path d="M62 71 L123 71" class="wire"/>
+<text x="55" y="71" text-anchor="end" class="">xᵢ</text>
+<path d="M62 95 L123 95" class="wire"/>
+<text x="55" y="95" text-anchor="end" class="">yᵢ</text>
+<path d="M339 60 Q371 60 384 83 Q371 106 339 106 Q356 83 339 60 Z" class="gate"/>
+<path d="M332 60 Q349 83 332 106" class="wire"/>
+<path d="M329 71 L339 71" class="wire"/>
+<path d="M329 95 L339 95" class="wire"/>
+<path d="M178 83 L243 83 L243 71 L329 71" class="wire"/>
+<path d="M293 95 L329 95" class="wire"/>
+<text x="286" y="95" text-anchor="end" class="">cᵢ</text>
+<path d="M384 83 L435 83" class="wire"/>
+<text x="441" y="83" text-anchor="start" class="">sᵢ</text>
+<text x="18" y="173" text-anchor="start" class="heading">캐리 · 세 입력 중 둘 이상이 1</text>
+<path d="M359 257 Q391 257 404 280 Q391 303 359 303 Q376 280 359 257 Z" class="gate"/>
+<path d="M349 264 L366 264" class="wire"/>
+<path d="M349 280 L373 280" class="wire"/>
+<path d="M349 296 L366 296" class="wire"/>
+<path d="M404 280 L431 280" class="wire"/>
+<text x="437" y="280" text-anchor="start" class="">cᵢ₊₁</text>
+<path d="M181 192 H203 Q233 192 233 215 Q233 238 203 238 H181 Z" class="gate"/>
+<path d="M106 203 L181 203" class="wire"/>
+<text x="99" y="203" text-anchor="end" class="">xᵢ</text>
+<path d="M106 227 L181 227" class="wire"/>
+<text x="99" y="227" text-anchor="end" class="">yᵢ</text>
+<path d="M233 215 L248 215" class="wire"/>
+<path d="M248 215 L298 215 L298 264 L349 264" class="wire"/>
+<path d="M181 257 H203 Q233 257 233 280 Q233 303 203 303 H181 Z" class="gate"/>
+<path d="M106 268 L181 268" class="wire"/>
+<text x="99" y="268" text-anchor="end" class="">xᵢ</text>
+<path d="M106 292 L181 292" class="wire"/>
+<text x="99" y="292" text-anchor="end" class="">cᵢ</text>
+<path d="M233 280 L248 280" class="wire"/>
+<path d="M248 280 L280 280 L280 280 L349 280" class="wire"/>
+<path d="M181 322 H203 Q233 322 233 345 Q233 368 203 368 H181 Z" class="gate"/>
+<path d="M106 333 L181 333" class="wire"/>
+<text x="99" y="333" text-anchor="end" class="">yᵢ</text>
+<path d="M106 357 L181 357" class="wire"/>
+<text x="99" y="357" text-anchor="end" class="">cᵢ</text>
+<path d="M233 345 L248 345" class="wire"/>
+<path d="M248 345 L298 345 L298 296 L349 296" class="wire"/>
+<text x="18" y="402" text-anchor="start" class="small">같은 신호 이름이 붙은 선은 전기적으로 연결된다.</text>
+</svg>

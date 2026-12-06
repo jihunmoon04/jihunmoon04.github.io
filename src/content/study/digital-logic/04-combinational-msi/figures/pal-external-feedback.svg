@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="500" height="220" viewBox="0 0 500 220" role="img" aria-labelledby="title desc">
+<title id="title">PAL 외부 피드백</title>
+<desc id="desc">f3에서 두 곱항을 먼저 OR한 뒤 칩 외부 배선으로 여분 입력 핀에 되돌린다. f1에는 f3와 나머지 두 항이 들어간다.</desc>
+<defs>
+  <marker id="arrow" viewBox="0 0 9 8" refX="8" refY="4" markerWidth="5" markerHeight="5" orient="auto">
+    <path d="M 0 0 L 9 4 L 0 8 z" fill="#385a69"/>
+  </marker>
+</defs>
+<style>
+  text { fill: #112e3c; font: 17px system-ui, "Malgun Gothic", sans-serif; dominant-baseline: middle; }
+  .heading { font-size: 19px; font-weight: 700; }
+  .small { font-size: 15px; } .em { font-weight: 700; }
+  .wire,.clock,.feedback { fill: none; stroke: #385a69; stroke-width: 2.3; stroke-linecap: round; stroke-linejoin: round; }
+  .clock { stroke: #785095; } .feedback { stroke: #0c776c; }
+  .gate,.block { fill: #fffefa; stroke: #233d4b; stroke-width: 2.3; stroke-linejoin: round; }
+  .accent { fill: #e2f4ef; stroke: #16756c; stroke-width: 2.3; }
+  .junction { fill: #385a69; } .clock-dot { fill: #785095; } .feedback-dot { fill: #0c776c; }
+</style>
+<rect width="500" height="220" rx="10" fill="#f4f8f7"/>
+<text x="18" y="28" text-anchor="start" class="heading">PAL · 다른 출력에서 만든 부분합 재사용</text>
+<rect x="80" y="68" width="127" height="72" rx="6" class="block"/>
+<text x="143.5" y="94.0" text-anchor="middle" class="em">f₃용 OR</text>
+<text x="143.5" y="114.0" text-anchor="middle" class="small">두 곱항</text>
+<rect x="310" y="68" width="126" height="72" rx="6" class="block"/>
+<text x="373.0" y="94.0" text-anchor="middle" class="em">f₁용 OR</text>
+<text x="373.0" y="114.0" text-anchor="middle" class="small">최대 세 곱항</text>
+<path d="M59 88 L80 88" class="wire"/>
+<text x="52" y="88" text-anchor="end" class="">항 1</text>
+<path d="M59 117 L80 117" class="wire"/>
+<text x="52" y="117" text-anchor="end" class="">항 2</text>
+<path d="M207 103 L238 103 L238 54 L355 54 L355 68" class="feedback" marker-end="url(#arrow)"/>
+<text x="18" y="179" text-anchor="start" class="small">f₃ 출력 핀을 외부 배선으로 여분의 입력 핀에 연결한다.</text>
+<path d="M286 110 L310 110" class="wire"/>
+<text x="279" y="110" text-anchor="end" class="">항 3</text>
+<path d="M286 129 L310 129" class="wire"/>
+<text x="279" y="129" text-anchor="end" class="">항 4</text>
+<path d="M436 104 L474 104" class="wire"/>
+<text x="480" y="104" text-anchor="start" class="">f₁</text>
+</svg>
