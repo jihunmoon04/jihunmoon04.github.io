@@ -1,0 +1,268 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="color-scheme" content="light dark" />
+<title>Master-Slave JK 0 포착 / 1 포착 시뮬레이터</title>
+<style>
+  :root {
+    --ink: #141312; --ink-2: #3a3835; --muted: #6e6a63;
+    --rule: rgba(20, 19, 18, 0.16); --panel: rgba(20, 19, 18, 0.04); --bg: #f4f1ea;
+    --red: #b3261e; --red-bg: rgba(179, 38, 30, 0.14);
+    --blue: #1f5fa8; --blue-bg: rgba(31, 95, 168, 0.14);
+    --green: #2e7d32; --green-bg: rgba(46, 125, 50, 0.13);
+    --amber: #a36a00; --amber-bg: rgba(163, 106, 0, 0.16);
+  }
+  :root[data-theme='night'] {
+    --ink: #ece9e2; --ink-2: #c8c4bc; --muted: #9a958d;
+    --rule: rgba(236, 233, 226, 0.18); --panel: rgba(236, 233, 226, 0.05); --bg: #141312;
+    --red: #ff8a7a; --red-bg: rgba(255, 138, 122, 0.16);
+    --blue: #8cb8f0; --blue-bg: rgba(140, 184, 240, 0.16);
+    --green: #6fd175; --green-bg: rgba(111, 209, 117, 0.14);
+    --amber: #f3bd56; --amber-bg: rgba(243, 189, 86, 0.16);
+  }
+  html { background: transparent; }
+  body { margin: 0; padding: 12px 12px 10px; color: var(--ink); font: 12.5px/1.5 'Noto Sans KR', system-ui, sans-serif; }
+  .bar { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; padding-bottom: 8px; border-bottom: 1px solid var(--rule); }
+  button {
+    appearance: none; border: 1px solid var(--rule); background: transparent; color: var(--ink);
+    padding: 4px 9px; font: 600 11.5px 'Noto Sans KR', system-ui, sans-serif; cursor: pointer;
+  }
+  button:hover { border-color: var(--ink); }
+  button.is-active { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+  button.bit-1 { background: var(--red-bg); color: var(--red); border-color: var(--red); font-family: ui-monospace, monospace; }
+  button.bit-0 { background: var(--blue-bg); color: var(--blue); border-color: var(--blue); font-family: ui-monospace, monospace; }
+  .step-strip { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 8px; align-items: center; }
+  .card { border: 1px solid var(--rule); background: var(--panel); padding: 8px 10px; margin-top: 8px; }
+  svg { display: block; width: 100%; height: auto; user-select: none; }
+  .log { margin-top: 8px; padding: 8px 10px; border-left: 3px solid var(--amber); background: var(--amber-bg); font-size: 12px; }
+  .log.ok { border-left-color: var(--green); background: var(--panel); }
+</style>
+</head>
+<body>
+  <div class="bar">
+    <span style="font-weight:700;color:var(--muted)">시나리오</span>
+    <button data-sc="catch0" class="is-active">0's 포착 (Lec 17 p.33)</button>
+    <button data-sc="catch1">1's 포착</button>
+    <button data-sc="toggle">정상 J=K=1 토글</button>
+    <span style="flex:1"></span>
+    <button id="btn-j"></button>
+    <button id="btn-k"></button>
+    <button id="btn-c"></button>
+    <button id="btn-q">Q 초기화 전환</button>
+  </div>
+
+  <div class="step-strip" id="steps"></div>
+
+  <div class="card">
+    <svg id="sch" viewBox="0 0 720 220"></svg>
+  </div>
+
+  <div class="log" id="log"></div>
+
+<script>
+(() => {
+  const NS = 'http://www.w3.org/2000/svg';
+  const el = (tag, attrs = {}, txt = null) => {
+    const n = document.createElementNS(NS, tag);
+    for (const [k, v] of Object.entries(attrs)) n.setAttribute(k, v);
+    if (txt !== null) n.textContent = txt;
+    return n;
+  };
+  const col = (v) => v ? 'var(--red)' : 'var(--blue)';
+
+  const SCENARIOS = {
+    catch0: {
+      name: "0's 포착 추적",
+      init: { J: 0, K: 0, C: 0, qm: 1, qs: 1 },
+      steps: [
+        { label: '① Q=1, C=0 준비', J: 0, K: 0, C: 0, forceQ: 1, msg: '초기 상태 Q=1 (Q′=0), C=0. Master는 닫히고 Slave는 열려 있음.' },
+        { label: '② C→1 (Master 열림)', J: 0, K: 0, C: 1, msg: 'C가 1이 되어 Master가 열리고 Slave는 닫힘. J=K=0이라 Q_M=1 유지.' },
+        { label: '③ K=1 글리치!', J: 0, K: 1, C: 1, msg: '짧은 K=1 글리치 인가! Q=1이므로 R = K·Q = 1이 통과해 Q_M이 0으로 리셋(포착)됨!' },
+        { label: '④ K→0 후 J=1!', J: 1, K: 0, C: 1, msg: 'K를 0으로 내리고 J=1을 넣어도 Slave가 닫혀 Q′=0 그대로 → S = J·Q′ = 1·0 = 0으로 차단됨!' },
+        { label: '⑤ C→0 (하강 에지)', J: 1, K: 0, C: 0, msg: 'C가 0으로 떨어질 때 Slave가 열려 포착된 Q_M=0을 복사 → Q=0 확정! (J=1은 헛수고)' },
+      ]
+    },
+    catch1: {
+      name: "1's 포착 추적",
+      init: { J: 0, K: 0, C: 0, qm: 0, qs: 0 },
+      steps: [
+        { label: '① Q=0, C=0 준비', J: 0, K: 0, C: 0, forceQ: 0, msg: '초기 상태 Q=0 (Q′=1), C=0. Master 닫힘.' },
+        { label: '② C→1 (Master 열림)', J: 0, K: 0, C: 1, msg: 'C=1에서 Master가 열리고 Slave가 닫혀 Q=0이 고정됨.' },
+        { label: '③ J=1 글리치!', J: 1, K: 0, C: 1, msg: '짧은 J=1 발생! Q′=1이므로 S = J·Q′ = 1 통과 → Q_M = 1 포착!' },
+        { label: '④ J→0 후 K=1!', J: 0, K: 1, C: 1, msg: 'K=1이 들어와도 Slave가 닫혀 Q=0 유지 → R = K·Q = 1·0 = 0이라 Master를 다시 리셋 못 함!' },
+        { label: '⑤ C→0 (하강 에지)', J: 0, K: 1, C: 0, msg: 'C↓ 순간 Slave가 열려 Q=1 출력 확정!' },
+      ]
+    },
+    toggle: {
+      name: '정상 Toggle (J=K=1)',
+      init: { J: 1, K: 1, C: 0, qm: 1, qs: 1 },
+      steps: [
+        { label: '① Q=1, C=0 (K만 통과)', J: 1, K: 1, C: 0, forceQ: 1, msg: 'Q=1이므로 S=J·Q′=0, R=K·Q=1. Master는 아직 닫혀 대기.' },
+        { label: '② C→1 (M만 0으로)', J: 1, K: 1, C: 1, msg: 'Master가 열리며 R=1을 받아 Q_M=0! Slave는 닫혀 Q=1 그대로라 피드백 변하지 않음.' },
+        { label: '③ C→0 (Q→0 토글)', J: 1, K: 1, C: 0, msg: 'Master가 먼저 닫히고 Slave가 열려 Q=0 출력! 이제 S=1, R=0이 장전됨.' },
+        { label: '④ C→1 (M만 1로)', J: 1, K: 1, C: 1, msg: '다시 Master만 열리며 S=1을 받아 Q_M=1로 전환.' },
+        { label: '⑤ C→0 (Q→1 토글)', J: 1, K: 1, C: 0, msg: 'Slave가 열려 Q=1로 복귀 — 1클록당 1회만 정확히 반전!' },
+      ]
+    }
+  };
+
+  const st = { sc: 'catch0', stepIdx: 0, J: 0, K: 0, C: 0, qm: 1, qs: 1, msg: '' };
+
+  function evalCircuit(prevC, nextC) {
+    const q = st.qs, qb = 1 - st.qs;
+    const S = st.J & qb;
+    const R = st.K & q;
+    if (nextC === 1) {
+      if (S === 1 && R === 0) st.qm = 1;
+      else if (S === 0 && R === 1) st.qm = 0;
+    }
+    if (prevC === 1 && nextC === 0) {
+      st.qs = st.qm;
+    }
+  }
+
+  function applyStep(idx) {
+    const sc = SCENARIOS[st.sc];
+    st.stepIdx = idx;
+    const s = sc.steps[0];
+    st.qm = s.forceQ !== undefined ? s.forceQ : sc.init.qm;
+    st.qs = s.forceQ !== undefined ? s.forceQ : sc.init.qs;
+    st.J = s.J; st.K = s.K; st.C = s.C;
+    for (let i = 1; i <= idx; i++) {
+      const prevC = st.C;
+      const cur = sc.steps[i];
+      st.J = cur.J; st.K = cur.K; st.C = cur.C;
+      evalCircuit(prevC, cur.C);
+    }
+    st.msg = sc.steps[idx].msg;
+    render();
+  }
+
+  function freeUpdate(reason) {
+    st.stepIdx = -1;
+    const prevC = st.C;
+    if (reason === 'C') st.C = 1 - st.C;
+    evalCircuit(prevC, st.C);
+    const q = st.qs, qb = 1 - q;
+    const S = st.J & qb, R = st.K & q;
+    if (st.C === 1) {
+      st.msg = `C=1(Master 열림, Slave 닫힘): S=J·Q′=${st.J}·${qb}=${S}, R=K·Q=${st.K}·${q}=${R} → Q_M=${st.qm}, 외부 Q=${q} 유지.`;
+    } else {
+      st.msg = `C=0(Master 닫힘, Slave 열림): Q=${st.qs}가 Master 상태를 따라 확정됨. (다음 입력 대기: S=${S}, R=${R})`;
+    }
+    render();
+  }
+
+  function render() {
+    document.querySelectorAll('.bar button[data-sc]').forEach(b => b.classList.toggle('is-active', b.dataset.sc === st.sc));
+    const bj = document.getElementById('btn-j'); bj.textContent = `J = ${st.J}`; bj.className = st.J ? 'bit-1' : 'bit-0';
+    const bk = document.getElementById('btn-k'); bk.textContent = `K = ${st.K}`; bk.className = st.K ? 'bit-1' : 'bit-0';
+    const bc = document.getElementById('btn-c'); bc.textContent = `Clock C = ${st.C}`; bc.className = st.C ? 'bit-1' : 'bit-0';
+
+    const strip = document.getElementById('steps');
+    strip.replaceChildren();
+    SCENARIOS[st.sc].steps.forEach((s, i) => {
+      const b = document.createElement('button');
+      b.textContent = s.label;
+      if (i === st.stepIdx) b.className = 'is-active';
+      b.onclick = () => applyStep(i);
+      strip.appendChild(b);
+    });
+
+    const q = st.qs, qb = 1 - q;
+    const S = st.J & qb, R = st.K & q;
+    const mOpen = st.C === 1, sOpen = st.C === 0;
+    const blockedCatch0 = (st.C === 1 && st.J === 1 && qb === 0);
+    const blockedCatch1 = (st.C === 1 && st.K === 1 && q === 0);
+
+    const svg = document.getElementById('sch');
+    svg.replaceChildren();
+    const w = (pts, val, thick = false) => el('polyline', {
+      points: pts, fill: 'none', stroke: col(val),
+      'stroke-width': thick ? 2.8 : 2, 'stroke-linecap': 'round', 'stroke-linejoin': 'round'
+    });
+
+    // Outer Feedback rails (Q' to top AND, Q to bottom AND)
+    svg.append(
+      w('600,152 600,18 96,18 96,52 136,52', qb, blockedCatch0),
+      w('624,68 624,204 96,204 96,168 136,168', q, blockedCatch1),
+      el('circle', { cx: 600, cy: 152, r: 3.5, fill: col(qb) }),
+      el('circle', { cx: 624, cy: 68, r: 3.5, fill: col(q) }),
+      el('text', { x: 350, y: 14, 'text-anchor': 'middle', style: `font:700 11px ui-monospace,monospace;fill:${col(qb)}` }, `Q′ 피드백 = ${qb} ${blockedCatch0 ? '(Q′=0이라 J=1 차단 중!)' : ''}`),
+      el('text', { x: 350, y: 217, 'text-anchor': 'middle', style: `font:700 11px ui-monospace,monospace;fill:${col(q)}` }, `Q 피드백 = ${q} ${blockedCatch1 ? '(Q=0이라 K=1 차단 중!)' : ''}`)
+    );
+
+    // J, K, C wires
+    svg.append(
+      w('48,70 136,70', st.J),
+      el('text', { x: 20, y: 74, style: `font:700 13px ui-monospace,monospace;fill:${col(st.J)}` }, `J=${st.J}`),
+      w('48,150 136,150', st.K),
+      el('text', { x: 20, y: 154, style: `font:700 13px ui-monospace,monospace;fill:${col(st.K)}` }, `K=${st.K}`),
+      w('48,110 250,110', st.C),
+      el('text', { x: 16, y: 114, style: `font:700 13px ui-monospace,monospace;fill:${col(st.C)}` }, `C=${st.C}`),
+      el('circle', { cx: 216, cy: 110, r: 3.2, fill: col(st.C) })
+    );
+
+    // Inverter to Slave
+    svg.append(
+      w('216,110 216,184 366,184', st.C),
+      el('polygon', { points: '366,174 366,194 388,184', fill: 'var(--bg)', stroke: 'var(--ink)', 'stroke-width': 1.6 }),
+      el('circle', { cx: 393, cy: 184, r: 3.8, fill: 'var(--bg)', stroke: 'var(--ink)', 'stroke-width': 1.4 }),
+      w('397,184 420,184 420,110 444,110', 1 - st.C),
+      el('text', { x: 332, y: 196, 'text-anchor': 'middle', style: `font:700 10.5px ui-monospace,monospace;fill:${col(1 - st.C)}` }, `C′=${1 - st.C}`)
+    );
+
+    // J-gate & K-gate
+    svg.append(
+      el('path', { d: 'M 136 44 L 166 44 A 18 18 0 0 1 166 80 L 136 80 Z', fill: 'var(--bg)', stroke: 'var(--ink)', 'stroke-width': 1.7 }),
+      el('text', { x: 156, y: 66, 'text-anchor': 'middle', style: 'font:700 10.5px sans-serif;fill:var(--muted)' }, 'J·Q′'),
+      w('184,62 250,62', S),
+      el('text', { x: 216, y: 55, 'text-anchor': 'middle', style: `font:700 12px ui-monospace,monospace;fill:${col(S)}` }, `S=${S}`),
+
+      el('path', { d: 'M 136 140 L 166 140 A 18 18 0 0 1 166 176 L 136 176 Z', fill: 'var(--bg)', stroke: 'var(--ink)', 'stroke-width': 1.7 }),
+      el('text', { x: 156, y: 162, 'text-anchor': 'middle', style: 'font:700 10.5px sans-serif;fill:var(--muted)' }, 'K·Q'),
+      w('184,158 250,158', R),
+      el('text', { x: 216, y: 174, 'text-anchor': 'middle', style: `font:700 12px ui-monospace,monospace;fill:${col(R)}` }, `R=${R}`)
+    );
+
+    // Master Box
+    svg.append(
+      el('rect', { x: 250, y: 46, width: 100, height: 126, fill: mOpen ? 'var(--green-bg)' : 'var(--bg)', stroke: mOpen ? 'var(--green)' : 'var(--ink)', 'stroke-width': mOpen ? 2.2 : 1.7 }),
+      el('text', { x: 300, y: 80, 'text-anchor': 'middle', style: 'font:700 12.5px sans-serif;fill:var(--ink)' }, 'Master'),
+      el('text', { x: 300, y: 112, 'text-anchor': 'middle', style: `font:700 22px ui-monospace,monospace;fill:${col(st.qm)}` }, `Q_M=${st.qm}`),
+      el('text', { x: 300, y: 138, 'text-anchor': 'middle', style: `font:700 11px sans-serif;fill:${mOpen ? 'var(--green)' : 'var(--muted)'}` }, mOpen ? '● 열림 (입력 반영)' : '○ 닫힘 (차단)'),
+      w('350,68 444,68', st.qm),
+      w('350,152 444,152', 1 - st.qm)
+    );
+
+    // Slave Box
+    svg.append(
+      el('rect', { x: 444, y: 46, width: 100, height: 126, fill: sOpen ? 'var(--green-bg)' : 'var(--bg)', stroke: sOpen ? 'var(--green)' : 'var(--ink)', 'stroke-width': sOpen ? 2.2 : 1.7 }),
+      el('text', { x: 494, y: 80, 'text-anchor': 'middle', style: 'font:700 12.5px sans-serif;fill:var(--ink)' }, 'Slave'),
+      el('text', { x: 494, y: 112, 'text-anchor': 'middle', style: `font:700 22px ui-monospace,monospace;fill:${col(q)}` }, `Q_S=${q}`),
+      el('text', { x: 494, y: 138, 'text-anchor': 'middle', style: `font:700 11px sans-serif;fill:${sOpen ? 'var(--green)' : 'var(--muted)'}` }, sOpen ? '● 열림 (M 복사)' : '○ 닫힘 (출력 고정)'),
+      w('544,68 654,68', q),
+      w('544,152 654,152', qb),
+      el('text', { x: 660, y: 72, style: `font:700 13px ui-monospace,monospace;fill:${col(q)}` }, `Q=${q}`),
+      el('text', { x: 660, y: 156, style: `font:700 13px ui-monospace,monospace;fill:${col(qb)}` }, `Q′=${qb}`)
+    );
+
+    const lg = document.getElementById('log');
+    lg.textContent = st.msg;
+    lg.className = 'log' + ((blockedCatch0 || blockedCatch1 || (st.C === 1 && st.qm !== st.qs)) ? '' : ' ok');
+  }
+
+  document.querySelectorAll('.bar button[data-sc]').forEach(b => {
+    b.onclick = () => { st.sc = b.dataset.sc; applyStep(0); };
+  });
+  document.getElementById('btn-j').onclick = () => { st.J = 1 - st.J; freeUpdate('J'); };
+  document.getElementById('btn-k').onclick = () => { st.K = 1 - st.K; freeUpdate('K'); };
+  document.getElementById('btn-c').onclick = () => freeUpdate('C');
+  document.getElementById('btn-q').onclick = () => { st.qs = 1 - st.qs; st.qm = st.qs; freeUpdate('Q'); };
+  applyStep(0);
+})();
+</script>
+</body>
+</html>

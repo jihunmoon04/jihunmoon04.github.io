@@ -1,0 +1,77 @@
+<svg xmlns="http://www.w3.org/2000/svg" class="sch" viewBox="0 0 820 385" role="img" aria-label="3-to-8 디코더로 조합논리 함수 구현: OR, NOR, NAND, AND 4가지 방식 비교">
+  <style>
+    .sch text { font-family: 'Noto Sans KR', 'Pretendard', system-ui, sans-serif; fill: var(--ink, #141312); }
+    .sch .mono { font-family: 'JetBrains Mono', 'Consolas', monospace; }
+    .sch .tit { font-size: 12.5px; font-weight: 700; }
+    .sch .sub { font-size: 10.8px; fill: var(--muted, #6e6a63); }
+    .sch .lbl { font-size: 11px; font-weight: 600; }
+    .sch .wire { fill: none; stroke: var(--ink, #141312); stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+    .sch .w-b { fill: none; stroke: var(--sch-blue, #1f5fa8); stroke-width: 1.7; }
+    .sch .w-r { fill: none; stroke: var(--sch-red, #b3261e); stroke-width: 1.7; }
+    .sch .box { fill: var(--paper, #f4f1ea); stroke: var(--rule-soft, rgba(20,19,18,0.22)); stroke-width: 1.2; }
+    .sch .dec { fill: var(--paper, #f4f1ea); stroke: var(--ink, #141312); stroke-width: 1.8; }
+    .sch .gate { fill: var(--paper, #f4f1ea); stroke: var(--ink, #141312); stroke-width: 1.6; stroke-linejoin: round; }
+    .sch .badge { fill: var(--sch-blue-bg, rgba(31,95,168,0.09)); stroke: var(--sch-blue, #1f5fa8); stroke-width: 1.2; }
+    .sch .t-blue { fill: var(--sch-blue, #1f5fa8); }
+    .sch .t-red { fill: var(--sch-red, #b3261e); }
+    .sch .t-green { fill: var(--sch-green, #2e7d32); }
+  </style>
+
+  <!-- Panel A: Active-High + OR -->
+  <rect x="12" y="12" width="256" height="292" rx="8" class="box"/>
+  <text x="24" y="34" class="tit t-blue">① AND 디코더 + OR</text>
+  <text x="24" y="50" class="sub"><tspan class="lbl">1인 최소항</tspan>을 OR로 묶기</text>
+  <rect x="30" y="68" width="76" height="190" rx="5" class="dec"/>
+  <text x="68" y="156" text-anchor="middle" class="lbl">3-to-8</text>
+  <text x="68" y="172" text-anchor="middle" class="sub mono">(m₀..m₇)</text>
+  <!-- output pins 0..7 at y=84,106,128,150,172,194,216,238 -->
+  <text x="114" y="110" class="sub mono">m₁</text><path d="M 106 106 L 148 106 L 148 122 L 176 122" class="w-b"/>
+  <text x="114" y="132" class="sub mono">m₂</text><path d="M 106 128 L 176 128" class="w-b"/>
+  <text x="114" y="176" class="sub mono">m₄</text><path d="M 106 172 L 154 172 L 154 134 L 176 134" class="w-b"/>
+  <text x="114" y="198" class="sub mono">m₅</text><path d="M 106 194 L 160 194 L 160 140 L 176 140" class="w-b"/>
+  <path d="M 172 114 Q 180 131 172 148 L 194 148 Q 214 131 194 114 Z" class="gate" style="stroke: var(--sch-blue, #1f5fa8);"/>
+  <path d="M 205 131 L 236 131" class="w-b"/><text x="240" y="135" class="lbl mono t-blue">f₁</text>
+  <text x="24" y="276" class="lbl mono t-blue">f₁ = Σm(1,2,4,5)</text>
+  <text x="24" y="294" class="sub">1이 적을 때 가장 유리</text>
+
+  <!-- Panel B: Active-High + NOR -->
+  <rect x="282" y="12" width="256" height="292" rx="8" class="box"/>
+  <text x="294" y="34" class="tit t-green">② AND 디코더 + NOR</text>
+  <text x="294" y="50" class="sub"><tspan class="lbl">0인 최소항</tspan>을 NOR로 묶기 (드모르간)</text>
+  <rect x="300" y="68" width="76" height="190" rx="5" class="dec"/>
+  <text x="338" y="156" text-anchor="middle" class="lbl">3-to-8</text>
+  <text x="338" y="172" text-anchor="middle" class="sub mono">(m₀..m₇)</text>
+  <text x="384" y="132" class="sub mono">m₂</text><path d="M 376 128 L 424 128 L 424 156 L 444 156" class="wire"/>
+  <text x="384" y="242" class="sub mono">m₇</text><path d="M 376 238 L 424 238 L 424 170 L 444 170" class="wire"/>
+  <path d="M 440 146 Q 448 163 440 180 L 462 180 Q 480 163 462 146 Z" class="gate"/>
+  <circle cx="476" cy="163" r="3.2" class="gate"/>
+  <path d="M 480 163 L 506 163" class="wire"/><text x="510" y="167" class="lbl mono t-green">f₃</text>
+  <text x="294" y="276" class="lbl mono t-green">f₃ = (m₂ + m₇)′ = Σm(0,1,3,4,5,6)</text>
+  <text x="294" y="294" class="sub">0이 적을 때 게이트 입력 수 대폭 절감!</text>
+
+  <!-- Panel C: Active-Low + AND (or NAND) -->
+  <rect x="552" y="12" width="256" height="292" rx="8" class="box"/>
+  <text x="564" y="34" class="tit t-red">③ NAND 디코더 + AND / NAND</text>
+  <text x="564" y="50" class="sub"><tspan class="mono">Mᵢ=mᵢ′</tspan> 출력에 맞춰 게이트 뒤집기</text>
+  <rect x="570" y="68" width="76" height="190" rx="5" class="dec"/>
+  <text x="608" y="156" text-anchor="middle" class="lbl">3-to-8</text>
+  <text x="608" y="172" text-anchor="middle" class="sub mono">(m₀′..m₇′)</text>
+  <!-- bubbles on outputs -->
+  <circle cx="649" cy="106" r="2.8" class="gate"/><text x="656" y="110" class="sub mono">m₁′</text>
+  <circle cx="649" cy="150" r="2.8" class="gate"/><text x="656" y="154" class="sub mono">m₃′</text>
+  <circle cx="649" cy="172" r="2.8" class="gate"/><text x="656" y="176" class="sub mono">m₄′</text>
+  <circle cx="649" cy="194" r="2.8" class="gate"/><text x="656" y="198" class="sub mono">m₅′</text>
+  <path d="M 652 106 L 690 106 L 690 124 L 716 124" class="w-r"/>
+  <path d="M 652 150 L 696 150 L 696 130 L 716 130" class="w-r"/>
+  <path d="M 652 172 L 702 172 L 702 136 L 716 136" class="w-r"/>
+  <path d="M 652 194 L 708 194 L 708 142 L 716 142" class="w-r"/>
+  <path d="M 716 116 L 736 116 A 16 16 0 0 1 736 148 L 716 148 Z" class="gate" style="stroke: var(--sch-red, #b3261e);"/>
+  <path d="M 752 132 L 778 132" class="w-r"/><text x="782" y="136" class="lbl mono t-red">f₁</text>
+  <text x="564" y="276" class="lbl mono t-red">f₁ = m₁′m₃′m₄′m₅′ = Σm(0,2,6,7)</text>
+  <text x="564" y="294" class="sub">NAND 게이트엔 <tspan class="mono">1-항</tspan> 연결, AND엔 <tspan class="mono">0-항</tspan> 연결!</text>
+
+  <!-- Summary Cheat-Sheet Bar -->
+  <rect x="12" y="316" width="796" height="56" rx="7" class="badge"/>
+  <text x="26" y="338" class="lbl t-blue">디코더 출력별 함수 합성 4공식 (드모르간 법칙으로 즉시 검산):</text>
+  <text x="26" y="358" class="sub mono">Active-High(mᵢ): <tspan class="lbl t-blue">OR</tspan>→1항(Σm) | <tspan class="lbl t-green">NOR</tspan>→0항((Σm₀)′)    /    Active-Low(mᵢ′): <tspan class="lbl t-red">NAND</tspan>→1항((∏m₁′)′) | <tspan class="lbl t-red">AND</tspan>→0항(∏m₀′)</text>
+</svg>

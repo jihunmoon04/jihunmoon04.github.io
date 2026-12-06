@@ -1,0 +1,197 @@
+<svg xmlns="http://www.w3.org/2000/svg" class="sch" viewBox="0 0 780 430" role="img" aria-label="Master-Slave JK 플립플롭 회로도(S=J·Q′, R=K·Q 피드백), Toggle 5단계 추적 및 기호">
+  <style>
+    .sch { font-family: 'Noto Sans KR', system-ui, sans-serif; color: var(--ink, #141312); }
+    .sch .wire { fill: none; stroke: var(--ink, #141312); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+    .sch .wire-red { fill: none; stroke: var(--sch-red, #b3261e); stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+    .sch .wire-blue { fill: none; stroke: var(--sch-blue, #1f5fa8); stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+    .sch .wire-green { fill: none; stroke: var(--sch-green, #2e7d32); stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+    .sch .box { fill: var(--paper, #f4f1ea); stroke: var(--ink, #141312); stroke-width: 1.6; }
+    .sch .panel { fill: var(--paper, #f4f1ea); stroke: var(--rule-soft, rgba(20,19,18,0.22)); stroke-width: 1.2; }
+    .sch .panel-green { fill: var(--sch-green-bg, rgba(46,125,50,0.09)); stroke: var(--sch-green, #2e7d32); stroke-width: 1.1; }
+    .sch .bubble { fill: var(--paper, #f4f1ea); stroke: var(--ink, #141312); stroke-width: 1.5; }
+    .sch .dot { fill: var(--ink, #141312); }
+    .sch .lbl { font: 700 12px 'JetBrains Mono', ui-monospace, monospace; fill: var(--ink, #141312); }
+    .sch .lbl-red { font: 700 11.5px 'JetBrains Mono', ui-monospace, monospace; fill: var(--sch-red, #b3261e); }
+    .sch .lbl-blue { font: 700 11.5px 'JetBrains Mono', ui-monospace, monospace; fill: var(--sch-blue, #1f5fa8); }
+    .sch .lbl-green { font: 700 11.5px 'Noto Sans KR', system-ui, sans-serif; fill: var(--sch-green, #2e7d32); }
+    .sch .sub { font: 500 11px 'Noto Sans KR', system-ui, sans-serif; fill: var(--ink-2, #3a3835); }
+    .sch .tag { font: 700 10.5px 'JetBrains Mono', ui-monospace, monospace; fill: var(--muted, #6e6a63); }
+    .sch .title { font: 700 13px 'Noto Sans KR', system-ui, sans-serif; fill: var(--ink, #141312); }
+    .sch .th { font: 700 11px 'JetBrains Mono', ui-monospace, monospace; fill: var(--ink, #141312); }
+    .sch .td { font: 500 11px 'JetBrains Mono', ui-monospace, monospace; fill: var(--ink-2, #3a3835); }
+    .sch .rule { stroke: var(--rule-soft, rgba(20,19,18,0.22)); stroke-width: 1; }
+  </style>
+
+  <text x="18" y="24" class="title">Master-Slave JK 플립플롭: 출력 피드백(S = J·Q′, R = K·Q)으로 S=R=1을 Toggle로 변환</text>
+  <text x="18" y="42" class="sub">Q와 Q′는 동시에 1이 될 수 없으므로, Master로 들어가는 S·R = (J·Q′)(K·Q) = 0이다. 버려진 (1,1) 입력이 반전(Toggle)이 된다.</text>
+
+  <!-- TOP CIRCUIT DIAGRAM (Mano Figure 6.14a) -->
+  <rect x="18" y="54" width="744" height="206" rx="4" class="panel" />
+  <text x="32" y="74" class="title">1. Master-Slave JK 플립플롭 전체 회로도 (Lec 17 p.28 · Figure 6.14a)</text>
+
+  <!-- Feedback Top Rail from Q' to top AND gate -->
+  <polyline points="622,190 622,86 112,86 112,114 148,114" class="wire-red" />
+  <text x="368" y="81" text-anchor="middle" class="lbl-red">Q′ 피드백 (S = J · Q′)</text>
+
+  <!-- J Input & Top AND Gate -->
+  <line x1="68" y1="130" x2="148" y2="130" class="wire" />
+  <text x="52" y="134" class="lbl">J</text>
+  <path d="M 148 106 L 180 106 A 16 16 0 0 1 180 138 L 148 138 Z" class="box" />
+  <text x="166" y="126" text-anchor="middle" class="tag">J게이트</text>
+  <line x1="196" y1="122" x2="262" y2="122" class="wire-red" />
+  <text x="228" y="116" text-anchor="middle" class="lbl-red">S</text>
+
+  <!-- Clock line -->
+  <line x1="68" y1="156" x2="262" y2="156" class="wire-blue" />
+  <text x="22" y="160" class="lbl-blue">Clock(C)</text>
+  <circle cx="218" cy="156" r="3" class="dot" />
+
+  <!-- K Input & Bottom AND Gate -->
+  <line x1="68" y1="182" x2="148" y2="182" class="wire" />
+  <text x="52" y="186" class="lbl">K</text>
+  <line x1="112" y1="198" x2="148" y2="198" class="wire-blue" />
+  <path d="M 148 174 L 180 174 A 16 16 0 0 1 180 206 L 148 206 Z" class="box" />
+  <text x="166" y="194" text-anchor="middle" class="tag">K게이트</text>
+  <line x1="196" y1="190" x2="262" y2="190" class="wire-blue" />
+  <text x="228" y="184" text-anchor="middle" class="lbl-blue">R</text>
+
+  <!-- Master Block -->
+  <rect x="262" y="106" width="96" height="100" class="box" />
+  <text x="310" y="159" text-anchor="middle" class="title">Master</text>
+  <text x="268" y="126" class="lbl">S</text>
+  <text x="268" y="160" class="lbl">C</text>
+  <text x="268" y="194" class="lbl">R</text>
+  <text x="336" y="126" class="lbl">Q_M</text>
+  <text x="330" y="194" class="lbl">Q_M′</text>
+  <circle cx="362" cy="190" r="4" class="bubble" />
+
+  <!-- Clock inverter to Slave -->
+  <polyline points="218,156 218,224 388,224" class="wire-blue" />
+  <polygon points="388,214 388,234 410,224" class="box" />
+  <circle cx="415" cy="224" r="4" class="bubble" />
+  <polyline points="419,224 446,224 446,156 468,156" class="wire" />
+
+  <!-- Master to Slave links -->
+  <line x1="358" y1="122" x2="468" y2="122" class="wire" />
+  <line x1="366" y1="190" x2="468" y2="190" class="wire" />
+
+  <!-- Slave Block -->
+  <rect x="468" y="106" width="96" height="100" class="box" />
+  <text x="516" y="159" text-anchor="middle" class="title">Slave</text>
+  <text x="474" y="126" class="lbl">S</text>
+  <text x="474" y="160" class="lbl">C</text>
+  <text x="474" y="194" class="lbl">R</text>
+  <text x="544" y="126" class="lbl">Q_S</text>
+  <text x="538" y="194" class="lbl">Q_S′</text>
+  <circle cx="568" cy="190" r="4" class="bubble" />
+
+  <!-- Outputs Q, Q' + Feedback dots -->
+  <line x1="564" y1="122" x2="672" y2="122" class="wire" />
+  <circle cx="644" cy="122" r="3" class="dot" />
+  <text x="680" y="126" class="lbl">Q</text>
+  <line x1="572" y1="190" x2="672" y2="190" class="wire" />
+  <circle cx="622" cy="190" r="3" class="dot" />
+  <text x="680" y="194" class="lbl">Q′</text>
+
+  <!-- Feedback Bottom Rail from Q to K-gate -->
+  <polyline points="644,122 644,244 112,244 112,198" class="wire-blue" />
+  <text x="368" y="239" text-anchor="middle" class="lbl-blue">Q 피드백 (R = K · Q)</text>
+
+  <!-- Postponed JK symbol right inset -->
+  <rect x="698" y="108" width="52" height="82" class="box" />
+  <line x1="690" y1="126" x2="698" y2="126" class="wire" />
+  <line x1="690" y1="149" x2="698" y2="149" class="wire" />
+  <line x1="690" y1="172" x2="698" y2="172" class="wire" />
+  <text x="702" y="130" class="tag">J</text>
+  <text x="702" y="153" class="tag">C</text>
+  <text x="702" y="176" class="tag">K</text>
+  <text x="728" y="130" class="lbl">┐Q</text>
+  <text x="724" y="176" class="lbl">┐Q′</text>
+
+  <!-- BOTTOM LEFT: Step-by-Step Toggle Trace (J=K=1 starting Q=1) -->
+  <rect x="18" y="272" width="466" height="144" rx="4" class="panel" />
+  <text x="32" y="292" class="title">2. J=K=1 (Toggle) 단계별 추적 — 초기 상태 Q = 1 출발</text>
+
+  <text x="42" y="314" class="th">단계</text>
+  <text x="108" y="314" class="th">클록</text>
+  <text x="166" y="314" class="th">S=J·Q′</text>
+  <text x="234" y="314" class="th">R=K·Q</text>
+  <text x="298" y="314" class="th">Master</text>
+  <text x="364" y="314" class="th">Slave(Q)</text>
+  <text x="434" y="314" class="th">핵심</text>
+  <line x1="32" y1="322" x2="468" y2="322" class="rule" />
+
+  <text x="42" y="340" class="td">① 시작</text>
+  <text x="108" y="340" class="td">C = 0</text>
+  <text x="166" y="340" class="td">1·0 = 0</text>
+  <text x="234" y="340" class="lbl-blue">1·1 = 1</text>
+  <text x="298" y="340" class="td">1 (닫힘)</text>
+  <text x="364" y="340" class="td">1 (열림)</text>
+  <text x="434" y="340" class="sub">K만 장전</text>
+
+  <text x="42" y="360" class="td">② 상승</text>
+  <text x="108" y="360" class="lbl-red">C → 1</text>
+  <text x="166" y="360" class="td">0</text>
+  <text x="234" y="360" class="lbl-blue">1</text>
+  <text x="298" y="360" class="lbl-blue">0 (열림)</text>
+  <text x="364" y="360" class="td">1 (닫힘)</text>
+  <text x="434" y="360" class="sub">M만 리셋</text>
+
+  <text x="42" y="380" class="td">③ 하강</text>
+  <text x="108" y="380" class="lbl-green">C → 0</text>
+  <text x="166" y="380" class="lbl-red">1 (지연)</text>
+  <text x="234" y="380" class="td">0</text>
+  <text x="298" y="380" class="td">0 (닫힘)</text>
+  <text x="364" y="380" class="lbl-green">0 (열림)</text>
+  <text x="434" y="380" class="sub">Q=0 토글</text>
+
+  <text x="42" y="400" class="td">④ 다음 C</text>
+  <text x="108" y="400" class="td">1 → 0</text>
+  <text x="166" y="400" class="lbl-red">1·1 = 1</text>
+  <text x="234" y="400" class="td">1·0 = 0</text>
+  <text x="298" y="400" class="td">1 → 닫</text>
+  <text x="364" y="400" class="lbl-red">1 (토글)</text>
+  <text x="434" y="400" class="sub">다시 Q=1</text>
+
+  <!-- BOTTOM RIGHT: Function Table -->
+  <rect x="498" y="272" width="264" height="144" rx="4" class="panel" />
+  <text x="514" y="292" class="title">3. Master-Slave JK 진리표</text>
+  <rect x="512" y="352" width="236" height="22" class="panel-green" />
+
+  <text x="536" y="314" text-anchor="middle" class="th">J</text>
+  <text x="572" y="314" text-anchor="middle" class="th">K</text>
+  <text x="614" y="314" text-anchor="middle" class="th">C</text>
+  <text x="656" y="314" text-anchor="middle" class="th">Q⁺</text>
+  <text x="718" y="314" text-anchor="middle" class="th">동작</text>
+  <line x1="514" y1="322" x2="746" y2="322" class="rule" />
+
+  <text x="536" y="336" text-anchor="middle" class="td">0</text>
+  <text x="572" y="336" text-anchor="middle" class="td">0</text>
+  <text x="614" y="336" text-anchor="middle" class="td">펄스</text>
+  <text x="656" y="336" text-anchor="middle" class="lbl">Q</text>
+  <text x="718" y="336" text-anchor="middle" class="sub">유지 (Hold)</text>
+
+  <text x="536" y="350" text-anchor="middle" class="td">0</text>
+  <text x="572" y="350" text-anchor="middle" class="lbl-blue">1</text>
+  <text x="614" y="350" text-anchor="middle" class="td">펄스</text>
+  <text x="656" y="350" text-anchor="middle" class="lbl-blue">0</text>
+  <text x="718" y="350" text-anchor="middle" class="sub">리셋 (Reset)</text>
+
+  <text x="536" y="367" text-anchor="middle" class="lbl-green">1</text>
+  <text x="572" y="367" text-anchor="middle" class="lbl-green">1</text>
+  <text x="614" y="367" text-anchor="middle" class="td">펄스</text>
+  <text x="656" y="367" text-anchor="middle" class="lbl-green">Q′</text>
+  <text x="718" y="367" text-anchor="middle" class="lbl-green">토글 (Toggle)</text>
+
+  <text x="536" y="387" text-anchor="middle" class="lbl-red">1</text>
+  <text x="572" y="387" text-anchor="middle" class="td">0</text>
+  <text x="614" y="387" text-anchor="middle" class="td">펄스</text>
+  <text x="656" y="387" text-anchor="middle" class="lbl-red">1</text>
+  <text x="718" y="387" text-anchor="middle" class="sub">셋 (Set)</text>
+
+  <text x="536" y="405" text-anchor="middle" class="td">X</text>
+  <text x="572" y="405" text-anchor="middle" class="td">X</text>
+  <text x="614" y="405" text-anchor="middle" class="td">0</text>
+  <text x="656" y="405" text-anchor="middle" class="lbl">Q</text>
+  <text x="718" y="405" text-anchor="middle" class="sub">M 닫힘 · 유지</text>
+</svg>

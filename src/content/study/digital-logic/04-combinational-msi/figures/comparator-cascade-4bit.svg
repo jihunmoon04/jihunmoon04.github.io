@@ -1,0 +1,107 @@
+<svg xmlns="http://www.w3.org/2000/svg" class="sch" viewBox="0 0 820 340" role="img" aria-label="4비트 크기 비교기 직렬 연결(LSB→MSB)과 초기 경계조건 (0, 1, 0)">
+  <style>
+    .sch text { font-family: 'Noto Sans KR', 'Pretendard', system-ui, sans-serif; fill: var(--ink, #141312); }
+    .sch .mono { font-family: 'JetBrains Mono', 'Consolas', monospace; }
+    .sch .tit { font-size: 13px; font-weight: 700; }
+    .sch .sub { font-size: 11px; fill: var(--muted, #6e6a63); }
+    .sch .lbl { font-size: 11.5px; font-weight: 600; }
+    .sch .wire { fill: none; stroke: var(--ink, #141312); stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+    .sch .w-b { fill: none; stroke: var(--sch-blue, #1f5fa8); stroke-width: 1.8; }
+    .sch .w-g { fill: none; stroke: var(--sch-green, #2e7d32); stroke-width: 1.8; }
+    .sch .w-r { fill: none; stroke: var(--sch-red, #b3261e); stroke-width: 1.8; }
+    .sch .cell { fill: var(--paper, #f4f1ea); stroke: var(--ink, #141312); stroke-width: 1.9; }
+    .sch .cell-hi { fill: var(--sch-blue-bg, rgba(31,95,168,0.09)); stroke: var(--sch-blue, #1f5fa8); stroke-width: 2; }
+    .sch .pill { fill: var(--sch-blue-bg, rgba(31,95,168,0.09)); stroke: var(--sch-blue, #1f5fa8); stroke-width: 1.2; }
+    .sch .pill-g { fill: var(--sch-green-bg, rgba(46,125,50,0.09)); stroke: var(--sch-green, #2e7d32); stroke-width: 1.2; }
+    .sch .t-blue { fill: var(--sch-blue, #1f5fa8); }
+    .sch .t-green { fill: var(--sch-green, #2e7d32); }
+    .sch .t-red { fill: var(--sch-red, #b3261e); }
+  </style>
+  <defs>
+    <marker id="arr-cmp" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 1 1 L 9 5 L 1 9 z" fill="var(--ink, #141312)"/>
+    </marker>
+    <marker id="arr-cmp-b" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 1 1 L 9 5 L 1 9 z" fill="var(--sch-blue, #1f5fa8)"/>
+    </marker>
+  </defs>
+
+  <text x="16" y="26" class="tit">4비트 크기 비교기 캐스케이드: <tspan class="mono">A = 1011(11)</tspan> vs <tspan class="mono">B = 1001(9)</tspan> 비교 추적</text>
+  <rect x="572" y="10" width="234" height="26" rx="6" class="pill-g"/>
+  <text x="689" y="27" text-anchor="middle" class="lbl t-green">초기값 (G₀, E₀, L₀) = (0, 1, 0) 필수!</text>
+
+  <!-- 4 Cells from Cell 3 (MSB left) to Cell 0 (LSB right) -->
+  <!-- x boxes: Cell3=110..200, Cell2=275..365, Cell1=440..530, Cell0=605..695; y=96..202 -->
+  <rect x="110" y="96" width="90" height="106" rx="6" class="cell"/>
+  <text x="155" y="122" text-anchor="middle" class="lbl">Cell 3 (MSB)</text>
+  <text x="155" y="144" text-anchor="middle" class="sub mono">A₃=1, B₃=1</text>
+  <text x="155" y="164" text-anchor="middle" class="sub">같음 → 유지</text>
+  <text x="155" y="186" text-anchor="middle" class="lbl mono t-blue">(1, 0, 0)</text>
+
+  <rect x="275" y="96" width="90" height="106" rx="6" class="cell"/>
+  <text x="320" y="122" text-anchor="middle" class="lbl">Cell 2</text>
+  <text x="320" y="144" text-anchor="middle" class="sub mono">A₂=0, B₂=0</text>
+  <text x="320" y="164" text-anchor="middle" class="sub">같음 → 유지</text>
+  <text x="320" y="186" text-anchor="middle" class="lbl mono t-blue">(1, 0, 0)</text>
+
+  <rect x="440" y="96" width="90" height="106" rx="6" class="cell-hi"/>
+  <text x="485" y="122" text-anchor="middle" class="lbl t-blue">Cell 1</text>
+  <text x="485" y="144" text-anchor="middle" class="sub mono">A₁=1, B₁=0</text>
+  <text x="485" y="164" text-anchor="middle" class="lbl t-blue">A₁ &gt; B₁!</text>
+  <text x="485" y="186" text-anchor="middle" class="lbl mono t-blue">→ (1, 0, 0)</text>
+
+  <rect x="605" y="96" width="90" height="106" rx="6" class="cell"/>
+  <text x="650" y="122" text-anchor="middle" class="lbl">Cell 0 (LSB)</text>
+  <text x="650" y="144" text-anchor="middle" class="sub mono">A₀=1, B₀=1</text>
+  <text x="650" y="164" text-anchor="middle" class="sub">같음 → 유지</text>
+  <text x="650" y="186" text-anchor="middle" class="lbl mono t-green">(0, 1, 0)</text>
+
+  <!-- Top inputs A_i, B_i -->
+  <text x="135" y="68" text-anchor="middle" class="lbl mono">A₃=1</text><path d="M 135 72 L 135 94" class="wire" marker-end="url(#arr-cmp)"/>
+  <text x="175" y="68" text-anchor="middle" class="lbl mono">B₃=1</text><path d="M 175 72 L 175 94" class="wire" marker-end="url(#arr-cmp)"/>
+
+  <text x="300" y="68" text-anchor="middle" class="lbl mono">A₂=0</text><path d="M 300 72 L 300 94" class="wire" marker-end="url(#arr-cmp)"/>
+  <text x="340" y="68" text-anchor="middle" class="lbl mono">B₂=0</text><path d="M 340 72 L 340 94" class="wire" marker-end="url(#arr-cmp)"/>
+
+  <text x="465" y="68" text-anchor="middle" class="lbl mono t-blue">A₁=1</text><path d="M 465 72 L 465 94" class="wire" marker-end="url(#arr-cmp)"/>
+  <text x="505" y="68" text-anchor="middle" class="lbl mono t-blue">B₁=0</text><path d="M 505 72 L 505 94" class="wire" marker-end="url(#arr-cmp)"/>
+
+  <text x="630" y="68" text-anchor="middle" class="lbl mono">A₀=1</text><path d="M 630 72 L 630 94" class="wire" marker-end="url(#arr-cmp)"/>
+  <text x="670" y="68" text-anchor="middle" class="lbl mono">B₀=1</text><path d="M 670 72 L 670 94" class="wire" marker-end="url(#arr-cmp)"/>
+
+  <!-- 3-wire state flow right to left (G top y=120, E mid y=148, L bot y=176) -->
+  <!-- Initial boundary into Cell 0 -->
+  <path d="M 746 120 L 699 120" class="w-b" marker-end="url(#arr-cmp)"/><text x="774" y="124" class="lbl mono">G₀=0</text>
+  <path d="M 746 148 L 699 148" class="w-g" marker-end="url(#arr-cmp)"/><text x="774" y="152" class="lbl mono t-green">E₀=1</text>
+  <path d="M 746 176 L 699 176" class="w-r" marker-end="url(#arr-cmp)"/><text x="774" y="180" class="lbl mono">L₀=0</text>
+
+  <!-- Cell 0 -> Cell 1 -->
+  <path d="M 605 120 L 534 120" class="w-b" marker-end="url(#arr-cmp)"/>
+  <path d="M 605 148 L 534 148" class="w-g" marker-end="url(#arr-cmp)"/>
+  <path d="M 605 176 L 534 176" class="w-r" marker-end="url(#arr-cmp)"/>
+  <text x="568" y="112" text-anchor="middle" class="sub mono">(0,1,0)</text>
+
+  <!-- Cell 1 -> Cell 2 -->
+  <path d="M 440 120 L 369 120" class="w-b" marker-end="url(#arr-cmp-b)"/>
+  <path d="M 440 148 L 369 148" class="w-g" marker-end="url(#arr-cmp)"/>
+  <path d="M 440 176 L 369 176" class="w-r" marker-end="url(#arr-cmp)"/>
+  <text x="404" y="112" text-anchor="middle" class="lbl mono t-blue">(1,0,0)</text>
+
+  <!-- Cell 2 -> Cell 3 -->
+  <path d="M 275 120 L 204 120" class="w-b" marker-end="url(#arr-cmp-b)"/>
+  <path d="M 275 148 L 204 148" class="w-g" marker-end="url(#arr-cmp)"/>
+  <path d="M 275 176 L 204 176" class="w-r" marker-end="url(#arr-cmp)"/>
+  <text x="238" y="112" text-anchor="middle" class="lbl mono t-blue">(1,0,0)</text>
+
+  <!-- Final outputs from Cell 3 -->
+  <path d="M 110 120 L 68 120" class="w-b" marker-end="url(#arr-cmp-b)"/><text x="20" y="124" class="lbl mono t-blue">G₄ = 1</text>
+  <path d="M 110 148 L 68 148" class="w-g" marker-end="url(#arr-cmp)"/><text x="20" y="152" class="lbl mono">E₄ = 0</text>
+  <path d="M 110 176 L 68 176" class="w-r" marker-end="url(#arr-cmp)"/><text x="20" y="180" class="lbl mono">L₄ = 0</text>
+
+  <!-- Bottom summary note -->
+  <rect x="20" y="224" width="780" height="98" rx="7" class="pill"/>
+  <text x="34" y="246" class="lbl t-blue">왜 오른쪽(LSB)에서 왼쪽(MSB)으로 흐르면서 동작하나?</text>
+  <text x="34" y="268" class="sub">• 상위 비트 <tspan class="mono">Aᵢ ≠ Bᵢ</tspan>가 나오면(<tspan class="mono">AᵢBᵢ′=1</tspan> 또는 <tspan class="mono">Aᵢ′Bᵢ=1</tspan>), <tspan class="lbl t-blue">이전(하위)의 Gᵢ, Eᵢ, Lᵢ 값과 무관하게</tspan> 즉시 상위 판정(<tspan class="mono">1,0,0</tspan> 또는 <tspan class="mono">0,0,1</tspan>)으로 덮어쓴다.</text>
+  <text x="34" y="288" class="sub">• 상위 비트가 <tspan class="mono">Aᵢ = Bᵢ</tspan>로 같을 때만 하위에서 올라온 <tspan class="mono">(Gᵢ, Eᵢ, Lᵢ)</tspan> 상태를 그대로 다음 상위 셀로 넘겨준다.</text>
+  <text x="34" y="308" class="sub">• 만약 <tspan class="mono">E₀ = 0</tspan>으로 시작하면 모든 비트가 같아도 최종 <tspan class="mono">E₄ = 0</tspan>이 되므로 반드시 <tspan class="lbl mono t-green">(G₀, E₀, L₀) = (0, 1, 0)</tspan>으로 초기화한다.</text>
+</svg>

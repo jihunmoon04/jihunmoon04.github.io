@@ -1,0 +1,159 @@
+<svg xmlns="http://www.w3.org/2000/svg" class="sch" viewBox="0 0 780 430" role="img" aria-label="게이트형 SR 래치 회로도와 금지 입력 해제 순서에 따른 경쟁 비교">
+  <style>
+    .sch { font-family: 'Noto Sans KR', system-ui, sans-serif; color: var(--ink, #141312); }
+    .sch .wire { fill: none; stroke: var(--ink, #141312); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+    .sch .wire-red { fill: none; stroke: var(--sch-red, #b3261e); stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+    .sch .wire-blue { fill: none; stroke: var(--sch-blue, #1f5fa8); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+    .sch .wire-green { fill: none; stroke: var(--sch-green, #2e7d32); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+    .sch .wire-dashed { fill: none; stroke: var(--muted, #6e6a63); stroke-width: 1.3; stroke-dasharray: 4 3; }
+    .sch .box { fill: var(--paper, #f4f1ea); stroke: var(--ink, #141312); stroke-width: 1.6; }
+    .sch .panel { fill: var(--paper, #f4f1ea); stroke: var(--rule-soft, rgba(20,19,18,0.22)); stroke-width: 1.2; }
+    .sch .panel-green { fill: var(--sch-green-bg, rgba(46,125,50,0.08)); stroke: var(--sch-green, #2e7d32); stroke-width: 1.2; }
+    .sch .panel-red { fill: var(--sch-red-bg, rgba(179,38,30,0.09)); stroke: var(--sch-red, #b3261e); stroke-width: 1.2; }
+    .sch .bubble { fill: var(--paper, #f4f1ea); stroke: var(--ink, #141312); stroke-width: 1.5; }
+    .sch .dot { fill: var(--ink, #141312); }
+    .sch .lbl { font: 700 12px 'JetBrains Mono', ui-monospace, monospace; fill: var(--ink, #141312); }
+    .sch .lbl-red { font: 700 12px 'JetBrains Mono', ui-monospace, monospace; fill: var(--sch-red, #b3261e); }
+    .sch .lbl-blue { font: 700 12px 'JetBrains Mono', ui-monospace, monospace; fill: var(--sch-blue, #1f5fa8); }
+    .sch .lbl-green { font: 700 12px 'Noto Sans KR', system-ui, sans-serif; fill: var(--sch-green, #2e7d32); }
+    .sch .sub { font: 500 11px 'Noto Sans KR', system-ui, sans-serif; fill: var(--ink-2, #3a3835); }
+    .sch .tag { font: 700 11px 'Noto Sans KR', system-ui, sans-serif; fill: var(--muted, #6e6a63); }
+    .sch .title { font: 700 13px 'Noto Sans KR', system-ui, sans-serif; fill: var(--ink, #141312); }
+    .sch .th { font: 700 11px 'JetBrains Mono', ui-monospace, monospace; fill: var(--ink, #141312); }
+    .sch .td { font: 500 11px 'JetBrains Mono', ui-monospace, monospace; fill: var(--ink-2, #3a3835); }
+    .sch .rule { stroke: var(--rule-soft, rgba(20,19,18,0.22)); stroke-width: 1; }
+  </style>
+
+  <text x="18" y="24" class="title">게이트형 SR 래치(Gated SR Latch)와 금지 입력 해제 시의 경쟁(Race)</text>
+  <text x="18" y="42" class="sub">앞단 NAND A·B가 인에이블 C=0일 때 S, R을 차단(S′=R′=1)한다. 단 C=1에서 S=R=1이 된 뒤 동시에 끄면 경쟁이 발생한다.</text>
+
+  <!-- LEFT PANEL: Circuit Diagram + Function Table -->
+  <rect x="18" y="54" width="446" height="362" rx="4" class="panel" />
+  <text x="34" y="76" class="title">1. 게이트형 SR 래치 회로 (4-NAND 구조, Figure 6.5)</text>
+
+  <!-- Input Steering Stage box -->
+  <rect x="108" y="88" width="122" height="160" rx="4" class="wire-dashed" />
+  <text x="169" y="103" text-anchor="middle" class="tag">인에이블 제어단</text>
+
+  <!-- Latch Core box -->
+  <rect x="242" y="88" width="174" height="160" rx="4" class="wire-dashed" />
+  <text x="329" y="103" text-anchor="middle" class="tag">내부 S′R′ 래치 (NAND)</text>
+
+  <!-- Inputs S, Enable C, R -->
+  <line x1="36" y1="126" x2="120" y2="126" class="wire-red" />
+  <text x="24" y="130" class="lbl-red">S</text>
+
+  <line x1="88" y1="184" x2="104" y2="184" class="wire-blue" />
+  <text x="22" y="188" class="lbl-blue">Enable(C)</text>
+  <circle cx="104" cy="184" r="3" class="dot" />
+  <polyline points="104,184 104,144 120,144" class="wire-blue" />
+  <polyline points="104,184 104,210 120,210" class="wire-blue" />
+
+  <line x1="36" y1="228" x2="120" y2="228" class="wire" />
+  <text x="24" y="232" class="lbl">R</text>
+
+  <!-- NAND Gate A -->
+  <path d="M 120 116 L 154 116 A 19 19 0 0 1 154 154 L 120 154 Z" class="box" />
+  <text x="138" y="139" text-anchor="middle" class="lbl">A</text>
+  <circle cx="177" cy="135" r="4" class="bubble" />
+  <line x1="181" y1="135" x2="272" y2="135" class="wire" />
+  <text x="224" y="128" text-anchor="middle" class="tag">S′=(SC)′</text>
+
+  <!-- NAND Gate B -->
+  <path d="M 120 200 L 154 200 A 19 19 0 0 1 154 238 L 120 238 Z" class="box" />
+  <text x="138" y="223" text-anchor="middle" class="lbl">B</text>
+  <circle cx="177" cy="219" r="4" class="bubble" />
+  <line x1="181" y1="219" x2="272" y2="219" class="wire" />
+  <text x="224" y="234" text-anchor="middle" class="tag">R′=(RC)′</text>
+
+  <!-- Latch Top NAND -->
+  <line x1="254" y1="151" x2="272" y2="151" class="wire" />
+  <path d="M 272 123 L 306 123 A 20 20 0 0 1 306 163 L 272 163 Z" class="box" />
+  <circle cx="330" cy="143" r="4" class="bubble" />
+  <line x1="334" y1="143" x2="394" y2="143" class="wire" />
+  <circle cx="356" cy="143" r="3" class="dot" />
+  <text x="401" y="147" class="lbl">Q</text>
+
+  <!-- Latch Bottom NAND -->
+  <line x1="254" y1="203" x2="272" y2="203" class="wire" />
+  <path d="M 272 191 L 306 191 A 20 20 0 0 1 306 231 L 272 231 Z" class="box" />
+  <circle cx="330" cy="211" r="4" class="bubble" />
+  <line x1="334" y1="211" x2="394" y2="211" class="wire" />
+  <circle cx="356" cy="211" r="3" class="dot" />
+  <text x="401" y="215" class="lbl">Q′</text>
+
+  <!-- Cross coupling inside latch -->
+  <polyline points="356,143 356,166 254,190 254,203" class="wire" />
+  <polyline points="356,211 356,190 254,166 254,151" class="wire" />
+
+  <!-- Function Table -->
+  <rect x="34" y="262" width="414" height="140" rx="3" class="box" />
+  <text x="64" y="280" text-anchor="middle" class="th">S</text>
+  <text x="102" y="280" text-anchor="middle" class="th">R</text>
+  <text x="140" y="280" text-anchor="middle" class="th">C</text>
+  <text x="192" y="280" text-anchor="middle" class="th">S′ R′</text>
+  <text x="248" y="280" text-anchor="middle" class="th">Q⁺</text>
+  <text x="348" y="280" text-anchor="middle" class="th">상태 설명</text>
+  <line x1="42" y1="288" x2="438" y2="288" class="rule" />
+
+  <text x="64" y="306" text-anchor="middle" class="td">0</text>
+  <text x="102" y="306" text-anchor="middle" class="td">0</text>
+  <text x="140" y="306" text-anchor="middle" class="td">1</text>
+  <text x="192" y="306" text-anchor="middle" class="td">1 1</text>
+  <text x="248" y="306" text-anchor="middle" class="lbl">Q</text>
+  <text x="348" y="306" text-anchor="middle" class="sub">유지 (Hold)</text>
+
+  <text x="64" y="326" text-anchor="middle" class="td">0</text>
+  <text x="102" y="326" text-anchor="middle" class="lbl-blue">1</text>
+  <text x="140" y="326" text-anchor="middle" class="td">1</text>
+  <text x="192" y="326" text-anchor="middle" class="td">1 0</text>
+  <text x="248" y="326" text-anchor="middle" class="lbl-blue">0</text>
+  <text x="348" y="326" text-anchor="middle" class="sub">리셋 (Q=0, Q′=1)</text>
+
+  <text x="64" y="346" text-anchor="middle" class="lbl-red">1</text>
+  <text x="102" y="346" text-anchor="middle" class="td">0</text>
+  <text x="140" y="346" text-anchor="middle" class="td">1</text>
+  <text x="192" y="346" text-anchor="middle" class="td">0 1</text>
+  <text x="248" y="346" text-anchor="middle" class="lbl-red">1</text>
+  <text x="348" y="346" text-anchor="middle" class="sub">셋 (Q=1, Q′=0)</text>
+
+  <text x="64" y="366" text-anchor="middle" class="lbl-red">1</text>
+  <text x="102" y="366" text-anchor="middle" class="lbl-red">1</text>
+  <text x="140" y="366" text-anchor="middle" class="td">1</text>
+  <text x="192" y="366" text-anchor="middle" class="lbl-red">0 0</text>
+  <text x="248" y="366" text-anchor="middle" class="lbl-red">1*</text>
+  <text x="348" y="366" text-anchor="middle" class="lbl-red">금지 (Q=Q′=1, C↓ 시 경쟁)</text>
+
+  <text x="64" y="388" text-anchor="middle" class="td">X</text>
+  <text x="102" y="388" text-anchor="middle" class="td">X</text>
+  <text x="140" y="388" text-anchor="middle" class="lbl-blue">0</text>
+  <text x="192" y="388" text-anchor="middle" class="td">1 1</text>
+  <text x="248" y="388" text-anchor="middle" class="lbl">Q</text>
+  <text x="348" y="388" text-anchor="middle" class="sub">차단/래치 (S, R 무시)</text>
+
+  <!-- RIGHT PANEL: Sequential vs Simultaneous Release -->
+  <rect x="478" y="54" width="284" height="362" rx="4" class="panel" />
+  <text x="494" y="76" class="title">2. 금지 입력(S=R=1) 해제 비교</text>
+  <text x="494" y="93" class="sub">S=R=1, C=1 → S′=R′=0 → Q=Q′=1 상태 이후</text>
+
+  <!-- Case A: Sequential -->
+  <rect x="492" y="108" width="256" height="136" rx="4" class="panel-green" />
+  <text x="504" y="128" class="lbl-green">경우 ① 순차 해제 → 결과 확정</text>
+  <text x="504" y="147" class="sub">1) C=1에서 R만 먼저 0으로 (S=1 유지)</text>
+  <text x="514" y="163" class="lbl">S′=0, R′=1 → 정상 Set (Q=1, Q′=0)</text>
+  <text x="504" y="183" class="sub">2) 그다음 S도 0으로 내림 (S=0, R=0)</text>
+  <text x="514" y="199" class="lbl">S′=1, R′=1 → Q=1 안정 유지!</text>
+  <text x="504" y="223" class="sub">★ 마지막까지 1에 머문 입력(여기선 S)이</text>
+  <text x="514" y="237" class="sub">최종 상태를 결정한다 (경쟁 없음).</text>
+
+  <!-- Case B: Simultaneous -->
+  <rect x="492" y="256" width="256" height="146" rx="4" class="panel-red" />
+  <text x="504" y="276" class="lbl-red">경우 ② 동시 해제 / C=0 → 예측 불가</text>
+  <text x="504" y="295" class="sub">• S=R=1인 채로 C가 1→0으로 떨어지면</text>
+  <text x="514" y="311" class="sub">게이트 A, B 출력 S′·R′이 동시에 0→1!</text>
+  <text x="504" y="331" class="sub">• 두 내부 NAND는 각각 (1,1)을 보고 0이 됨.</text>
+  <text x="504" y="347" class="sub">• 약간의 게이트 지연 차이·대칭 조건에 따라</text>
+  <text x="514" y="363" class="lbl-red">Q=0 / Q=1 / 진동 / 준안정</text>
+  <text x="504" y="381" class="sub">중 하나로 빠져 결과를 예측할 수 없다.</text>
+  <text x="504" y="395" class="sub">→ 해법: D 래치로 S=R=1 자체를 제거!</text>
+</svg>

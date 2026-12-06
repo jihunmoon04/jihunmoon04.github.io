@@ -1,0 +1,121 @@
+<svg xmlns="http://www.w3.org/2000/svg" class="sch" viewBox="0 0 820 375" role="img" aria-label="PROM 회로: 2입력 반가산기 PROM과 3입력 2출력 PROM(abc=100일 때 01 출력)">
+  <style>
+    .sch text { font-family: 'Noto Sans KR', 'Pretendard', system-ui, sans-serif; fill: var(--ink, #141312); }
+    .sch .mono { font-family: 'JetBrains Mono', 'Consolas', monospace; }
+    .sch .tit { font-size: 13px; font-weight: 700; }
+    .sch .sub { font-size: 10.8px; fill: var(--muted, #6e6a63); }
+    .sch .lbl { font-size: 11px; font-weight: 600; }
+    .sch .wire { fill: none; stroke: var(--ink, #141312); stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+    .sch .w-hi { fill: none; stroke: var(--sch-blue, #1f5fa8); stroke-width: 2; }
+    .sch .box { fill: var(--paper, #f4f1ea); stroke: var(--rule-soft, rgba(20,19,18,0.22)); stroke-width: 1.2; }
+    .sch .gate { fill: var(--paper, #f4f1ea); stroke: var(--ink, #141312); stroke-width: 1.5; }
+    .sch .pill { fill: var(--sch-blue-bg, rgba(31,95,168,0.09)); stroke: var(--sch-blue, #1f5fa8); stroke-width: 1.2; }
+    .sch .dot-b { fill: var(--sch-blue, #1f5fa8); }
+    .sch .t-blue { fill: var(--sch-blue, #1f5fa8); }
+    .sch .t-red { fill: var(--sch-red, #b3261e); }
+  </style>
+
+  <!-- Left Panel: 2^2 x 2 PROM (Half Adder) -->
+  <rect x="12" y="12" width="322" height="350" rx="8" class="box"/>
+  <text x="24" y="34" class="tit">① <tspan class="mono">2² × 2</tspan> PROM 반가산기 약식 표기</text>
+  <text x="24" y="51" class="sub">고정 AND(<tspan class="lbl t-blue">●</tspan>) + 가변 OR(<tspan class="lbl t-red">×</tspan>)</text>
+
+  <!-- Input verticals a(46), a'(70), b(94), b'(118) -->
+  <text x="46" y="76" text-anchor="middle" class="lbl mono">a</text>
+  <text x="70" y="76" text-anchor="middle" class="sub mono">a′</text>
+  <text x="94" y="76" text-anchor="middle" class="lbl mono">b</text>
+  <text x="118" y="76" text-anchor="middle" class="sub mono">b′</text>
+  <line x1="46" y1="82" x2="46" y2="270" class="wire"/>
+  <line x1="70" y1="82" x2="70" y2="270" class="wire"/>
+  <line x1="94" y1="82" x2="94" y2="270" class="wire"/>
+  <line x1="118" y1="82" x2="118" y2="270" class="wire"/>
+
+  <!-- 4 fixed AND gates -> rows m0(108), m1(152), m2(196), m3(240) -->
+  <line x1="34" y1="108" x2="152" y2="108" class="wire"/><circle cx="70" cy="108" r="3" class="dot-b"/><circle cx="118" cy="108" r="3" class="dot-b"/>
+  <path d="M 152 97 L 164 97 A 11 11 0 0 1 164 119 L 152 119 Z" class="gate"/>
+  <line x1="175" y1="108" x2="310" y2="108" class="wire"/><text x="182" y="102" class="sub mono">m₀=a′b′</text>
+
+  <line x1="34" y1="152" x2="152" y2="152" class="wire"/><circle cx="70" cy="152" r="3" class="dot-b"/><circle cx="94" cy="152" r="3" class="dot-b"/>
+  <path d="M 152 141 L 164 141 A 11 11 0 0 1 164 163 L 152 163 Z" class="gate"/>
+  <line x1="175" y1="152" x2="310" y2="152" class="wire"/><text x="182" y="146" class="sub mono">m₁=a′b</text>
+
+  <line x1="34" y1="196" x2="152" y2="196" class="wire"/><circle cx="46" cy="196" r="3" class="dot-b"/><circle cx="118" cy="196" r="3" class="dot-b"/>
+  <path d="M 152 185 L 164 185 A 11 11 0 0 1 164 207 L 152 207 Z" class="gate"/>
+  <line x1="175" y1="196" x2="310" y2="196" class="wire"/><text x="182" y="190" class="sub mono">m₂=ab′</text>
+
+  <line x1="34" y1="240" x2="152" y2="240" class="wire"/><circle cx="46" cy="240" r="3" class="dot-b"/><circle cx="94" cy="240" r="3" class="dot-b"/>
+  <path d="M 152 229 L 164 229 A 11 11 0 0 1 164 251 L 152 251 Z" class="gate"/>
+  <line x1="175" y1="240" x2="310" y2="240" class="wire"/><text x="182" y="234" class="sub mono">m₃=ab</text>
+
+  <!-- Vertical OR columns for C (x=242) and S (x=286) -->
+  <line x1="242" y1="90" x2="242" y2="278" class="wire"/>
+  <line x1="286" y1="90" x2="286" y2="278" class="wire"/>
+  <path d="M 228 274 Q 242 284 256 274 L 256 292 Q 242 308 228 292 Z" class="gate"/>
+  <path d="M 272 274 Q 286 284 300 274 L 300 292 Q 286 308 272 292 Z" class="gate"/>
+  <line x1="242" y1="302" x2="242" y2="322" class="wire"/><text x="242" y="338" text-anchor="middle" class="lbl mono">C=ab</text>
+  <line x1="286" y1="302" x2="286" y2="322" class="wire"/><text x="286" y="338" text-anchor="middle" class="lbl mono">S=a⊕b</text>
+
+  <!-- Fuses X: C has m3; S has m1, m2 -->
+  <path d="M 237 235 L 247 245 M 247 235 L 237 245" stroke="var(--sch-red, #b3261e)" stroke-width="2.1"/>
+  <path d="M 281 147 L 291 157 M 291 147 L 281 157" stroke="var(--sch-red, #b3261e)" stroke-width="2.1"/>
+  <path d="M 281 191 L 291 201 M 291 191 L 281 201" stroke="var(--sch-red, #b3261e)" stroke-width="2.1"/>
+
+  <text x="26" y="324" class="sub">약식 기호: <tspan class="mono">a, a′, b, b′</tspan> 교차를</text>
+  <text x="26" y="340" class="sub">가로 한 줄로 겹쳐 그린다</text>
+
+  <!-- Right Panel: 2^3 x 2 PROM (f1, f2) -->
+  <rect x="348" y="12" width="460" height="350" rx="8" class="box"/>
+  <text x="362" y="34" class="tit">② <tspan class="mono">2³ × 2</tspan> PROM: <tspan class="mono">f₁=Σm(0,1,2,5,7), f₂=Σm(1,2,4,6)</tspan></text>
+  <text x="362" y="51" class="sub">예제 검증: 입력 <tspan class="lbl mono t-blue">abc = 100</tspan>이면 4번 줄(<tspan class="mono">m₄=1</tspan>)만 활성화 → 출력 <tspan class="lbl mono t-blue">f₁=0, f₂=1</tspan></text>
+
+  <!-- Fixed 3-to-8 Decoder block (x=378..466, y=72..274) -->
+  <text x="364" y="132" text-anchor="end" class="lbl mono t-blue">a=1</text><line x1="366" y1="128" x2="386" y2="128" class="w-hi"/>
+  <text x="364" y="172" text-anchor="end" class="lbl mono t-blue">b=0</text><line x1="366" y1="168" x2="386" y2="168" class="w-hi"/>
+  <text x="364" y="212" text-anchor="end" class="lbl mono t-blue">c=0</text><line x1="366" y1="208" x2="386" y2="208" class="w-hi"/>
+
+  <rect x="386" y="72" width="84" height="214" rx="6" class="box" style="stroke: var(--sch-blue, #1f5fa8); stroke-width: 1.7;"/>
+  <text x="428" y="164" text-anchor="middle" class="lbl t-blue">3-to-8</text>
+  <text x="428" y="182" text-anchor="middle" class="sub">고정 AND</text>
+  <text x="428" y="198" text-anchor="middle" class="sub">디코더</text>
+
+  <!-- 8 minterm rows: y=86, 112, 138, 164, 190, 216, 242, 268 -->
+  <line x1="470" y1="86" x2="660" y2="86" class="wire"/><text x="480" y="82" class="sub mono">m₀=0</text>
+  <line x1="470" y1="112" x2="660" y2="112" class="wire"/><text x="480" y="108" class="sub mono">m₁=0</text>
+  <line x1="470" y1="138" x2="660" y2="138" class="wire"/><text x="480" y="134" class="sub mono">m₂=0</text>
+  <line x1="470" y1="164" x2="660" y2="164" class="wire"/><text x="480" y="160" class="sub mono">m₃=0</text>
+  <line x1="470" y1="190" x2="660" y2="190" class="w-hi"/><text x="480" y="185" class="lbl mono t-blue">m₄ = 1</text>
+  <line x1="470" y1="216" x2="660" y2="216" class="wire"/><text x="480" y="212" class="sub mono">m₅=0</text>
+  <line x1="470" y1="242" x2="660" y2="242" class="wire"/><text x="480" y="238" class="sub mono">m₆=0</text>
+  <line x1="470" y1="268" x2="660" y2="268" class="wire"/><text x="480" y="264" class="sub mono">m₇=0</text>
+
+  <!-- Vertical OR columns f1(564), f2(624) -->
+  <line x1="564" y1="74" x2="564" y2="288" class="wire"/>
+  <line x1="624" y1="74" x2="624" y2="288" class="w-hi"/>
+  <path d="M 550 284 Q 564 294 578 284 L 578 302 Q 564 318 550 302 Z" class="gate"/>
+  <path d="M 610 284 Q 624 294 638 284 L 638 302 Q 624 318 610 302 Z" class="gate" style="stroke: var(--sch-blue, #1f5fa8);"/>
+  <line x1="564" y1="312" x2="564" y2="332" class="wire"/><text x="564" y="348" text-anchor="middle" class="lbl mono">f₁ = 0</text>
+  <line x1="624" y1="312" x2="624" y2="332" class="w-hi"/><text x="624" y="348" text-anchor="middle" class="lbl mono t-blue">f₂ = 1</text>
+
+  <!-- X marks for f1: 0,1,2,5,7 -->
+  <path d="M 559 81 L 569 91 M 569 81 L 559 91" stroke="var(--sch-red, #b3261e)" stroke-width="2"/>
+  <path d="M 559 107 L 569 117 M 569 107 L 559 117" stroke="var(--sch-red, #b3261e)" stroke-width="2"/>
+  <path d="M 559 133 L 569 143 M 569 133 L 559 143" stroke="var(--sch-red, #b3261e)" stroke-width="2"/>
+  <path d="M 559 211 L 569 221 M 569 211 L 559 221" stroke="var(--sch-red, #b3261e)" stroke-width="2"/>
+  <path d="M 559 263 L 569 273 M 569 263 L 559 273" stroke="var(--sch-red, #b3261e)" stroke-width="2"/>
+
+  <!-- X marks for f2: 1,2,4,6 -->
+  <path d="M 619 107 L 629 117 M 629 107 L 619 117" stroke="var(--sch-red, #b3261e)" stroke-width="2"/>
+  <path d="M 619 133 L 629 143 M 629 133 L 619 143" stroke="var(--sch-red, #b3261e)" stroke-width="2"/>
+  <path d="M 619 185 L 629 195 M 629 185 L 619 195" stroke="var(--sch-blue, #1f5fa8)" stroke-width="2.4"/>
+  <path d="M 619 237 L 629 247 M 629 237 L 619 247" stroke="var(--sch-red, #b3261e)" stroke-width="2"/>
+
+  <rect x="668" y="88" width="128" height="190" rx="6" class="pill"/>
+  <text x="678" y="110" class="lbl t-blue">검산 요약</text>
+  <text x="678" y="132" class="sub">• 크기: <tspan class="mono">2ⁿ × m</tspan></text>
+  <text x="678" y="149" class="sub">  (<tspan class="mono">8 × 2</tspan>비트 메모리)</text>
+  <text x="678" y="174" class="sub">• 주소 <tspan class="mono">abc=100</tspan> (4번)</text>
+  <text x="678" y="191" class="sub">  → <tspan class="mono">f₁</tspan> 빈곳(<tspan class="mono">0</tspan>),</text>
+  <text x="678" y="208" class="sub">     <tspan class="mono">f₂</tspan>에 <tspan class="mono">×</tspan>(<tspan class="mono">1</tspan>)</text>
+  <text x="678" y="236" class="sub">• 장점: 식 줄이기</text>
+  <text x="678" y="253" class="sub">  불필요 (진리표 직결)</text>
+</svg>

@@ -1,0 +1,126 @@
+<svg xmlns="http://www.w3.org/2000/svg" class="sch" viewBox="0 0 800 370" role="img" aria-label="Example 7.1 Mealy 상태도와 Example 7.2 Moore 상태도 비교">
+  <style>
+    .sch { font-family: 'Noto Sans KR', system-ui, sans-serif; color: var(--ink, #141312); }
+    .sch .arc { fill: none; stroke: var(--ink, #141312); stroke-width: 1.5; stroke-linecap: round; }
+    .sch .arc-b { fill: none; stroke: var(--sch-blue, #1f5fa8); stroke-width: 1.5; stroke-linecap: round; }
+    .sch .arc-g { fill: none; stroke: var(--sch-green, #2e7d32); stroke-width: 1.5; stroke-linecap: round; }
+    .sch .arc-r { fill: none; stroke: var(--sch-red, #b3261e); stroke-width: 1.5; stroke-linecap: round; }
+    .sch .arc-a { fill: none; stroke: var(--sch-amber, #9a5b00); stroke-width: 1.5; stroke-linecap: round; }
+    .sch .zone { fill: none; stroke: var(--muted, #6e6a63); stroke-width: 1.2; stroke-dasharray: 5 4; }
+    .sch .node { fill: var(--paper, #f4f1ea); stroke: var(--ink, #141312); stroke-width: 1.7; }
+    .sch .lbl { font: 700 11.5px 'JetBrains Mono', ui-monospace, monospace; fill: var(--ink, #141312); }
+    .sch .lbl-b { font: 700 11px 'JetBrains Mono', ui-monospace, monospace; fill: var(--sch-blue, #1f5fa8); }
+    .sch .lbl-g { font: 700 11px 'JetBrains Mono', ui-monospace, monospace; fill: var(--sch-green, #2e7d32); }
+    .sch .lbl-r { font: 700 11px 'JetBrains Mono', ui-monospace, monospace; fill: var(--sch-red, #b3261e); }
+    .sch .lbl-a { font: 700 11px 'JetBrains Mono', ui-monospace, monospace; fill: var(--sch-amber, #9a5b00); }
+    .sch .title { font: 700 13px 'Noto Sans KR', system-ui, sans-serif; fill: var(--ink, #141312); }
+    .sch .sub { font: 500 11px 'Noto Sans KR', system-ui, sans-serif; fill: var(--ink-2, #3a3835); }
+  </style>
+  <defs>
+    <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto">
+      <path d="M 0 1.5 L 8 5 L 0 8.5 z" fill="var(--ink, #141312)" />
+    </marker>
+    <marker id="arr-b" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto">
+      <path d="M 0 1.5 L 8 5 L 0 8.5 z" fill="var(--sch-blue, #1f5fa8)" />
+    </marker>
+    <marker id="arr-g" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto">
+      <path d="M 0 1.5 L 8 5 L 0 8.5 z" fill="var(--sch-green, #2e7d32)" />
+    </marker>
+    <marker id="arr-r" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto">
+      <path d="M 0 1.5 L 8 5 L 0 8.5 z" fill="var(--sch-red, #b3261e)" />
+    </marker>
+    <marker id="arr-a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto">
+      <path d="M 0 1.5 L 8 5 L 0 8.5 z" fill="var(--sch-amber, #9a5b00)" />
+    </marker>
+  </defs>
+
+  <!-- Left: Ex 7.1 Mealy State Diagram -->
+  <rect x="12" y="10" width="356" height="350" rx="4" class="zone" />
+  <text x="26" y="32" class="title">(a) Example 7.1 (Mealy) 상태도</text>
+  <text x="26" y="48" class="sub">화살표 라벨 = 입력 x / 현재 출력 z</text>
+
+  <!-- Nodes: A(96,112), B(286,112), C(96,282), D(286,282) -->
+  <!-- A -> B (1/1) -->
+  <line x1="120" y1="112" x2="260" y2="112" class="arc-b" marker-end="url(#arr-b)" />
+  <text x="190" y="103" text-anchor="middle" class="lbl-b">1/1</text>
+
+  <!-- A -> C (0/0) curved left -->
+  <path d="M 85,134 Q 62,197 85,258" class="arc-b" marker-end="url(#arr-b)" />
+  <text x="58" y="200" text-anchor="end" class="lbl-b">0/0</text>
+
+  <!-- C -> A (1/0) curved right -->
+  <path d="M 107,260 Q 130,197 107,136" class="arc-r" marker-end="url(#arr-r)" />
+  <text x="132" y="200" class="lbl-r">1/0</text>
+
+  <!-- C self loop (0/1) -->
+  <path d="M 76,294 C 34,306 54,344 86,306" class="arc-r" marker-end="url(#arr-r)" />
+  <text x="42" y="330" class="lbl-r">0/1</text>
+
+  <!-- B -> D (0/0, 1/0) -->
+  <line x1="286" y1="136" x2="286" y2="256" class="arc-g" marker-end="url(#arr-g)" />
+  <text x="296" y="200" class="lbl-g">0/0, 1/0</text>
+
+  <!-- D -> A (0/1, 1/0) -->
+  <line x1="268" y1="264" x2="116" y2="128" class="arc-a" marker-end="url(#arr-a)" />
+  <text x="206" y="184" class="lbl-a">0/1, 1/0</text>
+
+  <circle cx="96" cy="112" r="24" class="node" /><text x="96" y="116" text-anchor="middle" class="lbl">A</text>
+  <circle cx="286" cy="112" r="24" class="node" /><text x="286" y="116" text-anchor="middle" class="lbl">B</text>
+  <circle cx="96" cy="282" r="24" class="node" /><text x="96" y="286" text-anchor="middle" class="lbl">C</text>
+  <circle cx="286" cy="282" r="24" class="node" /><text x="286" y="286" text-anchor="middle" class="lbl">D</text>
+
+  <text x="190" y="344" text-anchor="middle" class="sub">A=00, B=01, C=10, D=11</text>
+
+  <!-- Right: Ex 7.2 Moore State Diagram -->
+  <rect x="382" y="10" width="406" height="350" rx="4" class="zone" />
+  <text x="396" y="32" class="title">(b) Example 7.2 (Moore) 상태도</text>
+  <text x="396" y="48" class="sub">원 안 = 상태 / 출력 z₁z₂ · 화살표 라벨 = 입력 xy</text>
+
+  <!-- Nodes: A(476,112), B(696,112), C(476,282), D(696,282) -->
+  <!-- Self loops 00 on all 4 nodes -->
+  <path d="M 454,96 C 414,68 416,118 450,114" class="arc-b" marker-end="url(#arr-b)" />
+  <text x="412" y="82" class="lbl-b">00</text>
+  <path d="M 718,96 C 758,68 756,118 722,114" class="arc-g" marker-end="url(#arr-g)" />
+  <text x="746" y="82" class="lbl-g">00</text>
+  <path d="M 454,298 C 414,326 416,276 450,280" class="arc-r" marker-end="url(#arr-r)" />
+  <text x="412" y="320" class="lbl-r">00</text>
+  <path d="M 718,298 C 758,326 756,276 722,280" class="arc-a" marker-end="url(#arr-a)" />
+  <text x="746" y="320" class="lbl-a">00</text>
+
+  <!-- A -> B (10) & B -> A (10) -->
+  <path d="M 502,102 Q 586,84 669,102" class="arc-b" marker-end="url(#arr-b)" />
+  <text x="586" y="86" text-anchor="middle" class="lbl-b">10</text>
+  <path d="M 670,122 Q 586,140 503,122" class="arc-g" marker-end="url(#arr-g)" />
+  <text x="586" y="144" text-anchor="middle" class="lbl-g">10</text>
+
+  <!-- A -> C (01) & C -> A (10, 11) -->
+  <path d="M 488,137 Q 508,197 488,255" class="arc-b" marker-end="url(#arr-b)" />
+  <text x="504" y="198" class="lbl-b">01</text>
+  <path d="M 464,257 Q 444,197 464,139" class="arc-r" marker-end="url(#arr-r)" />
+  <text x="418" y="198" class="lbl-r">10,11</text>
+
+  <!-- B -> D (01, 11) -->
+  <line x1="696" y1="138" x2="696" y2="254" class="arc-g" marker-end="url(#arr-g)" />
+  <text x="704" y="200" class="lbl-g">01, 11</text>
+
+  <!-- C -> B (01) -->
+  <line x1="498" y1="266" x2="672" y2="128" class="arc-r" marker-end="url(#arr-r)" />
+  <text x="540" y="216" class="lbl-r">01</text>
+
+  <!-- A -> D (11) & D -> A (01, 11) -->
+  <path d="M 500,124 Q 608,184 676,262" class="arc-b" marker-end="url(#arr-b)" />
+  <text x="640" y="196" class="lbl-b">11</text>
+  <path d="M 672,270 Q 564,210 498,134" class="arc-a" marker-end="url(#arr-a)" />
+  <text x="556" y="240" class="lbl-a">01, 11</text>
+
+  <!-- D -> C (10) -->
+  <line x1="670" y1="282" x2="504" y2="282" class="arc-a" marker-end="url(#arr-a)" />
+  <text x="586" y="298" text-anchor="middle" class="lbl-a">10</text>
+
+  <circle cx="476" cy="112" r="26" class="node" /><text x="476" y="116" text-anchor="middle" class="lbl">A/01</text>
+  <circle cx="696" cy="112" r="26" class="node" /><text x="696" y="116" text-anchor="middle" class="lbl">B/00</text>
+  <circle cx="476" cy="282" r="26" class="node" /><text x="476" y="286" text-anchor="middle" class="lbl">C/11</text>
+  <circle cx="696" cy="282" r="26" class="node" /><text x="696" y="286" text-anchor="middle" class="lbl">D/01</text>
+
+  <text x="586" y="344" text-anchor="middle" class="sub">색상은 현재 상태(출발 노드)별로 구분</text>
+</svg>

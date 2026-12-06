@@ -1,0 +1,121 @@
+<svg xmlns="http://www.w3.org/2000/svg" class="sch" viewBox="0 0 820 355" role="img" aria-label="4-to-1 멀티플렉서 내부 AND-OR 회로(Enable 포함)와 선택 진리표">
+  <style>
+    .sch text { font-family: 'Noto Sans KR', 'Pretendard', system-ui, sans-serif; fill: var(--ink, #141312); }
+    .sch .mono { font-family: 'JetBrains Mono', 'Consolas', monospace; }
+    .sch .tit { font-size: 13px; font-weight: 700; }
+    .sch .sub { font-size: 10.8px; fill: var(--muted, #6e6a63); }
+    .sch .lbl { font-size: 11.5px; font-weight: 600; }
+    .sch .wire { fill: none; stroke: var(--ink, #141312); stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+    .sch .w-b { fill: none; stroke: var(--sch-blue, #1f5fa8); stroke-width: 1.7; }
+    .sch .w-a { fill: none; stroke: var(--sch-amber, #a36a00); stroke-width: 1.7; }
+    .sch .box { fill: var(--paper, #f4f1ea); stroke: var(--rule-soft, rgba(20,19,18,0.22)); stroke-width: 1.2; }
+    .sch .gate { fill: var(--paper, #f4f1ea); stroke: var(--ink, #141312); stroke-width: 1.6; stroke-linejoin: round; }
+    .sch .mux { fill: var(--paper, #f4f1ea); stroke: var(--ink, #141312); stroke-width: 2; }
+    .sch .warn { fill: var(--sch-amber-bg, rgba(163,106,0,0.12)); stroke: var(--sch-amber, #a36a00); stroke-width: 1.2; }
+    .sch .dot-k { fill: var(--ink, #141312); }
+    .sch .dot-b { fill: var(--sch-blue, #1f5fa8); }
+    .sch .dot-a { fill: var(--sch-amber, #a36a00); }
+    .sch .t-blue { fill: var(--sch-blue, #1f5fa8); }
+    .sch .t-amber { fill: var(--sch-amber, #a36a00); }
+    .sch .t-red { fill: var(--sch-red, #b3261e); }
+    .sch .sep { stroke: var(--rule-soft, rgba(20,19,18,0.2)); stroke-width: 1; }
+  </style>
+
+  <!-- Left Panel: 4-to-1 MUX Gate Circuit -->
+  <rect x="12" y="12" width="496" height="330" rx="8" class="box"/>
+  <text x="26" y="34" class="tit">① 4-to-1 MUX 내부 게이트 구조 (<tspan class="mono">S₁, S₀</tspan> + <tspan class="mono t-amber">E</tspan>)</text>
+
+  <!-- Vertical rails: S1(84), S1'(112), S0(140), S0'(168), E(196) -->
+  <text x="84" y="60" text-anchor="middle" class="lbl mono t-blue">S₁</text>
+  <text x="112" y="60" text-anchor="middle" class="sub mono">S₁′</text>
+  <text x="140" y="60" text-anchor="middle" class="lbl mono t-blue">S₀</text>
+  <text x="168" y="60" text-anchor="middle" class="sub mono">S₀′</text>
+  <text x="196" y="60" text-anchor="middle" class="lbl mono t-amber">E</text>
+
+  <line x1="84" y1="66" x2="84" y2="274" class="w-b"/>
+  <line x1="112" y1="66" x2="112" y2="162" class="wire"/>
+  <line x1="140" y1="66" x2="140" y2="282" class="w-b"/>
+  <line x1="168" y1="66" x2="168" y2="226" class="wire"/>
+  <line x1="196" y1="66" x2="196" y2="290" class="w-a"/>
+
+  <!-- AND0: I0, S1', S0', E centered y=94 -->
+  <text x="34" y="88" class="lbl mono">I₀</text>
+  <path d="M 52 84 L 246 84" class="wire"/>
+  <path d="M 112 91 L 246 91" class="wire"/><circle cx="112" cy="91" r="2.4" class="dot-k"/>
+  <path d="M 168 98 L 246 98" class="wire"/><circle cx="168" cy="98" r="2.4" class="dot-k"/>
+  <path d="M 196 105 L 246 105" class="w-a"/><circle cx="196" cy="105" r="2.4" class="dot-a"/>
+  <path d="M 246 78 L 266 78 A 16 16 0 0 1 266 110 L 246 110 Z" class="gate"/>
+  <text x="262" y="98" text-anchor="middle" class="sub mono">I₀</text>
+
+  <!-- AND1: I1, S1', S0, E centered y=154 -->
+  <text x="34" y="148" class="lbl mono">I₁</text>
+  <path d="M 52 144 L 246 144" class="wire"/>
+  <path d="M 112 151 L 246 151" class="wire"/>
+  <path d="M 140 158 L 246 158" class="w-b"/><circle cx="140" cy="158" r="2.4" class="dot-b"/>
+  <path d="M 196 165 L 246 165" class="w-a"/><circle cx="196" cy="165" r="2.4" class="dot-a"/>
+  <path d="M 246 138 L 266 138 A 16 16 0 0 1 266 170 L 246 170 Z" class="gate"/>
+  <text x="262" y="158" text-anchor="middle" class="sub mono">I₁</text>
+
+  <!-- AND2: I2, S1, S0', E centered y=214 -->
+  <text x="34" y="208" class="lbl mono">I₂</text>
+  <path d="M 52 204 L 246 204" class="wire"/>
+  <path d="M 84 211 L 246 211" class="w-b"/><circle cx="84" cy="211" r="2.4" class="dot-b"/>
+  <path d="M 168 218 L 246 218" class="wire"/>
+  <path d="M 196 225 L 246 225" class="w-a"/><circle cx="196" cy="225" r="2.4" class="dot-a"/>
+  <path d="M 246 198 L 266 198 A 16 16 0 0 1 266 230 L 246 230 Z" class="gate"/>
+  <text x="262" y="218" text-anchor="middle" class="sub mono">I₂</text>
+
+  <!-- AND3: I3, S1, S0, E centered y=274 -->
+  <text x="34" y="268" class="lbl mono">I₃</text>
+  <path d="M 52 264 L 246 264" class="wire"/>
+  <path d="M 84 271 L 246 271" class="w-b"/>
+  <path d="M 140 278 L 246 278" class="w-b"/>
+  <path d="M 196 285 L 246 285" class="w-a"/>
+  <path d="M 246 258 L 266 258 A 16 16 0 0 1 266 290 L 246 290 Z" class="gate"/>
+  <text x="262" y="278" text-anchor="middle" class="sub mono">I₃</text>
+
+  <!-- Output 4-input OR gate at x=350..410, y=156..212 -->
+  <path d="M 282 94 L 318 94 L 318 164 L 352 164" class="wire"/>
+  <path d="M 282 154 L 306 154 L 306 176 L 355 176" class="wire"/>
+  <path d="M 282 214 L 306 214 L 306 192 L 355 192" class="wire"/>
+  <path d="M 282 274 L 318 274 L 318 204 L 352 204" class="wire"/>
+  <path d="M 346 154 Q 360 184 346 214 L 378 214 Q 408 184 378 154 Z" class="gate"/>
+  <text x="376" y="188" text-anchor="middle" class="sub mono">+</text>
+  <path d="M 393 184 L 444 184" class="wire"/>
+  <text x="452" y="188" class="lbl mono">f</text>
+
+  <rect x="26" y="302" width="468" height="28" rx="5" class="warn"/>
+  <text x="38" y="320" class="sub"><tspan class="lbl t-amber">슬라이드 오타 주의(Lec 14 p.32):</tspan> 맨 아래 항은 <tspan class="mono">I₃S₁S₂</tspan>가 아니라 <tspan class="lbl mono t-red">I₃S₁S₀E</tspan>!</text>
+
+  <!-- Right Panel: Block Symbol & Truth Table -->
+  <rect x="522" y="12" width="286" height="330" rx="8" class="box"/>
+  <text x="536" y="34" class="tit">② 블록 기호와 진리표</text>
+
+  <!-- Trapezoid MUX symbol -->
+  <polygon points="582,66 648,88 648,162 582,184" class="mux"/>
+  <text x="615" y="129" text-anchor="middle" class="lbl">4:1</text>
+  <text x="615" y="143" text-anchor="middle" class="sub">MUX</text>
+
+  <line x1="552" y1="86" x2="582" y2="86" class="wire"/><text x="536" y="90" class="sub mono">I₀</text>
+  <line x1="552" y1="112" x2="582" y2="112" class="wire"/><text x="536" y="116" class="sub mono">I₁</text>
+  <line x1="552" y1="138" x2="582" y2="138" class="wire"/><text x="536" y="142" class="sub mono">I₂</text>
+  <line x1="552" y1="164" x2="582" y2="164" class="wire"/><text x="536" y="168" class="sub mono">I₃</text>
+
+  <line x1="600" y1="178" x2="600" y2="200" class="w-b"/><text x="600" y="213" text-anchor="middle" class="sub mono t-blue">S₁</text>
+  <line x1="628" y1="168" x2="628" y2="200" class="w-b"/><text x="628" y="213" text-anchor="middle" class="sub mono t-blue">S₀</text>
+  <line x1="615" y1="77" x2="615" y2="54" class="w-a"/><text x="615" y="50" text-anchor="middle" class="sub mono t-amber">E</text>
+  <line x1="648" y1="125" x2="684" y2="125" class="wire"/><text x="690" y="129" class="lbl mono">f</text>
+
+  <!-- Truth table -->
+  <rect x="538" y="226" width="254" height="104" rx="5" class="box"/>
+  <text x="564" y="244" text-anchor="middle" class="lbl mono">E</text>
+  <text x="610" y="244" text-anchor="middle" class="lbl mono">S₁</text>
+  <text x="646" y="244" text-anchor="middle" class="lbl mono">S₀</text>
+  <text x="724" y="244" text-anchor="middle" class="lbl mono">출력 f</text>
+  <line x1="538" y1="250" x2="792" y2="250" class="sep"/>
+  <text x="564" y="266" text-anchor="middle" class="sub mono t-red">0</text><text x="610" y="266" text-anchor="middle" class="sub mono">X</text><text x="646" y="266" text-anchor="middle" class="sub mono">X</text><text x="724" y="266" text-anchor="middle" class="lbl mono t-red">0 (비활성)</text>
+  <text x="564" y="282" text-anchor="middle" class="sub mono">1</text><text x="610" y="282" text-anchor="middle" class="sub mono">0</text><text x="646" y="282" text-anchor="middle" class="sub mono">0</text><text x="724" y="282" text-anchor="middle" class="lbl mono">I₀</text>
+  <text x="564" y="297" text-anchor="middle" class="sub mono">1</text><text x="610" y="297" text-anchor="middle" class="sub mono">0</text><text x="646" y="297" text-anchor="middle" class="sub mono">1</text><text x="724" y="297" text-anchor="middle" class="lbl mono">I₁</text>
+  <text x="564" y="312" text-anchor="middle" class="sub mono">1</text><text x="610" y="312" text-anchor="middle" class="sub mono">1</text><text x="646" y="312" text-anchor="middle" class="sub mono">0</text><text x="724" y="312" text-anchor="middle" class="lbl mono">I₂</text>
+  <text x="564" y="326" text-anchor="middle" class="sub mono">1</text><text x="610" y="326" text-anchor="middle" class="sub mono">1</text><text x="646" y="326" text-anchor="middle" class="sub mono">1</text><text x="724" y="326" text-anchor="middle" class="lbl mono">I₃</text>
+</svg>

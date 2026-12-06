@@ -1,0 +1,125 @@
+<svg xmlns="http://www.w3.org/2000/svg" class="sch" viewBox="0 0 780 540" role="img" aria-label="4비트 링 카운터, 존슨 카운터, mod-7 변형 존슨 카운터 회로 비교">
+  <style>
+    .sch { font-family: 'Noto Sans KR', system-ui, sans-serif; color: var(--ink, #141312); }
+    .sch .wire { fill: none; stroke: var(--ink, #141312); stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+    .sch .wire-red { fill: none; stroke: var(--sch-red, #b3261e); stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+    .sch .wire-blue { fill: none; stroke: var(--sch-blue, #1f5fa8); stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+    .sch .wire-green { fill: none; stroke: var(--sch-green, #2e7d32); stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+    .sch .gate { fill: var(--paper, #f4f1ea); stroke: var(--ink, #141312); stroke-width: 1.5; stroke-linejoin: round; }
+    .sch .box { fill: var(--paper, #f4f1ea); stroke: var(--ink, #141312); stroke-width: 1.5; }
+    .sch .zone { fill: none; stroke: var(--muted, #6e6a63); stroke-width: 1.2; stroke-dasharray: 5 4; }
+    .sch .bubble { fill: var(--paper, #f4f1ea); stroke: var(--ink, #141312); stroke-width: 1.4; }
+    .sch .dot { fill: var(--ink, #141312); }
+    .sch .dot-red { fill: var(--sch-red, #b3261e); }
+    .sch .lbl { font: 700 11.5px 'JetBrains Mono', ui-monospace, monospace; fill: var(--ink, #141312); }
+    .sch .lbl-red { font: 700 11.5px 'JetBrains Mono', ui-monospace, monospace; fill: var(--sch-red, #b3261e); }
+    .sch .lbl-blue { font: 700 11.5px 'JetBrains Mono', ui-monospace, monospace; fill: var(--sch-blue, #1f5fa8); }
+    .sch .lbl-green { font: 700 11.5px 'JetBrains Mono', ui-monospace, monospace; fill: var(--sch-green, #2e7d32); }
+    .sch .sub { font: 500 11px 'Noto Sans KR', system-ui, sans-serif; fill: var(--ink-2, #3a3835); }
+    .sch .tag { font: 700 10.5px 'Noto Sans KR', system-ui, sans-serif; fill: var(--muted, #6e6a63); }
+    .sch .title { font: 700 13px 'Noto Sans KR', system-ui, sans-serif; fill: var(--ink, #141312); }
+  </style>
+  <defs>
+    <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 8 5 L 0 8.5 z" fill="var(--ink, #141312)" />
+    </marker>
+    <marker id="arr-r" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 0 1.5 L 8 5 L 0 8.5 z" fill="var(--sch-red, #b3261e)" />
+    </marker>
+  </defs>
+
+  <!-- 1. Ring Counter (y=12..172) -->
+  <rect x="12" y="10" width="756" height="162" rx="4" class="zone" />
+  <text x="26" y="32" class="title">① 4비트 링 카운터 (mod-4) — D_A = Q_D</text>
+  <text x="410" y="32" class="sub">원핫 순환: 1000 → 0100 → 0010 → 0001 (디코더 불필요)</text>
+
+  <!-- Feedback wire top -->
+  <polyline points="692,84 720,84 720,52 108,52 108,84 134,84" class="wire-red" marker-end="url(#arr-r)" />
+  <text x="410" y="47" text-anchor="middle" class="lbl-red">피드백: Q_D → D_A</text>
+
+  <!-- Clock rail -->
+  <text x="26" y="114" class="lbl-blue">Count pulses</text>
+  <line x1="112" y1="110" x2="134" y2="110" class="wire-blue" />
+  <polyline points="118,110 118,154 574,154 574,110 590,110" class="wire-blue" />
+  <polyline points="270,154 270,110 286,110" class="wire-blue" />
+  <polyline points="422,154 422,110 438,110" class="wire-blue" />
+  <circle cx="118" cy="110" r="3" fill="var(--sch-blue, #1f5fa8)" />
+  <circle cx="270" cy="154" r="3" fill="var(--sch-blue, #1f5fa8)" />
+  <circle cx="422" cy="154" r="3" fill="var(--sch-blue, #1f5fa8)" />
+
+  <!-- 4 D-FFs -->
+  <rect x="134" y="70" width="90" height="66" class="box" /><text x="141" y="88" class="lbl">D</text><path d="M134 104 L143 110 L134 116" class="wire"/><text x="146" y="114" class="lbl">C</text><text x="208" y="88" class="lbl">Q</text><circle cx="228" cy="120" r="3.5" class="bubble"/><text x="179" y="106" text-anchor="middle" class="tag">FF_A</text>
+  <line x1="224" y1="84" x2="286" y2="84" class="wire" /><circle cx="252" cy="84" r="3" class="dot"/><text x="246" y="76" class="lbl">Q_A</text>
+
+  <rect x="286" y="70" width="90" height="66" class="box" /><text x="293" y="88" class="lbl">D</text><path d="M286 104 L295 110 L286 116" class="wire"/><text x="298" y="114" class="lbl">C</text><text x="360" y="88" class="lbl">Q</text><circle cx="380" cy="120" r="3.5" class="bubble"/><text x="331" y="106" text-anchor="middle" class="tag">FF_B</text>
+  <line x1="376" y1="84" x2="438" y2="84" class="wire" /><circle cx="404" cy="84" r="3" class="dot"/><text x="398" y="76" class="lbl">Q_B</text>
+
+  <rect x="438" y="70" width="90" height="66" class="box" /><text x="445" y="88" class="lbl">D</text><path d="M438 104 L447 110 L438 116" class="wire"/><text x="450" y="114" class="lbl">C</text><text x="512" y="88" class="lbl">Q</text><circle cx="532" cy="120" r="3.5" class="bubble"/><text x="483" y="106" text-anchor="middle" class="tag">FF_C</text>
+  <line x1="528" y1="84" x2="590" y2="84" class="wire" /><circle cx="556" cy="84" r="3" class="dot"/><text x="550" y="76" class="lbl">Q_C</text>
+
+  <rect x="590" y="70" width="90" height="66" class="box" /><text x="597" y="88" class="lbl">D</text><path d="M590 104 L599 110 L590 116" class="wire"/><text x="602" y="114" class="lbl">C</text><text x="664" y="88" class="lbl">Q</text><circle cx="684" cy="120" r="3.5" class="bubble"/><text x="635" y="106" text-anchor="middle" class="tag">FF_D</text>
+  <line x1="680" y1="84" x2="736" y2="84" class="wire" marker-end="url(#arr)" /><circle cx="720" cy="84" r="3" class="dot-red"/><text x="742" y="88" class="lbl">Q_D</text>
+
+  <!-- 2. Johnson / Twisted Ring Counter (y=184..352) -->
+  <rect x="12" y="184" width="756" height="168" rx="4" class="zone" />
+  <text x="26" y="206" class="title">② 4비트 존슨(트위스티드 링) 카운터 (mod-8) — D_A = Q_D′</text>
+  <text x="430" y="206" class="sub">보수 출력(Q_D′)을 되먹임 → 2n = 8상태, 2입력 AND 디코딩</text>
+
+  <!-- Feedback from Q_D' (bubble at 684,294) -->
+  <polyline points="688,294 720,294 720,228 108,228 108,258 134,258" class="wire-red" marker-end="url(#arr-r)" />
+  <text x="410" y="222" text-anchor="middle" class="lbl-red">피드백: Q_D′ (보수 버블) → D_A</text>
+
+  <text x="26" y="288" class="lbl-blue">Count pulses</text>
+  <line x1="112" y1="284" x2="134" y2="284" class="wire-blue" />
+  <polyline points="118,284 118,334 574,334 574,284 590,284" class="wire-blue" />
+  <polyline points="270,334 270,284 286,284" class="wire-blue" />
+  <polyline points="422,334 422,284 438,284" class="wire-blue" />
+  <circle cx="118" cy="284" r="3" fill="var(--sch-blue, #1f5fa8)" />
+  <circle cx="270" cy="334" r="3" fill="var(--sch-blue, #1f5fa8)" />
+  <circle cx="422" cy="334" r="3" fill="var(--sch-blue, #1f5fa8)" />
+
+  <rect x="134" y="244" width="90" height="66" class="box" /><text x="141" y="262" class="lbl">D</text><path d="M134 278 L143 284 L134 290" class="wire"/><text x="146" y="288" class="lbl">C</text><text x="208" y="262" class="lbl">Q</text><circle cx="228" cy="294" r="3.5" class="bubble"/><text x="179" y="280" text-anchor="middle" class="tag">FF_A</text>
+  <line x1="224" y1="258" x2="286" y2="258" class="wire" /><text x="246" y="250" class="lbl">Q_A</text>
+
+  <rect x="286" y="244" width="90" height="66" class="box" /><text x="293" y="262" class="lbl">D</text><path d="M286 278 L295 284 L286 290" class="wire"/><text x="298" y="288" class="lbl">C</text><text x="360" y="262" class="lbl">Q</text><circle cx="380" cy="294" r="3.5" class="bubble"/><text x="331" y="280" text-anchor="middle" class="tag">FF_B</text>
+  <line x1="376" y1="258" x2="438" y2="258" class="wire" /><text x="398" y="250" class="lbl">Q_B</text>
+
+  <rect x="438" y="244" width="90" height="66" class="box" /><text x="445" y="262" class="lbl">D</text><path d="M438 278 L447 284 L438 290" class="wire"/><text x="450" y="288" class="lbl">C</text><text x="512" y="262" class="lbl">Q</text><circle cx="532" cy="294" r="3.5" class="bubble"/><text x="483" y="280" text-anchor="middle" class="tag">FF_C</text>
+  <line x1="528" y1="258" x2="590" y2="258" class="wire" /><text x="550" y="250" class="lbl">Q_C</text>
+
+  <rect x="590" y="244" width="90" height="66" class="box" /><text x="597" y="262" class="lbl">D</text><path d="M590 278 L599 284 L590 290" class="wire"/><text x="602" y="288" class="lbl">C</text><text x="664" y="262" class="lbl">Q</text><text x="661" y="298" class="lbl">Q′</text><circle cx="684" cy="294" r="3.5" class="bubble"/><text x="635" y="280" text-anchor="middle" class="tag">FF_D</text>
+  <line x1="680" y1="258" x2="736" y2="258" class="wire" marker-end="url(#arr)" /><text x="742" y="262" class="lbl">Q_D</text>
+
+  <!-- 3. Mod-7 Twisted Ring Counter (y=364..530) -->
+  <rect x="12" y="364" width="756" height="166" rx="4" class="zone" />
+  <text x="26" y="386" class="title">③ mod-7 변형 존슨 카운터 (홀수 상태) — D_A = Q_C′ · Q_D′</text>
+  <text x="430" y="386" class="sub">1110에서 Q_C=1이라 0을 주입해 1111을 건너뛰고 0111로 이동</text>
+
+  <!-- AND gate for Q_C' and Q_D' at top center -->
+  <path d="M 384,394 L 366,394 A 15,15 0 0 0 366,424 L 384,424 Z" class="gate" />
+  <polyline points="536,478 558,478 558,402 384,402" class="wire-red" />
+  <polyline points="688,478 720,478 720,416 384,416" class="wire-red" />
+  <polyline points="351,409 108,409 108,442 134,442" class="wire-red" marker-end="url(#arr-r)" />
+  <text x="220" y="403" text-anchor="middle" class="lbl-red">D_A = Q_C′ · Q_D′</text>
+
+  <text x="26" y="472" class="lbl-blue">Count pulses</text>
+  <line x1="112" y1="468" x2="134" y2="468" class="wire-blue" />
+  <polyline points="118,468 118,514 574,514 574,468 590,468" class="wire-blue" />
+  <polyline points="270,514 270,468 286,468" class="wire-blue" />
+  <polyline points="422,514 422,468 438,468" class="wire-blue" />
+  <circle cx="118" cy="468" r="3" fill="var(--sch-blue, #1f5fa8)" />
+  <circle cx="270" cy="514" r="3" fill="var(--sch-blue, #1f5fa8)" />
+  <circle cx="422" cy="514" r="3" fill="var(--sch-blue, #1f5fa8)" />
+
+  <rect x="134" y="428" width="90" height="66" class="box" /><text x="141" y="446" class="lbl">D</text><path d="M134 462 L143 468 L134 474" class="wire"/><text x="146" y="472" class="lbl">C</text><text x="208" y="446" class="lbl">Q</text><circle cx="228" cy="478" r="3.5" class="bubble"/><text x="179" y="464" text-anchor="middle" class="tag">FF_A</text>
+  <line x1="224" y1="442" x2="286" y2="442" class="wire" /><text x="246" y="434" class="lbl">Q_A</text>
+
+  <rect x="286" y="428" width="90" height="66" class="box" /><text x="293" y="446" class="lbl">D</text><path d="M286 462 L295 468 L286 474" class="wire"/><text x="298" y="472" class="lbl">C</text><text x="360" y="446" class="lbl">Q</text><circle cx="380" cy="478" r="3.5" class="bubble"/><text x="331" y="464" text-anchor="middle" class="tag">FF_B</text>
+  <line x1="376" y1="442" x2="438" y2="442" class="wire" /><text x="398" y="434" class="lbl">Q_B</text>
+
+  <rect x="438" y="428" width="90" height="66" class="box" /><text x="445" y="446" class="lbl">D</text><path d="M438 462 L447 468 L438 474" class="wire"/><text x="450" y="472" class="lbl">C</text><text x="512" y="446" class="lbl">Q</text><text x="509" y="482" class="lbl">Q′</text><circle cx="532" cy="478" r="3.5" class="bubble"/><text x="483" y="464" text-anchor="middle" class="tag">FF_C</text>
+  <line x1="528" y1="442" x2="590" y2="442" class="wire" /><text x="550" y="434" class="lbl">Q_C</text>
+
+  <rect x="590" y="428" width="90" height="66" class="box" /><text x="597" y="446" class="lbl">D</text><path d="M590 462 L599 468 L590 474" class="wire"/><text x="602" y="472" class="lbl">C</text><text x="664" y="446" class="lbl">Q</text><text x="661" y="482" class="lbl">Q′</text><circle cx="684" cy="478" r="3.5" class="bubble"/><text x="635" y="464" text-anchor="middle" class="tag">FF_D</text>
+  <line x1="680" y1="442" x2="736" y2="442" class="wire" marker-end="url(#arr)" /><text x="742" y="446" class="lbl">Q_D</text>
+</svg>

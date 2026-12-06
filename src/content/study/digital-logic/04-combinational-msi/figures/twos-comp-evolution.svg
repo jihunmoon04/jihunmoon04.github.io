@@ -1,0 +1,171 @@
+<svg xmlns="http://www.w3.org/2000/svg" class="sch" viewBox="0 0 820 400" role="img" aria-label="2의 보수 감산기에서 XOR 제어 가감산기(ADD'/SUBTRACT)로의 발전">
+  <style>
+    .sch text { font-family: 'Noto Sans KR', 'Pretendard', system-ui, sans-serif; fill: var(--ink, #141312); }
+    .sch .mono { font-family: 'JetBrains Mono', 'Consolas', monospace; }
+    .sch .tit { font-size: 13px; font-weight: 700; }
+    .sch .sub { font-size: 11px; fill: var(--muted, #6e6a63); }
+    .sch .lbl { font-size: 11.5px; font-weight: 600; }
+    .sch .wire { fill: none; stroke: var(--ink, #141312); stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+    .sch .w-ctrl { fill: none; stroke: var(--sch-blue, #1f5fa8); stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+    .sch .w-ov { fill: none; stroke: var(--sch-red, #b3261e); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+    .sch .box { fill: var(--paper, #f4f1ea); stroke: var(--rule-soft, rgba(20,19,18,0.22)); stroke-width: 1.2; }
+    .sch .fa { fill: var(--paper, #f4f1ea); stroke: var(--ink, #141312); stroke-width: 1.8; }
+    .sch .gate { fill: var(--paper, #f4f1ea); stroke: var(--ink, #141312); stroke-width: 1.6; stroke-linejoin: round; }
+    .sch .pill-b { fill: var(--sch-blue-bg, rgba(31,95,168,0.1)); stroke: var(--sch-blue, #1f5fa8); stroke-width: 1.2; }
+    .sch .pill-r { fill: var(--sch-red-bg, rgba(179,38,30,0.1)); stroke: var(--sch-red, #b3261e); stroke-width: 1.2; }
+    .sch .dot-b { fill: var(--sch-blue, #1f5fa8); }
+    .sch .dot-r { fill: var(--sch-red, #b3261e); }
+    .sch .t-blue { fill: var(--sch-blue, #1f5fa8); }
+    .sch .t-red { fill: var(--sch-red, #b3261e); }
+    .sch .t-amber { fill: var(--sch-amber, #a36a00); }
+  </style>
+  <defs>
+    <marker id="arr-tc" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 1 1 L 9 5 L 1 9 z" fill="var(--ink, #141312)"/>
+    </marker>
+    <marker id="arr-tc-b" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 1 1 L 9 5 L 1 9 z" fill="var(--sch-blue, #1f5fa8)"/>
+    </marker>
+  </defs>
+
+  <!-- Stage 1: Inverter + c0=1 -->
+  <rect x="12" y="10" width="796" height="142" rx="8" class="box"/>
+  <text x="26" y="32" class="tit">1단계: 인버터 + <tspan class="mono">c₀ = 1</tspan>로 <tspan class="mono">FA</tspan>를 2의 보수 감산기로 사용 (<tspan class="mono">X + Y′ + 1 = X − Y</tspan>)</text>
+
+  <!-- 4 FAs at x=120, 250, 380, 510; w=68, h=42 (y=72..114) -->
+  <!-- y_i inverters at y=46..60 -->
+  <g>
+    <rect x="120" y="72" width="68" height="42" rx="4" class="fa"/><text x="154" y="97" text-anchor="middle" class="lbl">FA₃</text>
+    <rect x="250" y="72" width="68" height="42" rx="4" class="fa"/><text x="284" y="97" text-anchor="middle" class="lbl">FA₂</text>
+    <rect x="380" y="72" width="68" height="42" rx="4" class="fa"/><text x="414" y="97" text-anchor="middle" class="lbl">FA₁</text>
+    <rect x="510" y="72" width="68" height="42" rx="4" class="fa"/><text x="544" y="97" text-anchor="middle" class="lbl">FA₀</text>
+  </g>
+
+  <!-- Inputs for Stage 1 -->
+  <text x="136" y="49" text-anchor="middle" class="sub mono">x₃</text>
+  <path d="M 136 53 L 136 72" class="wire"/>
+  <text x="172" y="45" text-anchor="middle" class="sub mono">y₃</text>
+  <polygon points="166,49 178,49 172,58" class="gate"/>
+  <circle cx="172" cy="61" r="2.2" class="gate"/>
+  <path d="M 172 64 L 172 72" class="wire"/>
+
+  <text x="266" y="49" text-anchor="middle" class="sub mono">x₂</text>
+  <path d="M 266 53 L 266 72" class="wire"/>
+  <text x="302" y="45" text-anchor="middle" class="sub mono">y₂</text>
+  <polygon points="296,49 308,49 302,58" class="gate"/>
+  <circle cx="302" cy="61" r="2.2" class="gate"/>
+  <path d="M 302 64 L 302 72" class="wire"/>
+
+  <text x="396" y="49" text-anchor="middle" class="sub mono">x₁</text>
+  <path d="M 396 53 L 396 72" class="wire"/>
+  <text x="432" y="45" text-anchor="middle" class="sub mono">y₁</text>
+  <polygon points="426,49 438,49 432,58" class="gate"/>
+  <circle cx="432" cy="61" r="2.2" class="gate"/>
+  <path d="M 432 64 L 432 72" class="wire"/>
+
+  <text x="526" y="49" text-anchor="middle" class="sub mono">x₀</text>
+  <path d="M 526 53 L 526 72" class="wire"/>
+  <text x="562" y="45" text-anchor="middle" class="sub mono">y₀</text>
+  <polygon points="556,49 568,49 562,58" class="gate"/>
+  <circle cx="562" cy="61" r="2.2" class="gate"/>
+  <path d="M 562 64 L 562 72" class="wire"/>
+
+  <!-- Carry wires Stage 1 -->
+  <path d="M 606 93 L 578 93" class="w-ctrl" marker-end="url(#arr-tc-b)"/>
+  <text x="612" y="97" class="lbl mono t-blue">c₀ = 1</text>
+  <path d="M 510 93 L 448 93" class="wire" marker-end="url(#arr-tc)"/>
+  <path d="M 380 93 L 318 93" class="wire" marker-end="url(#arr-tc)"/>
+  <path d="M 250 93 L 188 93" class="wire" marker-end="url(#arr-tc)"/>
+  <path d="M 120 93 L 84 93" class="wire" marker-end="url(#arr-tc)"/>
+  <text x="54" y="97" class="lbl mono">c₄=1</text>
+
+  <text x="154" y="133" text-anchor="middle" class="sub mono">s₃=0</text>
+  <text x="284" y="133" text-anchor="middle" class="sub mono">s₂=0</text>
+  <text x="414" y="133" text-anchor="middle" class="sub mono">s₁=1</text>
+  <text x="544" y="133" text-anchor="middle" class="sub mono">s₀=1</text>
+
+  <rect x="658" y="48" width="136" height="90" rx="6" class="pill-b"/>
+  <text x="726" y="68" text-anchor="middle" class="lbl t-blue">0110 − 0011 예</text>
+  <text x="726" y="88" text-anchor="middle" class="sub mono">  0110 (6)</text>
+  <text x="726" y="103" text-anchor="middle" class="sub mono">+ 1100 + 1 (-3)</text>
+  <text x="726" y="120" text-anchor="middle" class="lbl mono t-blue">= (1) 0011 (+3)</text>
+  <text x="726" y="133" text-anchor="middle" class="sub">c₄=1은 자리올림 버림</text>
+
+  <!-- Stage 2: Unified Adder/Subtractor -->
+  <rect x="12" y="166" width="796" height="224" rx="8" class="box"/>
+  <text x="26" y="188" class="tit">2단계: 제어선 <tspan class="mono t-blue">M (ADD′/SUBTRACT)</tspan> + XOR 게이트로 덧셈/뺄셈 통합 + 오버플로(<tspan class="mono t-red">V</tspan>)</text>
+
+  <!-- Control bus M at y=214 -->
+  <text x="698" y="210" text-anchor="middle" class="lbl mono t-blue">M = ADD′/SUBTRACT</text>
+  <path d="M 760 214 L 182 214 L 182 232" class="w-ctrl"/>
+  <!-- branch to XORs at x=182, 312, 442, 572; and drop to c0 at x=622 -->
+  <circle cx="312" cy="214" r="3" class="dot-b"/><path d="M 312 214 L 312 232" class="w-ctrl"/>
+  <circle cx="442" cy="214" r="3" class="dot-b"/><path d="M 442 214 L 442 232" class="w-ctrl"/>
+  <circle cx="572" cy="214" r="3" class="dot-b"/><path d="M 572 214 L 572 232" class="w-ctrl"/>
+  <circle cx="622" cy="214" r="3" class="dot-b"/><path d="M 622 214 L 622 302 L 582 302" class="w-ctrl" marker-end="url(#arr-tc-b)"/>
+  <text x="646" y="306" class="lbl mono t-blue">c₀ = M</text>
+
+  <!-- 4 XOR gates (y_i XOR M) at y=232..254 -->
+  <!-- Bit 3 -->
+  <text x="164" y="206" text-anchor="middle" class="sub mono">y₃</text>
+  <path d="M 164 209 L 164 232" class="wire"/>
+  <path d="M 157 229 Q 173 237 189 229" class="wire"/>
+  <path d="M 157 234 Q 173 242 189 234 L 189 250 Q 173 262 157 250 Z" class="gate"/>
+  <path d="M 173 257 L 173 280" class="wire"/>
+
+  <!-- Bit 2 -->
+  <text x="294" y="206" text-anchor="middle" class="sub mono">y₂</text>
+  <path d="M 294 209 L 294 232" class="wire"/>
+  <path d="M 287 229 Q 303 237 319 229" class="wire"/>
+  <path d="M 287 234 Q 303 242 319 234 L 319 250 Q 303 262 287 250 Z" class="gate"/>
+  <path d="M 303 257 L 303 280" class="wire"/>
+
+  <!-- Bit 1 -->
+  <text x="424" y="206" text-anchor="middle" class="sub mono">y₁</text>
+  <path d="M 424 209 L 424 232" class="wire"/>
+  <path d="M 417 229 Q 433 237 449 229" class="wire"/>
+  <path d="M 417 234 Q 433 242 449 234 L 449 250 Q 433 262 417 250 Z" class="gate"/>
+  <path d="M 433 257 L 433 280" class="wire"/>
+
+  <!-- Bit 0 -->
+  <text x="554" y="206" text-anchor="middle" class="sub mono">y₀</text>
+  <path d="M 554 209 L 554 232" class="wire"/>
+  <path d="M 547 229 Q 563 237 579 229" class="wire"/>
+  <path d="M 547 234 Q 563 242 579 234 L 579 250 Q 563 262 547 250 Z" class="gate"/>
+  <path d="M 563 257 L 563 280" class="wire"/>
+
+  <!-- x inputs direct to FA -->
+  <text x="136" y="256" text-anchor="middle" class="sub mono">x₃</text><path d="M 136 260 L 136 280" class="wire"/>
+  <text x="266" y="256" text-anchor="middle" class="sub mono">x₂</text><path d="M 266 260 L 266 280" class="wire"/>
+  <text x="396" y="256" text-anchor="middle" class="sub mono">x₁</text><path d="M 396 260 L 396 280" class="wire"/>
+  <text x="526" y="256" text-anchor="middle" class="sub mono">x₀</text><path d="M 526 260 L 526 280" class="wire"/>
+
+  <!-- 4 FAs at y=280..324 -->
+  <rect x="120" y="280" width="68" height="44" rx="4" class="fa"/><text x="154" y="307" text-anchor="middle" class="lbl">FA₃</text>
+  <rect x="250" y="280" width="68" height="44" rx="4" class="fa"/><text x="284" y="307" text-anchor="middle" class="lbl">FA₂</text>
+  <rect x="380" y="280" width="68" height="44" rx="4" class="fa"/><text x="414" y="307" text-anchor="middle" class="lbl">FA₁</text>
+  <rect x="510" y="280" width="68" height="44" rx="4" class="fa"/><text x="544" y="307" text-anchor="middle" class="lbl">FA₀</text>
+
+  <!-- Carries Stage 2 -->
+  <path d="M 510 302 L 452 302" class="wire" marker-end="url(#arr-tc)"/>
+  <path d="M 380 302 L 322 302" class="wire" marker-end="url(#arr-tc)"/>
+  <path d="M 250 302 L 192 302" class="wire" marker-end="url(#arr-tc)"/>
+  <path d="M 120 302 L 58 302" class="wire" marker-end="url(#arr-tc)"/>
+  <text x="36" y="306" class="lbl mono">c₄</text>
+
+  <!-- Overflow XOR between c3 and c4 -->
+  <circle cx="218" cy="302" r="3" class="dot-r"/>
+  <circle cx="88" cy="302" r="3" class="dot-r"/>
+  <path d="M 88 302 L 88 345 L 122 345" class="w-ov"/>
+  <path d="M 218 302 L 218 374 L 106 374 L 106 359 L 122 359" class="w-ov"/>
+  <path d="M 120 338 Q 128 352 120 366" class="w-ov"/>
+  <path d="M 126 338 Q 134 352 126 366 L 146 366 Q 166 352 146 338 Z" class="gate" style="stroke: var(--sch-red, #b3261e);"/>
+  <path d="M 157 352 L 226 352" class="w-ov"/>
+  <text x="234" y="356" class="lbl mono t-red">V = c₃ ⊕ c₄</text>
+  <text x="234" y="372" class="sub">부호 있는(signed) 오버플로 판정</text>
+
+  <!-- Mode summary card bottom right -->
+  <rect x="412" y="334" width="382" height="46" rx="6" class="pill-b"/>
+  <text x="424" y="352" class="sub"><tspan class="lbl mono t-blue">M=0(덧셈):</tspan> yᵢ⊕0=yᵢ, c₀=0 → <tspan class="mono">0110+0011=1001 (c₄=0)</tspan></text>
+  <text x="424" y="370" class="sub"><tspan class="lbl mono t-red">M=1(뺄셈):</tspan> yᵢ⊕1=yᵢ′, c₀=1 → <tspan class="mono">0110−0011=0011 (c₄=1)</tspan></text>
+</svg>

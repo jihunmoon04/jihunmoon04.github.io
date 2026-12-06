@@ -1,0 +1,206 @@
+<svg xmlns="http://www.w3.org/2000/svg" class="sch" viewBox="0 0 820 370" role="img" aria-label="전감산기(FS) 게이트 회로도와 4비트 리플 빌림 감산기 추적">
+  <style>
+    .sch text { font-family: 'Noto Sans KR', 'Pretendard', system-ui, sans-serif; fill: var(--ink, #141312); }
+    .sch .mono { font-family: 'JetBrains Mono', 'Consolas', monospace; }
+    .sch .tit { font-size: 13px; font-weight: 700; }
+    .sch .sub { font-size: 11px; fill: var(--muted, #6e6a63); }
+    .sch .lbl { font-size: 11.5px; font-weight: 600; }
+    .sch .wire { fill: none; stroke: var(--ink, #141312); stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+    .sch .w-blue { stroke: var(--sch-blue, #1f5fa8); }
+    .sch .w-green { stroke: var(--sch-green, #2e7d32); }
+    .sch .w-amber { stroke: var(--sch-amber, #a36a00); }
+    .sch .w-red { stroke: var(--sch-red, #b3261e); }
+    .sch .gate { fill: var(--paper, #f4f1ea); stroke: var(--ink, #141312); stroke-width: 1.8; stroke-linejoin: round; }
+    .sch .box { fill: var(--paper, #f4f1ea); stroke: var(--rule-soft, rgba(20,19,18,0.22)); stroke-width: 1.2; }
+    .sch .fs { fill: var(--paper, #f4f1ea); stroke: var(--ink, #141312); stroke-width: 1.8; }
+    .sch .fs-b { fill: var(--sch-red-bg, rgba(179,38,30,0.08)); stroke: var(--sch-red, #b3261e); stroke-width: 1.9; }
+    .sch .dot-b { fill: var(--sch-blue, #1f5fa8); }
+    .sch .dot-g { fill: var(--sch-green, #2e7d32); }
+    .sch .dot-a { fill: var(--sch-amber, #a36a00); }
+    .sch .badge { fill: var(--sch-red-bg, rgba(179,38,30,0.1)); stroke: var(--sch-red, #b3261e); stroke-width: 1.2; }
+    .sch .t-red { fill: var(--sch-red, #b3261e); }
+    .sch .t-blue { fill: var(--sch-blue, #1f5fa8); }
+    .sch .t-green { fill: var(--sch-green, #2e7d32); }
+    .sch .t-amber { fill: var(--sch-amber, #a36a00); }
+  </style>
+  <defs>
+    <marker id="arr-fs" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 1 1 L 9 5 L 1 9 z" fill="var(--ink, #141312)"/>
+    </marker>
+    <marker id="arr-fs-r" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 1 1 L 9 5 L 1 9 z" fill="var(--sch-red, #b3261e)"/>
+    </marker>
+  </defs>
+
+  <!-- Left panel: Full Subtractor Gate Circuit -->
+  <rect x="12" y="12" width="386" height="346" rx="8" class="box"/>
+  <text x="26" y="34" class="tit">① 전감산기(FS): <tspan class="mono">xᵢ − yᵢ − bᵢ</tspan> 게이트 회로</text>
+
+  <!-- Vertical rails: x_i(42), x_i'(84), y_i(114), b_i(144) -->
+  <text x="42" y="60" text-anchor="middle" class="lbl mono t-blue">xᵢ</text>
+  <text x="114" y="60" text-anchor="middle" class="lbl mono t-green">yᵢ</text>
+  <text x="144" y="60" text-anchor="middle" class="lbl mono t-amber">bᵢ</text>
+
+  <path d="M 42 66 L 42 150" class="wire w-blue"/>
+  <!-- branch to NOT gate for x_i' -->
+  <path d="M 42 150 L 84 150 L 84 166" class="wire w-red"/>
+  <!-- NOT gate pointing down at x=84, y=166..188 -->
+  <polygon points="75,166 93,166 84,183" class="gate" style="stroke: var(--sch-red, #b3261e);"/>
+  <circle cx="84" cy="187" r="3.2" fill="var(--paper, #f4f1ea)" stroke="var(--sch-red, #b3261e)" stroke-width="1.6"/>
+  <path d="M 84 190 L 84 252" class="wire w-red"/>
+  <text x="64" y="176" text-anchor="end" class="lbl mono t-red">xᵢ′</text>
+
+  <path d="M 114 66 L 114 294" class="wire w-green"/>
+  <path d="M 144 66 L 144 306" class="wire w-amber"/>
+
+  <!-- Difference XORs -->
+  <path d="M 42 84 L 182 84" class="wire w-blue"/>
+  <path d="M 114 100 L 182 100" class="wire w-green"/>
+  <circle cx="42" cy="84" r="3" class="dot-b"/>
+  <circle cx="114" cy="100" r="3" class="dot-g"/>
+
+  <!-- XOR1 -->
+  <path d="M 176 74 Q 186 92 176 110" class="wire"/>
+  <path d="M 183 74 Q 193 92 183 110 L 204 110 Q 224 92 204 74 Z" class="gate"/>
+  <text x="200" y="96" text-anchor="middle" class="sub mono">⊕</text>
+
+  <!-- XOR1 -> XOR2 -->
+  <path d="M 215 92 L 266 92" class="wire"/>
+  <path d="M 144 114 L 164 114 L 164 124 L 246 124 L 246 108 L 266 108" class="wire w-amber"/>
+  <circle cx="144" cy="114" r="3" class="dot-a"/>
+
+  <!-- XOR2 -->
+  <path d="M 260 82 Q 270 100 260 118" class="wire"/>
+  <path d="M 267 82 Q 277 100 267 118 L 288 118 Q 308 100 288 82 Z" class="gate"/>
+  <text x="284" y="104" text-anchor="middle" class="sub mono">⊕</text>
+  <path d="M 299 100 L 342 100" class="wire"/>
+  <text x="348" y="104" class="lbl mono">dᵢ</text>
+
+  <!-- Borrow AND gates -->
+  <!-- AND1: x_i' y_i at y=194..220 -->
+  <path d="M 84 199 L 195 199" class="wire w-red"/>
+  <circle cx="84" cy="199" r="3" fill="var(--sch-red, #b3261e)"/>
+  <path d="M 114 214 L 195 214" class="wire w-green"/>
+  <circle cx="114" cy="214" r="3" class="dot-g"/>
+  <path d="M 195 191 L 214 191 A 15 15 0 0 1 214 221 L 195 221 Z" class="gate"/>
+  <text x="210" y="210" text-anchor="middle" class="sub mono">xᵢ′yᵢ</text>
+
+  <!-- AND2: x_i' b_i at y=240..270 -->
+  <path d="M 84 247 L 195 247" class="wire w-red"/>
+  <path d="M 144 262 L 195 262" class="wire w-amber"/>
+  <circle cx="144" cy="262" r="3" class="dot-a"/>
+  <path d="M 195 239 L 214 239 A 15 15 0 0 1 214 269 L 195 269 Z" class="gate"/>
+  <text x="210" y="258" text-anchor="middle" class="sub mono">xᵢ′bᵢ</text>
+
+  <!-- AND3: y_i b_i at y=288..318 -->
+  <path d="M 114 294 L 195 294" class="wire w-green"/>
+  <path d="M 144 309 L 195 309" class="wire w-amber"/>
+  <path d="M 195 286 L 214 286 A 15 15 0 0 1 214 316 L 195 316 Z" class="gate"/>
+  <text x="210" y="305" text-anchor="middle" class="sub mono">yᵢbᵢ</text>
+
+  <!-- OR gate for b_{i+1} -->
+  <path d="M 229 206 L 254 206 L 254 242 L 274 242" class="wire"/>
+  <path d="M 229 254 L 276 254" class="wire"/>
+  <path d="M 229 301 L 254 301 L 254 266 L 274 266" class="wire"/>
+  <path d="M 271 234 Q 282 254 271 274 L 295 274 Q 318 254 295 234 Z" class="gate"/>
+  <text x="292" y="258" text-anchor="middle" class="sub mono">+</text>
+  <path d="M 307 254 L 342 254" class="wire w-red"/>
+  <text x="348" y="258" class="lbl mono t-red">bᵢ₊₁</text>
+
+  <rect x="26" y="324" width="356" height="24" rx="5" class="badge"/>
+  <text x="204" y="340" text-anchor="middle" class="sub"><tspan class="lbl t-red">FA와의 차이 단 하나:</tspan> 캐리식과 같고 피감수 <tspan class="lbl mono t-red">xᵢ</tspan>만 <tspan class="lbl mono t-red">xᵢ′</tspan>로 반전!</text>
+
+  <!-- Right panel: 4-bit Ripple Borrow Trace 0110 - 0011 -->
+  <rect x="410" y="12" width="398" height="346" rx="8" class="box"/>
+  <text x="424" y="34" class="tit">② 4비트 리플 빌림 감산기: <tspan class="mono">0110(6) − 0011(3) = 0011(3)</tspan></text>
+
+  <!-- Four FS blocks at x=450, 535, 620, 705; w=62, h=70 (y=108..178) -->
+  <!-- FS3 -->
+  <rect x="450" y="108" width="60" height="70" rx="5" class="fs"/>
+  <text x="480" y="138" text-anchor="middle" class="lbl">FS₃</text>
+  <text x="480" y="156" text-anchor="middle" class="sub mono">0−0−0</text>
+  <text x="480" y="170" text-anchor="middle" class="sub mono">→0, b=0</text>
+
+  <!-- FS2 -->
+  <rect x="535" y="108" width="60" height="70" rx="5" class="fs"/>
+  <text x="565" y="138" text-anchor="middle" class="lbl">FS₂</text>
+  <text x="565" y="156" text-anchor="middle" class="sub mono">1−0−1</text>
+  <text x="565" y="170" text-anchor="middle" class="sub mono">→0, b=0</text>
+
+  <!-- FS1 -->
+  <rect x="620" y="108" width="60" height="70" rx="5" class="fs-b"/>
+  <text x="650" y="138" text-anchor="middle" class="lbl">FS₁</text>
+  <text x="650" y="156" text-anchor="middle" class="sub mono">1−1−1</text>
+  <text x="650" y="170" text-anchor="middle" class="sub mono t-red">→1, b=1</text>
+
+  <!-- FS0 -->
+  <rect x="705" y="108" width="60" height="70" rx="5" class="fs-b"/>
+  <text x="735" y="138" text-anchor="middle" class="lbl">FS₀</text>
+  <text x="735" y="156" text-anchor="middle" class="sub mono">0−1−0</text>
+  <text x="735" y="170" text-anchor="middle" class="sub mono t-red">→1, b=1</text>
+
+  <!-- Top inputs -->
+  <text x="467" y="72" text-anchor="middle" class="lbl mono t-blue">x₃</text>
+  <text x="493" y="72" text-anchor="middle" class="lbl mono t-green">y₃</text>
+  <text x="467" y="88" text-anchor="middle" class="sub mono">0</text>
+  <text x="493" y="88" text-anchor="middle" class="sub mono">0</text>
+  <path d="M 467 91 L 467 105" class="wire" marker-end="url(#arr-fs)"/>
+  <path d="M 493 91 L 493 105" class="wire" marker-end="url(#arr-fs)"/>
+
+  <text x="552" y="72" text-anchor="middle" class="lbl mono t-blue">x₂</text>
+  <text x="578" y="72" text-anchor="middle" class="lbl mono t-green">y₂</text>
+  <text x="552" y="88" text-anchor="middle" class="sub mono">1</text>
+  <text x="578" y="88" text-anchor="middle" class="sub mono">0</text>
+  <path d="M 552 91 L 552 105" class="wire" marker-end="url(#arr-fs)"/>
+  <path d="M 578 91 L 578 105" class="wire" marker-end="url(#arr-fs)"/>
+
+  <text x="637" y="72" text-anchor="middle" class="lbl mono t-blue">x₁</text>
+  <text x="663" y="72" text-anchor="middle" class="lbl mono t-green">y₁</text>
+  <text x="637" y="88" text-anchor="middle" class="sub mono">1</text>
+  <text x="663" y="88" text-anchor="middle" class="sub mono">1</text>
+  <path d="M 637 91 L 637 105" class="wire" marker-end="url(#arr-fs)"/>
+  <path d="M 663 91 L 663 105" class="wire" marker-end="url(#arr-fs)"/>
+
+  <text x="722" y="72" text-anchor="middle" class="lbl mono t-blue">x₀</text>
+  <text x="748" y="72" text-anchor="middle" class="lbl mono t-green">y₀</text>
+  <text x="722" y="88" text-anchor="middle" class="sub mono">0</text>
+  <text x="748" y="88" text-anchor="middle" class="sub mono">1</text>
+  <path d="M 722 91 L 722 105" class="wire" marker-end="url(#arr-fs)"/>
+  <path d="M 748 91 L 748 105" class="wire" marker-end="url(#arr-fs)"/>
+
+  <!-- Borrow chain -->
+  <path d="M 795 143 L 769 143" class="wire" marker-end="url(#arr-fs)"/>
+  <text x="783" y="135" text-anchor="middle" class="sub mono">b₀=0</text>
+
+  <path d="M 705 143 L 683 143" class="wire w-red" marker-end="url(#arr-fs-r)"/>
+  <text x="694" y="135" text-anchor="middle" class="lbl mono t-red">1</text>
+
+  <path d="M 620 143 L 598 143" class="wire w-red" marker-end="url(#arr-fs-r)"/>
+  <text x="609" y="135" text-anchor="middle" class="lbl mono t-red">1</text>
+
+  <path d="M 535 143 L 513 143" class="wire" marker-end="url(#arr-fs)"/>
+  <text x="524" y="135" text-anchor="middle" class="sub mono">0</text>
+
+  <path d="M 450 143 L 424 143" class="wire" marker-end="url(#arr-fs)"/>
+  <text x="435" y="134" text-anchor="middle" class="lbl mono">b₄=0</text>
+
+  <!-- d_i outputs -->
+  <path d="M 480 178 L 480 212" class="wire" marker-end="url(#arr-fs)"/>
+  <text x="480" y="230" text-anchor="middle" class="lbl mono">d₃=0</text>
+
+  <path d="M 565 178 L 565 212" class="wire" marker-end="url(#arr-fs)"/>
+  <text x="565" y="230" text-anchor="middle" class="lbl mono">d₂=0</text>
+
+  <path d="M 650 178 L 650 212" class="wire" marker-end="url(#arr-fs)"/>
+  <text x="650" y="230" text-anchor="middle" class="lbl mono">d₁=1</text>
+
+  <path d="M 735 178 L 735 212" class="wire" marker-end="url(#arr-fs)"/>
+  <text x="735" y="230" text-anchor="middle" class="lbl mono">d₀=1</text>
+
+  <!-- Unsigned Borrow interpretation -->
+  <rect x="424" y="250" width="370" height="98" rx="6" class="box"/>
+  <text x="436" y="272" class="lbl">최종 빌림 <tspan class="mono">b₄</tspan>의 의미 (부호 없는 뺄셈 <tspan class="mono">X − Y</tspan>)</text>
+  <text x="436" y="294" class="sub">• <tspan class="lbl mono t-blue">b₄ = 0</tspan> : <tspan class="mono">X ≥ Y</tspan> (위 6 − 3 = 3처럼 결과가 그대로 양수)</text>
+  <text x="436" y="314" class="sub">• <tspan class="lbl mono t-red">b₄ = 1</tspan> : <tspan class="mono">X &lt; Y</tspan> (더 큰 수를 뺐으므로 2ⁿ에서 빌려온 음수)</text>
+  <text x="436" y="335" class="sub">한계: 덧셈기(FA)와 별도로 감산기(FS) 하드웨어를 따로 두어야 함 → 2의 보수 통합!</text>
+</svg>

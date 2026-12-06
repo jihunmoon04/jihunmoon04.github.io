@@ -1,0 +1,126 @@
+<svg xmlns="http://www.w3.org/2000/svg" class="sch" viewBox="0 0 780 310" role="img" aria-label="3비트 그레이 코드 카운터의 D2, D1, D0 카르노 맵 유도">
+  <style>
+    .sch { font-family: 'Noto Sans KR', system-ui, sans-serif; color: var(--ink, #141312); }
+    .sch .grid { fill: var(--paper, #f4f1ea); stroke: var(--ink, #141312); stroke-width: 1.4; }
+    .sch .line { stroke: var(--rule-soft, rgba(20,19,18,0.35)); stroke-width: 1.1; }
+    .sch .diag { stroke: var(--ink, #141312); stroke-width: 1.3; }
+    .sch .loop-r { fill: var(--sch-red-bg, rgba(179,38,30,0.1)); stroke: var(--sch-red, #b3261e); stroke-width: 1.8; }
+    .sch .loop-b { fill: var(--sch-blue-bg, rgba(31,95,168,0.1)); stroke: var(--sch-blue, #1f5fa8); stroke-width: 1.8; }
+    .sch .loop-g { fill: var(--sch-green-bg, rgba(46,125,50,0.1)); stroke: var(--sch-green, #2e7d32); stroke-width: 1.8; }
+    .sch .lbl { font: 700 12px 'JetBrains Mono', ui-monospace, monospace; fill: var(--ink, #141312); }
+    .sch .lbl-r { font: 700 12px 'JetBrains Mono', ui-monospace, monospace; fill: var(--sch-red, #b3261e); }
+    .sch .lbl-b { font: 700 12px 'JetBrains Mono', ui-monospace, monospace; fill: var(--sch-blue, #1f5fa8); }
+    .sch .lbl-g { font: 700 12px 'JetBrains Mono', ui-monospace, monospace; fill: var(--sch-green, #2e7d32); }
+    .sch .val { font: 700 14px 'JetBrains Mono', ui-monospace, monospace; fill: var(--ink, #141312); }
+    .sch .mute { font: 500 13px 'JetBrains Mono', ui-monospace, monospace; fill: var(--muted, #6e6a63); }
+    .sch .title { font: 700 13px 'Noto Sans KR', system-ui, sans-serif; fill: var(--ink, #141312); }
+    .sch .sub { font: 500 11px 'Noto Sans KR', system-ui, sans-serif; fill: var(--ink-2, #3a3835); }
+  </style>
+
+  <text x="20" y="24" class="title">3비트 그레이 코드 순환(000→001→011→010→110→111→101→100→000)의 D 입력 카르노 맵</text>
+  <text x="20" y="42" class="sub">행 = Q₂ (0, 1), 열 = Q₁Q₀ (00, 01, 11, 10) · 칸의 값은 현재 상태 Q₂Q₁Q₀에서 다음 상태의 해당 비트</text>
+
+  <!-- K-map 1: D2 (x=28..236) -->
+  <text x="148" y="76" text-anchor="middle" class="title">D₂ (= Q₂⁺)</text>
+  <text x="48" y="108" class="lbl">Q₂</text>
+  <text x="86" y="88" class="lbl">Q₁Q₀</text>
+  <line x1="48" y1="88" x2="76" y2="114" class="diag" />
+  <text x="96" y="107" text-anchor="middle" class="lbl">00</text>
+  <text x="136" y="107" text-anchor="middle" class="lbl">01</text>
+  <text x="176" y="107" text-anchor="middle" class="lbl">11</text>
+  <text x="216" y="107" text-anchor="middle" class="lbl">10</text>
+  <text x="64" y="140" text-anchor="middle" class="lbl">0</text>
+  <text x="64" y="180" text-anchor="middle" class="lbl">1</text>
+
+  <rect x="76" y="114" width="160" height="80" class="grid" />
+  <line x1="116" y1="114" x2="116" y2="194" class="line" />
+  <line x1="156" y1="114" x2="156" y2="194" class="line" />
+  <line x1="196" y1="114" x2="196" y2="194" class="line" />
+  <line x1="76" y1="154" x2="236" y2="154" class="line" />
+  <!-- D2 values: row0: 0,0,0,1 | row1: 0,1,1,1 -->
+  <!-- Loops: Q1·Q0' = col 10 (x=196..236, y=114..194) and Q2·Q0 = row1 cols 01,11 (x=116..196, y=154..194) -->
+  <rect x="200" y="118" width="32" height="72" rx="6" class="loop-r" />
+  <rect x="120" y="158" width="72" height="32" rx="6" class="loop-b" />
+  <text x="96" y="139" text-anchor="middle" class="mute">0</text>
+  <text x="136" y="139" text-anchor="middle" class="mute">0</text>
+  <text x="176" y="139" text-anchor="middle" class="mute">0</text>
+  <text x="216" y="139" text-anchor="middle" class="val">1</text>
+  <text x="96" y="179" text-anchor="middle" class="mute">0</text>
+  <text x="136" y="179" text-anchor="middle" class="val">1</text>
+  <text x="176" y="179" text-anchor="middle" class="val">1</text>
+  <text x="216" y="179" text-anchor="middle" class="val">1</text>
+
+  <text x="156" y="224" text-anchor="middle" class="lbl-r">Q₁Q₀′</text>
+  <text x="156" y="242" text-anchor="middle" class="lbl-b">+ Q₂Q₀</text>
+  <text x="156" y="268" text-anchor="middle" class="lbl">D₂ = Q₁Q₀′ + Q₂Q₀</text>
+
+  <!-- K-map 2: D1 (x=286..494) -->
+  <text x="406" y="76" text-anchor="middle" class="title">D₁ (= Q₁⁺)</text>
+  <text x="306" y="108" class="lbl">Q₂</text>
+  <text x="344" y="88" class="lbl">Q₁Q₀</text>
+  <line x1="306" y1="88" x2="334" y2="114" class="diag" />
+  <text x="354" y="107" text-anchor="middle" class="lbl">00</text>
+  <text x="394" y="107" text-anchor="middle" class="lbl">01</text>
+  <text x="434" y="107" text-anchor="middle" class="lbl">11</text>
+  <text x="474" y="107" text-anchor="middle" class="lbl">10</text>
+  <text x="322" y="140" text-anchor="middle" class="lbl">0</text>
+  <text x="322" y="180" text-anchor="middle" class="lbl">1</text>
+
+  <rect x="334" y="114" width="160" height="80" class="grid" />
+  <line x1="374" y1="114" x2="374" y2="194" class="line" />
+  <line x1="414" y1="114" x2="414" y2="194" class="line" />
+  <line x1="454" y1="114" x2="454" y2="194" class="line" />
+  <line x1="334" y1="154" x2="494" y2="154" class="line" />
+  <!-- D1 values: row0 (000->001:0, 001->011:1, 011->010:1, 010->110:1) => 0,1,1,1 -->
+  <!-- row1 (100->000:0, 101->100:0, 111->101:0, 110->111:1) => 0,0,0,1 -->
+  <!-- Loops: Q2'·Q0 = row0 cols 01,11 (x=374..454, y=114..154) and Q1·Q0' = col 10 (x=454..494, y=114..194) -->
+  <rect x="378" y="118" width="72" height="32" rx="6" class="loop-g" />
+  <rect x="458" y="118" width="32" height="72" rx="6" class="loop-r" />
+  <text x="354" y="139" text-anchor="middle" class="mute">0</text>
+  <text x="394" y="139" text-anchor="middle" class="val">1</text>
+  <text x="434" y="139" text-anchor="middle" class="val">1</text>
+  <text x="474" y="139" text-anchor="middle" class="val">1</text>
+  <text x="354" y="179" text-anchor="middle" class="mute">0</text>
+  <text x="394" y="179" text-anchor="middle" class="mute">0</text>
+  <text x="434" y="179" text-anchor="middle" class="mute">0</text>
+  <text x="474" y="179" text-anchor="middle" class="val">1</text>
+
+  <text x="414" y="224" text-anchor="middle" class="lbl-g">Q₂′Q₀</text>
+  <text x="414" y="242" text-anchor="middle" class="lbl-r">+ Q₁Q₀′ (D₂와 공유)</text>
+  <text x="414" y="268" text-anchor="middle" class="lbl">D₁ = Q₂′Q₀ + Q₁Q₀′</text>
+
+  <!-- K-map 3: D0 (x=544..752) -->
+  <text x="664" y="76" text-anchor="middle" class="title">D₀ (= Q₀⁺)</text>
+  <text x="564" y="108" class="lbl">Q₂</text>
+  <text x="602" y="88" class="lbl">Q₁Q₀</text>
+  <line x1="564" y1="88" x2="592" y2="114" class="diag" />
+  <text x="612" y="107" text-anchor="middle" class="lbl">00</text>
+  <text x="652" y="107" text-anchor="middle" class="lbl">01</text>
+  <text x="692" y="107" text-anchor="middle" class="lbl">11</text>
+  <text x="732" y="107" text-anchor="middle" class="lbl">10</text>
+  <text x="580" y="140" text-anchor="middle" class="lbl">0</text>
+  <text x="580" y="180" text-anchor="middle" class="lbl">1</text>
+
+  <rect x="592" y="114" width="160" height="80" class="grid" />
+  <line x1="632" y1="114" x2="632" y2="194" class="line" />
+  <line x1="672" y1="114" x2="672" y2="194" class="line" />
+  <line x1="712" y1="114" x2="712" y2="194" class="line" />
+  <line x1="592" y1="154" x2="752" y2="154" class="line" />
+  <!-- D0 values: row0: 1,1,0,0 | row1: 0,0,1,1 -->
+  <rect x="596" y="118" width="72" height="32" rx="6" class="loop-b" />
+  <rect x="676" y="158" width="72" height="32" rx="6" class="loop-g" />
+  <text x="612" y="139" text-anchor="middle" class="val">1</text>
+  <text x="652" y="139" text-anchor="middle" class="val">1</text>
+  <text x="692" y="139" text-anchor="middle" class="mute">0</text>
+  <text x="732" y="139" text-anchor="middle" class="mute">0</text>
+  <text x="612" y="179" text-anchor="middle" class="mute">0</text>
+  <text x="652" y="179" text-anchor="middle" class="mute">0</text>
+  <text x="692" y="179" text-anchor="middle" class="val">1</text>
+  <text x="732" y="179" text-anchor="middle" class="val">1</text>
+
+  <text x="672" y="224" text-anchor="middle" class="lbl-b">Q₂′Q₁′</text>
+  <text x="672" y="242" text-anchor="middle" class="lbl-g">+ Q₂Q₁</text>
+  <text x="672" y="268" text-anchor="middle" class="lbl">D₀ = (Q₂ ⊕ Q₁)′ (XNOR)</text>
+
+  <text x="20" y="298" class="sub">회로 최적화 포인트: 빨간 항 Q₁Q₀′는 D₁과 D₂에 모두 들어가므로 AND 게이트 1개를 공유해 게이트 수를 줄인다.</text>
+</svg>

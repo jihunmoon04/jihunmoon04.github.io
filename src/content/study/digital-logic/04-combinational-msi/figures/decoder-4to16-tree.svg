@@ -1,0 +1,103 @@
+<svg xmlns="http://www.w3.org/2000/svg" class="sch" viewBox="0 0 820 380" role="img" aria-label="Enable(E)가 있는 2-to-4 디코더(=DMUX)와 5개로 확장한 4-to-16 디코더 트리">
+  <style>
+    .sch text { font-family: 'Noto Sans KR', 'Pretendard', system-ui, sans-serif; fill: var(--ink, #141312); }
+    .sch .mono { font-family: 'JetBrains Mono', 'Consolas', monospace; }
+    .sch .tit { font-size: 13px; font-weight: 700; }
+    .sch .sub { font-size: 10.8px; fill: var(--muted, #6e6a63); }
+    .sch .lbl { font-size: 11px; font-weight: 600; }
+    .sch .wire { fill: none; stroke: var(--ink, #141312); stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+    .sch .w-e { fill: none; stroke: var(--sch-blue, #1f5fa8); stroke-width: 1.8; }
+    .sch .w-hi { fill: none; stroke: var(--sch-red, #b3261e); stroke-width: 2; }
+    .sch .box { fill: var(--paper, #f4f1ea); stroke: var(--rule-soft, rgba(20,19,18,0.22)); stroke-width: 1.2; }
+    .sch .blk { fill: var(--paper, #f4f1ea); stroke: var(--ink, #141312); stroke-width: 1.7; }
+    .sch .blk-hi { fill: var(--sch-red-bg, rgba(179,38,30,0.09)); stroke: var(--sch-red, #b3261e); stroke-width: 1.9; }
+    .sch .gate { fill: var(--paper, #f4f1ea); stroke: var(--ink, #141312); stroke-width: 1.5; }
+    .sch .dot-b { fill: var(--sch-blue, #1f5fa8); }
+    .sch .dot-k { fill: var(--ink, #141312); }
+    .sch .t-blue { fill: var(--sch-blue, #1f5fa8); }
+    .sch .t-red { fill: var(--sch-red, #b3261e); }
+  </style>
+
+  <!-- Left: 2-to-4 with Enable (= 1-to-4 DMUX) -->
+  <rect x="12" y="12" width="270" height="356" rx="8" class="box"/>
+  <text x="24" y="34" class="tit">① Enable 있는 2-to-4 (= DMUX)</text>
+  <text x="24" y="52" class="sub"><tspan class="mono t-blue">E = 0</tspan>이면 모든 출력이 0,</text>
+  <text x="24" y="67" class="sub"><tspan class="mono t-blue">E = 1</tspan>이면 <tspan class="mono">(s₁,s₀)</tspan>가 고른 1줄로 E 전달</text>
+
+  <!-- vertical rails s1(42), s1'(62), s0(82), s0'(102), E(124) -->
+  <text x="42" y="92" text-anchor="middle" class="lbl mono">s₁</text>
+  <text x="62" y="92" text-anchor="middle" class="sub mono">s₁′</text>
+  <text x="82" y="92" text-anchor="middle" class="lbl mono">s₀</text>
+  <text x="102" y="92" text-anchor="middle" class="sub mono">s₀′</text>
+  <text x="124" y="92" text-anchor="middle" class="lbl mono t-blue">E</text>
+
+  <line x1="42" y1="98" x2="42" y2="296" class="wire"/>
+  <line x1="62" y1="98" x2="62" y2="296" class="wire"/>
+  <line x1="82" y1="98" x2="82" y2="296" class="wire"/>
+  <line x1="102" y1="98" x2="102" y2="296" class="wire"/>
+  <line x1="124" y1="98" x2="124" y2="296" class="w-e"/>
+
+  <!-- 4 AND gates y=126, 178, 230, 282 -->
+  <!-- y0 = E s1' s0' -->
+  <line x1="62" y1="117" x2="156" y2="117" class="wire"/><line x1="102" y1="126" x2="156" y2="126" class="wire"/><line x1="124" y1="135" x2="156" y2="135" class="w-e"/><circle cx="124" cy="135" r="2.4" class="dot-b"/>
+  <path d="M 156 112 L 172 112 A 14 14 0 0 1 172 140 L 156 140 Z" class="gate"/>
+  <line x1="186" y1="126" x2="208" y2="126" class="wire"/><text x="214" y="130" class="sub mono">y₀ = E·s₁′s₀′</text>
+
+  <!-- y1 = E s1' s0 -->
+  <line x1="62" y1="169" x2="156" y2="169" class="wire"/><line x1="82" y1="178" x2="156" y2="178" class="wire"/><line x1="124" y1="187" x2="156" y2="187" class="w-e"/><circle cx="124" cy="187" r="2.4" class="dot-b"/>
+  <path d="M 156 164 L 172 164 A 14 14 0 0 1 172 192 L 156 192 Z" class="gate"/>
+  <line x1="186" y1="178" x2="208" y2="178" class="wire"/><text x="214" y="182" class="sub mono">y₁ = E·s₁′s₀</text>
+
+  <!-- y2 = E s1 s0' -->
+  <line x1="42" y1="221" x2="156" y2="221" class="wire"/><line x1="102" y1="230" x2="156" y2="230" class="wire"/><line x1="124" y1="239" x2="156" y2="239" class="w-e"/><circle cx="124" cy="239" r="2.4" class="dot-b"/>
+  <path d="M 156 216 L 172 216 A 14 14 0 0 1 172 244 L 156 244 Z" class="gate"/>
+  <line x1="186" y1="230" x2="208" y2="230" class="wire"/><text x="214" y="234" class="sub mono">y₂ = E·s₁s₀′</text>
+
+  <!-- y3 = E s1 s0 -->
+  <line x1="42" y1="273" x2="156" y2="273" class="wire"/><line x1="82" y1="282" x2="156" y2="282" class="wire"/><line x1="124" y1="291" x2="156" y2="291" class="w-e"/>
+  <path d="M 156 268 L 172 268 A 14 14 0 0 1 172 296 L 156 296 Z" class="gate"/>
+  <line x1="186" y1="282" x2="208" y2="282" class="wire"/><text x="214" y="286" class="sub mono">y₃ = E·s₁s₀</text>
+
+  <text x="24" y="330" class="sub">E를 데이터 입력으로 쓰면</text>
+  <text x="24" y="346" class="lbl t-blue">1-to-4 디멀티플렉서(DMUX)</text>
+
+  <!-- Right: 4-to-16 Decoder Tree (5 x 2-to-4) -->
+  <rect x="296" y="12" width="512" height="356" rx="8" class="box"/>
+  <text x="310" y="34" class="tit">② 2-to-4 다섯 개로 만든 4-to-16 디코더 트리 (<tspan class="mono t-red">예: x=1011 → m₁₁=1</tspan>)</text>
+
+  <!-- Left Selector Decoder (#0) taking x3, x2 -->
+  <text x="326" y="168" class="lbl mono t-blue">x₃=1</text><path d="M 358 164 L 382 164" class="w-e"/>
+  <text x="326" y="196" class="lbl mono t-blue">x₂=0</text><path d="M 358 192 L 382 192" class="w-e"/>
+  <text x="330" y="232" class="sub mono">EN=1</text><path d="M 362 228 L 412 228 L 412 214" class="wire"/>
+
+  <rect x="382" y="146" width="84" height="68" rx="6" class="blk"/>
+  <text x="424" y="172" text-anchor="middle" class="lbl">상위 디코더</text>
+  <text x="424" y="188" text-anchor="middle" class="sub mono">2-to-4 (#0)</text>
+  <text x="424" y="204" text-anchor="middle" class="sub mono t-red">10 → E₂=1</text>
+
+  <!-- 4 Right Decoders: [0] y=58..118, [1] y=132..192, [2] y=206..266, [3] y=280..340 -->
+  <rect x="596" y="58" width="96" height="58" rx="5" class="blk"/><text x="644" y="84" text-anchor="middle" class="lbl">2-to-4 [0]</text><text x="644" y="102" text-anchor="middle" class="sub mono">m₀..m₃ (=0)</text>
+  <rect x="596" y="132" width="96" height="58" rx="5" class="blk"/><text x="644" y="158" text-anchor="middle" class="lbl">2-to-4 [1]</text><text x="644" y="176" text-anchor="middle" class="sub mono">m₄..m₇ (=0)</text>
+  <rect x="596" y="206" width="96" height="58" rx="5" class="blk-hi"/><text x="644" y="232" text-anchor="middle" class="lbl t-red">2-to-4 [2]</text><text x="644" y="250" text-anchor="middle" class="lbl mono t-red">m₈..m₁₁ (E₂=1)</text>
+  <rect x="596" y="280" width="96" height="58" rx="5" class="blk"/><text x="644" y="306" text-anchor="middle" class="lbl">2-to-4 [3]</text><text x="644" y="324" text-anchor="middle" class="sub mono">m₁₂..m₁₅ (=0)</text>
+
+  <!-- Wiring from Left Decoder outputs to E pins on right decoders -->
+  <path d="M 466 158 L 510 158 L 510 96 L 596 96" class="wire"/><text x="580" y="92" class="sub mono">E₀=0</text>
+  <path d="M 466 172 L 525 172 L 525 170 L 596 170" class="wire"/><text x="580" y="166" class="sub mono">E₁=0</text>
+  <path d="M 466 186 L 525 186 L 525 244 L 596 244" class="w-hi"/><text x="576" y="239" class="lbl mono t-red">E₂=1</text>
+  <path d="M 466 200 L 510 200 L 510 318 L 596 318" class="wire"/><text x="580" y="314" class="sub mono">E₃=0</text>
+
+  <!-- Shared LSB wires x1, x0 -->
+  <text x="546" y="356" class="lbl mono">x₁=1, x₀=1 (공통 입력)</text>
+  <path d="M 556 340 L 556 76 L 596 76" class="wire"/>
+  <circle cx="556" cy="150" r="2.5" class="dot-k"/><path d="M 556 150 L 596 150" class="wire"/>
+  <circle cx="556" cy="224" r="2.5" class="dot-k"/><path d="M 556 224 L 596 224" class="wire"/>
+  <circle cx="556" cy="298" r="2.5" class="dot-k"/><path d="M 556 298 L 596 298" class="wire"/>
+
+  <!-- Outputs -->
+  <path d="M 692 87 L 728 87" class="wire"/><text x="734" y="91" class="sub mono">m₀..m₃</text>
+  <path d="M 692 161 L 728 161" class="wire"/><text x="734" y="165" class="sub mono">m₄..m₇</text>
+  <path d="M 692 248 L 728 248" class="w-hi"/><text x="734" y="252" class="lbl mono t-red">m₁₁ = 1</text>
+  <path d="M 692 228 L 728 228" class="wire"/><text x="734" y="232" class="sub mono">m₈..m₁₀=0</text>
+  <path d="M 692 309 L 728 309" class="wire"/><text x="734" y="313" class="sub mono">m₁₂..m₁₅</text>
+</svg>

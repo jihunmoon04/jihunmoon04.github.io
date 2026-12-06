@@ -23,9 +23,15 @@ const MOVED = {
 const FILE_REDIRECTS = {
   '/study/digital-logic/half-adder': '/study/digital-logic/04-combinational-msi/01-adders-and-subtractors',
   '/study/digital-logic/karnaugh-map': '/study/digital-logic/start',
-  '/study/digital-logic/msi-combinational': '/study/digital-logic/04-combinational-msi/03-bcd-comparator-msi',
-  '/study/digital-logic/flip-flops': '/study/digital-logic/05-latches-and-flipflops/02-flipflops',
+  '/study/digital-logic/msi-combinational': '/study/digital-logic/04-combinational-msi/03-bcd-and-comparator',
+  '/study/digital-logic/flip-flops': '/study/digital-logic/05-latches-and-flipflops/04-edge-triggered-ff',
   '/study/digital-logic/counters': '/study/digital-logic/06-counters-and-fsm/01-counters',
+  '/study/digital-logic/04-combinational-msi/03-bcd-comparator-msi': '/study/digital-logic/04-combinational-msi/03-bcd-and-comparator',
+  '/study/digital-logic/04-combinational-msi/04-pld-prom-pla-pal': '/study/digital-logic/04-combinational-msi/06-pld-prom-pla-pal',
+  '/study/digital-logic/05-latches-and-flipflops/01-latches-and-timing': '/study/digital-logic/05-latches-and-flipflops/01-bistable-and-latches',
+  '/study/digital-logic/05-latches-and-flipflops/02-flipflops': '/study/digital-logic/05-latches-and-flipflops/04-edge-triggered-ff',
+  '/study/digital-logic/05-latches-and-flipflops/03-registers-and-shift': '/study/digital-logic/05-latches-and-flipflops/05-registers-and-shift',
+  '/study/digital-logic/06-counters-and-fsm/03-synchronous-fsm-analysis': '/study/digital-logic/06-counters-and-fsm/03-fsm-models-and-analysis',
 };
 
 const redirects = {

@@ -1,0 +1,152 @@
+<svg xmlns="http://www.w3.org/2000/svg" class="sch" viewBox="0 0 780 390" role="img" aria-label="SR, JK, D, T 플립플롭 다음 상태 K-맵과 특성 방정식 및 여기표 요약">
+  <style>
+    .sch { font-family: 'Noto Sans KR', system-ui, sans-serif; color: var(--ink, #141312); }
+    .sch .wire { fill: none; stroke: var(--ink, #141312); stroke-width: 1.5; }
+    .sch .loop-red { fill: var(--sch-red-bg, rgba(179,38,30,0.12)); stroke: var(--sch-red, #b3261e); stroke-width: 1.7; }
+    .sch .loop-blue { fill: var(--sch-blue-bg, rgba(31,95,168,0.12)); stroke: var(--sch-blue, #1f5fa8); stroke-width: 1.7; }
+    .sch .loop-green { fill: var(--sch-green-bg, rgba(46,125,50,0.12)); stroke: var(--sch-green, #2e7d32); stroke-width: 1.7; }
+    .sch .box { fill: var(--paper, #f4f1ea); stroke: var(--ink, #141312); stroke-width: 1.4; }
+    .sch .panel { fill: var(--paper, #f4f1ea); stroke: var(--rule-soft, rgba(20,19,18,0.22)); stroke-width: 1.2; }
+    .sch .grid { stroke: var(--rule-soft, rgba(20,19,18,0.35)); stroke-width: 1; }
+    .sch .lbl { font: 700 12px 'JetBrains Mono', ui-monospace, monospace; fill: var(--ink, #141312); }
+    .sch .lbl-red { font: 700 12px 'JetBrains Mono', ui-monospace, monospace; fill: var(--sch-red, #b3261e); }
+    .sch .lbl-blue { font: 700 12px 'JetBrains Mono', ui-monospace, monospace; fill: var(--sch-blue, #1f5fa8); }
+    .sch .lbl-green { font: 700 12px 'JetBrains Mono', ui-monospace, monospace; fill: var(--sch-green, #2e7d32); }
+    .sch .sub { font: 500 11px 'Noto Sans KR', system-ui, sans-serif; fill: var(--ink-2, #3a3835); }
+    .sch .tag { font: 700 10.5px 'JetBrains Mono', ui-monospace, monospace; fill: var(--muted, #6e6a63); }
+    .sch .title { font: 700 13px 'Noto Sans KR', system-ui, sans-serif; fill: var(--ink, #141312); }
+    .sch .th { font: 700 11px 'JetBrains Mono', ui-monospace, monospace; fill: var(--ink, #141312); }
+    .sch .td { font: 500 11px 'JetBrains Mono', ui-monospace, monospace; fill: var(--ink-2, #3a3835); }
+  </style>
+
+  <text x="18" y="24" class="title">플립플롭 특성 방정식(Characteristic Equations) K-맵 유도 및 요약 (Lec 17 p.41–43)</text>
+  <text x="18" y="42" class="sub">현재 상태 Q와 입력(SR, JK, D, T)으로 다음 상태 Q⁺의 카르노 맵을 채워 묶으면 대수적 특성 방정식이 바로 나온다.</text>
+
+  <!-- Panel 1: SR K-map -->
+  <rect x="18" y="54" width="242" height="170" rx="4" class="panel" />
+  <text x="32" y="74" class="title">1. SR FF K-맵 (SR=0 조건)</text>
+  <text x="150" y="94" text-anchor="middle" class="tag">SR</text>
+  <text x="90"  y="108" text-anchor="middle" class="tag">00</text>
+  <text x="128" y="108" text-anchor="middle" class="tag">01</text>
+  <text x="166" y="108" text-anchor="middle" class="tag">11</text>
+  <text x="204" y="108" text-anchor="middle" class="tag">10</text>
+  <text x="58" y="132" text-anchor="middle" class="tag">Q=0</text>
+  <text x="58" y="164" text-anchor="middle" class="tag">Q=1</text>
+
+  <rect x="72" y="114" width="152" height="62" class="box" />
+  <line x1="110" y1="114" x2="110" y2="176" class="grid" />
+  <line x1="148" y1="114" x2="148" y2="176" class="grid" />
+  <line x1="186" y1="114" x2="186" y2="176" class="grid" />
+  <line x1="72" y1="145" x2="224" y2="145" class="grid" />
+  <!-- K-map loops: S (cols 11,10) in red; R'Q wraparound (00 and 10 when Q=1) in blue -->
+  <rect x="152" y="118" width="68" height="54" rx="5" class="loop-red" />
+  <rect x="75" y="149" width="32" height="23" rx="4" class="loop-blue" />
+  <rect x="189" y="149" width="32" height="23" rx="4" class="loop-blue" />
+  <!-- Values -->
+  <text x="91"  y="134" text-anchor="middle" class="lbl">0</text>
+  <text x="129" y="134" text-anchor="middle" class="lbl">0</text>
+  <text x="167" y="134" text-anchor="middle" class="tag">−</text>
+  <text x="205" y="134" text-anchor="middle" class="lbl-red">1</text>
+  <text x="91"  y="165" text-anchor="middle" class="lbl-blue">1</text>
+  <text x="129" y="165" text-anchor="middle" class="lbl">0</text>
+  <text x="167" y="165" text-anchor="middle" class="tag">−</text>
+  <text x="205" y="165" text-anchor="middle" class="lbl-red">1</text>
+  <text x="139" y="198" text-anchor="middle" class="lbl">Q⁺ = <tspan class="lbl-red">S</tspan> + <tspan class="lbl-blue">R′Q</tspan></text>
+  <text x="139" y="214" text-anchor="middle" class="tag">금지 입력 SR=11은 무관항(−)</text>
+
+  <!-- Panel 2: JK K-map -->
+  <rect x="272" y="54" width="242" height="170" rx="4" class="panel" />
+  <text x="286" y="74" class="title">2. JK FF K-맵</text>
+  <text x="404" y="94" text-anchor="middle" class="tag">JK</text>
+  <text x="344" y="108" text-anchor="middle" class="tag">00</text>
+  <text x="382" y="108" text-anchor="middle" class="tag">01</text>
+  <text x="420" y="108" text-anchor="middle" class="tag">11</text>
+  <text x="458" y="108" text-anchor="middle" class="tag">10</text>
+  <text x="312" y="132" text-anchor="middle" class="tag">Q=0</text>
+  <text x="312" y="164" text-anchor="middle" class="tag">Q=1</text>
+
+  <rect x="326" y="114" width="152" height="62" class="box" />
+  <line x1="364" y1="114" x2="364" y2="176" class="grid" />
+  <line x1="402" y1="114" x2="402" y2="176" class="grid" />
+  <line x1="440" y1="114" x2="440" y2="176" class="grid" />
+  <line x1="326" y1="145" x2="478" y2="145" class="grid" />
+  <!-- K-map loops: J·Q' (Q=0, cols 11,10) in red; K'·Q (Q=1, cols 00,10 wrap) in blue -->
+  <rect x="406" y="118" width="68" height="24" rx="4" class="loop-red" />
+  <rect x="329" y="149" width="32" height="23" rx="4" class="loop-blue" />
+  <rect x="443" y="149" width="32" height="23" rx="4" class="loop-blue" />
+  <!-- Values -->
+  <text x="345" y="134" text-anchor="middle" class="lbl">0</text>
+  <text x="383" y="134" text-anchor="middle" class="lbl">0</text>
+  <text x="421" y="134" text-anchor="middle" class="lbl-red">1</text>
+  <text x="459" y="134" text-anchor="middle" class="lbl-red">1</text>
+  <text x="345" y="165" text-anchor="middle" class="lbl-blue">1</text>
+  <text x="383" y="165" text-anchor="middle" class="lbl">0</text>
+  <text x="421" y="165" text-anchor="middle" class="lbl">0</text>
+  <text x="459" y="165" text-anchor="middle" class="lbl-blue">1</text>
+  <text x="393" y="198" text-anchor="middle" class="lbl">Q⁺ = <tspan class="lbl-red">JQ′</tspan> + <tspan class="lbl-blue">K′Q</tspan></text>
+  <text x="393" y="214" text-anchor="middle" class="tag">JK=11에서 Q=0→1, Q=1→0</text>
+
+  <!-- Panel 3: D & T K-maps -->
+  <rect x="526" y="54" width="236" height="170" rx="4" class="panel" />
+  <text x="540" y="74" class="title">3. D · T FF K-맵</text>
+
+  <!-- D 2x2 map -->
+  <text x="594" y="95" text-anchor="middle" class="tag">D=0   D=1</text>
+  <text x="544" y="120" class="tag">Q=0</text>
+  <text x="544" y="148" class="tag">Q=1</text>
+  <rect x="566" y="102" width="58" height="56" class="box" />
+  <line x1="595" y1="102" x2="595" y2="158" class="grid" />
+  <line x1="566" y1="130" x2="624" y2="130" class="grid" />
+  <rect x="598" y="106" width="22" height="48" rx="4" class="loop-green" />
+  <text x="580" y="121" text-anchor="middle" class="lbl">0</text>
+  <text x="609" y="121" text-anchor="middle" class="lbl-green">1</text>
+  <text x="580" y="149" text-anchor="middle" class="lbl">0</text>
+  <text x="609" y="149" text-anchor="middle" class="lbl-green">1</text>
+  <text x="595" y="182" text-anchor="middle" class="lbl-green">Q⁺ = D</text>
+
+  <!-- T 2x2 map -->
+  <text x="708" y="95" text-anchor="middle" class="tag">T=0   T=1</text>
+  <text x="658" y="120" class="tag">Q=0</text>
+  <text x="658" y="148" class="tag">Q=1</text>
+  <rect x="680" y="102" width="58" height="56" class="box" />
+  <line x1="709" y1="102" x2="709" y2="158" class="grid" />
+  <line x1="680" y1="130" x2="738" y2="130" class="grid" />
+  <rect x="712" y="106" width="22" height="20" rx="4" class="loop-red" />
+  <rect x="683" y="134" width="22" height="20" rx="4" class="loop-blue" />
+  <text x="694" y="121" text-anchor="middle" class="lbl">0</text>
+  <text x="723" y="121" text-anchor="middle" class="lbl-red">1</text>
+  <text x="694" y="149" text-anchor="middle" class="lbl-blue">1</text>
+  <text x="723" y="149" text-anchor="middle" class="lbl">0</text>
+  <text x="709" y="182" text-anchor="middle" class="lbl">Q⁺ = <tspan class="lbl-red">TQ′</tspan>+<tspan class="lbl-blue">T′Q</tspan></text>
+  <text x="709" y="200" text-anchor="middle" class="lbl">= T ⊕ Q</text>
+
+  <!-- Bottom Summary Table: Characteristic Eqs & Excitation hint -->
+  <rect x="18" y="236" width="744" height="140" rx="4" class="panel" />
+  <text x="32" y="256" class="title">4. 4대 플립플롭 특성 방정식과 설계 활용 (Figure 6.25b)</text>
+
+  <text x="62"  y="278" text-anchor="middle" class="th">종류</text>
+  <text x="206" y="278" text-anchor="middle" class="th">특성 방정식 Q⁺</text>
+  <text x="394" y="278" text-anchor="middle" class="th">제약 조건</text>
+  <text x="598" y="278" text-anchor="middle" class="th">핵심 해석 포인트</text>
+  <line x1="32" y1="286" x2="748" y2="286" class="grid" />
+
+  <text x="62"  y="306" text-anchor="middle" class="lbl">SR</text>
+  <text x="206" y="306" text-anchor="middle" class="lbl">Q⁺ = S + R′Q</text>
+  <text x="394" y="306" text-anchor="middle" class="lbl-red">SR = 0 (1,1 금지)</text>
+  <text x="598" y="306" text-anchor="middle" class="sub">S=1이면 셋, S=0·R=0이면 Q 유지</text>
+
+  <text x="62"  y="326" text-anchor="middle" class="lbl">JK</text>
+  <text x="206" y="326" text-anchor="middle" class="lbl-blue">Q⁺ = JQ′ + K′Q</text>
+  <text x="394" y="326" text-anchor="middle" class="sub">제한 없음</text>
+  <text x="598" y="326" text-anchor="middle" class="sub">Q=0일 땐 J로 1, Q=1일 땐 K′로 1 유지 (만능 FF)</text>
+
+  <text x="62"  y="346" text-anchor="middle" class="lbl-green">D</text>
+  <text x="206" y="346" text-anchor="middle" class="lbl-green">Q⁺ = D</text>
+  <text x="394" y="346" text-anchor="middle" class="sub">제한 없음</text>
+  <text x="598" y="346" text-anchor="middle" class="sub">현 상태 무관하게 다음 비트를 그대로 대입 → FSM 회로 분석 최빈출</text>
+
+  <text x="62"  y="366" text-anchor="middle" class="lbl">T</text>
+  <text x="206" y="366" text-anchor="middle" class="lbl">Q⁺ = T ⊕ Q</text>
+  <text x="394" y="366" text-anchor="middle" class="sub">제한 없음</text>
+  <text x="598" y="366" text-anchor="middle" class="sub">T=1일 때 반전, T=0일 때 유지 → 카운터 설계의 핵심</text>
+</svg>

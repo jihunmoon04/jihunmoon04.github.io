@@ -1,0 +1,74 @@
+<svg xmlns="http://www.w3.org/2000/svg" class="sch" viewBox="0 0 780 280" role="img" aria-label="클록 동기 순차회로 분석 6단계 변환 흐름도">
+  <style>
+    .sch { font-family: 'Noto Sans KR', system-ui, sans-serif; color: var(--ink, #141312); }
+    .sch .wire { fill: none; stroke: var(--ink, #141312); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+    .sch .wire-b { fill: none; stroke: var(--sch-blue, #1f5fa8); stroke-width: 1.6; stroke-dasharray: 4 3; stroke-linecap: round; }
+    .sch .card { fill: var(--paper, #f4f1ea); stroke: var(--ink, #141312); stroke-width: 1.5; }
+    .sch .badge { fill: var(--ink, #141312); }
+    .sch .num { font: 700 12px 'JetBrains Mono', ui-monospace, monospace; fill: var(--paper, #f4f1ea); }
+    .sch .title { font: 700 12.5px 'Noto Sans KR', system-ui, sans-serif; fill: var(--ink, #141312); }
+    .sch .sub { font: 500 11px 'Noto Sans KR', system-ui, sans-serif; fill: var(--ink-2, #3a3835); }
+    .sch .lbl-b { font: 700 11px 'Noto Sans KR', system-ui, sans-serif; fill: var(--sch-blue, #1f5fa8); }
+  </style>
+  <defs>
+    <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 0 1.5 L 8 5 L 0 8.5 z" fill="var(--ink, #141312)" />
+    </marker>
+    <marker id="arr-b" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 0 1.5 L 8 5 L 0 8.5 z" fill="var(--sch-blue, #1f5fa8)" />
+    </marker>
+  </defs>
+
+  <text x="20" y="24" class="title">동기 순차회로 분석 6단계: 회로도 → 대수식 → 표 → 상태도 (Lecture 21 p.9)</text>
+
+  <!-- Row 1: Steps 1 -> 2 -> 3 -->
+  <rect x="20" y="44" width="218" height="74" rx="4" class="card" />
+  <circle cx="42" cy="66" r="11" class="badge" /><text x="42" y="70" text-anchor="middle" class="num">1</text>
+  <text x="62" y="70" class="title">논리 회로도 확인</text>
+  <text x="32" y="92" class="sub">플립플롭 종류(D/JK/T), 입력,</text>
+  <text x="32" y="108" class="sub">출력 및 피드백 배선 식별</text>
+
+  <line x1="238" y1="81" x2="274" y2="81" class="wire" marker-end="url(#arr)" />
+
+  <rect x="278" y="44" width="222" height="74" rx="4" class="card" />
+  <circle cx="300" cy="66" r="11" class="badge" /><text x="300" y="70" text-anchor="middle" class="num">2</text>
+  <text x="320" y="70" class="title">여기식 · 출력식 읽기</text>
+  <text x="290" y="92" class="sub">게이트를 역추적해 D / J,K 식과</text>
+  <text x="290" y="108" class="sub">출력 z (x 포함 여부 확인) 작성</text>
+
+  <line x1="500" y1="81" x2="536" y2="81" class="wire" marker-end="url(#arr)" />
+
+  <rect x="540" y="44" width="220" height="74" rx="4" class="card" />
+  <circle cx="562" cy="66" r="11" class="badge" /><text x="562" y="70" text-anchor="middle" class="num">3</text>
+  <text x="582" y="70" class="title">전이식 (Transition Eq.)</text>
+  <text x="552" y="92" class="sub">특성방정식에 대입해 Q⁺ 구하기</text>
+  <text x="552" y="108" class="sub">D: Q⁺=D / JK: Q⁺=JQ′+K′Q</text>
+
+  <!-- Step 3 -> Step 4 (right down) and Step 2 -> Excitation Table -> Step 4 -->
+  <polyline points="650,118 650,148 129,148 129,174" class="wire" marker-end="url(#arr)" />
+  <polyline points="389,118 389,136 220,136 220,174" class="wire-b" marker-end="url(#arr-b)" />
+  <text x="305" y="132" text-anchor="middle" class="lbl-b">JK 대안 경로: 여기표 먼저 작성 후 변환</text>
+
+  <!-- Row 2: Steps 4 -> 5 -> 6 -->
+  <rect x="20" y="178" width="218" height="82" rx="4" class="card" />
+  <circle cx="42" cy="200" r="11" class="badge" /><text x="42" y="204" text-anchor="middle" class="num">4</text>
+  <text x="62" y="204" class="title">전이표 (Transition Table)</text>
+  <text x="32" y="226" class="sub">모든 (현재 상태 비트, 입력)에 대해</text>
+  <text x="32" y="242" class="sub">다음 상태 Q⁺와 출력 값 나열</text>
+
+  <line x1="238" y1="219" x2="274" y2="219" class="wire" marker-end="url(#arr)" />
+
+  <rect x="278" y="178" width="222" height="82" rx="4" class="card" />
+  <circle cx="300" cy="200" r="11" class="badge" /><text x="300" y="204" text-anchor="middle" class="num">5</text>
+  <text x="320" y="204" class="title">상태표 (State Table)</text>
+  <text x="290" y="226" class="sub">이진 코드를 기호 이름으로 치환</text>
+  <text x="290" y="242" class="sub">(00→A, 01→B, 10→C, 11→D)</text>
+
+  <line x1="500" y1="219" x2="536" y2="219" class="wire" marker-end="url(#arr)" />
+
+  <rect x="540" y="178" width="220" height="82" rx="4" class="card" />
+  <circle cx="562" cy="200" r="11" class="badge" /><text x="562" y="204" text-anchor="middle" class="num">6</text>
+  <text x="582" y="204" class="title">상태도 (State Diagram)</text>
+  <text x="552" y="226" class="sub">Mealy: 화살표 위에 x / z</text>
+  <text x="552" y="242" class="sub">Moore: 원 안에 상태 / z, 화살표 x</text>
+</svg>

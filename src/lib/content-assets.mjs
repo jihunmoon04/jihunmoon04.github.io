@@ -1,3 +1,4 @@
+import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -545,8 +546,65 @@ function contentAssetExists(contentRoot, siteUrlPath) {
  * 따옴표 안에 '480'(px) 또는 '4:3'(비율)을 쓰면 그 크기로 고정.
  */
 const HTML_RE = /\.html?(?:[?#].*)?$/i;
+const SVG_RE = /\.svg(?:[?#].*)?$/i;
 const h = (tagName, properties = {}, children = []) => ({ type: 'element', tagName, properties, children });
 const t = (value) => ({ type: 'text', value });
+
+function namespaceSvgIds(svgText, prefix) {
+  return svgText
+    .replace(/\bid=(["'])([^"']+)\1/g, (_, q, id) => `id=${q}${prefix}${id}${q}`)
+    .replace(/\burl\((["']?)#([^)"'\s]+)\1\)/g, (_, q, id) => `url(${q}#${prefix}${id}${q})`)
+    .replace(/\b(xlink:)?href=(["'])#([^"']+)\2/g, (_, xl, q, id) => `${xl || ''}href=${q}#${prefix}${id}${q}`);
+}
+
+function vizSvgNode(img, contentRoot, isMdx) {
+  const src = img.url;
+  const label = img.alt || '';
+  const size = (img.title || '').trim();
+  const [rawPath] = splitUrlParts(src);
+  const decodedPath =
+    rawPath.startsWith('/') && !rawPath.startsWith('//') ? path.posix.normalize(safeDecodePath(rawPath)) : '';
+  if (!decodedPath || !contentAssetExists(contentRoot, decodedPath)) return null;
+
+  const maxStyle = /^\d+(?:px)?$/.test(size) ? ` style="max-width:${parseInt(size, 10)}px;margin:0 auto"` : '';
+  if (isMdx) {
+    const frameProps = { className: ['viz-svg-frame'] };
+    const imgProps = { src, alt: label, style: 'display:block;width:100%;height:auto;margin:0 auto' };
+    if (/^\d+(?:px)?$/.test(size)) {
+      imgProps.style = `display:block;width:100%;max-width:${parseInt(size, 10)}px;height:auto;margin:0 auto`;
+    }
+    return {
+      type: 'vizFigure',
+      data: {
+        hName: 'figure',
+        hProperties: { className: ['viz-plate', 'viz-svg-plate'] },
+        hChildren: [
+          h('div', frameProps, [h('img', imgProps)]),
+          h('figcaption', { className: ['viz-cap'] }, [
+            h('span', { className: ['viz-no'] }),
+            h('span', { className: ['viz-t'] }, [t(label)]),
+            h('a', { href: src, target: '_blank', rel: ['noreferrer'] }, [t('새 창 ↗')]),
+          ]),
+        ],
+      },
+    };
+  }
+
+  const candidate = path.resolve(contentRoot, decodedPath.slice(1));
+  let svg = fs.readFileSync(candidate, 'utf8').trim();
+  svg = svg
+    .replace(/^\s*<\?xml[\s\S]*?\?>\s*/i, '')
+    .replace(/^\s*<!DOCTYPE[\s\S]*?>\s*/i, '')
+    .trim();
+  const hash = crypto.createHash('sha1').update(decodedPath).digest('hex').slice(0, 6);
+  svg = namespaceSvgIds(svg, `s_${hash}_`);
+
+  const inner = maxStyle ? `<div${maxStyle}>${svg}</div>` : svg;
+  return {
+    type: 'html',
+    value: `<figure class="viz-plate viz-svg-plate"><div class="viz-svg-frame">${inner}</div><figcaption class="viz-cap"><span class="viz-no"></span><span class="viz-t">${escapeHtml(label)}</span><a href="${escapeHtml(src)}" target="_blank" rel="noreferrer">새 창 ↗</a></figcaption></figure>`,
+  };
+}
 
 function vizNode(img) {
   const src = img.url;
@@ -582,14 +640,21 @@ function vizNode(img) {
   };
 }
 
-function embedFigures(node) {
+function embedFigures(node, contentRoot, isMdx) {
   if (!Array.isArray(node.children)) return;
   node.children = node.children.map((c) => {
     if (c.type === 'paragraph') {
       const kids = c.children.filter((k) => !(k.type === 'text' && !k.value.trim()));
-      if (kids.length === 1 && kids[0].type === 'image' && HTML_RE.test(kids[0].url || '')) return vizNode(kids[0]);
+      if (kids.length === 1 && kids[0].type === 'image') {
+        const url = kids[0].url || '';
+        if (HTML_RE.test(url)) return vizNode(kids[0]);
+        if (SVG_RE.test(url)) {
+          const svgFig = vizSvgNode(kids[0], contentRoot, isMdx);
+          if (svgFig) return svgFig;
+        }
+      }
     }
-    embedFigures(c);
+    embedFigures(c, contentRoot, isMdx);
     return c;
   });
 }
@@ -676,7 +741,8 @@ export function remarkContentAssets() {
         }
       }
     });
-    embedFigures(tree);
+    const isMdx = resolved.toLowerCase().endsWith('.mdx');
+    embedFigures(tree, contentRoot, isMdx);
   };
 }
 

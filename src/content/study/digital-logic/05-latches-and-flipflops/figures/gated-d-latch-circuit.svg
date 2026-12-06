@@ -1,0 +1,154 @@
+<svg xmlns="http://www.w3.org/2000/svg" class="sch" viewBox="0 0 780 390" role="img" aria-label="게이트형 D 래치 회로도, SR 금지상태 제거 원리 및 진리표와 논리 기호">
+  <style>
+    .sch { font-family: 'Noto Sans KR', system-ui, sans-serif; color: var(--ink, #141312); }
+    .sch .wire { fill: none; stroke: var(--ink, #141312); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+    .sch .wire-red { fill: none; stroke: var(--sch-red, #b3261e); stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+    .sch .wire-blue { fill: none; stroke: var(--sch-blue, #1f5fa8); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+    .sch .wire-green { fill: none; stroke: var(--sch-green, #2e7d32); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+    .sch .wire-dashed { fill: none; stroke: var(--muted, #6e6a63); stroke-width: 1.3; stroke-dasharray: 4 3; }
+    .sch .box { fill: var(--paper, #f4f1ea); stroke: var(--ink, #141312); stroke-width: 1.6; }
+    .sch .panel { fill: var(--paper, #f4f1ea); stroke: var(--rule-soft, rgba(20,19,18,0.22)); stroke-width: 1.2; }
+    .sch .panel-green { fill: var(--sch-green-bg, rgba(46,125,50,0.08)); stroke: var(--sch-green, #2e7d32); stroke-width: 1.2; }
+    .sch .bubble { fill: var(--paper, #f4f1ea); stroke: var(--ink, #141312); stroke-width: 1.5; }
+    .sch .dot { fill: var(--ink, #141312); }
+    .sch .lbl { font: 700 12px 'JetBrains Mono', ui-monospace, monospace; fill: var(--ink, #141312); }
+    .sch .lbl-red { font: 700 12px 'JetBrains Mono', ui-monospace, monospace; fill: var(--sch-red, #b3261e); }
+    .sch .lbl-blue { font: 700 12px 'JetBrains Mono', ui-monospace, monospace; fill: var(--sch-blue, #1f5fa8); }
+    .sch .lbl-green { font: 700 12px 'Noto Sans KR', system-ui, sans-serif; fill: var(--sch-green, #2e7d32); }
+    .sch .sub { font: 500 11px 'Noto Sans KR', system-ui, sans-serif; fill: var(--ink-2, #3a3835); }
+    .sch .tag { font: 700 11px 'Noto Sans KR', system-ui, sans-serif; fill: var(--muted, #6e6a63); }
+    .sch .title { font: 700 13px 'Noto Sans KR', system-ui, sans-serif; fill: var(--ink, #141312); }
+    .sch .th { font: 700 11px 'JetBrains Mono', ui-monospace, monospace; fill: var(--ink, #141312); }
+    .sch .td { font: 500 11px 'JetBrains Mono', ui-monospace, monospace; fill: var(--ink-2, #3a3835); }
+    .sch .rule { stroke: var(--rule-soft, rgba(20,19,18,0.22)); stroke-width: 1; }
+  </style>
+
+  <text x="18" y="24" class="title">게이트형 D 래치(Gated D Latch) — 인버터 하나로 SR의 금지 입력 제거</text>
+  <text x="18" y="42" class="sub">게이트형 SR 래치의 S와 R 사이에 NOT 게이트를 연결하면 (S, R) = (D, D′)가 되어 S=R=1 조합이 구조적으로 원천 차단된다.</text>
+
+  <!-- LEFT: Gate-level circuit -->
+  <rect x="18" y="54" width="464" height="320" rx="4" class="panel" />
+  <text x="34" y="76" class="title">1. 게이트형 D 래치 내부 회로 (Figure 6.6a)</text>
+
+  <!-- Highlight Inverter between S and R -->
+  <rect x="44" y="102" width="76" height="162" rx="4" class="panel-green" />
+  <text x="82" y="256" text-anchor="middle" class="lbl-green">S = D, R = D′</text>
+
+  <!-- Input D and Inverter -->
+  <line x1="28" y1="118" x2="180" y2="118" class="wire-red" />
+  <text x="24" y="111" class="lbl-red">D</text>
+  <circle cx="80" cy="118" r="3" class="dot" />
+  <!-- Down to inverter -->
+  <line x1="80" y1="118" x2="80" y2="156" class="wire-red" />
+  <polygon points="66,156 94,156 80,186" class="box" />
+  <circle cx="80" cy="191" r="4" class="bubble" />
+  <polyline points="80,195 80,236 180,236" class="wire-blue" />
+  <text x="128" y="230" class="lbl-blue">D′ → R</text>
+  <text x="130" y="112" class="lbl-red">D → S</text>
+
+  <!-- Enable C -->
+  <line x1="126" y1="176" x2="162" y2="176" class="wire" />
+  <text x="108" y="170" class="lbl">Enable(C)</text>
+  <circle cx="162" cy="176" r="3" class="dot" />
+  <polyline points="162,176 162,138 180,138" class="wire" />
+  <polyline points="162,176 162,216 180,216" class="wire" />
+
+  <!-- Top steering NAND -->
+  <path d="M 180 108 L 214 108 A 20 20 0 0 1 214 148 L 180 148 Z" class="box" />
+  <circle cx="238" cy="128" r="4" class="bubble" />
+  <line x1="242" y1="128" x2="316" y2="128" class="wire" />
+  <text x="278" y="121" text-anchor="middle" class="tag">S′=(DC)′</text>
+
+  <!-- Bottom steering NAND -->
+  <path d="M 180 206 L 214 206 A 20 20 0 0 1 214 246 L 180 246 Z" class="box" />
+  <circle cx="238" cy="226" r="4" class="bubble" />
+  <line x1="242" y1="226" x2="316" y2="226" class="wire" />
+  <text x="278" y="241" text-anchor="middle" class="tag">R′=(D′C)′</text>
+
+  <!-- Output Latch Top NAND -->
+  <line x1="298" y1="146" x2="316" y2="146" class="wire" />
+  <path d="M 316 116 L 350 116 A 20 20 0 0 1 350 156 L 316 156 Z" class="box" />
+  <circle cx="374" cy="136" r="4" class="bubble" />
+  <line x1="378" y1="136" x2="438" y2="136" class="wire" />
+  <circle cx="398" cy="136" r="3" class="dot" />
+  <text x="446" y="140" class="lbl">Q</text>
+
+  <!-- Output Latch Bottom NAND -->
+  <line x1="298" y1="208" x2="316" y2="208" class="wire" />
+  <path d="M 316 196 L 350 196 A 20 20 0 0 1 350 236 L 316 236 Z" class="box" />
+  <circle cx="374" cy="216" r="4" class="bubble" />
+  <line x1="378" y1="216" x2="438" y2="216" class="wire" />
+  <circle cx="398" cy="216" r="3" class="dot" />
+  <text x="446" y="220" class="lbl">Q′</text>
+
+  <!-- Cross feed -->
+  <polyline points="398,136 398,162 298,192 298,208" class="wire" />
+  <polyline points="398,216 398,192 298,162 298,146" class="wire" />
+
+  <!-- Bottom note inside left panel -->
+  <rect x="34" y="278" width="432" height="80" rx="3" class="box" />
+  <text x="46" y="298" class="lbl">투명성(Transparency) 특성</text>
+  <text x="46" y="317" class="sub">• C = 1(열림): D=1 → S′=0, R′=1 → Q=1 / D=0 → S′=1, R′=0 → Q=0</text>
+  <text x="46" y="334" class="sub">  즉, C=1인 동안 출력 Q가 입력 D를 그대로 투명하게 따라간다 (Q⁺ = D).</text>
+  <text x="46" y="350" class="sub">• C = 0(닫힘): 앞단 두 NAND 출력 S′=R′=1 → 직전 Q 값을 붙잡고 유지(Hold).</text>
+
+  <!-- RIGHT: Table + Symbol + Proof -->
+  <rect x="498" y="54" width="264" height="320" rx="4" class="panel" />
+  <text x="514" y="76" class="title">2. 진리표 및 논리 기호</text>
+
+  <!-- Table -->
+  <rect x="514" y="88" width="232" height="106" rx="3" class="box" />
+  <text x="542" y="106" text-anchor="middle" class="th">D</text>
+  <text x="580" y="106" text-anchor="middle" class="th">C</text>
+  <text x="626" y="106" text-anchor="middle" class="th">Q⁺</text>
+  <text x="668" y="106" text-anchor="middle" class="th">(Q′)⁺</text>
+  <text x="716" y="106" text-anchor="middle" class="th">모드</text>
+  <line x1="522" y1="114" x2="738" y2="114" class="rule" />
+
+  <text x="542" y="134" text-anchor="middle" class="lbl-blue">0</text>
+  <text x="580" y="134" text-anchor="middle" class="td">1</text>
+  <text x="626" y="134" text-anchor="middle" class="lbl-blue">0</text>
+  <text x="668" y="134" text-anchor="middle" class="td">1</text>
+  <text x="716" y="134" text-anchor="middle" class="sub">투명</text>
+
+  <text x="542" y="156" text-anchor="middle" class="lbl-red">1</text>
+  <text x="580" y="156" text-anchor="middle" class="td">1</text>
+  <text x="626" y="156" text-anchor="middle" class="lbl-red">1</text>
+  <text x="668" y="156" text-anchor="middle" class="td">0</text>
+  <text x="716" y="156" text-anchor="middle" class="sub">투명</text>
+
+  <text x="542" y="178" text-anchor="middle" class="td">X</text>
+  <text x="580" y="178" text-anchor="middle" class="lbl">0</text>
+  <text x="626" y="178" text-anchor="middle" class="lbl">Q</text>
+  <text x="668" y="178" text-anchor="middle" class="lbl">Q′</text>
+  <text x="716" y="178" text-anchor="middle" class="sub">유지</text>
+
+  <!-- Two Symbols -->
+  <text x="514" y="216" class="tag">블록 기호 (래치는 C에 삼각형 없음)</text>
+  <rect x="530" y="226" width="60" height="58" class="box" />
+  <line x1="514" y1="242" x2="530" y2="242" class="wire" />
+  <line x1="514" y1="268" x2="530" y2="268" class="wire" />
+  <line x1="590" y1="242" x2="606" y2="242" class="wire" />
+  <line x1="590" y1="268" x2="606" y2="268" class="wire" />
+  <text x="536" y="246" class="lbl">D</text>
+  <text x="536" y="272" class="lbl">C</text>
+  <text x="574" y="246" class="lbl">Q</text>
+  <text x="571" y="272" class="lbl">Q′</text>
+
+  <rect x="654" y="226" width="60" height="58" class="box" />
+  <line x1="638" y1="242" x2="654" y2="242" class="wire" />
+  <line x1="638" y1="268" x2="654" y2="268" class="wire" />
+  <line x1="714" y1="242" x2="730" y2="242" class="wire" />
+  <circle cx="718" cy="268" r="3.8" class="bubble" />
+  <line x1="722" y1="268" x2="730" y2="268" class="wire" />
+  <text x="660" y="246" class="lbl">D</text>
+  <text x="660" y="272" class="lbl">C</text>
+  <text x="698" y="246" class="lbl">Q</text>
+  <text x="698" y="272" class="lbl">Q</text>
+
+  <!-- Comparison box -->
+  <rect x="514" y="298" width="232" height="60" rx="3" class="panel-green" />
+  <text x="524" y="317" class="lbl-green">왜 SR의 문제가 사라지는가?</text>
+  <text x="524" y="334" class="sub">• D=0 → (S,R)=(0,1), D=1 → (1,0)</text>
+  <text x="524" y="350" class="sub">• (1,1)이 아예 불가능 → 금지 상태 없음</text>
+</svg>

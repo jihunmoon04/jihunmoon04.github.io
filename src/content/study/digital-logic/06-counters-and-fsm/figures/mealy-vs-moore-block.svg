@@ -1,0 +1,103 @@
+<svg xmlns="http://www.w3.org/2000/svg" class="sch" viewBox="0 0 780 340" role="img" aria-label="클록 동기 순차회로 Mealy 모델과 Moore 모델 구조 비교">
+  <style>
+    .sch { font-family: 'Noto Sans KR', system-ui, sans-serif; color: var(--ink, #141312); }
+    .sch .wire { fill: none; stroke: var(--ink, #141312); stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+    .sch .wire-red { fill: none; stroke: var(--sch-red, #b3261e); stroke-width: 2.1; stroke-linecap: round; stroke-linejoin: round; }
+    .sch .wire-blue { fill: none; stroke: var(--sch-blue, #1f5fa8); stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+    .sch .box { fill: var(--paper, #f4f1ea); stroke: var(--ink, #141312); stroke-width: 1.6; }
+    .sch .box-mem { fill: var(--sch-green-bg, rgba(46,125,50,0.1)); stroke: var(--sch-green, #2e7d32); stroke-width: 1.6; }
+    .sch .box-next { fill: var(--sch-blue-bg, rgba(31,95,168,0.1)); stroke: var(--sch-blue, #1f5fa8); stroke-width: 1.6; }
+    .sch .box-out { fill: var(--sch-red-bg, rgba(179,38,30,0.1)); stroke: var(--sch-red, #b3261e); stroke-width: 1.6; }
+    .sch .zone { fill: none; stroke: var(--muted, #6e6a63); stroke-width: 1.2; stroke-dasharray: 5 4; }
+    .sch .dot-r { fill: var(--sch-red, #b3261e); }
+    .sch .lbl { font: 700 12px 'JetBrains Mono', ui-monospace, monospace; fill: var(--ink, #141312); }
+    .sch .lbl-r { font: 700 11.5px 'JetBrains Mono', ui-monospace, monospace; fill: var(--sch-red, #b3261e); }
+    .sch .lbl-b { font: 700 11.5px 'JetBrains Mono', ui-monospace, monospace; fill: var(--sch-blue, #1f5fa8); }
+    .sch .sub { font: 500 11px 'Noto Sans KR', system-ui, sans-serif; fill: var(--ink-2, #3a3835); }
+    .sch .title { font: 700 13.5px 'Noto Sans KR', system-ui, sans-serif; fill: var(--ink, #141312); }
+  </style>
+  <defs>
+    <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 0 1.5 L 8 5 L 0 8.5 z" fill="var(--ink, #141312)" />
+    </marker>
+    <marker id="arr-r" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 0 1.5 L 8 5 L 0 8.5 z" fill="var(--sch-red, #b3261e)" />
+    </marker>
+    <marker id="arr-b" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 0 1.5 L 8 5 L 0 8.5 z" fill="var(--sch-blue, #1f5fa8)" />
+    </marker>
+  </defs>
+
+  <!-- Top: Mealy Model -->
+  <rect x="12" y="10" width="756" height="162" rx="4" class="zone" />
+  <text x="26" y="28" class="title">(a) Mealy 모델 — Z = g(X, Q)</text>
+  <text x="275" y="28" class="lbl-r">입력 X가 출력 논리 g로 직접 연결됨 → X가 바뀌면 클록 전에도 Z 변동 가능</text>
+
+  <rect x="130" y="64" width="136" height="58" rx="4" class="box-next" />
+  <text x="198" y="84" text-anchor="middle" class="title">① 다음 상태 논리 f</text>
+  <text x="198" y="102" text-anchor="middle" class="sub">(조합논리)</text>
+
+  <rect x="332" y="64" width="136" height="58" rx="4" class="box-mem" />
+  <text x="400" y="84" text-anchor="middle" class="title">② 기억 소자</text>
+  <text x="400" y="102" text-anchor="middle" class="sub">(클록 플립플롭)</text>
+
+  <rect x="534" y="64" width="136" height="58" rx="4" class="box-out" />
+  <text x="602" y="84" text-anchor="middle" class="title">③ 출력 논리 g</text>
+  <text x="602" y="102" text-anchor="middle" class="sub">(조합논리)</text>
+
+  <!-- Inputs X -> f and direct bypass -> g -->
+  <line x1="36" y1="84" x2="128" y2="84" class="wire" marker-end="url(#arr)" />
+  <text x="48" y="74" class="lbl">입력 X</text>
+  <circle cx="88" cy="84" r="3.5" class="dot-r" />
+  <polyline points="88,84 88,52 508,52 508,80 532,80" class="wire-red" marker-end="url(#arr-r)" />
+  <text x="300" y="45" text-anchor="middle" class="lbl-r">직접 입력 경로 (Mealy의 핵심)</text>
+
+  <!-- f -> Memory -> g -> Z -->
+  <line x1="266" y1="93" x2="330" y2="93" class="wire" marker-end="url(#arr)" />
+  <text x="298" y="86" text-anchor="middle" class="lbl">Q⁺</text>
+  <line x1="468" y1="104" x2="532" y2="104" class="wire" marker-end="url(#arr)" />
+  <text x="500" y="98" text-anchor="middle" class="lbl">Q</text>
+  <line x1="670" y1="93" x2="714" y2="93" class="wire" marker-end="url(#arr)" />
+  <text x="720" y="97" class="lbl">출력 Z</text>
+
+  <!-- Clock -->
+  <line x1="400" y1="154" x2="400" y2="124" class="wire-blue" marker-end="url(#arr-b)" />
+  <text x="410" y="149" class="lbl-b">Clock</text>
+
+  <!-- Feedback Q -> f -->
+  <polyline points="498,104 498,158 106,158 106,106 128,106" class="wire" marker-end="url(#arr)" />
+  <text x="260" y="153" text-anchor="middle" class="sub">현재 상태 Q 피드백</text>
+
+  <!-- Bottom: Moore Model -->
+  <rect x="12" y="182" width="756" height="148" rx="4" class="zone" />
+  <text x="26" y="204" class="title">(b) Moore 모델 — Z = g(Q)</text>
+  <text x="275" y="204" class="lbl-b">출력 논리 g가 오직 현재 상태 Q만 받음 → 클록 에지 사이 X가 흔들려도 Z 유지</text>
+
+  <rect x="130" y="222" width="136" height="58" rx="4" class="box-next" />
+  <text x="198" y="242" text-anchor="middle" class="title">① 다음 상태 논리 f</text>
+  <text x="198" y="260" text-anchor="middle" class="sub">(조합논리)</text>
+
+  <rect x="332" y="222" width="136" height="58" rx="4" class="box-mem" />
+  <text x="400" y="242" text-anchor="middle" class="title">② 기억 소자</text>
+  <text x="400" y="260" text-anchor="middle" class="sub">(클록 플립플롭)</text>
+
+  <rect x="534" y="222" width="136" height="58" rx="4" class="box-out" />
+  <text x="602" y="242" text-anchor="middle" class="title">③ 출력 논리 g</text>
+  <text x="602" y="260" text-anchor="middle" class="sub">(Q만 입력)</text>
+
+  <line x1="36" y1="242" x2="128" y2="242" class="wire" marker-end="url(#arr)" />
+  <text x="48" y="232" class="lbl">입력 X</text>
+
+  <line x1="266" y1="251" x2="330" y2="251" class="wire" marker-end="url(#arr)" />
+  <text x="298" y="244" text-anchor="middle" class="lbl">Q⁺</text>
+  <line x1="468" y1="251" x2="532" y2="251" class="wire" marker-end="url(#arr)" />
+  <text x="500" y="244" text-anchor="middle" class="lbl">Q</text>
+  <line x1="670" y1="251" x2="714" y2="251" class="wire" marker-end="url(#arr)" />
+  <text x="720" y="255" class="lbl">출력 Z</text>
+
+  <line x1="400" y1="312" x2="400" y2="282" class="wire-blue" marker-end="url(#arr-b)" />
+  <text x="410" y="307" class="lbl-b">Clock</text>
+
+  <polyline points="498,251 498,316 106,316 106,264 128,264" class="wire" marker-end="url(#arr)" />
+  <text x="260" y="311" text-anchor="middle" class="sub">현재 상태 Q 피드백</text>
+</svg>

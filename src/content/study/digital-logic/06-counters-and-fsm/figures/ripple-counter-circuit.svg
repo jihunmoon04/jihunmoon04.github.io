@@ -1,0 +1,147 @@
+<svg xmlns="http://www.w3.org/2000/svg" class="sch" viewBox="0 0 780 420" role="img" aria-label="4비트 이진 리플 상향 카운터 회로도와 0011에서 0100 전이 추적">
+  <style>
+    .sch { font-family: 'Noto Sans KR', system-ui, sans-serif; color: var(--ink, #141312); }
+    .sch .wire { fill: none; stroke: var(--ink, #141312); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+    .sch .wire-red { fill: none; stroke: var(--sch-red, #b3261e); stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+    .sch .wire-blue { fill: none; stroke: var(--sch-blue, #1f5fa8); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+    .sch .wire-muted { fill: none; stroke: var(--muted, #6e6a63); stroke-width: 1.3; stroke-dasharray: 4 3; }
+    .sch .box { fill: var(--paper, #f4f1ea); stroke: var(--ink, #141312); stroke-width: 1.6; }
+    .sch .panel { fill: var(--paper, #f4f1ea); stroke: var(--rule-soft, rgba(20,19,18,0.2)); stroke-width: 1.2; }
+    .sch .bubble { fill: var(--paper, #f4f1ea); stroke: var(--ink, #141312); stroke-width: 1.5; }
+    .sch .dot { fill: var(--ink, #141312); }
+    .sch .dot-blue { fill: var(--sch-blue, #1f5fa8); }
+    .sch .lbl { font: 700 12px 'JetBrains Mono', ui-monospace, monospace; fill: var(--ink, #141312); }
+    .sch .lbl-red { font: 700 12px 'JetBrains Mono', ui-monospace, monospace; fill: var(--sch-red, #b3261e); }
+    .sch .lbl-blue { font: 700 12px 'JetBrains Mono', ui-monospace, monospace; fill: var(--sch-blue, #1f5fa8); }
+    .sch .sub { font: 500 11px 'Noto Sans KR', system-ui, sans-serif; fill: var(--ink-2, #3a3835); }
+    .sch .tag { font: 700 11px 'Noto Sans KR', system-ui, sans-serif; fill: var(--muted, #6e6a63); }
+    .sch .title { font: 700 13px 'Noto Sans KR', system-ui, sans-serif; fill: var(--ink, #141312); }
+  </style>
+  <defs>
+    <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 8 5 L 0 8.5 z" fill="var(--ink, #141312)" />
+    </marker>
+    <marker id="arr-red" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 8 5 L 0 8.5 z" fill="var(--sch-red, #b3261e)" />
+    </marker>
+    <marker id="arr-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 8 5 L 0 8.5 z" fill="var(--sch-blue, #1f5fa8)" />
+    </marker>
+  </defs>
+
+  <text x="20" y="24" class="title">4비트 이진 리플 상향 카운터 (상승 에지 T 플립플롭 4단)</text>
+  <text x="20" y="42" class="sub">앞 단의 보수 출력 Q′가 다음 단의 클록(C)에 직렬로 물려, 앞 비트가 1→0으로 떨어질 때만 다음 단이 토글한다.</text>
+
+  <!-- Common T = Count enable rail -->
+  <line x1="92" y1="74" x2="92" y2="338" class="wire-blue" />
+  <line x1="44" y1="364" x2="92" y2="364" class="wire-blue" />
+  <line x1="92" y1="364" x2="92" y2="338" class="wire-blue" />
+  <text x="20" y="382" class="lbl-blue">Count enable (= 1)</text>
+
+  <!-- Count pulses into FF0 -->
+  <line x1="20" y1="104" x2="152" y2="104" class="wire-red" marker-end="url(#arr-red)" />
+  <text x="20" y="96" class="lbl-red">Count pulses</text>
+
+  <!-- FF0 (y=62..130) -->
+  <rect x="155" y="62" width="110" height="68" class="box" />
+  <text x="163" y="80" class="lbl">T</text>
+  <path d="M 155 98 L 165 104 L 155 110" class="wire" />
+  <text x="169" y="108" class="lbl">C</text>
+  <text x="247" y="80" class="lbl">Q</text>
+  <text x="244" y="121" class="lbl">Q′</text>
+  <circle cx="269" cy="117" r="4" class="bubble" />
+  <text x="210" y="99" text-anchor="middle" class="tag">FF₀ (LSB)</text>
+  <!-- T0 wire -->
+  <line x1="92" y1="75" x2="155" y2="75" class="wire-blue" />
+  <circle cx="92" cy="75" r="3" class="dot-blue" />
+  <!-- Q0 out -->
+  <line x1="265" y1="75" x2="352" y2="75" class="wire" marker-end="url(#arr)" />
+  <text x="360" y="79" class="lbl">Q₀</text>
+  <text x="392" y="79" class="sub">매 펄스마다 토글</text>
+  <!-- Q0' to FF1 C -->
+  <polyline points="273,117 308,117 308,142 122,142 122,190 152,190" class="wire" marker-end="url(#arr)" />
+  <text x="282" y="111" class="tag">Q₀′</text>
+
+  <!-- FF1 (y=148..216) -->
+  <rect x="155" y="148" width="110" height="68" class="box" />
+  <text x="163" y="166" class="lbl">T</text>
+  <path d="M 155 184 L 165 190 L 155 196" class="wire" />
+  <text x="169" y="194" class="lbl">C</text>
+  <text x="247" y="166" class="lbl">Q</text>
+  <text x="244" y="207" class="lbl">Q′</text>
+  <circle cx="269" cy="203" r="4" class="bubble" />
+  <text x="210" y="185" text-anchor="middle" class="tag">FF₁</text>
+  <!-- T1 wire -->
+  <line x1="92" y1="161" x2="155" y2="161" class="wire-blue" />
+  <circle cx="92" cy="161" r="3" class="dot-blue" />
+  <!-- Q1 out -->
+  <line x1="265" y1="161" x2="352" y2="161" class="wire" marker-end="url(#arr)" />
+  <text x="360" y="165" class="lbl">Q₁</text>
+  <text x="392" y="165" class="sub">2펄스마다 (Q₀: 1→0)</text>
+  <!-- Q1' to FF2 C -->
+  <polyline points="273,203 308,203 308,228 122,228 122,276 152,276" class="wire" marker-end="url(#arr)" />
+  <text x="282" y="197" class="tag">Q₁′</text>
+
+  <!-- FF2 (y=234..302) -->
+  <rect x="155" y="234" width="110" height="68" class="box" />
+  <text x="163" y="252" class="lbl">T</text>
+  <path d="M 155 270 L 165 276 L 155 282" class="wire" />
+  <text x="169" y="280" class="lbl">C</text>
+  <text x="247" y="252" class="lbl">Q</text>
+  <text x="244" y="293" class="lbl">Q′</text>
+  <circle cx="269" cy="289" r="4" class="bubble" />
+  <text x="210" y="271" text-anchor="middle" class="tag">FF₂</text>
+  <!-- T2 wire -->
+  <line x1="92" y1="247" x2="155" y2="247" class="wire-blue" />
+  <circle cx="92" cy="247" r="3" class="dot-blue" />
+  <!-- Q2 out -->
+  <line x1="265" y1="247" x2="352" y2="247" class="wire" marker-end="url(#arr)" />
+  <text x="360" y="251" class="lbl">Q₂</text>
+  <text x="392" y="251" class="sub">4펄스마다 (Q₁: 1→0)</text>
+  <!-- Q2' to FF3 C -->
+  <polyline points="273,289 308,289 308,314 122,314 122,362 152,362" class="wire" marker-end="url(#arr)" />
+  <text x="282" y="283" class="tag">Q₂′</text>
+
+  <!-- FF3 (y=320..388) -->
+  <rect x="155" y="320" width="110" height="68" class="box" />
+  <text x="163" y="338" class="lbl">T</text>
+  <path d="M 155 356 L 165 362 L 155 368" class="wire" />
+  <text x="169" y="366" class="lbl">C</text>
+  <text x="247" y="338" class="lbl">Q</text>
+  <text x="244" y="379" class="lbl">Q′</text>
+  <circle cx="269" cy="375" r="4" class="bubble" />
+  <text x="210" y="357" text-anchor="middle" class="tag">FF₃ (MSB)</text>
+  <!-- T3 wire -->
+  <line x1="92" y1="333" x2="155" y2="333" class="wire-blue" />
+  <!-- Q3 out -->
+  <line x1="265" y1="333" x2="352" y2="333" class="wire" marker-end="url(#arr)" />
+  <text x="360" y="337" class="lbl">Q₃</text>
+  <text x="392" y="337" class="sub">8펄스마다 (Q₂: 1→0)</text>
+
+  <!-- Right side: ripple cascade box (0011 -> 0100) -->
+  <rect x="528" y="64" width="234" height="324" rx="4" class="panel" />
+  <text x="544" y="88" class="title">리플 전이 추적: 0011 → 0100</text>
+  <text x="544" y="106" class="sub">FF 1단 지연 = t_pd (총 3 t_pd 소요)</text>
+
+  <rect x="544" y="120" width="202" height="38" class="box" />
+  <text x="554" y="137" class="lbl">t = 0 (펄스 직전)</text>
+  <text x="554" y="152" class="sub">초기 안정 상태: Q₃Q₂Q₁Q₀ = 0011</text>
+
+  <line x1="645" y1="158" x2="645" y2="174" class="wire-red" marker-end="url(#arr-red)" />
+  <rect x="544" y="176" width="202" height="44" class="box" />
+  <text x="554" y="193" class="lbl-red">t = 1 t_pd (과도값 0010)</text>
+  <text x="554" y="209" class="sub">Q₀: 1→0, Q₀′: 0→1 상승 (FF₁ 트리거)</text>
+
+  <line x1="645" y1="220" x2="645" y2="236" class="wire-red" marker-end="url(#arr-red)" />
+  <rect x="544" y="238" width="202" height="44" class="box" />
+  <text x="554" y="255" class="lbl-red">t = 2 t_pd (과도값 0000)</text>
+  <text x="554" y="271" class="sub">Q₁: 1→0, Q₁′: 0→1 상승 (FF₂ 트리거)</text>
+
+  <line x1="645" y1="282" x2="645" y2="298" class="wire-red" marker-end="url(#arr-red)" />
+  <rect x="544" y="300" width="202" height="44" class="box" />
+  <text x="554" y="317" class="lbl-blue">t = 3 t_pd (안정 0100)</text>
+  <text x="554" y="333" class="sub">Q₂: 0→1, Q₂′: 1→0 하강 → FF₃ 정지</text>
+
+  <text x="544" y="366" class="tag">최악 지연: 1111 → 0000 (4 t_pd = n·t_pd)</text>
+  <text x="544" y="381" class="tag">중간 0010, 0000이 디코더 글리치 유발 가능</text>
+</svg>

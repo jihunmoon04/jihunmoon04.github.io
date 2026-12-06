@@ -31,6 +31,14 @@ html[data-theme='paper'] {
   --plate-filter: none;
   /* 종이 질감을 옅게: 질감 위에 종이색을 반투명하게 한 겹 (지면 전체 동일) */
   --paper-veil: rgba(244, 241, 234, 0.45);
+  --sch-red: #b3261e;
+  --sch-red-bg: rgba(179, 38, 30, 0.1);
+  --sch-blue: #1f5fa8;
+  --sch-blue-bg: rgba(31, 95, 168, 0.1);
+  --sch-green: #2e7d32;
+  --sch-green-bg: rgba(46, 125, 50, 0.1);
+  --sch-amber: #9a5b00;
+  --sch-amber-bg: rgba(154, 91, 0, 0.1);
 }
 
 /* ---------- Tokens: 야간판 ---------- */
@@ -54,6 +62,14 @@ html[data-theme='night'] {
   --plate-ink: #161514;
   --plate-filter: brightness(0.86);
   --paper-veil: rgba(23, 23, 22, 0.45);
+  --sch-red: #ff8a7a;
+  --sch-red-bg: rgba(255, 138, 122, 0.14);
+  --sch-blue: #8cb8f0;
+  --sch-blue-bg: rgba(140, 184, 240, 0.14);
+  --sch-green: #6fd175;
+  --sch-green-bg: rgba(111, 209, 117, 0.14);
+  --sch-amber: #f2b866;
+  --sch-amber-bg: rgba(242, 184, 102, 0.14);
 }
 
 :root {
@@ -2269,6 +2285,20 @@ html[data-theme='night'] {
 .viz-plate {
   margin: 2em 0;
   counter-increment: viz;
+}
+.viz-svg-frame {
+  border-top: 1.5px solid var(--ink);
+  border-bottom: 1px solid var(--rule-soft);
+  background: var(--paper-2);
+  padding: 14px 12px 10px;
+  overflow-x: auto;
+}
+.viz-svg-frame svg.sch {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  height: auto;
+  margin: 0 auto;
 }
 .viz-frame {
   position: relative;

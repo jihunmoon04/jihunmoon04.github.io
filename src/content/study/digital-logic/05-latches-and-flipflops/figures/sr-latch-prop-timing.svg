@@ -1,0 +1,138 @@
+<svg xmlns="http://www.w3.org/2000/svg" class="sch" viewBox="0 0 780 460" role="img" aria-label="SR 래치 전파 지연 t_pLH, t_pHL 및 t1~t17 타이밍 다이어그램과 t15 동시 해제 불확정 구간">
+  <style>
+    .sch { font-family: 'Noto Sans KR', system-ui, sans-serif; color: var(--ink, #141312); }
+    .sch .wire { fill: none; stroke: var(--ink, #141312); stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+    .sch .wire-red { fill: none; stroke: var(--sch-red, #b3261e); stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+    .sch .wire-blue { fill: none; stroke: var(--sch-blue, #1f5fa8); stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+    .sch .wire-green { fill: none; stroke: var(--sch-green, #2e7d32); stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+    .sch .grid { fill: none; stroke: var(--rule-soft, rgba(20,19,18,0.22)); stroke-width: 1; stroke-dasharray: 3 3; }
+    .sch .base { fill: none; stroke: var(--rule-soft, rgba(20,19,18,0.14)); stroke-width: 1; }
+    .sch .panel { fill: var(--paper, #f4f1ea); stroke: var(--rule-soft, rgba(20,19,18,0.22)); stroke-width: 1.2; }
+    .sch .unk { fill: var(--sch-amber-bg, rgba(163,106,0,0.20)); stroke: var(--sch-amber, #a36a00); stroke-width: 1.3; stroke-dasharray: 3 2; }
+    .sch .forb { fill: var(--sch-red-bg, rgba(179,38,30,0.10)); stroke: none; }
+    .sch .lbl { font: 700 12px 'JetBrains Mono', ui-monospace, monospace; fill: var(--ink, #141312); }
+    .sch .lbl-red { font: 700 11.5px 'JetBrains Mono', ui-monospace, monospace; fill: var(--sch-red, #b3261e); }
+    .sch .lbl-blue { font: 700 11.5px 'JetBrains Mono', ui-monospace, monospace; fill: var(--sch-blue, #1f5fa8); }
+    .sch .lbl-amber { font: 700 11.5px 'Noto Sans KR', system-ui, sans-serif; fill: var(--sch-amber, #a36a00); }
+    .sch .sub { font: 500 11px 'Noto Sans KR', system-ui, sans-serif; fill: var(--ink-2, #3a3835); }
+    .sch .tag { font: 700 10.5px 'JetBrains Mono', ui-monospace, monospace; fill: var(--muted, #6e6a63); }
+    .sch .title { font: 700 13px 'Noto Sans KR', system-ui, sans-serif; fill: var(--ink, #141312); }
+  </style>
+  <defs>
+    <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 8 5 L 0 8.5 z" fill="var(--ink, #141312)" />
+    </marker>
+  </defs>
+
+  <text x="18" y="24" class="title">SR 래치의 전파 지연(t_pLH · t_pHL)과 전체 파형 추적 (t₁ ~ t₁₇)</text>
+  <text x="18" y="42" class="sub">입력 변화 후 출력이 응답하기까지 t_pLH(0→1)와 t_pHL(1→0)이 걸린다. S=R=1에서 동시에 0으로 내려가는 t₁₅ 직후엔 불확정 구간이 생긴다.</text>
+
+  <!-- TOP PANEL: Figure 6.7 Asymmetric t_pLH vs t_pHL -->
+  <rect x="18" y="54" width="744" height="142" rx="4" class="panel" />
+  <text x="32" y="74" class="title">1. 비대칭 전파 지연 정의 (Figure 6.7)</text>
+  <text x="412" y="74" class="sub">상승(t_pLH)·하강(t_pHL) 구동 능력 차이로 두 지연은 다를 수 있다.</text>
+
+  <!-- Signal labels -->
+  <text x="46" y="100" class="lbl">S</text>
+  <text x="46" y="124" class="lbl">R</text>
+  <text x="46" y="152" class="lbl-blue">Q</text>
+  <text x="42" y="178" class="lbl-red">Q′</text>
+
+  <!-- Event lines for S rise (x=150) and R rise (x=470) -->
+  <line x1="150" y1="86" x2="150" y2="184" class="grid" />
+  <line x1="194" y1="138" x2="194" y2="162" class="grid" />
+  <line x1="178" y1="164" x2="178" y2="186" class="grid" />
+  <line x1="470" y1="110" x2="470" y2="184" class="grid" />
+  <line x1="498" y1="138" x2="498" y2="162" class="grid" />
+  <line x1="514" y1="164" x2="514" y2="186" class="grid" />
+
+  <!-- Waveforms Fig 6.7 (sloped edges) -->
+  <polyline points="72,102 142,102 158,86 280,86 296,102 680,102" class="wire" />
+  <polyline points="72,126 462,126 478,110 600,110 616,126 680,126" class="wire" />
+  <polyline points="72,154 184,154 204,136 488,136 508,154 680,154" class="wire-blue" />
+  <polyline points="72,166 170,166 186,184 504,184 524,166 680,166" class="wire-red" />
+
+  <!-- Delay callouts -->
+  <line x1="152" y1="145" x2="192" y2="145" class="wire" marker-end="url(#arr)" />
+  <text x="208" y="149" class="lbl-blue">t_pLH</text>
+  <line x1="152" y1="175" x2="176" y2="175" class="wire" marker-end="url(#arr)" />
+  <text x="190" y="179" class="lbl-red">t_pHL</text>
+
+  <line x1="472" y1="145" x2="496" y2="145" class="wire" marker-end="url(#arr)" />
+  <text x="514" y="149" class="lbl-blue">t_pHL</text>
+  <line x1="472" y1="175" x2="512" y2="175" class="wire" marker-end="url(#arr)" />
+  <text x="530" y="179" class="lbl-red">t_pLH</text>
+
+  <text x="692" y="100" class="tag">50% 기준 측정</text>
+  <text x="692" y="116" class="tag">t_pLH ≠ t_pHL</text>
+
+  <!-- BOTTOM PANEL: Figure 6.8 t1..t17 full trace -->
+  <rect x="18" y="206" width="744" height="240" rx="4" class="panel" />
+  <text x="32" y="226" class="title">2. SR 래치 전체 타이밍 다이어그램 (Figure 6.8, 동일 지연 가정)</text>
+
+  <!-- Forbidden zones (S=R=1) shaded lightly: t6..t7 (276..312), t8..t9 (348..384), t10..t11 (420..456), t14..t15 (564..600) -->
+  <rect x="276" y="242" width="36" height="148" class="forb" />
+  <rect x="348" y="242" width="36" height="148" class="forb" />
+  <rect x="420" y="242" width="36" height="148" class="forb" />
+  <rect x="564" y="242" width="36" height="148" class="forb" />
+
+  <!-- Row labels -->
+  <text x="42" y="258" class="lbl">S</text>
+  <text x="42" y="294" class="lbl">R</text>
+  <text x="42" y="334" class="lbl-blue">Q</text>
+  <text x="38" y="372" class="lbl-red">Q′</text>
+
+  <!-- Dashed guides t1..t17: x = 60 + k*36 (k=1..17 => 96..672) -->
+  <g>
+    <line x1="96"  y1="242" x2="96"  y2="394" class="grid" /><text x="96"  y="407" text-anchor="middle" class="tag">t₁</text>
+    <line x1="132" y1="242" x2="132" y2="394" class="grid" /><text x="132" y="407" text-anchor="middle" class="tag">t₂</text>
+    <line x1="168" y1="242" x2="168" y2="394" class="grid" /><text x="168" y="407" text-anchor="middle" class="tag">t₃</text>
+    <line x1="204" y1="242" x2="204" y2="394" class="grid" /><text x="204" y="407" text-anchor="middle" class="tag">t₄</text>
+    <line x1="240" y1="242" x2="240" y2="394" class="grid" /><text x="240" y="407" text-anchor="middle" class="tag">t₅</text>
+    <line x1="276" y1="242" x2="276" y2="394" class="grid" /><text x="276" y="407" text-anchor="middle" class="tag">t₆</text>
+    <line x1="312" y1="242" x2="312" y2="394" class="grid" /><text x="312" y="407" text-anchor="middle" class="tag">t₇</text>
+    <line x1="348" y1="242" x2="348" y2="394" class="grid" /><text x="348" y="407" text-anchor="middle" class="tag">t₈</text>
+    <line x1="384" y1="242" x2="384" y2="394" class="grid" /><text x="384" y="407" text-anchor="middle" class="tag">t₉</text>
+    <line x1="420" y1="242" x2="420" y2="394" class="grid" /><text x="420" y="407" text-anchor="middle" class="tag">t₁₀</text>
+    <line x1="456" y1="242" x2="456" y2="394" class="grid" /><text x="456" y="407" text-anchor="middle" class="tag">t₁₁</text>
+    <line x1="492" y1="242" x2="492" y2="394" class="grid" /><text x="492" y="407" text-anchor="middle" class="tag">t₁₂</text>
+    <line x1="528" y1="242" x2="528" y2="394" class="grid" /><text x="528" y="407" text-anchor="middle" class="tag">t₁₃</text>
+    <line x1="564" y1="242" x2="564" y2="394" class="grid" /><text x="564" y="407" text-anchor="middle" class="tag">t₁₄</text>
+    <line x1="600" y1="242" x2="600" y2="394" class="grid" /><text x="600" y="407" text-anchor="middle" class="lbl-red">t₁₅</text>
+    <line x1="636" y1="242" x2="636" y2="394" class="grid" /><text x="636" y="407" text-anchor="middle" class="tag">t₁₆</text>
+    <line x1="672" y1="242" x2="672" y2="394" class="grid" /><text x="672" y="407" text-anchor="middle" class="tag">t₁₇</text>
+  </g>
+
+  <!-- Signal baselines -->
+  <line x1="64" y1="266" x2="736" y2="266" class="base" />
+  <line x1="64" y1="302" x2="736" y2="302" class="base" />
+  <line x1="64" y1="342" x2="736" y2="342" class="base" />
+  <line x1="64" y1="380" x2="736" y2="380" class="base" />
+
+  <!-- S waveform (High=244, Low=266) -->
+  <polyline points="64,266 96,266 96,244 132,244 132,266 240,266 240,244 384,244 384,266 420,266 420,244 456,244 456,266 528,266 528,244 600,244 600,266 636,266 636,244 672,244 672,266 730,266" class="wire" />
+
+  <!-- R waveform (High=280, Low=302) -->
+  <polyline points="64,302 168,302 168,280 204,280 204,302 276,302 276,280 312,280 312,302 348,302 348,280 492,280 492,302 564,302 564,280 600,280 600,302 730,302" class="wire" />
+
+  <!-- Shaded unpredictable interval at t15..t16 (with delay +10 => 610..646) -->
+  <rect x="610" y="320" width="36" height="22" class="unk" />
+  <rect x="610" y="358" width="36" height="22" class="unk" />
+  <text x="628" y="335" text-anchor="middle" class="lbl-amber">?</text>
+  <text x="628" y="373" text-anchor="middle" class="lbl-amber">?</text>
+
+  <!-- Q waveform (High=320, Low=342, delay d=10) -->
+  <polyline points="64,342 106,342 106,320 178,320 178,342 250,342 250,320 286,320 286,342 322,342 322,320 358,320 358,342 538,342 538,320 574,320 574,342 610,342" class="wire-blue" />
+  <polyline points="646,342 646,320 730,320" class="wire-blue" />
+
+  <!-- Q' waveform (High=358, Low=380, delay d=10) -->
+  <polyline points="64,358 106,358 106,380 178,380 178,358 250,358 250,380 394,380 394,358 430,358 430,380 466,380 466,358 538,358 538,380 610,380" class="wire-red" />
+  <polyline points="646,358 646,380 730,380" class="wire-red" />
+
+  <!-- Event annotations at bottom -->
+  <text x="294" y="424" text-anchor="middle" class="lbl-red">S=R=1 (둘 다 0)</text>
+  <text x="384" y="424" text-anchor="middle" class="sub">t₉: S만 0 → R=1 승리</text>
+  <text x="582" y="424" text-anchor="middle" class="lbl-red">t₁₅: 동시 1→0!</text>
+  <text x="688" y="424" text-anchor="middle" class="sub">t₁₆: S=1로 복구</text>
+  <text x="148" y="424" text-anchor="middle" class="sub">t₁~t₄: 정상 Set/Reset</text>
+</svg>

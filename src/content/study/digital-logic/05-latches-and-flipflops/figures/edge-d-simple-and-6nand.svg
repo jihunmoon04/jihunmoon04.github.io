@@ -1,0 +1,159 @@
+<svg xmlns="http://www.w3.org/2000/svg" class="sch" viewBox="0 0 780 460" role="img" aria-label="6-NAND 양의 에지 트리거 D 플립플롭 내부 회로도, 3가지 잠금 동작 케이스 및 에지 타이밍 다이어그램">
+  <style>
+    .sch { font-family: 'Noto Sans KR', system-ui, sans-serif; color: var(--ink, #141312); }
+    .sch .wire { fill: none; stroke: var(--ink, #141312); stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+    .sch .wire-red { fill: none; stroke: var(--sch-red, #b3261e); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+    .sch .wire-blue { fill: none; stroke: var(--sch-blue, #1f5fa8); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+    .sch .wire-green { fill: none; stroke: var(--sch-green, #2e7d32); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+    .sch .grid { fill: none; stroke: var(--rule-soft, rgba(20,19,18,0.22)); stroke-width: 1; stroke-dasharray: 3 3; }
+    .sch .box { fill: var(--paper, #f4f1ea); stroke: var(--ink, #141312); stroke-width: 1.5; }
+    .sch .panel { fill: var(--paper, #f4f1ea); stroke: var(--rule-soft, rgba(20,19,18,0.22)); stroke-width: 1.2; }
+    .sch .latch-box { fill: var(--sch-blue-bg, rgba(31,95,168,0.07)); stroke: var(--sch-blue, #1f5fa8); stroke-width: 1.2; stroke-dasharray: 4 2; }
+    .sch .win-su { fill: var(--sch-amber-bg, rgba(163,106,0,0.16)); stroke: none; }
+    .sch .bubble { fill: var(--paper, #f4f1ea); stroke: var(--ink, #141312); stroke-width: 1.4; }
+    .sch .dot { fill: var(--ink, #141312); }
+    .sch .lbl { font: 700 11.5px 'JetBrains Mono', ui-monospace, monospace; fill: var(--ink, #141312); }
+    .sch .lbl-red { font: 700 11.5px 'JetBrains Mono', ui-monospace, monospace; fill: var(--sch-red, #b3261e); }
+    .sch .lbl-blue { font: 700 11.5px 'JetBrains Mono', ui-monospace, monospace; fill: var(--sch-blue, #1f5fa8); }
+    .sch .lbl-green { font: 700 11.5px 'JetBrains Mono', ui-monospace, monospace; fill: var(--sch-green, #2e7d32); }
+    .sch .sub { font: 500 10.5px 'Noto Sans KR', system-ui, sans-serif; fill: var(--ink-2, #3a3835); }
+    .sch .tag { font: 700 10.5px 'JetBrains Mono', ui-monospace, monospace; fill: var(--muted, #6e6a63); }
+    .sch .title { font: 700 13px 'Noto Sans KR', system-ui, sans-serif; fill: var(--ink, #141312); }
+  </style>
+
+  <text x="18" y="24" class="title">6-NAND 양의 에지 트리거 D 플립플롭 (Figure 6.18 &amp; Lec 17 p.14–16)</text>
+  <text x="18" y="42" class="sub">클록 C가 0→1로 뛰는 순간에만 Gate 2(S′) 또는 Gate 3(R′)이 0이 되어 출력 S′R′ 래치를 갱신하고, 동시에 앞단 Gate 1·4를 잠가 이후 D 변화를 차단한다.</text>
+
+  <!-- LEFT TOP: 6-NAND Schematic -->
+  <rect x="18" y="54" width="444" height="278" rx="4" class="panel" />
+  <text x="32" y="73" class="title">1. 6-NAND 내부 회로도 (Figure 6.18a)</text>
+
+  <!-- Blue box around Output S'R' Latch (Gates 5 & 6) -->
+  <rect x="274" y="114" width="174" height="148" rx="4" class="latch-box" />
+  <text x="361" y="253" text-anchor="middle" class="lbl-blue">출력단 S′R′ 래치</text>
+
+  <!-- Gate 1 (x=140..198, y=82..118, mid=100) -->
+  <path d="M 140 82 L 168 82 A 18 18 0 0 1 168 118 L 140 118 Z" class="box" />
+  <text x="158" y="104" text-anchor="middle" class="lbl">1</text>
+  <circle cx="190" cy="100" r="3.8" class="bubble" />
+  <!-- Gate 1 output n1 -> down to Gate 2 top in (y=146) -->
+  <polyline points="194,100 208,100 208,124 126,136 126,146 140,146" class="wire" />
+
+  <!-- Gate 2 (x=140..198, y=136..172, mid=154) -->
+  <path d="M 140 136 L 168 136 A 18 18 0 0 1 168 172 L 140 172 Z" class="box" />
+  <text x="158" y="158" text-anchor="middle" class="lbl">2</text>
+  <circle cx="190" cy="154" r="3.8" class="bubble" />
+  <!-- Gate 2 output S' -> dot at 236 -->
+  <line x1="194" y1="154" x2="296" y2="154" class="wire-red" />
+  <circle cx="236" cy="154" r="3" class="dot" />
+  <text x="256" y="148" class="lbl-red">S′</text>
+  <!-- S' feedback up to Gate 1 bottom in (y=110) -->
+  <polyline points="236,154 218,124 126,120 126,110 140,110" class="wire-red" />
+  <!-- S' down to Gate 3 top in (y=200) -->
+  <polyline points="236,154 236,184 116,184 116,200 140,200" class="wire-red" />
+
+  <!-- Gate 3 (3-input NAND: x=140..198, y=192..234, mid=213) -->
+  <path d="M 140 192 L 168 192 A 21 21 0 0 1 168 234 L 140 234 Z" class="box" />
+  <text x="158" y="217" text-anchor="middle" class="lbl">3</text>
+  <circle cx="193" cy="213" r="3.8" class="bubble" />
+  <!-- Gate 3 output R' -> dot at 248 -->
+  <line x1="197" y1="213" x2="296" y2="213" class="wire-blue" />
+  <circle cx="248" cy="213" r="3" class="dot" />
+  <text x="256" y="227" class="lbl-blue">R′</text>
+  <!-- R' feedback down-left to Gate 4 top in (y=268) -->
+  <polyline points="248,213 248,242 126,258 126,268 140,268" class="wire-blue" />
+
+  <!-- Gate 4 (x=140..198, y=258..294, mid=276) -->
+  <path d="M 140 258 L 168 258 A 18 18 0 0 1 168 294 L 140 294 Z" class="box" />
+  <text x="158" y="280" text-anchor="middle" class="lbl">4</text>
+  <circle cx="190" cy="276" r="3.8" class="bubble" />
+  <!-- Gate 4 output n4 -> back to Gate 3 bottom in (y=226) AND up far-left to Gate 1 top in (y=90) -->
+  <polyline points="194,276 226,276 226,242 104,226 140,226" class="wire" />
+  <circle cx="104" cy="226" r="3" class="dot" />
+  <polyline points="104,226 78,226 78,90 140,90" class="wire" />
+
+  <!-- Clock(C) bus -->
+  <line x1="56" y1="184" x2="94" y2="184" class="wire" />
+  <text x="22" y="188" class="lbl">Clock</text>
+  <circle cx="94" cy="184" r="3" class="dot" />
+  <polyline points="94,184 94,164 140,164" class="wire" />
+  <polyline points="94,184 94,213 140,213" class="wire" />
+
+  <!-- Data(D) input -->
+  <line x1="56" y1="285" x2="140" y2="285" class="wire-green" />
+  <text x="34" y="289" class="lbl-green">D</text>
+
+  <!-- Output Stage Gates 5 & 6 -->
+  <!-- Gate 5 (x=296..354, y=144..180, mid=162) -->
+  <path d="M 296 144 L 324 144 A 18 18 0 0 1 324 180 L 296 180 Z" class="box" />
+  <text x="314" y="166" text-anchor="middle" class="lbl">5</text>
+  <circle cx="346" cy="162" r="3.8" class="bubble" />
+  <line x1="350" y1="162" x2="424" y2="162" class="wire" />
+  <circle cx="394" cy="162" r="3" class="dot" />
+  <text x="430" y="166" class="lbl">Q</text>
+
+  <!-- Gate 6 (x=296..354, y=188..224, mid=206) -->
+  <path d="M 296 188 L 324 188 A 18 18 0 0 1 324 224 L 296 224 Z" class="box" />
+  <text x="314" y="210" text-anchor="middle" class="lbl">6</text>
+  <circle cx="346" cy="206" r="3.8" class="bubble" />
+  <line x1="350" y1="206" x2="424" y2="206" class="wire" />
+  <circle cx="394" cy="206" r="3" class="dot" />
+  <text x="430" y="210" class="lbl">Q′</text>
+
+  <!-- Cross coupling 5-6 -->
+  <polyline points="394,162 394,178 286,196 296,196" class="wire" />
+  <polyline points="394,206 394,196 286,174 296,174" class="wire" />
+
+  <!-- RIGHT TOP: 3 Cases Explanation (Lecture 17 p.14-15) -->
+  <rect x="476" y="54" width="286" height="278" rx="4" class="panel" />
+  <text x="490" y="73" class="title">2. 3가지 핵심 동작 모드 (에지 잠금 원리)</text>
+
+  <rect x="490" y="86" width="258" height="58" rx="3" class="box" />
+  <text x="500" y="103" class="lbl">경우 ① C = 0 (대기 · 상태 유지)</text>
+  <text x="500" y="119" class="sub">• Gate 2, 3에 C=0 → S′ = 1, R′ = 1</text>
+  <text x="500" y="134" class="sub">• 출력 래치 유지, Gate 1·4만 D에 따라 준비</text>
+
+  <rect x="490" y="152" width="258" height="82" rx="3" class="box" />
+  <text x="494" y="169" class="lbl-blue">② D = 0에서 C: 0 → 1 (Reset &amp; 잠금)</text>
+  <text x="500" y="185" class="sub">• C=0일 때 n₄=1, n₁=0 → C↑ 순간 Gate 3 입력</text>
+  <text x="500" y="201" class="sub">  모두 1 ⇒ <tspan class="lbl-blue">R′ = 0</tspan>, S′ = 1 → <tspan class="lbl-blue">Q = 0</tspan> (리셋)</text>
+  <text x="500" y="217" class="sub">• <tspan class="lbl-blue">R′=0</tspan>이 Gate 4로 들어가 n₄=1 고정! 이후 D가</text>
+  <text x="500" y="229" class="sub">  바뀌어도 Gate 4·1이 잠겨 Q 유지됨.</text>
+
+  <rect x="490" y="242" width="258" height="82" rx="3" class="box" />
+  <text x="500" y="259" class="lbl-red">경우 ③ D = 1에서 C: 0 → 1 (Set &amp; 잠금)</text>
+  <text x="500" y="275" class="sub">• C=0일 때 n₄=0, n₁=1 → C↑ 순간 Gate 2 출력</text>
+  <text x="500" y="291" class="sub">  <tspan class="lbl-red">S′ = 0</tspan>, R′ = 1 → <tspan class="lbl-red">Q = 1</tspan> (셋)</text>
+  <text x="500" y="307" class="sub">• <tspan class="lbl-red">S′=0</tspan>이 Gate 1과 3에 들어가 R′=1 고정!</text>
+  <text x="500" y="319" class="sub">  C=1 동안 D가 0으로 바뀌어도 Q는 꿈쩍 안 함.</text>
+
+  <!-- BOTTOM PANEL: Figure 6.19 Timing Diagram -->
+  <rect x="18" y="340" width="744" height="106" rx="4" class="panel" />
+  <text x="32" y="358" class="title">3. 양의 에지 트리거 D 플립플롭 타이밍 (Figure 6.19 — 상승 에지 전후 t_su · t_h 만 준수)</text>
+
+  <!-- 4 rising edge windows -->
+  <rect x="128" y="366" width="26" height="68" class="win-su" />
+  <rect x="292" y="366" width="26" height="68" class="win-su" />
+  <rect x="456" y="366" width="26" height="68" class="win-su" />
+  <rect x="620" y="366" width="26" height="68" class="win-su" />
+
+  <text x="36" y="384" class="lbl-green">D</text>
+  <text x="36" y="408" class="lbl">C</text>
+  <text x="36" y="432" class="lbl-red">Q</text>
+
+  <!-- Dashed edge lines at 140, 304, 468, 632 -->
+  <line x1="140" y1="366" x2="140" y2="438" class="grid" />
+  <line x1="304" y1="366" x2="304" y2="438" class="grid" />
+  <line x1="468" y1="366" x2="468" y2="438" class="grid" />
+  <line x1="632" y1="366" x2="632" y2="438" class="grid" />
+
+  <!-- D waveform (High=370, Low=388) -->
+  <polyline points="68,388 120,388 120,370 256,370 256,388 446,388 446,370 510,370 510,388 538,388 538,370 568,370 568,388 594,388 594,370 660,370 660,388 730,388" class="wire-green" />
+
+  <!-- C waveform (High=394, Low=412) -->
+  <polyline points="68,412 140,412 140,394 222,394 222,412 304,412 304,394 386,394 386,412 468,412 468,394 550,394 550,412 632,412 632,394 714,394 714,412 730,412" class="wire" />
+
+  <!-- Q waveform (samples D at rising edges 140->1, 304->0, 468->1, 632->1) -->
+  <polyline points="68,434 148,434 148,418 312,418 312,434 476,434 476,418 730,418" class="wire-red" />
+  <text x="560" y="362" text-anchor="middle" class="tag">C=1/0 구간의 잦은 D 변화 무시 (오직 ↑에지 순간만 샘플링)</text>
+</svg>

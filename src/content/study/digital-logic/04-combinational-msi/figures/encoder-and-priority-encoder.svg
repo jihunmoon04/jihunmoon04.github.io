@@ -1,0 +1,107 @@
+<svg xmlns="http://www.w3.org/2000/svg" class="sch" viewBox="0 0 820 385" role="img" aria-label="기본 8-to-3 OR 인코더와 모호성 해결 8-to-3 우선순위 인코더(Table 5.5 + Valid 출력)">
+  <style>
+    .sch text { font-family: 'Noto Sans KR', 'Pretendard', system-ui, sans-serif; fill: var(--ink, #141312); }
+    .sch .mono { font-family: 'JetBrains Mono', 'Consolas', monospace; }
+    .sch .tit { font-size: 13px; font-weight: 700; }
+    .sch .sub { font-size: 10.8px; fill: var(--muted, #6e6a63); }
+    .sch .lbl { font-size: 11px; font-weight: 600; }
+    .sch .wire { fill: none; stroke: var(--ink, #141312); stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+    .sch .w-r { fill: none; stroke: var(--sch-red, #b3261e); stroke-width: 1.7; }
+    .sch .box { fill: var(--paper, #f4f1ea); stroke: var(--rule-soft, rgba(20,19,18,0.22)); stroke-width: 1.2; }
+    .sch .gate { fill: var(--paper, #f4f1ea); stroke: var(--ink, #141312); stroke-width: 1.6; }
+    .sch .warn { fill: var(--sch-red-bg, rgba(179,38,30,0.09)); stroke: var(--sch-red, #b3261e); stroke-width: 1.2; }
+    .sch .good { fill: var(--sch-blue-bg, rgba(31,95,168,0.09)); stroke: var(--sch-blue, #1f5fa8); stroke-width: 1.2; }
+    .sch .dot { fill: var(--ink, #141312); }
+    .sch .t-red { fill: var(--sch-red, #b3261e); }
+    .sch .t-blue { fill: var(--sch-blue, #1f5fa8); }
+    .sch .row-sep { stroke: var(--rule-soft, rgba(20,19,18,0.2)); stroke-width: 1; }
+  </style>
+
+  <!-- Left: Plain 8-to-3 OR Encoder -->
+  <rect x="12" y="12" width="372" height="360" rx="8" class="box"/>
+  <text x="26" y="34" class="tit">① 기본 8-to-3 인코더 (OR 게이트 3개)</text>
+  <text x="26" y="50" class="sub">입력 8개 중 <tspan class="lbl">단 하나만 1</tspan>일 때 그 번호를 3비트 이진수로 출력</text>
+
+  <!-- Inputs x7..x0 on left horizontal lines -> tapping down into 3 OR gates -->
+  <!-- Wait: vertical input rails x7(48)..x0(160)? Horizontal lines from x0..x7 is classic! Let's use horizontal input lines y=76..216 with vertical OR taps! -->
+  <!-- Actually vertical rails x0..x7 is cleaner for tapping horizontally into 3 stacked OR gates on right! -->
+  <text x="36" y="76" text-anchor="middle" class="sub mono">x₀</text>
+  <text x="58" y="76" text-anchor="middle" class="lbl mono">x₁</text>
+  <text x="80" y="76" text-anchor="middle" class="lbl mono">x₂</text>
+  <text x="102" y="76" text-anchor="middle" class="lbl mono">x₃</text>
+  <text x="124" y="76" text-anchor="middle" class="lbl mono">x₄</text>
+  <text x="146" y="76" text-anchor="middle" class="lbl mono">x₅</text>
+  <text x="168" y="76" text-anchor="middle" class="lbl mono">x₆</text>
+  <text x="190" y="76" text-anchor="middle" class="lbl mono">x₇</text>
+
+  <!-- x0 stops with open note -->
+  <line x1="36" y1="82" x2="36" y2="108" class="w-r" stroke-dasharray="3 2"/>
+  <text x="36" y="122" text-anchor="middle" class="sub mono t-red">미연결</text>
+
+  <line x1="58" y1="82" x2="58" y2="254" class="wire"/>
+  <line x1="80" y1="82" x2="80" y2="196" class="wire"/>
+  <line x1="102" y1="82" x2="102" y2="258" class="wire"/>
+  <line x1="124" y1="82" x2="124" y2="132" class="wire"/>
+  <line x1="146" y1="82" x2="146" y2="262" class="wire"/>
+  <line x1="168" y1="82" x2="168" y2="206" class="wire"/>
+  <line x1="190" y1="82" x2="190" y2="266" class="wire"/>
+
+  <!-- OR gate for y2 (MSB): x4, x5, x6, x7 at y=110..146 -->
+  <line x1="124" y1="112" x2="216" y2="112" class="wire"/><circle cx="124" cy="112" r="2.3" class="dot"/>
+  <line x1="146" y1="120" x2="216" y2="120" class="wire"/><circle cx="146" cy="120" r="2.3" class="dot"/>
+  <line x1="168" y1="128" x2="216" y2="128" class="wire"/><circle cx="168" cy="128" r="2.3" class="dot"/>
+  <line x1="190" y1="136" x2="216" y2="136" class="wire"/><circle cx="190" cy="136" r="2.3" class="dot"/>
+  <path d="M 212 106 Q 220 124 212 142 L 234 142 Q 252 124 234 106 Z" class="gate"/>
+  <line x1="245" y1="124" x2="266" y2="124" class="wire"/><text x="272" y="128" class="lbl mono">y₂ = x₄+x₅+x₆+x₇</text>
+
+  <!-- OR gate for y1: x2, x3, x6, x7 at y=176..212 -->
+  <line x1="80" y1="178" x2="216" y2="178" class="wire"/><circle cx="80" cy="178" r="2.3" class="dot"/>
+  <line x1="102" y1="186" x2="216" y2="186" class="wire"/><circle cx="102" cy="186" r="2.3" class="dot"/>
+  <line x1="168" y1="194" x2="216" y2="194" class="wire"/><circle cx="168" cy="194" r="2.3" class="dot"/>
+  <line x1="190" y1="202" x2="216" y2="202" class="wire"/><circle cx="190" cy="202" r="2.3" class="dot"/>
+  <path d="M 212 172 Q 220 190 212 208 L 234 208 Q 252 190 234 172 Z" class="gate"/>
+  <line x1="245" y1="190" x2="266" y2="190" class="wire"/><text x="272" y="194" class="lbl mono">y₁ = x₂+x₃+x₆+x₇</text>
+
+  <!-- OR gate for y0 (LSB): x1, x3, x5, x7 at y=242..278 -->
+  <line x1="58" y1="244" x2="216" y2="244" class="wire"/><circle cx="58" cy="244" r="2.3" class="dot"/>
+  <line x1="102" y1="252" x2="216" y2="252" class="wire"/><circle cx="102" cy="252" r="2.3" class="dot"/>
+  <line x1="146" y1="260" x2="216" y2="260" class="wire"/><circle cx="146" cy="260" r="2.3" class="dot"/>
+  <line x1="190" y1="268" x2="216" y2="268" class="wire"/><circle cx="190" cy="268" r="2.3" class="dot"/>
+  <path d="M 212 238 Q 220 256 212 274 L 234 274 Q 252 256 234 238 Z" class="gate"/>
+  <line x1="245" y1="256" x2="266" y2="256" class="wire"/><text x="272" y="260" class="lbl mono">y₀ = x₁+x₃+x₅+x₇</text>
+
+  <!-- Two Fatal Flaws Box -->
+  <rect x="24" y="292" width="348" height="68" rx="6" class="warn"/>
+  <text x="34" y="311" class="lbl t-red">기본 인코더의 두 가지 한계:</text>
+  <text x="34" y="330" class="sub">1) <tspan class="mono">x₀=1</tspan>일 때도 <tspan class="mono">000</tspan>, 모든 입력이 <tspan class="mono">0</tspan>일 때도 <tspan class="mono">000</tspan> → 구분 불가!</text>
+  <text x="34" y="348" class="sub">2) <tspan class="mono">x₃=x₄=1</tspan> 동시 입력 시 OR이 겹쳐 엉뚱한 <tspan class="mono">111(7)</tspan> 출력!</text>
+
+  <!-- Right: Priority Encoder (Table 5.5) -->
+  <rect x="398" y="12" width="410" height="360" rx="8" class="box"/>
+  <text x="412" y="34" class="tit t-blue">② 8-to-3 우선순위 인코더 (<tspan class="mono">x₇</tspan> 최우선 + <tspan class="mono">Valid</tspan>)</text>
+  <text x="412" y="50" class="sub">여러 입력이 1이면 <tspan class="lbl">가장 큰 인덱스</tspan>의 번호를 출력</text>
+
+  <!-- Truth table Table 5.5 -->
+  <rect x="414" y="64" width="378" height="218" rx="5" class="box"/>
+  <text x="498" y="83" text-anchor="middle" class="lbl mono">입력: x₇ x₆ x₅ x₄ x₃ x₂ x₁ x₀</text>
+  <text x="668" y="83" text-anchor="middle" class="lbl mono">y₂ y₁ y₀</text>
+  <text x="752" y="83" text-anchor="middle" class="lbl mono t-blue">Valid</text>
+  <line x1="414" y1="90" x2="792" y2="90" class="row-sep"/>
+
+  <text x="498" y="109" text-anchor="middle" class="sub mono">0  0  0  0  0  0  0  0</text><text x="668" y="109" text-anchor="middle" class="sub mono">d  d  d</text><text x="752" y="109" text-anchor="middle" class="lbl mono t-red">0</text>
+  <line x1="414" y1="115" x2="792" y2="115" class="row-sep"/>
+  <text x="498" y="131" text-anchor="middle" class="sub mono">0  0  0  0  0  0  0  1</text><text x="668" y="131" text-anchor="middle" class="lbl mono">0  0  0</text><text x="752" y="131" text-anchor="middle" class="lbl mono t-blue">1</text>
+  <text x="498" y="151" text-anchor="middle" class="sub mono">0  0  0  0  0  0  1  X</text><text x="668" y="151" text-anchor="middle" class="lbl mono">0  0  1</text><text x="752" y="151" text-anchor="middle" class="lbl mono t-blue">1</text>
+  <text x="498" y="171" text-anchor="middle" class="sub mono">0  0  0  0  0  1  X  X</text><text x="668" y="171" text-anchor="middle" class="lbl mono">0  1  0</text><text x="752" y="171" text-anchor="middle" class="lbl mono t-blue">1</text>
+  <text x="498" y="191" text-anchor="middle" class="sub mono">0  0  0  0  1  X  X  X</text><text x="668" y="191" text-anchor="middle" class="lbl mono">0  1  1</text><text x="752" y="191" text-anchor="middle" class="lbl mono t-blue">1</text>
+  <text x="498" y="211" text-anchor="middle" class="sub mono">0  0  0  1  X  X  X  X</text><text x="668" y="211" text-anchor="middle" class="lbl mono">1  0  0</text><text x="752" y="211" text-anchor="middle" class="lbl mono t-blue">1</text>
+  <text x="498" y="231" text-anchor="middle" class="sub mono">0  0  1  X  X  X  X  X</text><text x="668" y="231" text-anchor="middle" class="lbl mono">1  0  1</text><text x="752" y="231" text-anchor="middle" class="lbl mono t-blue">1</text>
+  <text x="498" y="251" text-anchor="middle" class="sub mono t-blue">0  1  X  X  X  X  X  X</text><text x="668" y="251" text-anchor="middle" class="lbl mono t-blue">1  1  0</text><text x="752" y="251" text-anchor="middle" class="lbl mono t-blue">1</text>
+  <text x="498" y="271" text-anchor="middle" class="sub mono">1  X  X  X  X  X  X  X</text><text x="668" y="271" text-anchor="middle" class="lbl mono">1  1  1</text><text x="752" y="271" text-anchor="middle" class="lbl mono t-blue">1</text>
+
+  <!-- Equations & Valid highlight -->
+  <rect x="414" y="292" width="378" height="68" rx="6" class="good"/>
+  <text x="424" y="311" class="lbl mono t-blue">Valid = x₇ + x₆ + x₅ + x₄ + x₃ + x₂ + x₁ + x₀</text>
+  <text x="424" y="330" class="sub">예) <tspan class="mono">x₆=x₂=1</tspan> 동시 입력 → <tspan class="mono t-blue">01XXXXXX</tspan> 적용 → <tspan class="lbl mono t-blue">110, Valid=1</tspan></text>
+  <text x="424" y="348" class="sub"><tspan class="mono">x₀=1</tspan>일 때는 <tspan class="mono">000, Valid=1</tspan>이고, 모두 0일 때만 <tspan class="mono t-red">Valid=0</tspan>!</text>
+</svg>

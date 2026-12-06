@@ -177,6 +177,31 @@
   .seg.cla { border-color: var(--blue); background: var(--blue-bg); color: var(--blue); }
   .seg.sum { border-color: var(--ok); background: var(--ok-bg); color: var(--ok); }
   .seg.rip { border-color: var(--accent); background: var(--accent-bg); color: var(--accent); }
+  .cla-svg-wrap {
+    margin-top: 10px;
+    border: 1px solid var(--rule);
+    background: var(--panel);
+    padding: 6px;
+  }
+  .cla-svg-wrap svg {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+  .cla-svg-wrap text {
+    font-family: 'Noto Sans KR', ui-monospace, 'JetBrains Mono', monospace;
+    fill: var(--ink);
+  }
+  .cla-svg-wrap .sm { font-size: 10px; fill: var(--muted); }
+  .cla-svg-wrap .bd { font-size: 10.5px; font-weight: 700; }
+  .cla-svg-wrap .wire { fill: none; stroke: var(--rule); stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+  .cla-svg-wrap .wire.gen { stroke: var(--accent); stroke-width: 2.1; }
+  .cla-svg-wrap .wire.prop { stroke: var(--blue); stroke-width: 2.1; }
+  .cla-svg-wrap .wire.ok { stroke: var(--ok); stroke-width: 2.1; }
+  .cla-svg-wrap .box { fill: var(--bg); stroke: var(--rule); stroke-width: 1.2; }
+  .cla-svg-wrap .box.gen { fill: var(--accent-bg); stroke: var(--accent); stroke-width: 1.5; }
+  .cla-svg-wrap .box.prop { fill: var(--blue-bg); stroke: var(--blue); stroke-width: 1.5; }
+  .cla-svg-wrap .box.ok { fill: var(--ok-bg); stroke: var(--ok); stroke-width: 1.5; }
 </style>
 </head>
 <body>
@@ -203,6 +228,10 @@
 <div class="presets">
   <span class="lbl">예제</span>
   <span id="preset-list" class="group"></span>
+</div>
+
+<div class="cla-svg-wrap">
+  <svg id="cla-svg" viewBox="0 0 760 232" role="img" aria-label="4비트 CLA 실시간 논리 회로와 캐리 전파 경로"></svg>
 </div>
 
 <div class="stage-grid" id="stage-grid"></div>
@@ -375,6 +404,91 @@
     });
 
     document.getElementById('block-gp').textContent = `블록 G = ${sim.G}, 블록 P = ${sim.P}`;
+    renderClaSvg(sim);
+  }
+
+  function renderClaSvg(sim) {
+    const svg = document.getElementById('cla-svg');
+    const ns = 'http://www.w3.org/2000/svg';
+    const el = (tag, attrs, text) => {
+      const node = document.createElementNS(ns, tag);
+      for (const [k, v] of Object.entries(attrs || {})) node.setAttribute(k, String(v));
+      if (text !== undefined) node.textContent = text;
+      return node;
+    };
+    const ys = [36, 80, 124, 168];
+    svg.replaceChildren();
+
+    // Stage headers
+    svg.append(
+      el('text', { x: 16, y: 15, class: 'sm' }, '① 1단계 (1게이트): gᵢ=xᵢyᵢ · pᵢ=xᵢ+yᵢ · hᵢ=xᵢ⊕yᵢ'),
+      el('text', { x: 292, y: 15, class: 'sm' }, '②~③ 2~3단계 (CLG): c₁..c₄ 동시 계산'),
+      el('text', { x: 568, y: 15, class: 'sm' }, '④ 4단계: sᵢ = hᵢ ⊕ cᵢ')
+    );
+
+    // Central CLG frame
+    svg.append(el('rect', { x: 286, y: 20, width: 258, height: 180, rx: 6, class: 'box' }));
+    svg.append(el('text', { x: 415, y: 194, 'text-anchor': 'middle', class: 'bd' },
+      `c₀=${state.c0} | 블록 G=${sim.G}, P=${sim.P} → c₄=${sim.c[4]}`));
+
+    for (let i = 0; i < 4; i++) {
+      const y = ys[i];
+      const genOn = sim.g[i] === 1;
+      const propOnly = !genOn && sim.p[i] === 1;
+      const cNext = sim.c[i + 1] === 1;
+      const cIn = sim.c[i] === 1;
+      const sOn = sim.s[i] === 1;
+
+      // Left bit box (g, p, h)
+      const sliceCls = genOn ? 'box gen' : propOnly ? 'box prop' : 'box';
+      svg.append(el('rect', { x: 16, y: y - 14, width: 206, height: 32, rx: 4, class: sliceCls }));
+      svg.append(el('text', { x: 24, y: y + 1, class: 'bd' }, `bit${i} (${sim.X[i]},${sim.Y[i]})`));
+      svg.append(el('text', { x: 100, y: y + 1, class: 'sm' }, `g${i}=${sim.g[i]} p${i}=${sim.p[i]} h${i}=${sim.h[i]}`));
+      const role = genOn ? '발생' : propOnly ? '전파' : '소멸';
+      svg.append(el('text', { x: 214, y: y + 1, 'text-anchor': 'end', class: 'bd' }, role));
+
+      // Wire bit -> CLG (g/p bus)
+      const gpCls = genOn ? 'wire gen' : propOnly ? 'wire prop' : 'wire';
+      svg.append(el('path', { d: `M 222 ${y} L 296 ${y}`, class: gpCls }));
+
+      // Inside CLG carry node for c_{i+1}
+      let whyTxt = '0 (소멸)';
+      let nodeCls = 'box';
+      let outWireCls = 'wire';
+      if (cNext) {
+        if (genOn) {
+          whyTxt = `g${i}=1 발생`;
+          nodeCls = 'box gen';
+          outWireCls = 'wire gen';
+        } else {
+          whyTxt = `p${i}·c${i}=1 전파`;
+          nodeCls = 'box prop';
+          outWireCls = 'wire prop';
+        }
+      }
+      svg.append(el('rect', { x: 296, y: y - 12, width: 238, height: 24, rx: 4, class: nodeCls }));
+      svg.append(el('text', { x: 306, y: y + 4, class: 'bd' }, `c${i + 1} = ${sim.c[i + 1]}`));
+      svg.append(el('text', { x: 524, y: y + 4, 'text-anchor': 'end', class: 'sm' }, whyTxt));
+
+      // Sum XOR box on right (uses h_i and c_i!)
+      const cSrc = i === 0 ? `c₀=${state.c0}` : `c${i}=${sim.c[i]}`;
+      const xorWireCls = cIn ? (sim.g[Math.max(0, i - 1)] ? 'wire gen' : 'wire prop') : 'wire';
+      svg.append(el('path', { d: `M 544 ${y} L 570 ${y}`, class: xorWireCls }));
+      svg.append(el('rect', { x: 570, y: y - 13, width: 174, height: 28, rx: 4, class: sOn ? 'box ok' : 'box' }));
+      svg.append(el('text', { x: 578, y: y + 5, class: 'bd' }, `${sim.h[i]} ⊕ ${sim.c[i]} (${cSrc})`));
+      svg.append(el('text', { x: 736, y: y + 5, 'text-anchor': 'end', class: 'bd' }, `s${i} = ${sim.s[i]}`));
+
+      // h_i bypass thin dashed arc label
+      if (sim.h[i]) {
+        svg.append(el('path', { d: `M 222 ${y - 8} L 260 ${y - 8} L 260 ${y - 16} L 558 ${y - 16} L 558 ${y - 6} L 570 ${y - 6}`,
+          class: 'wire ok', 'stroke-dasharray': '3 3', 'stroke-width': '1.2' }));
+      }
+    }
+
+    // Bottom readout bar
+    const sumBits = [sim.s[3], sim.s[2], sim.s[1], sim.s[0]].join('');
+    svg.append(el('text', { x: 16, y: 220, class: 'bd' },
+      `합계 출력: c₄s₃s₂s₁s₀ = ${sim.c[4]}${sumBits} (${((sim.c[4] << 4) | (sim.s[3]<<3) | (sim.s[2]<<2) | (sim.s[1]<<1) | sim.s[0])}) — 점선: hᵢ 우회 경로, 빨강: 발생(g), 파랑: 전파(p)`));
   }
 
   document.getElementById('c0-btn').onclick = () => { state.c0 = 1 - state.c0; render(); };
