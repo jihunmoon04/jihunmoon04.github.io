@@ -1,14 +1,23 @@
 ---
-title: '기말 범위 학습 안내'
+title: '기말 대비 학습 안내'
 course: '디지털 회로개론'
 courseSlug: 'digital-logic'
 week: '00'
-summary: 'Lecture 13~21 기말고사 범위를 세 단원 열 편으로 나누어 원리, 표기 변환, 검산과 인터랙티브 시뮬레이터로 정리합니다.'
-updatedAt: 2026-12-03
+summary: 'Lecture 13~21 해설의 학습 순서와, 막힌 풀이 단계에서 바로 찾아볼 수 있는 예제를 정리합니다.'
+updatedAt: 2026-12-06
 tags: ['디지털회로개론', '기말고사', '학습안내']
 ---
 
-디지털 회로개론 기말 범위(Lecture 13~21)는 **조합 논리 모듈(MSI·PLD)** 에서 출발해 **래치·플립플롭과 레지스터**를 거쳐 **카운터와 동기 순차회로(Mealy·Moore) 분석**으로 이어진다. 각 주제는 진리표·논리식·회로도·상태표·타이밍도 사이의 상호 변환과 검산 절차를 중심으로 정리했다.
+이 사이트의 디지털 회로개론 해설(Lecture 13~21)은 **조합 논리 모듈(MSI·PLD)** 에서 출발해 **래치·플립플롭과 레지스터**를 거쳐 **카운터와 동기 순차회로(Mealy·Moore) 분석**으로 이어진다. 각 주제는 진리표·논리식·회로도·상태표·타이밍도 사이의 상호 변환과 검산 절차를 중심으로 정리했다.
+
+## 막힌 부분부터 찾아보기
+
+- [초기 상태에 따라 101 검출 결과가 왜 달라지나?](/study/digital-logic/06-counters-and-fsm/03-synchronous-fsm-analysis#detect-101)
+- [회로도의 게이트를 보고 플립플롭 입력식을 어떻게 쓰나?](/study/digital-logic/06-counters-and-fsm/03-synchronous-fsm-analysis#read-circuit)
+- [짧은 Mealy 출력 펄스는 왜 출력열에 안 보이나?](/study/digital-logic/06-counters-and-fsm/03-synchronous-fsm-analysis#false-output)
+- [mod-10 카운터에서 9는 어느 에지에 0으로 바뀌나?](/study/digital-logic/06-counters-and-fsm/01-counters#mod10-example)
+- [같은 D 입력을 래치와 플립플롭에 넣으면 언제 따라가나?](/study/digital-logic/05-latches-and-flipflops/02-flipflops#same-d-waveform)
+- [BCD에서 왜 6을 더하고, MUX 데이터 입력은 어떻게 정하나?](/study/digital-logic/04-combinational-msi/03-bcd-comparator-msi#bcd-example) · [MUX 예제로 이동](/study/digital-logic/04-combinational-msi/03-bcd-comparator-msi#mux-example)
 
 ## 단원 구성과 강의 대응
 
@@ -31,4 +40,4 @@ tags: ['디지털회로개론', '기말고사', '학습안내']
 2. **기사 내 시뮬레이터 활용**: 각 기사에 포함된 인터랙티브 그림에서 입력과 클록을 바꾸어 보며 본문의 손계산 결과와 일치하는지 확인한다.
 3. **자료 없이 인출**: 각 기사 끝의 `스스로 확인하기` 문항을 종이에 먼저 풀고, 계산 근거와 검산 과정까지 적은 뒤 풀이를 펼쳐 확인한다.
 
-> **참고 범위**: Lecture 07(함의·흡수 연습), Lecture 10(다중변수 K-map 확장·Petrick 방법 후반), Lecture 11(Quine–McCluskey)은 이번 학기 기말고사 시험 범위에서 제외된다.
+> **기말 범위 기준**: 12월 2일자 강의 공지에 따르면 12월 7일까지 실제로 다룬 내용이 범위이며, 중간고사에 출제된 주제는 제외된다. 위 표는 이 사이트에 실린 해설의 강의 대응표다.
