@@ -3,18 +3,19 @@ title: '기말 대비 학습 안내'
 course: '디지털 회로개론'
 courseSlug: 'digital-logic'
 week: '00'
-summary: 'Lecture 13~21 해설의 15개 상세 학습 문서 순서와, 회로도·타이밍·검산 단계별로 바로 찾아볼 수 있는 핵심 예제를 정리합니다.'
+summary: 'Lecture 13~22 해설의 17개 상세 학습 문서 순서와, 회로도·타이밍·검산 단계별로 바로 찾아볼 수 있는 핵심 예제를 정리합니다.'
 updatedAt: 2026-12-07
 tags: ['디지털회로개론', '기말고사', '학습안내']
 ---
 
-이 사이트의 디지털 회로개론 해설(Lecture 13~21)은 총 **15개 문서, 52장의 인라인 회로도(SVG), 15개의 인터랙티브 시뮬레이터**로 구성되어 있다. **조합 논리 모듈(MSI·PLD)** 에서 출발해 **래치·플립플롭과 레지스터**를 거쳐 **카운터와 동기 순차회로(Mealy·Moore) 분석**으로 이어지며, 각 주제는 회로도의 배선 추적 · 진리표/상태표 · 타이밍도 · 시험 함정 검산 순서로 정리했다.
+이 사이트의 디지털 회로개론 해설(Lecture 13~22)은 총 **17개 문서, 60장의 인라인 회로도(SVG), 17개의 인터랙티브 시뮬레이터**로 구성되어 있다. **조합 논리 모듈(MSI·PLD)** 에서 출발해 **래치·플립플롭과 레지스터**를 거쳐 **카운터와 동기 순차회로(Mealy·Moore) 분석·설계** 로 이어지며, 각 주제는 회로도의 배선 추적 · 진리표/상태표 · 타이밍도 · 시험 함정 검산 순서로 정리했다.
 
 ## 막힌 부분부터 찾아보기
 
 - [초기 상태에 따라 101 검출 결과가 왜 달라지나?](/study/digital-logic/06-counters-and-fsm/04-fsm-behavior-and-false-outputs#detect-101)
 - [회로도의 게이트를 보고 플립플롭 입력식을 어떻게 쓰나?](/study/digital-logic/06-counters-and-fsm/03-fsm-models-and-analysis#read-circuit)
 - [짧은 Mealy 출력 펄스는 왜 출력열에 안 보이나?](/study/digital-logic/06-counters-and-fsm/04-fsm-behavior-and-false-outputs#false-output)
+- [문장 명세를 어떻게 Mealy 상태도(직렬 가산기·시퀀스 인식기)로 옮기나?](/study/digital-logic/06-counters-and-fsm/05-fsm-synthesis-and-reduction#spec-to-state-diagram) · [함의표 Pass 2 & 최소 상태표](/study/digital-logic/06-counters-and-fsm/05-fsm-synthesis-and-reduction#implication-table)
 - [mod-10 카운터에서 9는 어느 에지에 0으로 바뀌나?](/study/digital-logic/06-counters-and-fsm/01-counters#mod10-example)
 - [Master-Slave JK에서 0/1 포착(Catching)이 왜 일어나나?](/study/digital-logic/05-latches-and-flipflops/03-master-slave-ff#catching-puzzle)
 - [같은 D 입력을 래치와 에지 플립플롭에 넣으면 언제 따라가나?](/study/digital-logic/05-latches-and-flipflops/04-edge-triggered-ff#same-d-waveform)
@@ -24,9 +25,9 @@ tags: ['디지털회로개론', '기말고사', '학습안내']
 
 - **조합회로 (MSI · PLD)** · [같은 4비트 결과의 캐리와 오버플로 읽기](/study/digital-logic/04-combinational-msi/01-adders-and-subtractors#carry-vs-overflow) · [두 자리 캐리를 한 식으로 펼치기](/study/digital-logic/04-combinational-msi/02-carry-lookahead#lookahead-two-bits) · [같은 함수를 PROM·PLA·PAL에 연결하기](/study/digital-logic/04-combinational-msi/06-pld-prom-pla-pal#pld-same-functions)
 - **래치 · 플립플롭 · 레지스터** · [NOR vs NAND SR 래치와 금지 상태 해제 경쟁](/study/digital-logic/05-latches-and-flipflops/01-bistable-and-latches#sr-hold) · [래치가 닫히는 시각에서 셋업과 홀드 판정하기](/study/digital-logic/05-latches-and-flipflops/02-latch-timing#latch-close-window) · [시프트 레지스터의 에지 하나 추적하기](/study/digital-logic/05-latches-and-flipflops/05-registers-and-shift#shift-one-edge)
-- **카운터 · 순차회로 (FSM)** · [피드백 한 비트로 링·존슨 카운터 상태 구하기](/study/digital-logic/06-counters-and-fsm/02-special-counters#counter-feedback) · [그레이 코드 카운터의 다음 비트 판별하기](/study/digital-logic/06-counters-and-fsm/02-special-counters#gray-next-bit)
+- **카운터 · 순차회로 (FSM)** · [피드백 한 비트로 링·존슨 카운터 상태 구하기](/study/digital-logic/06-counters-and-fsm/02-special-counters#counter-feedback) · [그레이 코드 카운터의 다음 비트 판별하기](/study/digital-logic/06-counters-and-fsm/02-special-counters#gray-next-bit) · [상태 할당 인접 규칙과 FF 여기표 변환하기](/study/digital-logic/06-counters-and-fsm/06-state-assignment-and-excitation#state-assignment-rules)
 
-## 단원 구성과 강의 대응 (총 15편)
+## 단원 구성과 강의 대응 (총 17편)
 
 | 단원 | 기사 | 강의 범위 | 핵심 주제와 회로·검산 포인트 |
 | :--- | :--- | :--- | :--- |
@@ -45,3 +46,5 @@ tags: ['디지털회로개론', '기말고사', '학습안내']
 | | [2. 링·존슨·그레이 코드 카운터](/study/digital-logic/06-counters-and-fsm/02-special-counters) | LEC 20 | $n$상태 링 vs $2n$상태 존슨(`Q_0'`), 디코딩 AND 2입력, 3비트 그레이 코드 카운터 |
 | | [3. 동기 순차회로 모델과 회로 분석](/study/digital-logic/06-counters-and-fsm/03-fsm-models-and-analysis) | LEC 20–21 | Mealy vs Moore 구조, 회로도→입력식→상태표→상태도, Example 7.2 6단계 완전 추적 |
 | | [4. 101 패턴 검출기와 Mealy 거짓 출력](/study/digital-logic/06-counters-and-fsm/04-fsm-behavior-and-false-outputs) | LEC 21 | 초기 상태에 따른 출력열 차이, 비완전 명시·단자 동작, 비동기 $X$ 글리치와 False Output |
+| | [5. 동기 순차회로 설계 I (상태 축소·함의표)](/study/digital-logic/06-counters-and-fsm/05-fsm-synthesis-and-reduction) | LEC 22 (기말범위) | 명세→상태도(Fig. 7.12/7.15), 함의표 Pass 1/2(`(C,E)`), 열 스캔→최소 상태표(Table 7.14) |
+| | [6. 동기 순차회로 설계 II (상태 할당·여기표)](/study/digital-logic/06-counters-and-fsm/06-state-assignment-and-excitation) | LEC 22 (후속설계) | 인접 규칙 I·II·III, K-맵 6단계 배치, 4변수 전이 K-맵, 미사용 상태와 Table 7.18 적용표 |

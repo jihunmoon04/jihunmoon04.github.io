@@ -1,0 +1,376 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="color-scheme" content="light dark" />
+<title>상태 할당 K-맵 배치 &amp; 플립플롭 여기표(D/JK/T/SR) 변환기</title>
+<style>
+  :root {
+    --ink: #141312;
+    --ink-2: #3a3835;
+    --muted: #6e6a63;
+    --rule: rgba(20, 19, 18, 0.16);
+    --panel: rgba(20, 19, 18, 0.04);
+    --bg: #f4f1ea;
+    --accent: #b3261e;
+    --accent-bg: rgba(179, 38, 30, 0.11);
+    --blue: #1f5fa8;
+    --blue-bg: rgba(31, 95, 168, 0.11);
+    --ok: #2e7d32;
+    --ok-bg: rgba(46, 125, 50, 0.11);
+  }
+  :root[data-theme='night'] {
+    --ink: #ece9e2;
+    --ink-2: #c8c4bc;
+    --muted: #9a958d;
+    --rule: rgba(236, 233, 226, 0.18);
+    --panel: rgba(236, 233, 226, 0.05);
+    --bg: #141312;
+    --accent: #ff8a7a;
+    --accent-bg: rgba(255, 138, 122, 0.15);
+    --blue: #8cb8f0;
+    --blue-bg: rgba(140, 184, 240, 0.15);
+    --ok: #6fd175;
+    --ok-bg: rgba(111, 209, 117, 0.15);
+  }
+  html { background: transparent; }
+  body {
+    margin: 0;
+    padding: 12px 12px 10px;
+    color: var(--ink);
+    font: 13px/1.5 'Noto Sans KR', system-ui, sans-serif;
+  }
+  .tabs, .controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 8px;
+    align-items: center;
+  }
+  .tabs { padding-bottom: 8px; border-bottom: 1px solid var(--rule); }
+  .controls { margin-top: 8px; }
+  button {
+    appearance: none;
+    border: 1px solid var(--rule);
+    background: transparent;
+    color: var(--ink);
+    padding: 4px 9px;
+    font: 12px/1.3 'Noto Sans KR', system-ui, sans-serif;
+    cursor: pointer;
+  }
+  button:hover { border-color: var(--ink); }
+  button.is-active { background: var(--ink); color: var(--bg); border-color: var(--ink); font-weight: 700; }
+  .layout {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin-top: 10px;
+    align-items: start;
+  }
+  @media (max-width: 720px) { .layout { grid-template-columns: 1fr; } }
+  .box {
+    border: 1px solid var(--rule);
+    background: var(--panel);
+    padding: 9px 10px;
+  }
+  .box-title {
+    font: 700 12px/1.4 'Noto Sans KR', sans-serif;
+    margin-bottom: 6px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  svg { display: block; width: 100%; height: auto; }
+  svg text { font-family: 'Noto Sans KR', ui-monospace, 'JetBrains Mono', monospace; fill: var(--ink); }
+  .badges {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+    margin-top: 6px;
+  }
+  .badge {
+    padding: 3px 7px;
+    border: 1px solid var(--rule);
+    font: 600 11px/1.3 ui-monospace, 'JetBrains Mono', monospace;
+    color: var(--muted);
+  }
+  .badge.ok { border-color: var(--ok); background: var(--ok-bg); color: var(--ok); }
+  .tbl {
+    width: 100%;
+    border-collapse: collapse;
+    font: 11px/1.4 ui-monospace, 'JetBrains Mono', monospace;
+  }
+  .tbl th, .tbl td {
+    border: 1px solid var(--rule);
+    padding: 3px 5px;
+    text-align: center;
+  }
+  .tbl th { background: var(--panel); color: var(--muted); font-family: 'Noto Sans KR', sans-serif; font-weight: 700; }
+  .tbl tbody tr { cursor: pointer; }
+  .tbl tbody tr.hi td { background: var(--blue-bg); font-weight: 700; }
+  .dc { color: var(--accent); font-weight: 700; }
+  .explain {
+    margin-top: 8px;
+    padding: 8px 10px;
+    border-left: 3px solid var(--blue);
+    background: var(--bg);
+    font: 12px/1.55 'Noto Sans KR', sans-serif;
+  }
+  .hidden { display: none; }
+</style>
+</head>
+<body>
+<div class="tabs">
+  <button id="tab-map" class="is-active" type="button">A. 상태 할당 K-맵 배치 (Step 1~6)</button>
+  <button id="tab-exc" type="button">B. 전이표 → 여기표 변환 (D / JK / T / SR)</button>
+</div>
+
+<!-- TAB A -->
+<div id="pane-map">
+  <div class="controls" id="map-steps"></div>
+  <div class="layout">
+    <div class="box">
+      <div class="box-title">
+        <span>상태 할당 K-맵 (Q₂ / Q₁Q₃)</span>
+        <span id="map-tag" style="font:700 11px ui-monospace,monospace;color:var(--blue)"></span>
+      </div>
+      <svg id="kmap-svg" viewBox="0 0 360 192" role="img" aria-label="Table 7.17 상태 할당 K-맵"></svg>
+      <div id="map-explain" class="explain"></div>
+    </div>
+    <div class="box">
+      <div class="box-title">
+        <span>인접 조건(Rule I·II·III) 만족 현황</span>
+        <span id="adj-score" style="font:700 11px ui-monospace,monospace;color:var(--ok)"></span>
+      </div>
+      <div id="adj-badges" class="badges"></div>
+      <div style="margin-top:8px;font:11.5px/1.5 ui-monospace,monospace" id="code-list"></div>
+    </div>
+  </div>
+</div>
+
+<!-- TAB B -->
+<div id="pane-exc" class="hidden">
+  <div class="controls">
+    <span style="font:700 11px monospace;color:var(--muted)">플립플롭 선택:</span>
+    <span id="ff-btns" class="controls" style="margin:0"></span>
+    <span id="dc-count" style="font:700 11.5px ui-monospace,monospace;color:var(--accent);margin-left:auto"></span>
+  </div>
+  <div class="layout" style="grid-template-columns: 1.45fr 1fr;">
+    <div class="box">
+      <div class="box-title"><span>Table 7.17(c) 전이표 + 선택된 플립플롭 여기표 (행 클릭으로 bit별 변환 확인)</span></div>
+      <div style="overflow-x:auto"><table class="tbl" id="exc-tbl"></table></div>
+    </div>
+    <div class="box">
+      <div class="box-title"><span id="row-detail-title">행 변환 해설</span></div>
+      <div id="row-detail" class="explain" style="margin-top:0"></div>
+      <div style="margin-top:8px" id="app-mini"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+// Map geometry: cols Q1Q3 = 00,01,11,10; rows Q2 = 0,1
+const MAP_STATES = [
+  { s: 'A', r: 0, c: 0, code: '000', step: 1 },
+  { s: 'B', r: 0, c: 1, code: '001', step: 2 },
+  { s: 'G', r: 0, c: 2, code: '101', step: 2 },
+  { s: 'C', r: 1, c: 1, code: '011', step: 2 },
+  { s: 'F', r: 1, c: 2, code: '111', step: 3 },
+  { s: 'E', r: 0, c: 3, code: '100', step: 4 },
+  { s: 'D', r: 1, c: 3, code: '110', step: 5 },
+  { s: 'H', r: 1, c: 0, code: '010', step: 5 },
+];
+const STEP_NOTES = {
+  1: 'Step 1: 초기 상태 A를 000에 배치합니다. 전원을 켜고 모든 플립플롭을 clear(0)하면 곧장 A에서 출발할 수 있습니다.',
+  2: 'Step 2: B를 A 옆(001)에 두고, 최우선 쌍인 (B,G)2×와 (B,C)3×를 위해 B의 나머지 인접 칸(101, 011)에 G와 C를 채웁니다.',
+  3: 'Step 3: (F,G)2×와 (C,F)를 모두 만족하려면 G(101) 바로 아래이자 C(011) 바로 옆인 111에 F가 들어가야 합니다.',
+  4: 'Step 4: K-맵 좌우 끝(000↔100)은 순환 인접입니다. 100에 E를 두면 (E,G)와 (A,E)가 동시에 성립합니다.',
+  5: 'Step 5: 110에 D, 마지막 010에 H를 넣으면 (D,E), (D,F), 그리고 하단 순환 인접으로 (D,H)3×까지 모두 성립합니다.',
+  6: 'Step 6: 완성된 K-맵에서 변수 순서 Q₁Q₂Q₃를 읽습니다. 예: G는 Q₂=0, Q₁Q₃=11이므로 Q₁Q₂Q₃ = 101입니다.',
+};
+const ADJ_PAIRS = [
+  ['B,C (3×)', 'B', 'C'], ['D,H (3×)', 'D', 'H'], ['B,G (2×)', 'B', 'G'], ['F,G (2×)', 'F', 'G'],
+  ['A,B', 'A', 'B'], ['A,E', 'A', 'E'], ['C,F', 'C', 'F'], ['D,E', 'D', 'E'], ['D,F', 'D', 'F'], ['E,G', 'E', 'G'],
+];
+
+const ns = 'http://www.w3.org/2000/svg';
+const el = (tag, attrs, text) => {
+  const n = document.createElementNS(ns, tag);
+  for (const [k, v] of Object.entries(attrs || {})) n.setAttribute(k, String(v));
+  if (text !== undefined) n.textContent = text;
+  return n;
+};
+const isAdj = (c1, c2) => {
+  let d = 0;
+  for (let i = 0; i < 3; i++) if (c1[i] !== c2[i]) d++;
+  return d === 1;
+};
+
+let mapStep = 6;
+function renderMap() {
+  const ctrl = document.getElementById('map-steps');
+  ctrl.replaceChildren();
+  for (let s = 1; s <= 6; s++) {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = s === mapStep ? 'is-active' : '';
+    b.textContent = `Step ${s}`;
+    b.onclick = () => { mapStep = s; renderMap(); };
+    ctrl.append(b);
+  }
+
+  const svg = document.getElementById('kmap-svg');
+  svg.replaceChildren();
+  const cols = ['00', '01', '11', '10'];
+  const w = 68, h = 50, x0 = 64, y0 = 42;
+  svg.append(el('text', { x: 26, y: 30, style: 'font:700 11px monospace' }, 'Q₂/Q₁Q₃'));
+  cols.forEach((lbl, c) => svg.append(el('text', { x: x0 + c * w + w / 2, y: 30, 'text-anchor': 'middle', style: 'font:700 11.5px monospace' }, lbl)));
+  [0, 1].forEach((r) => svg.append(el('text', { x: 38, y: y0 + r * h + h / 2 + 4, 'text-anchor': 'middle', style: 'font:700 11.5px monospace' }, String(r))));
+
+  const placed = {};
+  for (let r = 0; r < 2; r++) {
+    for (let c = 0; c < 4; c++) {
+      const item = MAP_STATES.find((m) => m.r === r && m.c === c && m.step <= mapStep);
+      const isNew = item && item.step === mapStep;
+      if (item) placed[item.s] = item;
+      svg.append(el('rect', {
+        x: x0 + c * w, y: y0 + r * h, width: w, height: h,
+        fill: isNew ? 'var(--ok-bg)' : item ? 'var(--blue-bg)' : 'var(--bg)',
+        stroke: isNew ? 'var(--ok)' : 'var(--rule)', 'stroke-width': isNew ? 2 : 1.2,
+      }));
+      if (item) {
+        svg.append(el('text', { x: x0 + c * w + w / 2, y: y0 + r * h + 26, 'text-anchor': 'middle', style: 'font:700 15px monospace' }, item.s));
+        svg.append(el('text', { x: x0 + c * w + w / 2, y: y0 + r * h + 42, 'text-anchor': 'middle', style: 'font:600 10px monospace;fill:var(--muted)' }, item.code));
+      }
+    }
+  }
+  if (mapStep >= 4) {
+    svg.append(el('path', { d: `M ${x0 + w / 2} ${y0} Q ${x0 + 2 * w} ${y0 - 22} ${x0 + 3.5 * w} ${y0}`,
+      fill: 'none', stroke: 'var(--accent)', 'stroke-width': 1.6, 'stroke-dasharray': '4 3' }));
+  }
+  if (mapStep >= 5) {
+    svg.append(el('path', { d: `M ${x0 + w / 2} ${y0 + 2 * h} Q ${x0 + 2 * w} ${y0 + 2 * h + 22} ${x0 + 3.5 * w} ${y0 + 2 * h}`,
+      fill: 'none', stroke: 'var(--accent)', 'stroke-width': 1.6, 'stroke-dasharray': '4 3' }));
+  }
+
+  document.getElementById('map-tag').textContent = `${Object.keys(placed).length} / 8 상태 배치`;
+  document.getElementById('map-explain').textContent = STEP_NOTES[mapStep];
+
+  let okCnt = 0;
+  const badgesEl = document.getElementById('adj-badges');
+  badgesEl.replaceChildren();
+  ADJ_PAIRS.forEach(([label, u, v]) => {
+    const sat = placed[u] && placed[v] && isAdj(placed[u].code, placed[v].code);
+    if (sat) okCnt++;
+    const sp = document.createElement('span');
+    sp.className = 'badge' + (sat ? ' ok' : '');
+    sp.textContent = (sat ? '✓ ' : '') + label;
+    badgesEl.append(sp);
+  });
+  document.getElementById('adj-score').textContent = `${okCnt} / 10 쌍 만족`;
+  document.getElementById('code-list').textContent =
+    'Q₁Q₂Q₃ 코드: ' + MAP_STATES.filter((m) => m.step <= mapStep).sort((a,b) => a.s.localeCompare(b.s)).map((m) => `${m.s}=${m.code}`).join(' · ');
+}
+
+// TAB B: Transition Table 7.17(c) -> Excitation Table (Table 7.18)
+const TRANS_C = [
+  { s: 'A', q: '000', n0: '000', n1: '001', z0: 0, z1: 0, init: true },
+  { s: 'B', q: '001', n0: '001', n1: '011', z0: 0, z1: 0 },
+  { s: 'C', q: '011', n0: '110', n1: '100', z0: 0, z1: 0 },
+  { s: 'D', q: '110', n0: '111', n1: '101', z0: 1, z1: 0 },
+  { s: 'E', q: '100', n0: '011', n1: '001', z0: 0, z1: 1 },
+  { s: 'F', q: '111', n0: '110', n1: '010', z0: 1, z1: 0 },
+  { s: 'G', q: '101', n0: '001', n1: '011', z0: 0, z1: 1 },
+  { s: 'H', q: '010', n0: '111', n1: '101', z0: 0, z1: 0 },
+];
+
+const APP_RULES = {
+  D:  { cols: ['D₁','D₂','D₃'], map: (q, qp) => String(qp), appHtml: '<tr><td>0</td><td>0</td><td>0</td></tr><tr><td>0</td><td>1</td><td>1</td></tr><tr><td>1</td><td>0</td><td>0</td></tr><tr><td>1</td><td>1</td><td>1</td></tr>' },
+  T:  { cols: ['T₁','T₂','T₃'], map: (q, qp) => String(q ^ qp), appHtml: '<tr><td>0</td><td>0</td><td>0</td></tr><tr><td>0</td><td>1</td><td>1</td></tr><tr><td>1</td><td>0</td><td>1</td></tr><tr><td>1</td><td>1</td><td>0</td></tr>' },
+  JK: { cols: ['J₁K₁','J₂K₂','J₃K₃'], map: (q, qp) => {
+    const k = `${q}${qp}`;
+    return k==='00' ? '0−' : k==='01' ? '1−' : k==='10' ? '−1' : '−0';
+  }, appHtml: '<tr><td>0</td><td>0</td><td>0</td><td class="dc">−</td></tr><tr><td>0</td><td>1</td><td>1</td><td class="dc">−</td></tr><tr><td>1</td><td>0</td><td class="dc">−</td><td>1</td></tr><tr><td>1</td><td>1</td><td class="dc">−</td><td>0</td></tr>' },
+  SR: { cols: ['S₁R₁','S₂R₂','S₃R₃'], map: (q, qp) => {
+    const k = `${q}${qp}`;
+    return k==='00' ? '0−' : k==='01' ? '10' : k==='10' ? '01' : '−0';
+  }, appHtml: '<tr><td>0</td><td>0</td><td>0</td><td class="dc">−</td></tr><tr><td>0</td><td>1</td><td>1</td><td>0</td></tr><tr><td>1</td><td>0</td><td>0</td><td>1</td></tr><tr><td>1</td><td>1</td><td class="dc">−</td><td>0</td></tr>' },
+};
+
+let ffType = 'JK';
+let selRowIdx = 2; // State C
+
+function fmtExc(str) {
+  return [...str].map((ch) => ch === '−' ? '<span class="dc">−</span>' : ch).join('');
+}
+
+function renderExc() {
+  const btnsEl = document.getElementById('ff-btns');
+  btnsEl.replaceChildren();
+  ['D', 'JK', 'T', 'SR'].forEach((t) => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = t === ffType ? 'is-active' : '';
+    b.textContent = `${t} FF`;
+    b.onclick = () => { ffType = t; renderExc(); };
+    btnsEl.append(b);
+  });
+
+  const rule = APP_RULES[ffType];
+  let dcTotal = 0;
+  let bodyHtml = '';
+  const twoPin = ffType === 'JK' || ffType === 'SR';
+
+  TRANS_C.forEach((row, idx) => {
+    const ex0 = [0,1,2].map((b) => rule.map(+row.q[b], +row.n0[b]));
+    const ex1 = [0,1,2].map((b) => rule.map(+row.q[b], +row.n1[b]));
+    const countDc = (arr) => arr.join('').split('').filter((c) => c === '−').length;
+    dcTotal += countDc(ex0) + countDc(ex1);
+    const hi = idx === selRowIdx ? 'hi' : '';
+    bodyHtml += `<tr class="${hi}" data-r="${idx}">
+      <td>${row.init ? '*' : ''}${row.s} (${row.q})</td>
+      <td>${row.n0}</td><td>${row.n1}</td>
+      <td>${fmtExc(ex0.join(' '))}</td>
+      <td>${fmtExc(ex1.join(' '))}</td>
+      <td>${row.z0}, ${row.z1}</td>
+    </tr>`;
+  });
+
+  document.getElementById('dc-count').textContent = `표 전체 무관조건(−): ${dcTotal}개`;
+  const tbl = document.getElementById('exc-tbl');
+  tbl.innerHTML = `<thead><tr><th>상태(Q₁Q₂Q₃)</th><th>x=0 Q⁺</th><th>x=1 Q⁺</th><th>x=0 ${rule.cols.join(' ')}</th><th>x=1 ${rule.cols.join(' ')}</th><th>z(0,1)</th></tr></thead><tbody>${bodyHtml}</tbody>`;
+  tbl.querySelectorAll('tbody tr').forEach((tr) => {
+    tr.onclick = () => { selRowIdx = +tr.dataset.r; renderExc(); };
+  });
+
+  const sel = TRANS_C[selRowIdx];
+  document.getElementById('row-detail-title').textContent = `상태 ${sel.s} (${sel.q}) → ${ffType} 여기 변환 상세`;
+  const lines0 = [0,1,2].map((b) => `Q${b+1}: ${sel.q[b]}→${sel.n0[b]} ⇒ <strong>${rule.cols[b]}=${rule.map(+sel.q[b], +sel.n0[b])}</strong>`).join(' · ');
+  const lines1 = [0,1,2].map((b) => `Q${b+1}: ${sel.q[b]}→${sel.n1[b]} ⇒ <strong>${rule.cols[b]}=${rule.map(+sel.q[b], +sel.n1[b])}</strong>`).join(' · ');
+  document.getElementById('row-detail').innerHTML =
+    `<div><strong>x=0 (${sel.q} → ${sel.n0}):</strong><br/>${lines0}</div>` +
+    `<div style="margin-top:6px"><strong>x=1 (${sel.q} → ${sel.n1}):</strong><br/>${lines1}</div>`;
+
+  const hdr = twoPin ? `<th>${ffType[0]}</th><th>${ffType[1]}</th>` : `<th>${ffType}</th>`;
+  document.getElementById('app-mini').innerHTML =
+    `<table class="tbl"><thead><tr><th>Q</th><th>Q⁺</th>${hdr}</tr></thead><tbody>${rule.appHtml}</tbody></table>`;
+}
+
+document.getElementById('tab-map').onclick = () => {
+  document.getElementById('tab-map').className = 'is-active';
+  document.getElementById('tab-exc').className = '';
+  document.getElementById('pane-map').className = '';
+  document.getElementById('pane-exc').className = 'hidden';
+};
+document.getElementById('tab-exc').onclick = () => {
+  document.getElementById('tab-exc').className = 'is-active';
+  document.getElementById('tab-map').className = '';
+  document.getElementById('pane-exc').className = '';
+  document.getElementById('pane-map').className = 'hidden';
+};
+
+renderMap();
+renderExc();
+</script>
+</body>
+</html>

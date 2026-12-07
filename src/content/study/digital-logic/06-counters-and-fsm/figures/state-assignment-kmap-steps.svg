@@ -1,0 +1,94 @@
+<svg xmlns="http://www.w3.org/2000/svg" class="sch" viewBox="0 0 820 405" role="img" aria-label="Table 7.17 상태 할당 K-맵 6단계 배치 과정과 좌우 순환 인접(wrap-around) 검증">
+  <style>
+    .sch text { font-family: 'Noto Sans KR', 'Pretendard', system-ui, sans-serif; fill: var(--ink, #141312); }
+    .sch .mono { font-family: 'JetBrains Mono', 'Consolas', monospace; }
+    .sch .tit { font-size: 12.5px; font-weight: 700; }
+    .sch .sub { font-size: 10px; fill: var(--muted, #6e6a63); }
+    .sch .lbl { font-size: 11px; font-weight: 700; }
+    .sch .panel { fill: var(--paper, #f4f1ea); stroke: var(--rule-soft, rgba(20,19,18,0.22)); stroke-width: 1.2; }
+    .sch .cell { fill: var(--paper, #f4f1ea); stroke: var(--ink-2, #3a3835); stroke-width: 1.1; }
+    .sch .c-hi { fill: var(--sch-blue-bg, rgba(31,95,168,0.16)); stroke: var(--sch-blue, #1f5fa8); stroke-width: 1.5; }
+    .sch .c-new { fill: var(--sch-green-bg, rgba(46,125,50,0.16)); stroke: var(--sch-green, #2e7d32); stroke-width: 1.5; }
+    .sch .wrap { fill: none; stroke: var(--sch-red, #b3261e); stroke-width: 1.5; stroke-dasharray: 4 3; }
+    .sch .t-blue { fill: var(--sch-blue, #1f5fa8); }
+    .sch .t-green { fill: var(--sch-green, #2e7d32); }
+    .sch .t-red { fill: var(--sch-red, #b3261e); }
+  </style>
+
+  <text x="14" y="24" class="tit">K-맵으로 상태 할당 완성하기: Step 1 → Step 6 (Table 7.17, <tspan class="mono">Q₂ / Q₁Q₃</tspan>)</text>
+
+  <!-- 6 step cards in 3 cols x 2 rows. Cols x0 = 12, 280, 548 (w=258); Rows y0 = 38, 222 (h=172) -->
+  <!-- Step 1 (12, 38) -->
+  <rect x="12" y="38" width="258" height="172" rx="7" class="panel"/>
+  <text x="24" y="59" class="lbl t-blue">Step 1: 초기 상태 A → 000</text>
+  <text x="24" y="75" class="sub">리셋(모든 FF 0) 시 자동 시작</text>
+  <text x="58" y="96" class="sub mono">Q₂/Q₁Q₃  00   01   11   10</text>
+  <text x="64" y="121" class="sub mono">0</text><text x="64" y="151" class="sub mono">1</text>
+  <rect x="82" y="102" width="40" height="30" class="c-hi"/><rect x="122" y="102" width="40" height="30" class="cell"/><rect x="162" y="102" width="40" height="30" class="cell"/><rect x="202" y="102" width="40" height="30" class="cell"/>
+  <rect x="82" y="132" width="40" height="30" class="cell"/><rect x="122" y="132" width="40" height="30" class="cell"/><rect x="162" y="132" width="40" height="30" class="cell"/><rect x="202" y="132" width="40" height="30" class="cell"/>
+  <text x="102" y="122" text-anchor="middle" class="lbl mono t-blue">A</text>
+  <text x="24" y="192" class="sub">칸 000은 I.S.(A)로 고정</text>
+
+  <!-- Step 2 (280, 38) -->
+  <rect x="280" y="38" width="258" height="172" rx="7" class="panel"/>
+  <text x="292" y="59" class="lbl t-blue">Step 2: A 옆에 B, 주위에 G·C</text>
+  <text x="292" y="75" class="sub">(A,B), (B,G)2×, (B,C)3× 반영</text>
+  <text x="326" y="96" class="sub mono">Q₂/Q₁Q₃  00   01   11   10</text>
+  <text x="332" y="121" class="sub mono">0</text><text x="332" y="151" class="sub mono">1</text>
+  <rect x="350" y="102" width="40" height="30" class="cell"/><rect x="390" y="102" width="40" height="30" class="c-hi"/><rect x="430" y="102" width="40" height="30" class="c-new"/><rect x="470" y="102" width="40" height="30" class="cell"/>
+  <rect x="350" y="132" width="40" height="30" class="cell"/><rect x="390" y="132" width="40" height="30" class="c-new"/><rect x="430" y="132" width="40" height="30" class="cell"/><rect x="470" y="132" width="40" height="30" class="cell"/>
+  <text x="370" y="122" text-anchor="middle" class="lbl mono">A</text>
+  <text x="410" y="122" text-anchor="middle" class="lbl mono t-blue">B</text>
+  <text x="450" y="122" text-anchor="middle" class="lbl mono t-green">G</text>
+  <text x="410" y="152" text-anchor="middle" class="lbl mono t-green">C</text>
+  <text x="292" y="192" class="sub">B의 이웃 3칸(A, G, C) 모두 채움</text>
+
+  <!-- Step 3 (548, 38) -->
+  <rect x="548" y="38" width="258" height="172" rx="7" class="panel"/>
+  <text x="560" y="59" class="lbl t-blue">Step 3: G 아래(C 옆)에 F</text>
+  <text x="560" y="75" class="sub">(F,G)2×와 (C,F) 동시 만족 칸 = 111</text>
+  <text x="594" y="96" class="sub mono">Q₂/Q₁Q₃  00   01   11   10</text>
+  <text x="600" y="121" class="sub mono">0</text><text x="600" y="151" class="sub mono">1</text>
+  <rect x="618" y="102" width="40" height="30" class="cell"/><rect x="658" y="102" width="40" height="30" class="cell"/><rect x="698" y="102" width="40" height="30" class="c-hi"/><rect x="738" y="102" width="40" height="30" class="cell"/>
+  <rect x="618" y="132" width="40" height="30" class="cell"/><rect x="658" y="132" width="40" height="30" class="c-hi"/><rect x="698" y="132" width="40" height="30" class="c-new"/><rect x="738" y="132" width="40" height="30" class="cell"/>
+  <text x="638" y="122" text-anchor="middle" class="lbl mono">A</text><text x="678" y="122" text-anchor="middle" class="lbl mono">B</text><text x="718" y="122" text-anchor="middle" class="lbl mono t-blue">G</text>
+  <text x="678" y="152" text-anchor="middle" class="lbl mono t-blue">C</text><text x="718" y="152" text-anchor="middle" class="lbl mono t-green">F</text>
+  <text x="560" y="192" class="sub">G·C 둘 다와 맞닿은 빈 칸은 111뿐!</text>
+
+  <!-- Step 4 (12, 222) -->
+  <rect x="12" y="222" width="258" height="172" rx="7" class="panel"/>
+  <text x="24" y="243" class="lbl t-red">Step 4: 윗줄 끝(100)에 E (순환!)</text>
+  <text x="24" y="259" class="sub">(E,G) + 양끝 순환으로 (A,E) 만족</text>
+  <text x="58" y="280" class="sub mono">Q₂/Q₁Q₃  00   01   11   10</text>
+  <text x="64" y="305" class="sub mono">0</text><text x="64" y="335" class="sub mono">1</text>
+  <rect x="82" y="286" width="40" height="30" class="c-hi"/><rect x="122" y="286" width="40" height="30" class="cell"/><rect x="162" y="286" width="40" height="30" class="cell"/><rect x="202" y="286" width="40" height="30" class="c-new"/>
+  <rect x="82" y="316" width="40" height="30" class="cell"/><rect x="122" y="316" width="40" height="30" class="cell"/><rect x="162" y="316" width="40" height="30" class="cell"/><rect x="202" y="316" width="40" height="30" class="cell"/>
+  <text x="102" y="306" text-anchor="middle" class="lbl mono t-blue">A</text><text x="142" y="306" text-anchor="middle" class="lbl mono">B</text><text x="182" y="306" text-anchor="middle" class="lbl mono">G</text><text x="222" y="306" text-anchor="middle" class="lbl mono t-green">E</text>
+  <text x="142" y="336" text-anchor="middle" class="lbl mono">C</text><text x="182" y="336" text-anchor="middle" class="lbl mono">F</text>
+  <!-- Wrap-around curve A(000) <-> E(100) -->
+  <path d="M 102 286 Q 162 271 222 286" class="wrap"/>
+  <text x="24" y="376" class="sub t-red">K-맵 좌우 끝(000↔100)도 1비트 차이 인접!</text>
+
+  <!-- Step 5 (280, 222) -->
+  <rect x="280" y="222" width="258" height="172" rx="7" class="panel"/>
+  <text x="292" y="243" class="lbl t-red">Step 5: E 아래에 D, 빈칸에 H</text>
+  <text x="292" y="259" class="sub">(D,E), (D,F), (D,H)3× 모두 성립!</text>
+  <text x="326" y="280" class="sub mono">Q₂/Q₁Q₃  00   01   11   10</text>
+  <text x="332" y="305" class="sub mono">0</text><text x="332" y="335" class="sub mono">1</text>
+  <rect x="350" y="286" width="40" height="30" class="cell"/><rect x="390" y="286" width="40" height="30" class="cell"/><rect x="430" y="286" width="40" height="30" class="cell"/><rect x="470" y="286" width="40" height="30" class="cell"/>
+  <rect x="350" y="316" width="40" height="30" class="c-new"/><rect x="390" y="316" width="40" height="30" class="cell"/><rect x="430" y="316" width="40" height="30" class="cell"/><rect x="470" y="316" width="40" height="30" class="c-new"/>
+  <text x="370" y="306" text-anchor="middle" class="lbl mono">A</text><text x="410" y="306" text-anchor="middle" class="lbl mono">B</text><text x="450" y="306" text-anchor="middle" class="lbl mono">G</text><text x="490" y="306" text-anchor="middle" class="lbl mono">E</text>
+  <text x="370" y="336" text-anchor="middle" class="lbl mono t-green">H</text><text x="410" y="336" text-anchor="middle" class="lbl mono">C</text><text x="450" y="336" text-anchor="middle" class="lbl mono">F</text><text x="490" y="336" text-anchor="middle" class="lbl mono t-green">D</text>
+  <path d="M 370 346 Q 430 361 490 346" class="wrap"/>
+  <text x="292" y="376" class="sub t-red">10개 인접 쌍 전부 100% 만족!</text>
+
+  <!-- Step 6 (548, 222) -->
+  <rect x="548" y="222" width="258" height="172" rx="7" class="panel"/>
+  <text x="560" y="243" class="lbl t-green">Step 6: 최종 코드 읽기 (Q₁Q₂Q₃)</text>
+  <text x="560" y="261" class="sub">K-맵 변수 순서 <tspan class="mono">Q₁, Q₂, Q₃</tspan> 주의!</text>
+  <text x="562" y="286" class="lbl mono">A = 000     E = 100</text>
+  <text x="562" y="306" class="lbl mono">B = 001     F = 111</text>
+  <text x="562" y="326" class="lbl mono">C = 011     G = 101</text>
+  <text x="562" y="346" class="lbl mono">D = 110     H = 010</text>
+  <text x="560" y="376" class="sub">교재 Fig. 7.23(<tspan class="mono">Q₁/Q₂Q₃</tspan>)과 동일 코드</text>
+</svg>
