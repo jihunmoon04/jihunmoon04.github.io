@@ -33,7 +33,7 @@ java exCatch
 public static void main(String[] args) throws IOException {
     int value = System.in.read();            // 한 바이트를 int로 읽는다.
     if (value != -1) {
-        System.out.println((char) value);     // ASCII 문자로 시험하기 좋다.
+        System.out.println((char) value);     // ASCII 문자로 동작을 확인할 수 있다.
     }
 }
 ```

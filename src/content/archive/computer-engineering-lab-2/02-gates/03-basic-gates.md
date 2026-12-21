@@ -106,7 +106,7 @@ endmodule
 | 1 1 0 1 | 1 0 0 | 1 1 1 |
 | 1 1 1 1 | 1 1 1 | 1 1 1 |
 
-직접형도 함께 시험할 때는 다음 코드의 `direct_y`와 `cascaded_y`를 비교한다. 각 벡터는 왼쪽부터 3입력 AND, 4입력 AND, 3입력 OR, 4입력 OR의 결과를 담는다.
+직접형도 함께 검증할 때는 다음 코드의 `direct_y`와 `cascaded_y`를 비교한다. 각 벡터는 왼쪽부터 3입력 AND, 4입력 AND, 3입력 OR, 4입력 OR의 결과를 담는다.
 
 ```verilog
 module lecture_and_or (

@@ -143,7 +143,7 @@
   <text x="592" y="156" class="lbl mono t-blue">결과: Cₒᵤₜ=1, Z=0101 → 15</text>
 
   <rect x="578" y="218" width="228" height="146" rx="7" class="warn"/>
-  <text x="592" y="240" class="lbl t-red">시험 단골 함정</text>
+  <text x="592" y="240" class="lbl t-red">보정 조건 확인</text>
   <text x="592" y="262" class="sub">1) <tspan class="lbl mono t-red">P₃P₀</tspan> 항을 잘못 넣으면?</text>
   <text x="592" y="279" class="sub">   합이 <tspan class="mono">9(1001)</tspan>일 때도 <tspan class="mono">Cₒᵤₜ=1</tspan>이 되어</text>
   <text x="592" y="295" class="sub">   <tspan class="mono">9+6=15(1111)</tspan>이라는 비정상 BCD 출력!</text>

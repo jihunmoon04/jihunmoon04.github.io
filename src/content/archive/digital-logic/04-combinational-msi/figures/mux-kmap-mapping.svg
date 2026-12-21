@@ -62,7 +62,7 @@
   <line x1="370" y1="144" x2="402" y2="144" class="wire"/><text x="408" y="148" class="lbl mono">f</text>
 
   <!-- Subcase B: (S1=x, S0=z) -->
-  <text x="28" y="238" class="lbl t-red">경우 B: S₁=x, S₀=z (나머지 y) — 시험 퀴즈 함정!</text>
+  <text x="28" y="238" class="lbl t-red">경우 B: S₁=x, S₀=z (나머지 y)</text>
   <text x="128" y="254" class="sub mono">y=0</text><text x="164" y="254" class="sub mono">y=1</text>
   <text x="42" y="274" class="sub mono">xz=00</text>
   <text x="42" y="294" class="sub mono">xz=01</text>

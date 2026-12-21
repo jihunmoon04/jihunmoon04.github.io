@@ -1,8 +1,8 @@
 ---
-title: "시험 직전 · 코드 패턴과 실습 점검표"
+title: "핵심 코드 패턴과 실습 점검표"
 course: '컴퓨터공학실험2'
 week: 'WEEK 22'
-summary: "헷갈리는 문법·극성·상태·시험 문제 풀이 절차를 한곳에서 확인한다."
+summary: "Verilog 문법과 신호 극성, 상태 전이, 회로 검증 절차를 한곳에서 확인한다."
 updatedAt: 2026-12-02
 ---
 
@@ -39,4 +39,4 @@ updatedAt: 2026-12-02
 - 12주차의 `0100→1011`, `1111→0000`과 `z`가 에지 전후에 어떻게 달라지는지 설명한다.
 - 13주차 시프트와 링, 존슨의 결합식에서 MSB가 서로 다른 이유를 설명한다.
 
-[전체 코드](/archive/computer-engineering-lab-2/05-final/code-library) · [모의고사 다시 풀기](/archive/computer-engineering-lab-2/05-final/mock-exam)
+[전체 코드](/archive/computer-engineering-lab-2/05-final/code-library) · [종합 연습 문제 다시 풀기](/archive/computer-engineering-lab-2/05-final/mock-exam)

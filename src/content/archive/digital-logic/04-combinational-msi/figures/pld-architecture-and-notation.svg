@@ -108,7 +108,7 @@
 
   <!-- Rule 3: Unused AND gate with giant X inside -->
   <rect x="504" y="290" width="290" height="70" rx="6" class="warn"/>
-  <text x="514" y="309" class="lbl t-amber">3) 게이트 내부의 큰 × (시험 주의!)</text>
+  <text x="514" y="309" class="lbl t-amber">3) 게이트 내부의 큰 ×</text>
   <line x1="516" y1="336" x2="548" y2="336" class="wire"/>
   <path d="M 548 320 L 564 320 A 16 16 0 0 1 564 352 L 548 352 Z" class="gate"/>
   <path d="M 552 325 L 570 347 M 570 325 L 552 347" stroke="var(--sch-red, #b3261e)" stroke-width="2.2"/>
