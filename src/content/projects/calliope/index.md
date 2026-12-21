@@ -6,7 +6,7 @@ backdrop: city
 period: '2026.09 — 2026.12'
 stack: ['Python', 'Stockfish', 'python-chess', 'SQLite', 'Claude']
 repoUrl: 'https://github.com/jihunmoon04/Calliope/tree/calliope-final'
-draft: true
+draft: false
 featured: true
 order: 2
 ---

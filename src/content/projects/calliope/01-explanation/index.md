@@ -3,7 +3,7 @@ title: '01. 근거 검증과 문장 생성을 분리해 LLM의 체스 해설 오
 tagline: '엔진 분석과 문장 생성을 분리하고, 검증한 사실을 모델에 전달하는 형식을 바꿨다.'
 docType: '개발기'
 order: 1
-draft: true
+draft: false
 updatedAt: 2026-12-22
 ---
 
