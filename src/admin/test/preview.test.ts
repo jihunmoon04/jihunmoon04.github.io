@@ -162,6 +162,8 @@ test('스키마 검증: 빌드를 깨뜨리는 값은 오류', () => {
   assert.ok(validate('posts', { title: 'a', date: '2026-12-21', backdrop: 'forest' }, ctx).errors.length);
   assert.ok(validate('posts', { title: 'a', date: '2026-12-21', draft: 'no' }, ctx).errors.length);
   assert.ok(validate('projects', { title: 'a', status: 'DONE' }, ctx).errors.length);
+  assert.ok(validate('projects', { title: 'a', draft: 'false' }, ctx).errors.length);
+  assert.deepEqual(validate('projects', { title: 'a', draft: true }, ctx).errors, []);
   assert.ok(validate('projects', { title: 'a', order: '1' }, ctx).errors.length);
   assert.ok(validate('archive', { title: 'a', week: 3 }, ctx).errors.length);
   assert.deepEqual(validate('archive', { title: 'a', week: '03', category: 'anything' }, ctx).errors, []);

@@ -92,7 +92,7 @@ export function fieldsFor(section: Section, ctx: SchemaContext): FieldDef[] {
 /** 이 영역 스키마가 아는 키 (나머지는 '기타 필드'로 보존) */
 export function knownKeys(section: Section): Set<string> {
   const keys = fieldsFor(section, { series: [] }).map((f) => f.key);
-  if (section === 'posts') keys.push('draft');
+  if (section !== 'archive') keys.push('draft');
   return new Set(keys);
 }
 
@@ -131,13 +131,13 @@ export function validate(section: Section, data: Record<string, unknown>, ctx: S
 
   str('title', '제목', true);
   enumOf('backdrop', '배경', backdropIds);
+  if (section !== 'archive' && data.draft !== undefined && typeof data.draft !== 'boolean') errors.push('draft는 true/false여야 합니다.');
 
   if (section === 'posts') {
     date('date', '날짜', true);
     str('summary', '요약');
     strArray('tags', '태그');
     str('cover', '목록 썸네일');
-    if (data.draft !== undefined && typeof data.draft !== 'boolean') errors.push('draft는 true/false여야 합니다.');
     if (data.series !== undefined) {
       if (typeof data.series !== 'string') errors.push('시리즈는 문자열이어야 합니다.');
       else if (ctx.series.length && !ctx.series.some((s) => s.value === data.series)) {

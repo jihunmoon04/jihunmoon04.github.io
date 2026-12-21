@@ -42,6 +42,7 @@ const projects = defineCollection({
   loader: glob({ pattern: '**/*.{md,mdx}', base: './src/content/projects' }),
   schema: z.object({
     title: z.string(),
+    draft: z.boolean().default(false),
     backdrop,
     tagline: z.string().default(''),
     /** 프로젝트에서 맡은 역할 (예: '기획 · 백엔드') */

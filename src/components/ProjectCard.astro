@@ -32,7 +32,7 @@ const period = d.period.replace(new RegExp(`\\s*[—–-]\\s*${status}$`), '');
     {d.tagline && <p>{d.tagline}</p>}
     <div class="tags">
       {d.stack.map((t) => <span class="tag">{t}</span>)}
-      {docs > 0 && <span class="tag ghost">문서 {docs + 1}편</span>}
+      {docs > 0 && <span class="tag ghost">세부 문서 {docs}편</span>}
     </div>
   </div>
 </article>

@@ -130,7 +130,8 @@ export default function Editor(p: Props) {
   const fields = useMemo(() => fieldsFor(section, ctx), [section, ctx]);
   const known = useMemo(() => knownKeys(section), [section]);
   const check = useMemo(() => (parsed.ok ? validate(section, parsed.data, ctx) : { errors: parsed.errors, warnings: [] }), [parsed, section, ctx]);
-  const isDraft = section === 'posts' && parsed.data.draft === true;
+  const supportsDraft = section !== 'archive';
+  const isDraft = supportsDraft && parsed.data.draft === true;
   const dirty = !exists || fm !== base.split.fm || body !== base.split.body || pending.length > 0;
   const title = typeof parsed.data.title === 'string' ? parsed.data.title : '';
   const url = pageUrl(path, parsed.data);
@@ -273,9 +274,9 @@ export default function Editor(p: Props) {
 
   function buildChanges(plan: CommitPlan, overwriteSha?: string | null) {
     let nextFm = fm;
-    if (section === 'posts') {
+    if (supportsDraft) {
       if (plan.action === 'draft' || plan.action === 'unpublish') nextFm = setFields(nextFm, { draft: true });
-      if (plan.action === 'publish') nextFm = setFields(nextFm, { draft: false, ...(plan.setToday ? { date: today } : {}) });
+      if (plan.action === 'publish') nextFm = setFields(nextFm, { draft: false, ...(section === 'posts' && plan.setToday ? { date: today } : {}) });
     }
     if (plan.touchUpdatedAt) nextFm = setFields(nextFm, { updatedAt: today });
     const pf = parseFm(nextFm);
@@ -316,7 +317,7 @@ export default function Editor(p: Props) {
       setDialog(null);
       if (r.noop) toast('info', '바뀐 내용이 없어 커밋하지 않았습니다.');
       else {
-        const live = branch.production && url && !(section === 'posts' && parseFm(split.fm).data.draft === true);
+        const live = branch.production && url && !(supportsDraft && parseFm(split.fm).data.draft === true);
         toast(
           'ok',
           <>
@@ -386,7 +387,7 @@ export default function Editor(p: Props) {
     setDialog({ kind: 'commit', action });
   };
 
-  const primary: Action[] = section !== 'posts' ? ['save'] : isDraft || !exists ? ['draft', 'publish'] : ['save', 'unpublish'];
+  const primary: Action[] = !supportsDraft ? ['save'] : isDraft || !exists ? ['draft', 'publish'] : ['save', 'unpublish'];
 
   const onKeyDown = (e: KeyboardEvent) => {
     const mod = e.ctrlKey || e.metaKey;
@@ -458,7 +459,7 @@ export default function Editor(p: Props) {
           </span>
           <span className="adm-ed-badges">
             {!exists && <span className="badge warn">새 파일 (아직 커밋 안 됨)</span>}
-            {section === 'posts' && exists && (isDraft ? <span className="badge warn">초안</span> : <span className="badge">발행됨</span>)}
+            {supportsDraft && exists && (isDraft ? <span className="badge warn">초안</span> : <span className="badge">발행됨</span>)}
             {mdx && <span className="badge adm-badge-mdx">MDX</span>}
             <BranchBadge name={branch.name} production={branch.production} />
             {exists && base.sha && <span className="adm-small adm-muted">blob {shortSha(base.sha)}</span>}
@@ -476,7 +477,7 @@ export default function Editor(p: Props) {
               ⋯
             </summary>
             <div className="adm-more-menu">
-              {url && exists && (
+              {url && exists && !isDraft && (
                 <a href={`${p.siteOrigin}${url}`} target="_blank" rel="noopener noreferrer">
                   공개 페이지 열기 ↗
                 </a>

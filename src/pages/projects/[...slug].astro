@@ -20,6 +20,7 @@ const { Content, headings } = await render(entry);
 const isRoot = entry.id === root.id;
 const base = `/projects/${root.id}`;
 const d = root.data;
+const isSeries = docs.length > 0 && docs.every((doc) => doc.data.docType === '개발기');
 const files = isRoot ? getProjectAttachments(root.id) : [];
 const links = [
   d.repoUrl && { label: '저장소', href: d.repoUrl },
@@ -36,7 +37,8 @@ const link = (p?: Project) => (p ? { href: `/projects/${p.id}`, title: p.data.ti
   backdrop={entry.data.backdrop ?? d.backdrop} read headings={headings}>
   <article class="article">
     <header class="article-head">
-      <a class="kicker" href={isRoot ? '/projects' : base}>{isRoot ? '← 프로젝트' : `← ${d.title}`}</a>
+      <a class="kicker" href={isRoot ? '/projects' : base}>{isRoot ? '← 프로젝트' : `← ${d.title} 개요`}</a>
+      {entry.data.draft && <span class="badge warn">초안</span>}
       <h1>{entry.data.title}</h1>
       {entry.data.tagline && <p class="lede">{entry.data.tagline}</p>}
       {
@@ -66,15 +68,16 @@ const link = (p?: Project) => (p ? { href: `/projects/${p.id}`, title: p.data.ti
         ) : (
           <div class="meta">
             {entry.data.docType && <span class="badge">{entry.data.docType}</span>}
-            <span>{entry.data.period}</span>
+            {isSeries ? <span>{i} / {docs.length}편</span> : <span>{entry.data.period}</span>}
           </div>
         )
       }
       {
-        isRoot && links.length > 0 && (
+        isRoot && (links.length > 0 || isSeries) && (
           <div class="hero-links">
+            {isSeries && <a class="btn" href="#chapters">개발기 {docs.length}편 보기 ↓</a>}
             {links.map((l, k) => (
-              <a class:list={['btn', { ghost: k > 0 }]} href={l.href} target="_blank" rel="noopener noreferrer">
+              <a class:list={['btn', { ghost: isSeries || k > 0 }]} href={l.href} target="_blank" rel="noopener noreferrer">
                 {l.label} ↗
               </a>
             ))}
@@ -83,18 +86,30 @@ const link = (p?: Project) => (p ? { href: `/projects/${p.id}`, title: p.data.ti
       }
     </header>
 
+    {!isRoot && isSeries && (
+      <details class="series-box">
+        <summary>{d.title} 개발기 전체 목차</summary>
+        <ul class="project-toc">
+          {docs.map((doc) => (
+            <li class:list={{ on: doc.id === entry.id }}>
+              <a href={`/projects/${doc.id}`} aria-current={doc.id === entry.id ? 'page' : undefined}>{doc.data.title}</a>
+            </li>
+          ))}
+        </ul>
+      </details>
+    )}
     <div class="prose">
       <Content />
     </div>
 
     {
       isRoot && docs.length > 0 && (
-        <section class="sub-section">
-          <h2>세부 문서</h2>
+        <section class="sub-section" id="chapters">
+          <h2>{isSeries ? `개발기 · ${docs.length}편` : '세부 문서'}</h2>
           <ul class="doc-list">
             {docs.map((x) => (
               <li>
-                <a href={`/projects/${x.id}`}>{x.data.title}</a>
+                <a href={`/projects/${x.id}`}>{x.data.title}{x.data.draft && <small class="badge warn">초안</small>}</a>
                 {x.data.tagline && <span>{x.data.tagline}</span>}
               </li>
             ))}

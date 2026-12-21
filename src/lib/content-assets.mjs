@@ -3,6 +3,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createHighlighter } from 'shiki';
+import { parse as parseYaml } from 'yaml';
 import { getShikiThemes } from './shiki-themes.mjs';
 
 const CONTENT_EXTS = new Set(['.md', '.mdx']);
@@ -362,6 +363,16 @@ function isAssetFile(fileName) {
 
 function walkAssets(dir, baseDir, results = []) {
   if (!fs.existsSync(dir)) return results;
+  // A folder-based draft owns its figures. Skip the entire subtree in production.
+  const collection = path.relative(baseDir, dir).split(path.sep)[0];
+  if (collection === 'posts' || collection === 'projects') {
+    for (const name of ['index.md', 'index.mdx']) {
+      const file = path.join(dir, name);
+      if (!fs.existsSync(file)) continue;
+      const fm = fs.readFileSync(file, 'utf8').match(/^\uFEFF?---[ \t]*\r?\n([\s\S]*?)\r?\n---[ \t]*(?:\r?\n|$)/);
+      if (fm && parseYaml(fm[1])?.draft === true) return results;
+    }
+  }
   for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
     const full = path.join(dir, entry.name);
     if (entry.isDirectory()) {

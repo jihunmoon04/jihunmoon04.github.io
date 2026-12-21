@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="ko"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark"><title>방송 기보에서 찾은 후보</title>
+<style>
+*{box-sizing:border-box}
+html{--ink:#262a3a;--sub:#545e70;--line:#8d93a74a;--fill:#505986;--hot:#a44a2d;--tint:#858dab22;overflow:hidden;color-scheme:light}
+html[data-theme=night]{--ink:#f0eff7;--sub:#c3c5d4;--fill:#a4b7f1;--hot:#ffba8a;color-scheme:dark}
+body{margin:0;padding:clamp(14px,4vw,26px);color:var(--ink);font:14px/1.6 Pretendard,"Malgun Gothic",system-ui,sans-serif;word-break:keep-all;overflow-wrap:anywhere;letter-spacing:-.022em}
+header,nav,.row{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+header{justify-content:space-between;margin-bottom:18px;gap:10px}
+header b{font-size:15px}
+button{font:inherit;font-size:12px;font-weight:600;cursor:pointer;border:1px solid var(--line);background:transparent;color:inherit;padding:5px 10px;border-radius:7px}
+button:hover{background:var(--tint)}button[aria-pressed=true]{background:var(--ink);color:white}
+html[data-theme=night] button[aria-pressed=true]{color:#202535}
+p{margin:12px 0 0;color:var(--sub);font-size:13px}
+strong{font-variant-numeric:tabular-nums;font-size:21px;line-height:1.35;color:var(--hot)}
+small{font-size:12px;color:var(--sub)}.row{gap:10px;margin:8px 0}
+main{display:grid}
+section{grid-area:1 / 1;min-width:0}
+section[hidden]{display:block;visibility:hidden;pointer-events:none}
+.compare{display:grid;grid-template-columns:42px 1fr 65px;align-items:center;gap:9px;font-size:12px;font-variant-numeric:tabular-nums;color:var(--sub);margin-top:9px}.compare div{background:var(--tint);border-radius:4px}.compare i{display:block;height:14px;background:var(--fill);border-radius:4px;min-width:1px;opacity:.58}.compare span:last-child{text-align:right}.on{font-weight:700;color:var(--hot)}.on i{background:var(--hot);opacity:1}
+</style></head>
+<body>
+<header><b>방송 기보에서 찾은 후보</b><nav aria-label="비교 조건"><button aria-pressed="true">18번째</button><button aria-pressed="false">21번째</button><button aria-pressed="false">28번째</button><button aria-pressed="false">41번째</button></nav></header>
+<main aria-live="polite"><section><strong>206,422개</strong> <small>· 18번째 착수 직전</small><div class="compare on"><span>18번째</span><div><i style="width:94.61303999083304%"></i></div><span>206,422</span></div><div class="compare "><span>21번째</span><div><i style="width:100%"></i></div><span>218,175</span></div><div class="compare "><span>28번째</span><div><i style="width:0.21129826973759597%"></i></div><span>461</span></div><div class="compare "><span>41번째</span><div><i style="width:0.0009166953133952103%"></i></div><span>2</span></div><p>가장 가까운 두 기보에서 흑이 둔 비숍 수를 내 보드에서도 둘 수 있었다.</p></section>
+<section hidden><strong>218,175개</strong> <small>· 21번째 착수 직전</small><div class="compare "><span>18번째</span><div><i style="width:94.61303999083304%"></i></div><span>206,422</span></div><div class="compare on"><span>21번째</span><div><i style="width:100%"></i></div><span>218,175</span></div><div class="compare "><span>28번째</span><div><i style="width:0.21129826973759597%"></i></div><span>461</span></div><div class="compare "><span>41번째</span><div><i style="width:0.0009166953133952103%"></i></div><span>2</span></div><p>같은 종류의 기물이 같은 개수만큼 남아 있는 후보가 이 네 장면 중 가장 많았다.</p></section>
+<section hidden><strong>461개</strong> <small>· 28번째 착수 직전</small><div class="compare "><span>18번째</span><div><i style="width:94.61303999083304%"></i></div><span>206,422</span></div><div class="compare "><span>21번째</span><div><i style="width:100%"></i></div><span>218,175</span></div><div class="compare on"><span>28번째</span><div><i style="width:0.21129826973759597%"></i></div><span>461</span></div><div class="compare "><span>41번째</span><div><i style="width:0.0009166953133952103%"></i></div><span>2</span></div><p>가장 가까운 사례들을 찾아도 그 다음 수를 내 보드에 그대로 둘 수 없었다.</p></section>
+<section hidden><strong>2개</strong> <small>· 41번째 착수 직전</small><div class="compare "><span>18번째</span><div><i style="width:94.61303999083304%"></i></div><span>206,422</span></div><div class="compare "><span>21번째</span><div><i style="width:100%"></i></div><span>218,175</span></div><div class="compare "><span>28번째</span><div><i style="width:0.21129826973759597%"></i></div><span>461</span></div><div class="compare on"><span>41번째</span><div><i style="width:0.0009166953133952103%"></i></div><span>2</span></div><p>남아 있는 기물의 조합부터 이미 드물었다. 후보 두 개는 실제 배치에서도 거리가 멀었다.</p></section></main>
+<script>
+const buttons=document.querySelectorAll('button'),panels=document.querySelectorAll('section');
+buttons.forEach((button,i)=>button.addEventListener('click',()=>{
+  buttons.forEach((b,k)=>b.setAttribute('aria-pressed',String(i===k)));
+  panels.forEach((p,k)=>p.hidden=i!==k);
+}));
+</script></body></html>

@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="ko"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>나이트가 떠난 자리</title>
+<style>
+*{box-sizing:border-box}html[data-theme]{overflow:hidden}body{margin:0;color:var(--foreground,#282b35);font:14px/1.65 var(--font-sans,"Malgun Gothic",sans-serif);word-break:keep-all}
+html[data-theme=night] body{color:#e5e5ec}main{display:grid;grid-template-columns:minmax(0,1.08fr) minmax(0,1fr);align-items:center;gap:5%}
+#board{display:grid;position:relative;grid-template:repeat(8,minmax(0,1fr))/repeat(8,minmax(0,1fr));aspect-ratio:1;container-type:inline-size;border-radius:var(--radius,8px);overflow:hidden;background:#e8dcc3}
+i{display:grid;place-items:center;font:9.9cqw/1 "Segoe UI Symbol","Apple Symbols","DejaVu Sans",serif;color:#222536;position:relative}
+.dark{background:#8994a0}.white{color:#fffcf0;-webkit-text-stroke:.36cqw #292634}
+.mark{background:#edb34e}.target{background:#df8975}.gone{background:#c5a97f;box-shadow:inset 0 0 0 2px #a36222}
+i:after{content:attr(data-label);position:absolute;bottom:3%;right:5%;font:600 2.55cqw/1.2 system-ui;color:#242538;-webkit-text-stroke:0}
+svg{position:absolute;inset:0;width:100%;pointer-events:none}
+nav{display:flex;gap:5px;flex-wrap:wrap}
+button{font:inherit;font-weight:600;font-size:12px;padding:7px 10px;cursor:pointer;color:inherit;border:1px solid var(--border,#84899877);border-radius:var(--radius,7px);background:transparent}
+button:hover{background:var(--accent,#e9eaf0);color:var(--accent-foreground,#111)}
+button[aria-pressed=true]{background:var(--primary,#313951);color:var(--primary-foreground,#fff)}
+h3{margin:17px 0 6px;line-height:1.4;font-size:18px;letter-spacing:-.04em}p{margin:0;opacity:.9}small{display:block;margin-bottom:9px;opacity:.76;font:12px/1.5 ui-monospace,monospace}
+@media(max-width:530px){main{grid-template-columns:1fr;gap:14px}#board{width:min(100%,325px);margin:auto}h3{margin-top:10px}small{display:inline-block;margin-right:10px}nav{display:inline-flex}}
+</style></head>
+<body><main>
+<div id="board" role="img"></div>
+<section><small>GAME  /  27…</small><nav aria-label="국면 선택"><button>두기 전</button><button>27…Nxf7</button><button>28.Rxe8#</button></nav>
+<div aria-live="polite"><h3></h3><p></p></div></section>
+</main>
+<script>
+const rows=['r.b.r.k.','pp...B.p','...n..pQ','....R...','......P.','P....N.P','.q....PK','...R....'];
+const glyph={k:'♚',q:'♛',r:'♜',n:'♞',b:'♝',p:'♟'};
+const stages=[
+ ['체크를 건 비숍을 잡아도 될까?','백 비숍이 f7에서 흑 킹을 공격한다. d6의 흑 나이트로 비숍을 잡을 수 있다. 그런데 이 나이트는 e8의 룩도 혼자 지키고 있다.'],
+ ['체크를 막자 수비가 사라졌다','나이트가 d6에서 f7으로 이동해 비숍을 잡았다. 이제 백 룩이 e5에서 e8로 올라가도 되잡을 기물이 없다.'],
+ ['다음 한 수가 체크메이트','백 룩이 e8의 흑 룩을 잡고 체크메이트했다. 한 수 전이라면 d6의 나이트가 e8로 뛰어들 수 있었다.']
+];
+function show(step){
+ const board=document.querySelector('#board'),pieces=rows.join('').split('');
+ if(step>0){pieces[19]='.';pieces[13]='n'}
+ if(step===2){pieces[28]='.';pieces[4]='R'}
+ board.replaceChildren();
+ pieces.forEach((piece,k)=>{
+ const cell=document.createElement('i'),file=k%8,row=Math.floor(k/8);
+ if((file+row)%2)cell.classList.add('dark');
+ if(piece!=='.'){cell.textContent=glyph[piece.toLowerCase()]+'\uFE0E';if(piece===piece.toUpperCase())cell.classList.add('white')}
+ if(k===4)cell.classList.add('target');
+ if(k===19&&step)cell.classList.add('gone');
+ if(k===[19,13,6][step])cell.classList.add('mark');
+ cell.dataset.label=row===7?'abcdefgh'[file]:file===7?String(8-row):'';
+ board.append(cell)
+ });
+ const line=['M35 25 L43 9','M45 32 L45 10','M50 5 H59'][step];
+ board.insertAdjacentHTML('beforeend','<svg aria-hidden="true" viewBox="0 0 80 80"><defs><marker id="arrow" markerWidth="4" markerHeight="4" refX="3" refY="2" orient="auto"><path fill="#a23e22" d="M0 0L4 2L0 4Z"/></marker></defs><path d="'+line+'" stroke="#a23e22" opacity=".9" stroke-width="1.25" marker-end="url(#arrow)"/></svg>');
+ board.setAttribute('aria-label',stages[step].join(' '));
+ document.querySelector('h3').textContent=stages[step][0];
+ document.querySelector('p').textContent=stages[step][1];
+ document.querySelectorAll('button').forEach((b,i)=>{b.setAttribute('aria-pressed',String(step===i));b.onclick=()=>show(i)})
+}
+show(0)
+</script></body></html>

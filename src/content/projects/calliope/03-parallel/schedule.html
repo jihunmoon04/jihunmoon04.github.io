@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="ko"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark"><title>핵심 장면 세 개</title>
+<style>
+*{box-sizing:border-box}
+html{--ink:#262a3a;--sub:#545e70;--line:#8d93a74a;--fill:#505986;--hot:#a44a2d;--tint:#858dab22;overflow:hidden;color-scheme:light}
+html[data-theme=night]{--ink:#f0eff7;--sub:#c3c5d4;--fill:#a4b7f1;--hot:#ffba8a;color-scheme:dark}
+body{margin:0;padding:clamp(14px,4vw,26px);color:var(--ink);font:14px/1.6 Pretendard,"Malgun Gothic",system-ui,sans-serif;word-break:keep-all;overflow-wrap:anywhere;letter-spacing:-.022em}
+header,nav,.row{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+header{justify-content:space-between;margin-bottom:18px;gap:10px}
+header b{font-size:15px}
+button{font:inherit;font-size:12px;font-weight:600;cursor:pointer;border:1px solid var(--line);background:transparent;color:inherit;padding:5px 10px;border-radius:7px}
+button:hover{background:var(--tint)}button[aria-pressed=true]{background:var(--ink);color:white}
+html[data-theme=night] button[aria-pressed=true]{color:#202535}
+p{margin:12px 0 0;color:var(--sub);font-size:13px}
+strong{font-variant-numeric:tabular-nums;font-size:21px;line-height:1.35;color:var(--hot)}
+small{font-size:12px;color:var(--sub)}.row{gap:10px;margin:8px 0}
+main{display:grid}
+section{grid-area:1 / 1;min-width:0}
+section[hidden]{display:block;visibility:hidden;pointer-events:none}
+.track{display:grid;grid-template-columns:44px repeat(9,1fr);gap:2px;align-items:center;margin:5px 0}.track b,.track i{font:600 12px/29px system-ui;text-align:center;border-radius:4px}.track b{color:Canvas;background:var(--fill)}.track i{color:var(--hot);background:var(--tint);box-shadow:inset 0 0 0 1px var(--hot)}
+</style></head>
+<body>
+<header><b>핵심 장면 세 개</b><nav aria-label="비교 조건"><button aria-pressed="true">모두 순차</button><button aria-pressed="false">조사만 병렬</button><button aria-pressed="false">모두 병렬</button></nav></header>
+<main aria-live="polite"><section><div class="row"><strong>평균 568초</strong><small>14회 기록을 이용한 예상치</small></div><div class="track"><small>장면 1</small><b style="grid-column:2/span 2">조사</b><i style="grid-column:4">글</i></div><div class="track"><small>장면 2</small><b style="grid-column:5/span 2">조사</b><i style="grid-column:7">글</i></div><div class="track"><small>장면 3</small><b style="grid-column:8/span 2">조사</b><i style="grid-column:10">글</i></div><small>왼쪽에서 오른쪽으로 진행 · 막대 길이는 예시</small><p>앞 장면의 글이 끝나야 다음 조사도 시작한다. 각 줄은 장면 하나이며 막대는 작업 순서를 단순화한 예시다.</p></section>
+<section hidden><div class="row"><strong>평균 341초</strong><small>14회 기록을 이용한 예상치</small></div><div class="track"><small>장면 1</small><b style="grid-column:2/span 2">조사</b><i style="grid-column:4">글</i></div><div class="track"><small>장면 2</small><b style="grid-column:2/span 2">조사</b><i style="grid-column:5">글</i></div><div class="track"><small>장면 3</small><b style="grid-column:2/span 2">조사</b><i style="grid-column:6">글</i></div><small>왼쪽에서 오른쪽으로 진행 · 막대 길이는 예시</small><p>세 장면의 조사는 함께 시작한다. 글은 바로 앞 문단을 읽고 이어서 쓴다. 칼리오페가 선택한 방식이다.</p></section>
+<section hidden><div class="row"><strong>평균 245초</strong><small>14회 기록을 이용한 예상치</small></div><div class="track"><small>장면 1</small><b style="grid-column:2/span 2">조사</b><i style="grid-column:4">글</i></div><div class="track"><small>장면 2</small><b style="grid-column:2/span 2">조사</b><i style="grid-column:4">글</i></div><div class="track"><small>장면 3</small><b style="grid-column:2/span 2">조사</b><i style="grid-column:4">글</i></div><small>왼쪽에서 오른쪽으로 진행 · 막대 길이는 예시</small><p>글까지 동시에 작성하면 가장 빨리 끝난다. 두 번째와 세 번째 글을 쓸 때 앞서 확정된 문단은 없다.</p></section></main>
+<script>
+const buttons=document.querySelectorAll('button'),panels=document.querySelectorAll('section');
+buttons.forEach((button,i)=>button.addEventListener('click',()=>{
+  buttons.forEach((b,k)=>b.setAttribute('aria-pressed',String(i===k)));
+  panels.forEach((p,k)=>p.hidden=i!==k);
+}));
+</script></body></html>

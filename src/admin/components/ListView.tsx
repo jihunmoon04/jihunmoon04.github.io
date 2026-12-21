@@ -33,8 +33,8 @@ export default function ListView(p: Props) {
 
   const needle = q.trim().toLowerCase();
   const visible = items.filter((it) => {
-    if (p.section === 'posts' && filter === 'draft' && !it.draft) return false;
-    if (p.section === 'posts' && filter === 'published' && (it.draft || it.template)) return false;
+    if (p.section !== 'archive' && filter === 'draft' && !it.draft) return false;
+    if (p.section !== 'archive' && filter === 'published' && (it.draft || it.template)) return false;
     if (!needle) return true;
     return [it.title, it.path, it.summary, it.tags.join(' '), it.series].some((s) => s.toLowerCase().includes(needle));
   });
@@ -62,7 +62,7 @@ export default function ListView(p: Props) {
           onChange={(e) => setQ(e.target.value)}
           aria-label="검색"
         />
-        {p.section === 'posts' && (
+        {p.section !== 'archive' && (
           <select className="adm-input adm-filter" value={filter} onChange={(e) => setFilter(e.target.value as typeof filter)} aria-label="상태 필터">
             <option value="all">전체</option>
             <option value="draft">초안만</option>
@@ -125,7 +125,7 @@ function Row({ it, extra, onOpen, siteOrigin, production }: { it: ListItem; extr
     <li className="adm-row">
       <button type="button" className="adm-row-main" onClick={() => onOpen(it.path)}>
         <span className="adm-row-title">
-          {it.template ? <span className="badge">템플릿</span> : it.section === 'posts' && (it.draft ? <span className="badge warn">초안</span> : <span className="badge">발행</span>)}
+          {it.template ? <span className="badge">템플릿</span> : it.section !== 'archive' && (it.draft ? <span className="badge warn">초안</span> : <span className="badge">발행</span>)}
           {it.mdx && <span className="badge adm-badge-mdx">MDX</span>}
           <span className={it.hasMeta ? '' : 'adm-muted'}>{it.title}</span>
         </span>

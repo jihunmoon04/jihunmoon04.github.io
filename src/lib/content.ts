@@ -49,7 +49,7 @@ export function seriesHue(id: string | undefined, all: Series[]) {
 export type Project = CollectionEntry<'projects'>;
 
 export async function getProjects() {
-  const all = await getCollection('projects');
+  const all = await getCollection('projects', (p) => import.meta.env.DEV || !p.data.draft);
   const roots = all
     .filter((p) => !p.id.includes('/'))
     .sort((a, b) => a.data.order - b.data.order || a.id.localeCompare(b.id));

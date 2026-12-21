@@ -61,7 +61,7 @@ export function CommitDialog({
   const [setToday, setSetToday] = useState(false);
   const [touch, setTouch] = useState(false);
   const draftLike = action === 'draft' || action === 'unpublish';
-  const live = section === 'posts' ? action === 'publish' || action === 'save' : true;
+  const live = !draftLike;
   const canGo = !busy && message.trim().length > 0 && (!production || confirmProd);
 
   return (
@@ -124,7 +124,8 @@ export function CommitDialog({
             작업 브랜치 <code>{branch}</code>에 커밋합니다. <b>사이트에는 반영되지 않으며</b>, {productionBranch}에 병합해야 배포됩니다.
           </>
         )}
-        {section !== 'posts' && <div className="adm-small">프로젝트·아카이브에는 초안 기능이 없어 이 브랜치가 배포되면 바로 공개됩니다.</div>}
+        {section === 'archive' && <div className="adm-small">아카이브는 저장한 브랜치가 배포되면 바로 공개됩니다.</div>}
+        {section === 'projects' && draftLike && <div className="adm-small">프로젝트 개요를 초안으로 바꾸면 해당 프로젝트의 세부 문서도 사이트에서 숨겨집니다.</div>}
         {draftLike && <div className="adm-small">공개 저장소라면 초안도 GitHub에서 누구나 읽을 수 있고, 나중에 지워도 커밋 기록에 남습니다.</div>}
       </div>
 
@@ -141,7 +142,7 @@ export function CommitDialog({
       </label>
       <input id="adm-commit-msg" className="adm-input" value={message} maxLength={200} onChange={(e) => setMessage(e.target.value)} />
 
-      {action === 'publish' && !dateIsToday && (
+      {section === 'posts' && action === 'publish' && !dateIsToday && (
         <label className="adm-check">
           <input type="checkbox" checked={setToday} onChange={(e) => setSetToday(e.target.checked)} />
           날짜를 오늘로 바꿔서 발행

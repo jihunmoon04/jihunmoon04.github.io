@@ -112,7 +112,7 @@ export default function NewDocDialog({ api, branch, section, tree, series, jsonH
       body = '\n## 프로젝트 소개\n\n## 진행 상황\n\n';
     } else {
       if (!p) problems.push('프로젝트를 고르세요.');
-      path = `${ROOTS.projects}${p}/${autoSlug}.md`;
+      path = `${ROOTS.projects}${p}/${autoSlug}/index.md`;
       fm = [`title: ${q(title)}`, `tagline: ''`, `docType: 'DEVLOG'`, 'order: 99', `updatedAt: ${today}`].join('\n');
       body = '\n## 기록 배경\n\n';
     }
@@ -142,7 +142,7 @@ export default function NewDocDialog({ api, branch, section, tree, series, jsonH
         </>
       }
     >
-      <p className="adm-small adm-muted">아직 GitHub에는 아무것도 만들지 않습니다. 편집 화면에서 {section === 'posts' ? '임시저장이나 발행' : '저장'}할 때 커밋됩니다.</p>
+      <p className="adm-small adm-muted">아직 GitHub에는 아무것도 만들지 않습니다. 편집 화면에서 {section !== 'archive' ? '임시저장이나 발행' : '저장'}할 때 커밋됩니다.</p>
 
       {section === 'projects' && (
         <div className="adm-radio-row" role="radiogroup" aria-label="종류">
@@ -255,7 +255,7 @@ export default function NewDocDialog({ api, branch, section, tree, series, jsonH
           주소: <code>/{section}/{SLUG_RE.test(autoSlug) ? entryId(path) : '…'}</code>
         </p>
       )}
-      {section !== 'posts' && <p className="adm-small adm-muted">프로젝트·아카이브에는 초안 기능이 없어, 저장한 브랜치가 배포되면 바로 공개됩니다.</p>}
+      {section === 'archive' && <p className="adm-small adm-muted">아카이브는 저장한 브랜치가 배포되면 바로 공개됩니다.</p>}
       {backup && <p className="adm-alert is-warn adm-small">이 경로로 저장하지 않은 로컬 백업이 있습니다. 편집을 시작하면 복원할지 묻습니다.</p>}
       {problems.length > 0 && (title || slugTouched) && (
         <ul className="adm-warnings">

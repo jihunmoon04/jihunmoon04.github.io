@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="ko"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark"><title>겹치는 세 장면</title>
+<style>
+*{box-sizing:border-box}
+html{--ink:#262a3a;--sub:#545e70;--line:#8d93a74a;--fill:#505986;--hot:#a44a2d;--tint:#858dab22;overflow:hidden;color-scheme:light}
+html[data-theme=night]{--ink:#f0eff7;--sub:#c3c5d4;--fill:#a4b7f1;--hot:#ffba8a;color-scheme:dark}
+body{margin:0;padding:clamp(14px,4vw,26px);color:var(--ink);font:14px/1.6 Pretendard,"Malgun Gothic",system-ui,sans-serif;word-break:keep-all;overflow-wrap:anywhere;letter-spacing:-.022em}
+header,nav,.row{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+header{justify-content:space-between;margin-bottom:18px;gap:10px}
+header b{font-size:15px}
+button{font:inherit;font-size:12px;font-weight:600;cursor:pointer;border:1px solid var(--line);background:transparent;color:inherit;padding:5px 10px;border-radius:7px}
+button:hover{background:var(--tint)}button[aria-pressed=true]{background:var(--ink);color:white}
+html[data-theme=night] button[aria-pressed=true]{color:#202535}
+p{margin:12px 0 0;color:var(--sub);font-size:13px}
+strong{font-variant-numeric:tabular-nums;font-size:21px;line-height:1.35;color:var(--hot)}
+small{font-size:12px;color:var(--sub)}.row{gap:10px;margin:8px 0}
+main{display:grid}
+section{grid-area:1 / 1;min-width:0}
+section[hidden]{display:block;visibility:hidden;pointer-events:none}
+.line{display:grid;grid-template-columns:48px repeat(5,1fr);gap:5px;margin:5px 0;align-items:center}.line i{text-align:center;border-radius:5px;font:600 15px/36px monospace}.new{background:var(--fill);color:Canvas}.reuse{outline:1px dashed var(--fill);outline-offset:-1px;color:var(--fill)}.row{margin-top:16px}
+</style></head>
+<body>
+<header><b>겹치는 세 장면</b><nav aria-label="비교 조건"><button aria-pressed="true">매번 초기화</button><button aria-pressed="false">저장소 공유</button></nav></header>
+<main aria-live="polite"><section><div class="line"><small>장면 1</small><i class="new">A</i><i class="new">B</i><i class="new">C</i><i></i><i></i></div><div class="line"><small>장면 2</small><i></i><i class="new">B</i><i class="new">C</i><i class="new">D</i><i></i></div><div class="line"><small>장면 3</small><i></i><i></i><i class="new">C</i><i class="new">D</i><i class="new">E</i></div><div class="row"><strong>계산 9회</strong><span>재사용 0회</span></div><p>장면 하나에 국면 세 개가 필요하다고 가정했다. C는 세 장면에 모두 등장해 매번 새로 계산된다.</p></section>
+<section hidden><div class="line"><small>장면 1</small><i class="new">A</i><i class="new">B</i><i class="new">C</i><i></i><i></i></div><div class="line"><small>장면 2</small><i></i><i class="reuse">B</i><i class="reuse">C</i><i class="new">D</i><i></i></div><div class="line"><small>장면 3</small><i></i><i></i><i class="reuse">C</i><i class="reuse">D</i><i class="new">E</i></div><div class="row"><strong>계산 5회</strong><span>재사용 4회</span></div><p>테두리만 있는 칸은 이미 계산한 국면이다. 두 번째 장면부터는 처음 보는 D와 E만 계산한다.</p></section></main>
+<script>
+const buttons=document.querySelectorAll('button'),panels=document.querySelectorAll('section');
+buttons.forEach((button,i)=>button.addEventListener('click',()=>{
+  buttons.forEach((b,k)=>b.setAttribute('aria-pressed',String(i===k)));
+  panels.forEach((p,k)=>p.hidden=i!==k);
+}));
+</script></body></html>

@@ -1057,6 +1057,23 @@ a.kicker:hover {
   color: var(--sub);
   font-size: 14px;
 }
+.doc-list small.badge,
+.article-head .kicker + .badge {
+  margin-left: 8px;
+  vertical-align: middle;
+}
+.series-box .project-toc {
+  list-style: none;
+  padding: 0;
+  margin: 12px 0 0;
+}
+.project-toc li {
+  padding: 4px 0;
+}
+.project-toc a[aria-current] {
+  color: var(--accent);
+  font-weight: 700;
+}
 
 .prev-next {
   display: grid;
