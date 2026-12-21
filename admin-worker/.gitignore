@@ -1,0 +1,6 @@
+# 로컬 비밀값 (wrangler dev) — 절대 커밋하지 않음
+.dev.vars
+.dev.vars.*
+!.dev.vars.example
+.wrangler/
+node_modules/

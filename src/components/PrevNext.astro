@@ -1,0 +1,34 @@
+---
+interface Link {
+  href: string;
+  title: string;
+}
+interface Props {
+  prev?: Link;
+  next?: Link;
+}
+const { prev, next } = Astro.props;
+---
+
+{
+  (prev || next) && (
+    <nav class="prev-next" aria-label="이전 글과 다음 글">
+      {prev ? (
+        <a href={prev.href} rel="prev">
+          <small>← 이전 글</small>
+          {prev.title}
+        </a>
+      ) : (
+        <span />
+      )}
+      {next ? (
+        <a href={next.href} rel="next" class="next">
+          <small>다음 글 →</small>
+          {next.title}
+        </a>
+      ) : (
+        <span />
+      )}
+    </nav>
+  )
+}

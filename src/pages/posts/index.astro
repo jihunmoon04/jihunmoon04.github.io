@@ -1,0 +1,50 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import PostRow from '@/components/PostRow.astro';
+import { getPosts, getSeriesList } from '@/lib/content';
+import { yearOf } from '@/lib/site';
+
+const [posts, series] = await Promise.all([getPosts(), getSeriesList()]);
+const years = [...new Set(posts.map((p) => yearOf(p.data.date)))];
+const used = series.filter((s) => posts.some((p) => p.data.series?.id === s.id));
+---
+
+<BaseLayout title="글" active="/posts">
+  <header class="page-head">
+    <h1>글</h1>
+    <p>기술 이야기와 문제 해결 경험 등 관심 있는 주제를 자유롭게 씁니다.</p>
+    {
+      used.length > 0 && (
+        <div class="chips">
+          <a class="chip on" href="/posts">전체 {posts.length}</a>
+          {used.map((s) => (
+            <a class="chip" href={`/series/${s.id}`}>
+              {s.data.title}
+            </a>
+          ))}
+        </div>
+      )
+    }
+  </header>
+
+  {
+    posts.length === 0 ? (
+      <p class="empty">
+        첫 글을 준비하고 있어요. <a href="/archive">과목별 학습 노트 보기 →</a>
+      </p>
+    ) : (
+      years.map((y) => (
+        <section class="year-group">
+          <h2>{y}</h2>
+          <div class="post-list">
+            {posts
+              .filter((p) => yearOf(p.data.date) === y)
+              .map((p) => (
+                <PostRow post={p} series={series} />
+              ))}
+          </div>
+        </section>
+      ))
+    )
+  }
+</BaseLayout>

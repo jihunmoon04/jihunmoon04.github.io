@@ -1,0 +1,29 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { archiveCount, getArchive } from '@/lib/content';
+
+const [archive, total] = await Promise.all([getArchive(), archiveCount()]);
+const courses = archive.filter((c) => c.flat.length > 0);
+---
+
+<BaseLayout title="아카이브" active="/archive">
+  <header class="page-head">
+    <h1>아카이브</h1>
+    <p>강의와 실습에서 배운 내용을 과목별로 정리한 학습 노트 {total}편입니다.</p>
+  </header>
+
+  <div class="course-grid">
+    {
+      courses.map((c) => (
+        <a class="course-card" href={`/archive/${c.course.slug}`}>
+          <span class="code">{c.course.code}</span>
+          <h2>{c.course.title}</h2>
+          <p>{c.course.desc}</p>
+          <span class="count">
+            노트 {c.flat.length}편{c.sections.filter((s) => s.title).length > 0 && ` · 단원 ${c.sections.filter((s) => s.title).length}개`}
+          </span>
+        </a>
+      ))
+    }
+  </div>
+</BaseLayout>

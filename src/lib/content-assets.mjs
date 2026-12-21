@@ -6,7 +6,7 @@ import { createHighlighter } from 'shiki';
 import { getShikiThemes } from './shiki-themes.mjs';
 
 const CONTENT_EXTS = new Set(['.md', '.mdx']);
-const IGNORED_FILES = new Set(['_course.json', '_project.json', '_unit.json', '_part.json', '.DS_Store', 'Thumbs.db']);
+const IGNORED_FILES = new Set(['series.json', '_course.json', '_project.json', '_unit.json', '_part.json', '.DS_Store', 'Thumbs.db']);
 
 const MIME_TYPES = {
   '.pdf': 'application/pdf',
@@ -98,7 +98,7 @@ function resolveBackHref(contentRoot, javaFullPath) {
     if (parent === dir) break;
     dir = parent;
   }
-  return '/study';
+  return '/archive';
 }
 
 async function renderJavaViewerHtml(source, { fileName, relPath, rawHref, backHref }) {
@@ -115,7 +115,7 @@ async function renderJavaViewerHtml(source, { fileName, relPath, rawHref, backHr
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <meta name="color-scheme" content="light dark" />
-<title>${escapeHtml(fileName)} — The Moon Ledger</title>
+<title>${escapeHtml(fileName)} — 문지훈</title>
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Noto+Sans+KR:wght@400;500;700&family=Noto+Serif+KR:wght@700;900&display=swap" />
@@ -130,24 +130,24 @@ async function renderJavaViewerHtml(source, { fileName, relPath, rawHref, backHr
   :root,
   html[data-theme='paper'] {
     color-scheme: light;
-    --paper: #f4f1ea;
-    --paper-2: #e9e5dc;
-    --ink: #141312;
-    --ink-2: #3a3835;
-    --muted: #6e6a63;
-    --code-muted: #5c5851;
-    --rule: #141312;
-    --rule-soft: rgba(20, 19, 18, 0.18);
+    --paper: #ffffff;
+    --paper-2: #f4f4f5;
+    --ink: #18181b;
+    --ink-2: #3f3f46;
+    --muted: #71717a;
+    --code-muted: #52525b;
+    --rule: #d4d4d8;
+    --rule-soft: #e4e4e7;
   }
   html[data-theme='night'] {
     color-scheme: dark;
-    --paper: #171716;
-    --paper-2: #212120;
-    --ink: #ece9e2;
-    --ink-2: #c8c4bc;
-    --muted: #8f8b84;
-    --code-muted: #9b968e;
-    --rule: #ece9e2;
+    --paper: #111113;
+    --paper-2: #1c1c1f;
+    --ink: #e4e4e7;
+    --ink-2: #d4d4d8;
+    --muted: #a1a1aa;
+    --code-muted: #a1a1aa;
+    --rule: #3f3f46;
     --rule-soft: rgba(236, 233, 226, 0.2);
   }
   * { box-sizing: border-box; }
@@ -270,10 +270,10 @@ async function renderJavaViewerHtml(source, { fileName, relPath, rawHref, backHr
       <span class="path">${escapeHtml(relPath)}</span>
     </div>
     <div class="actions">
-      <a class="btn" id="back-link" href="${escapeHtml(backHref)}">← 단원 글로</a>
+      <a class="btn" id="back-link" href="${escapeHtml(backHref)}">← 글로 돌아가기</a>
       <button type="button" class="btn" id="copy-btn">코드 복사</button>
       <a class="btn" href="${escapeHtml(rawHref)}" download="${escapeHtml(fileName)}">원본 .java 다운로드</a>
-      <button type="button" class="btn" id="theme-btn">야간판</button>
+      <button type="button" class="btn" id="theme-btn">어둡게</button>
       <span class="status-msg sr-only" id="copy-status" role="status" aria-live="polite"></span>
     </div>
   </header>
@@ -339,7 +339,7 @@ async function renderJavaViewerHtml(source, { fileName, relPath, rawHref, backHr
 
   const syncThemeLabel = () => {
     const night = document.documentElement.dataset.theme === 'night';
-    themeBtn.textContent = night ? '주간판' : '야간판';
+    themeBtn.textContent = night ? '밝게' : '어둡게';
   };
   syncThemeLabel();
 
@@ -670,7 +670,7 @@ function visitTree(node, fn) {
 
 /**
  * Remark plugin that rewrites relative asset references (e.g. `./notes.pdf`, `slide.html`)
- * inside `src/content/**` to their canonical served URL (`/study/<course>/notes.pdf`).
+ * inside `src/content/**` to their canonical served URL (`/archive/<course>/notes.pdf`).
  */
 export function remarkContentAssets() {
   const contentRoot = path.resolve(process.cwd(), 'src', 'content');

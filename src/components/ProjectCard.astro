@@ -1,0 +1,38 @@
+---
+import { projectCover, type Project } from '@/lib/content';
+import { STATUS_LABEL } from '@/lib/site';
+
+interface Props {
+  project: Project;
+  /** 세부 문서 수 */
+  docs?: number;
+}
+
+const { project, docs = 0 } = Astro.props;
+const d = project.data;
+const cover = projectCover(project);
+const href = `/projects/${project.id}`;
+const status = STATUS_LABEL[d.status];
+const period = d.period.replace(new RegExp(`\\s*[—–-]\\s*${status}$`), '');
+---
+
+<article class="project-card">
+  {cover && <a class="thumb" href={href} tabindex="-1" aria-hidden="true"><img src={cover} alt="" loading="lazy" /></a>}
+  <div class="project-card-body">
+    <div class="project-title">
+      {!cover && <span class="monogram" aria-hidden="true">{d.title.slice(0, 1)}</span>}
+      <div>
+        <h3><a href={href}>{d.title}</a></h3>
+        <div class="meta">
+          <span class="status">{status}</span>
+          {period && <span>{period}</span>}
+        </div>
+      </div>
+    </div>
+    {d.tagline && <p>{d.tagline}</p>}
+    <div class="tags">
+      {d.stack.map((t) => <span class="tag">{t}</span>)}
+      {docs > 0 && <span class="tag ghost">문서 {docs + 1}편</span>}
+    </div>
+  </div>
+</article>

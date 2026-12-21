@@ -1,0 +1,43 @@
+---
+/**
+ * 관리자 화면 — 정적 페이지 하나에 React 앱(client:only)만 올린다. 서버 코드는 없고,
+ * 로그인·저장은 Cloudflare Worker(SITE.admin.apiUrl)를 거쳐 GitHub 커밋이 된다.
+ * 검색 엔진 제외, 메뉴에 노출하지 않음. 안내: docs/admin-setup.md
+ */
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import AdminApp from '@/admin/AdminApp.tsx';
+import '@/admin/admin.css';
+import { SITE } from '@/lib/site';
+
+const envUrl = String(import.meta.env.PUBLIC_ADMIN_API_URL ?? '').trim();
+const devDefault = import.meta.env.DEV && !envUrl;
+const apiUrl = (envUrl || (import.meta.env.DEV ? 'http://127.0.0.1:8787' : SITE.admin.apiUrl)).replace(/\/+$/, '');
+const siteOrigin = `https://${SITE.domain}`;
+
+let apiOrigin = '';
+try {
+  apiOrigin = apiUrl ? new URL(apiUrl).origin : '';
+} catch {
+  apiOrigin = '';
+}
+
+// 배포본에만 적용 (개발 서버의 HMR 웹소켓을 막지 않도록). 연결은 이 사이트와 Worker로만.
+const csp = [
+  "default-src 'self'",
+  "script-src 'self' 'unsafe-inline'",
+  "style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://fonts.googleapis.com",
+  "font-src 'self' data: https://cdn.jsdelivr.net https://fonts.gstatic.com",
+  "img-src 'self' data: blob: https:",
+  `connect-src 'self'${apiOrigin ? ` ${apiOrigin}` : ''}`,
+  "frame-src 'self'",
+  "object-src 'none'",
+  "base-uri 'none'",
+  "form-action 'none'",
+].join('; ');
+---
+
+<BaseLayout title="관리자" description="콘텐츠 관리 (사이트 소유자 전용)" wide noindex>
+  {import.meta.env.PROD && <meta slot="head" http-equiv="Content-Security-Policy" content={csp} />}
+  <AdminApp client:only="react" apiUrl={apiUrl} siteOrigin={siteOrigin} devDefault={devDefault} />
+  <noscript><p class="empty">관리자 화면은 JavaScript가 필요합니다.</p></noscript>
+</BaseLayout>

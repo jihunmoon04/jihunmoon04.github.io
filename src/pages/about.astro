@@ -1,0 +1,26 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { Content } from '@/content/about.md';
+import { SITE } from '@/lib/site';
+---
+
+<BaseLayout title="소개" active="/about">
+  <div class="about">
+    <header class="page-head">
+      <h1>{SITE.owner.name}</h1>
+      <p>{SITE.owner.role}</p>
+      <div class="hero-links">
+        {
+          SITE.links.map((l, i) => (
+            <a class:list={['btn', { ghost: i > 0 }]} href={l.href} target="_blank" rel="noopener noreferrer">
+              {l.label}
+            </a>
+          ))
+        }
+      </div>
+    </header>
+    <div class="prose">
+      <Content />
+    </div>
+  </div>
+</BaseLayout>

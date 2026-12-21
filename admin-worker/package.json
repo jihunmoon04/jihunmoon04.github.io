@@ -1,0 +1,16 @@
+{
+  "name": "jihun-admin-worker",
+  "private": true,
+  "type": "module",
+  "description": "jihunmoon04.github.io 관리자 화면(/admin/)용 Cloudflare Worker — GitHub OAuth와 콘텐츠 커밋 중계",
+  "scripts": {
+    "test": "node --test test/",
+    "mock": "node scripts/dev-mock.mjs",
+    "dev": "npx wrangler@4 dev",
+    "deploy": "npx wrangler@4 deploy",
+    "tail": "npx wrangler@4 tail"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

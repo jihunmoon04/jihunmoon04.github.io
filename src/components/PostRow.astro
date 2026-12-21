@@ -1,0 +1,35 @@
+---
+import { postCover, postHref, seriesHue, type Post, type Series } from '@/lib/content';
+import { isoDate, shortDate } from '@/lib/site';
+
+interface Props {
+  post: Post;
+  series: Series[];
+  /** 썸네일 숨김 (좁은 목록) */
+  compact?: boolean;
+}
+
+const { post, series, compact = false } = Astro.props;
+const s = series.find((x) => x.id === post.data.series?.id);
+const cover = postCover(post);
+const hue = seriesHue(s?.id, series);
+---
+
+<article class:list={['post-row', { compact }]}>
+  {
+    !compact && (
+      <a class="thumb" href={postHref(post)} tabindex="-1" aria-hidden="true" style={`--h:${hue}`}>
+        {cover ? <img src={cover} alt="" loading="lazy" /> : <span>{(s?.data.title ?? post.data.title).slice(0, 1)}</span>}
+      </a>
+    )
+  }
+  <div class="post-row-body">
+    <h3><a href={postHref(post)}>{post.data.title}</a></h3>
+    {post.data.summary && !compact && <p>{post.data.summary}</p>}
+    <div class="meta">
+      {post.data.draft && <span class="badge warn">초안</span>}
+      {s && <a class="badge" href={`/series/${s.id}`}>{s.data.title}</a>}
+      <time datetime={isoDate(post.data.date)}>{shortDate(post.data.date)}</time>
+    </div>
+  </div>
+</article>

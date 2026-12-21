@@ -1,8 +1,8 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
   <style>
-    .bg { fill: #f2efe8; } .ink { fill: #151413; }
-    @media (prefers-color-scheme: dark) { .bg { fill: #151413; } .ink { fill: #ece9e2; } }
+    .bg { fill: #18181b; } .fg { fill: #ffffff; }
+    @media (prefers-color-scheme: dark) { .bg { fill: #f4f4f5; } .fg { fill: #18181b; } }
   </style>
-  <rect class="bg" width="32" height="32" rx="6"/>
-  <path class="ink" d="M20.5 6.2a10 10 0 1 0 5.3 15.6A8.2 8.2 0 0 1 20.5 6.2z"/>
+  <rect class="bg" width="32" height="32" rx="8" />
+  <path class="fg" d="M17.6 8h3.4v11.2c0 3.5-2.1 5.6-5.6 5.6-1.6 0-3-.4-4-1.2l1.2-2.7c.7.5 1.6.9 2.5.9 1.6 0 2.5-.9 2.5-2.8V8z" />
 </svg>

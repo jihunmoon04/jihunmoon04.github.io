@@ -1,154 +1,168 @@
 ---
-import { ClientRouter } from 'astro:transitions';
 import 'katex/dist/katex.min.css';
 import '@/styles/global.css';
-import MastheadFull from '@/components/MastheadFull.astro';
-import MastheadCompact from '@/components/MastheadCompact.astro';
-import { SITE, type SectionKey } from '@/lib/site';
-import { paperEntryOf } from '@/lib/paper';
+import type { MarkdownHeading } from 'astro';
+import Toc from '@/components/Toc.astro';
+import { NAV, SITE } from '@/lib/site';
+import { BACKDROPS, backdropIds, backdropStyles, type Backdrop } from '@/lib/backdrops';
 
 interface Props {
   title?: string;
   description?: string;
-  section?: SectionKey;
-  /** 긴 글 페이지에서 상단 읽기 진행 막대 표시 */
-  progress?: boolean;
-  /** 1~4면 표지 모드: 페이지가 직접 지면(.sheet)을 렌더링 */
-  book?: boolean;
-  /** 속지(펼친 지면) 모드: 화면 전체가 종이 — 책상·지면 틀 없이 페이지가 직접 그림 */
-  spread?: boolean;
+  backdrop?: Backdrop;
+  /** 머리글에서 강조할 메뉴 ('/posts' …) */
+  active?: string;
+  /** 글 읽기 화면: 카드 폭을 좁히고 본문을 가운데에 */
+  read?: boolean;
+  /** 머리글 '목차' 메뉴에 넣을 제목들 */
+  headings?: MarkdownHeading[];
+  /** 관리자 화면처럼 넓은 작업 화면 */
+  wide?: boolean;
+  /** 검색 엔진에 올리지 않음 */
+  noindex?: boolean;
 }
 
-const { title, description = SITE.motto, section = 'front', progress = false, book = false, spread = false } = Astro.props;
-
-const isFront = Astro.url.pathname === '/';
-const pageTitle = title ? `${title} — ${SITE.nameplate}` : `${SITE.nameplate} — ${SITE.motto}`;
-
-// 신문 한 부의 면 순서 — 넘김 엔진이 '몇 장, 어느 쪽으로' 넘길지 계산하고,
-// 종이 캔버스가 지나가는·도착할 면(면 번호 · 이름 · 기사 제목)을 그리는 데 씀
-const { paper } = await paperEntryOf(Astro.url.pathname);
-const paperJson = JSON.stringify(
-  paper.map((p) => ({ h: p.hrefs, k: p.kind, n: p.no, t: p.title, ...(p.spread ? { a: p.spread.articles.map((x) => x.title) } : {}) }))
-).replace(/</g, '\\u003c');
+const { title, description = SITE.description, active, read = false, headings, backdrop = SITE.backdrop, wide = false, noindex = false } = Astro.props;
+const pageTitle = title ? `${title} — ${SITE.title}` : `${SITE.title} · ${SITE.description}`;
+const canonical = new URL(Astro.url.pathname, Astro.site);
+const year = new Date().getFullYear();
 ---
 
 <!doctype html>
-<html lang="ko" data-theme="paper" class={spread ? 'is-spread' : undefined}>
+<html lang="ko" data-theme="paper" data-backdrop={backdrop}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="description" content={description} />
+    {noindex && <meta name="robots" content="noindex, nofollow" />}
     <meta property="og:title" content={pageTitle} />
     <meta property="og:description" content={description} />
+    <meta property="og:type" content="website" />
+    <link rel="canonical" href={canonical} />
     <title>{pageTitle}</title>
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
     <link
       rel="stylesheet"
-      href="https://fonts.googleapis.com/css2?family=Anton&family=Black+Han+Sans&family=JetBrains+Mono:wght@400;500;700&family=Noto+Sans+KR:wght@400;500;700&family=Noto+Serif+KR:wght@400;700;900&family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400;1,700&display=swap"
+      href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css"
     />
-    <script is:inline>
-      // 면 이동은 넘김 엔진(src/lib/pageturn.ts)이 그림. 브라우저 기본 화면 전환(View Transitions)은
-      // 문서를 바꾸는 동안 화면 그리기를 멈춰 넘김이 뚝 끊기므로, 라우터에는 숨기고 바로 바꾸게 함(fallback="swap").
-      // 주간/야간 원형 전환에서만 원래 기능을 씀(window.__vt).
-      if (document.startViewTransition && !window.__vt) {
-        window.__vt = document.startViewTransition.bind(document);
-        document.startViewTransition = undefined;
-      }
-    </script>
-    <ClientRouter fallback="swap" />
-    <script is:inline>
+    <style is:inline set:html={backdropStyles} />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&display=swap" />
+    <script define:vars={{ backdropIds }}>
       (() => {
-        const pick = () => {
-          let saved = null;
-          try {
-            saved = localStorage.getItem('site-theme');
-          } catch {}
-          return saved === 'night' || saved === 'cyberpunk' ? 'night' : 'paper';
+        const root = document.documentElement;
+        const page = root.dataset.backdrop;
+        // 읽는 도중에는 시간이 바뀌어도 그림이 그대로 유지된다.
+        const hour = new Date().getHours();
+        const timed = hour < 6 || hour >= 19 ? 'city' : hour < 16 ? 'blossom' : 'sunset';
+        const apply = (id) => {
+          root.dataset.backdrop = id === 'time' ? timed : backdropIds.includes(id) ? id : page;
         };
-        document.documentElement.dataset.theme = pick();
-        document.addEventListener('astro:before-swap', (e) => {
-          const next = e.newDocument.documentElement;
-          next.dataset.theme = document.documentElement.dataset.theme || pick();
-          // <html>의 상태 클래스(CSS가 :has() 대신 씀): 속지 여부는 새 문서 기준, 표지 스크롤(is-scroll)은 새 표지를 맞출 때 다시 붙음
-          next.classList.toggle('is-spread', !!e.newDocument.querySelector('[data-spread]'));
-          next.classList.remove('is-scroll');
+        let saved = null;
+        let preference = 'page';
+        try {
+          saved = localStorage.getItem('site-theme');
+          const stored = localStorage.getItem('site-backdrop');
+          const id = stored === 'forest' ? 'blossom' : stored === 'mist' ? 'sunset' : stored;
+          if (id === 'time' || backdropIds.includes(id)) preference = id;
+        } catch {}
+        const night = saved ? saved === 'night' || saved === 'cyberpunk' : matchMedia('(prefers-color-scheme: dark)').matches;
+        root.dataset.theme = night ? 'night' : 'paper';
+        apply(preference);
+        document.addEventListener('DOMContentLoaded', () => {
+          const select = document.querySelector('[data-backdrop-select]');
+          select.value = preference;
+          select.addEventListener('change', () => {
+            apply(select.value);
+            try {
+              if (select.value === 'page') localStorage.removeItem('site-backdrop');
+              else localStorage.setItem('site-backdrop', select.value);
+            } catch {}
+          });
         });
       })();
     </script>
+    <slot name="head" />
   </head>
   <body>
     <a class="skip-link" href="#content">본문 바로가기</a>
-    {progress && <div class="reading-progress" aria-hidden="true" />}
-
-    {
-      spread ? (
-        <main id="content">
-          <slot />
-        </main>
-      ) : (
-        <div class="desk">
-          {book ? (
-            <main id="content">
-              <slot />
-            </main>
-          ) : (
-            <div class="sheet">
-              {isFront ? <MastheadFull /> : <MastheadCompact section={section} />}
-              <main id="content">
-                <slot />
-              </main>
-            </div>
-          )}
+    <div class="backdrop" aria-hidden="true"></div>
+    <header class="site-head">
+      <div class="head-row">
+        <a class="brand" href="/">
+          <svg viewBox="0 0 32 32" aria-hidden="true"
+            ><path d="M22 24A13 13 0 0 1 9 4a13 13 0 1 0 13 20Z" fill="currentColor"></path><path d="M22 3v10m-5-5h10m0 7v5m-2.5-2.5h5"
+            ></path></svg
+          >
+          {SITE.brand}
+        </a>
+        <nav class="site-nav" aria-label="주 메뉴">
+          {
+            NAV.map((n) => (
+              <a href={n.href} aria-current={active === n.href ? 'page' : undefined}>
+                {n.label}
+              </a>
+            ))
+          }
+        </nav>
+        <div class="head-tools">
+          {headings && <Toc headings={headings} />}
+          <label class="backdrop-picker theme-btn" title="읽기 배경 선택">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <rect x="2.5" y="4" width="19" height="16" rx="3" />
+              <circle cx="8" cy="9" r="1.5" />
+              <path d="m3 17 5-4 3 2 5-6 5 6" />
+            </svg>
+            <select data-backdrop-select aria-label="읽기 배경 선택">
+              <option value="page">페이지 기본값 · {BACKDROPS[backdrop].name}</option>
+              <option value="time">시간대에 맞추기</option>
+              {backdropIds.map((id) => <option value={id}>{BACKDROPS[id].name}</option>)}
+            </select>
+          </label>
+          <button class="theme-btn" type="button" data-theme-toggle aria-pressed="false" aria-label="어두운 화면으로 바꾸기">
+            <svg class="i-sun" viewBox="0 0 24 24" aria-hidden="true"
+              ><circle cx="12" cy="12" r="4.2"></circle><path
+                d="M12 2.5v2.2M12 19.3v2.2M4.6 4.6l1.6 1.6M17.8 17.8l1.6 1.6M2.5 12h2.2M19.3 12h2.2M4.6 19.4l1.6-1.6M17.8 6.2l1.6-1.6"
+              ></path></svg
+            >
+            <svg class="i-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"></path></svg>
+          </button>
         </div>
-      )
-    }
+      </div>
+    </header>
 
-    <script type="application/json" id="paper-order" set:html={paperJson} />
+    <main id="content" class:list={['sheet', { 'is-read': read, 'is-wide': wide }]}>
+      <slot />
+    </main>
+
+    <footer class="site-foot">
+      <div class="foot-row">
+        <span>© {year} {SITE.owner.name}</span>
+        <span class="foot-links">
+          {
+            SITE.links.map((l) => (
+              <a href={l.href} target="_blank" rel="noopener noreferrer">
+                {l.label}
+              </a>
+            ))
+          }
+        </span>
+      </div>
+    </footer>
 
     <script>
-      import { turnBeforePreparation, turnAfterSwap } from '@/lib/pageturn';
       import { initTheme } from '@/lib/theme';
       import { initCodeCopy } from '@/lib/code-copy';
+      import { initFigures } from '@/lib/figures';
+      import { initToc, initTocMenu } from '@/lib/toc';
 
-      // 모든 면 이동(표지 ↔ 표지, 표지 ↔ 속지, 속지 ↔ 속지)은 종이 넘김으로 — src/lib/pageturn.ts (그리기는 src/lib/paper-canvas.ts)
-      document.addEventListener('astro:before-preparation', turnBeforePreparation);
-      document.addEventListener('astro:after-swap', turnAfterSwap);
-      // 주간/야간 단추(날씨 칸 · 속지 상단): 문서에 한 번만 걸어 둠 — src/lib/theme.ts
       initTheme();
-      document.addEventListener('astro:page-load', initCodeCopy);
-
-      // ---------- 목차(TOC)에서 지금 읽고 있는 절을 강조 ----------
-      let observer: IntersectionObserver | undefined;
-
-      function initToc() {
-        observer?.disconnect();
-        const links = new Map<string, HTMLAnchorElement>();
-        document.querySelectorAll<HTMLAnchorElement>('.toc a[href^="#"]').forEach((a) => {
-          links.set(decodeURIComponent(a.hash.slice(1)), a);
-        });
-        if (links.size === 0) return;
-
-        const headings = [...links.keys()]
-          .map((id) => document.getElementById(id))
-          .filter((el): el is HTMLElement => !!el);
-
-        const setActive = (id: string) => {
-          links.forEach((a, key) => a.classList.toggle('is-active', key === id));
-        };
-
-        observer = new IntersectionObserver(
-          (entries) => {
-            const visible = entries.filter((e) => e.isIntersecting);
-            if (visible.length > 0) setActive(visible[0].target.id);
-          },
-          { rootMargin: '0px 0px -70% 0px', threshold: 0 }
-        );
-        headings.forEach((h) => observer!.observe(h));
-      }
-
-      document.addEventListener('astro:page-load', initToc);
+      initCodeCopy();
+      initFigures();
+      initToc();
+      initTocMenu();
     </script>
   </body>
 </html>

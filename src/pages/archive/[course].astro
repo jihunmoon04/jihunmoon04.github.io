@@ -1,0 +1,47 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import FileList from '@/components/FileList.astro';
+import { getArchive, noteHref, type ArchiveCourse } from '@/lib/content';
+
+export async function getStaticPaths() {
+  const archive = await getArchive();
+  return archive.map((c) => ({ params: { course: c.course.slug }, props: { c } }));
+}
+
+const { c } = Astro.props as { c: ArchiveCourse };
+---
+
+<BaseLayout title={c.course.title} description={c.course.desc} active="/archive">
+  <header class="page-head">
+    <a class="kicker" href="/archive">← 아카이브</a>
+    <h1>{c.course.title}</h1>
+    <p>{c.course.desc}</p>
+  </header>
+
+  <div class="unit-list">
+    {
+      c.sections.map((s, k) => (
+        <section class="unit">
+          <h2>{s.title ?? (k === 0 && c.sections.length > 1 ? '시작하기' : '노트')}</h2>
+          <ol>
+            {s.notes.map((n) => (
+              <li>
+                <a href={noteHref(n)}>{n.data.title}</a>
+                {n.data.summary && <p>{n.data.summary}</p>}
+              </li>
+            ))}
+          </ol>
+        </section>
+      ))
+    }
+  </div>
+
+  {
+    c.course.attachments.length > 0 && (
+      <section class="sub-section">
+        <h2>자료</h2>
+        <FileList files={c.course.attachments} />
+      </section>
+    )
+  }
+</BaseLayout>

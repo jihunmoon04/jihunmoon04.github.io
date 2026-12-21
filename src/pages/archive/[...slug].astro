@@ -1,0 +1,54 @@
+---
+import { render } from 'astro:content';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import PrevNext from '@/components/PrevNext.astro';
+import Comments from '@/components/Comments.astro';
+import { getArchive, legacyNoteHref, noteHref, type ArchiveCourse, type Note } from '@/lib/content';
+import { isoDate, shortDate } from '@/lib/site';
+
+export async function getStaticPaths() {
+  const archive = await getArchive();
+  return archive.flatMap((c) => c.flat.map((note) => ({ params: { slug: note.id }, props: { note, c } })));
+}
+
+const { note, c } = Astro.props as { note: Note; c: ArchiveCourse };
+const { Content, headings } = await render(note);
+const i = c.flat.findIndex((n) => n.id === note.id);
+const unit = c.sections.find((s) => s.notes.includes(note))?.title;
+const link = (n?: Note) => (n ? { href: noteHref(n), title: n.data.title } : undefined);
+---
+
+<BaseLayout title={note.data.title} description={note.data.summary || undefined} active="/archive"
+  backdrop={note.data.backdrop} read headings={headings}>
+  <article class="article">
+    <header class="article-head">
+      <nav class="crumb" aria-label="위치">
+        <a href="/archive">아카이브</a>
+        <span>›</span>
+        <a href={`/archive/${c.course.slug}`}>{c.course.title}</a>
+        {
+          unit && (
+            <>
+              <span>›</span>
+              <span>{unit}</span>
+            </>
+          )
+        }
+      </nav>
+      <h1>{note.data.title}</h1>
+      {note.data.summary && <p class="lede">{note.data.summary}</p>}
+      <div class="meta dotted">
+        <span class="badge">아카이브 노트</span>
+        <time datetime={isoDate(note.data.updatedAt)}>{shortDate(note.data.updatedAt)}</time>
+        <span>{i + 1}/{c.flat.length}</span>
+      </div>
+    </header>
+
+    <div class="prose">
+      <Content />
+    </div>
+
+    <PrevNext prev={link(c.flat[i - 1])} next={link(c.flat[i + 1])} />
+    <Comments href={legacyNoteHref(note)} />
+  </article>
+</BaseLayout>

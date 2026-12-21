@@ -1,8 +1,118 @@
 ---
 import BaseLayout from '@/layouts/BaseLayout.astro';
-import Book from '@/components/Book.astro';
+import PostRow from '@/components/PostRow.astro';
+import ProjectCard from '@/components/ProjectCard.astro';
+import { archiveCount, getArchive, getPosts, getProjects, getSeriesList } from '@/lib/content';
+import { SITE } from '@/lib/site';
+
+const [posts, series, projects, archive, notes] = await Promise.all([
+  getPosts(),
+  getSeriesList(),
+  getProjects(),
+  getArchive(),
+  archiveCount(),
+]);
+const featured = projects.filter((p) => p.root.data.featured).slice(0, 2);
+const recent = posts.slice(0, 6);
+const seriesCounts = series
+  .map((s) => ({ s, n: posts.filter((p) => p.data.series?.id === s.id).length }))
+  .filter((x) => x.n > 0);
 ---
 
-<BaseLayout section="front" book>
-  <Book current="front" />
+<BaseLayout>
+  <section class="hero">
+    <h1>{SITE.owner.name}</h1>
+    <p>{SITE.owner.bio}</p>
+    <div class="hero-links">
+      {
+        SITE.links.map((l, i) => (
+          <a class:list={['btn', { ghost: i > 0 }]} href={l.href} target="_blank" rel="noopener noreferrer">
+            {l.label}
+          </a>
+        ))
+      }
+      <a class="btn ghost" href="/about">소개</a>
+    </div>
+  </section>
+
+  <div class="home-grid">
+    <div class="home-main">
+      <section>
+        <div class="section-head">
+          <h2>프로젝트</h2>
+          <a href="/projects">전체 보기 →</a>
+        </div>
+        <div class="project-list">
+          {featured.map((p) => <ProjectCard project={p.root} docs={p.docs.length} />)}
+        </div>
+      </section>
+
+      <section>
+        <div class="section-head">
+          <h2>최근 글</h2>
+          {posts.length > 0 && <a href="/posts">전체 보기 →</a>}
+        </div>
+        {
+          recent.length > 0 ? (
+            <div class="post-list">
+              {recent.map((p) => (
+                <PostRow post={p} series={series} />
+              ))}
+            </div>
+          ) : (
+            <p class="empty">첫 글을 준비하고 있어요.</p>
+          )
+        }
+      </section>
+    </div>
+
+    <aside class="home-side">
+      <div class="side-box">
+        <b>소개</b>
+        <p>{SITE.owner.role}</p>
+        <div class="side-links">
+          {
+            SITE.links.map((l) => (
+              <a href={l.href} target="_blank" rel="noopener noreferrer">
+                {l.label} ↗
+              </a>
+            ))
+          }
+        </div>
+      </div>
+
+      {
+        seriesCounts.length > 0 && (
+          <div class="side-box">
+            <b>시리즈</b>
+            <ul class="side-list">
+              {seriesCounts.map(({ s, n }) => (
+                <li>
+                  <a href={`/series/${s.id}`}>{s.data.title}</a>
+                  <span>{n}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        )
+      }
+
+      <div class="side-box">
+        <b>아카이브</b>
+        <p>과목별 학습 노트 {notes}편</p>
+        <ul class="side-list">
+          {
+            archive
+              .filter((c) => c.flat.length > 0)
+              .map((c) => (
+                <li>
+                  <a href={`/archive/${c.course.slug}`}>{c.course.title}</a>
+                  <span>{c.flat.length}</span>
+                </li>
+              ))
+          }
+        </ul>
+      </div>
+    </aside>
+  </div>
 </BaseLayout>

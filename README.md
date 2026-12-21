@@ -1,258 +1,164 @@
-# The Moon Ledger
+# jihun — 블로그 + 포트폴리오
 
-배운 것과 만든 것을 기록하는 개인 신문 — https://jihunmoon04.github.io
+배운 것과 만든 것을 기록하는 개인 사이트: https://jihunmoon04.github.io
 
-Astro로 만든 정적 사이트입니다. 1~4면 표지(대문·프로젝트·학습·기록)에서 시작해 면을 넘기며 이동하고, 프로젝트나 과목 하나가 **펼친 지면 하나**가 되어 그 안의 기사들을 옆으로 넘겨 읽습니다.
+Astro로 만든 정적 사이트입니다. **프로젝트**에는 작업 과정과 결과물을, **아카이브**에는 과목별 학습 노트를, **글**에는 기술 설명이나 문제 해결 과정 등 자유 주제의 글을 올립니다. 연관된 글은 선택적으로 시리즈로 묶을 수 있습니다.
+
+| 메뉴 | 주소 | 내용 |
+| :--- | :--- | :--- |
+| 홈 | `/` | 소개 · 대표 프로젝트 · 최근 글 · 시리즈 · 아카이브 |
+| 글 | `/posts` | 직접 쓴 블로그 글 (연도별), 시리즈 페이지 `/series/<id>` |
+| 프로젝트 | `/projects` | 프로젝트 소개와 세부 문서 |
+| 아카이브 | `/archive` | 과목별 학습 노트 (과목 → 단원 → 노트). 옛 주소 `/study/…`, `/logs/…`는 자동으로 여기로 이동 |
+| 소개 | `/about` | `src/content/about.md` |
 
 ---
 
-## 기사 올리기 — 요약
+## 글 올리기 — 요약
 
-**웹 코드는 건드리지 않습니다.** `src/content/` 아래 알맞은 폴더에 파일을 넣고 `main`에 푸시하면 끝입니다.
+**웹 코드는 건드리지 않습니다.**
 
-1. 파일 추가 (아래 [어디에 무엇을](#어디에-무엇을))
+1. `src/content/posts/_template.md`를 복사해서 새 파일을 만들고 씁니다.
 2. 로컬에서 확인 (선택): `npm run dev` → http://localhost:4321
-3. 커밋하고 `main`에 푸시 → GitHub Actions가 빌드·배포 (1~2분)
-
-파일을 넣으면 아래가 **자동으로** 바뀝니다.
-
-- 1~4면 표지의 목록·카드, "최근 업데이트", 이번 호 지표(개수·호수)
-- 면 번호(2-A, 3-B …)와 넘김 순서, 펼친 지면의 기사 순서
-- 기사 양옆의 흐린 세로 제목, 이전/다음 기사 링크
-- 기사 왼쪽 위 "오늘의 지면" 안내 상자 (신문 전체의 면·지면 목록, 누르면 그 지면으로 넘어감)
-- 같은 폴더의 첨부 파일(PDF·HTML 슬라이드·이미지) 목록과 주소
-
----
-
-## 어디에 무엇을
+3. `draft: true`를 지우고 커밋 → `main`에 푸시하면 GitHub Actions가 배포 (1~2분)
 
 ```
 src/content/
-├─ projects/            2면 프로젝트 — 폴더 하나 = 펼친 지면 하나
-│  └─ himari/
-│     ├─ index.mdx      프로젝트 소개 (지면의 첫 기사, 머리기사)
-│     ├─ devlog-01.mdx  세부 문서 (같은 지면의 다음 기사들)
-│     └─ slides.html    첨부 파일 (자동으로 자료 목록에 올라감)
-├─ study/               3면 학습 — 과목 폴더 하나 = 펼친 지면 하나
-│  └─ digital-logic/
-│     ├─ _course.json   과목 정보 (필수)
-│     ├─ karnaugh-map.md 노트 (주차 순서로 정렬)
-│     └─ notes.pdf      첨부 파일 (과목 자료실에 올라감)
-└─ logs/                4면 기록 — 한 달치가 펼친 지면 하나
-   └─ 2026-11-site-architecture.mdx
+├─ posts/                 글 — 파일 하나 = 글 하나
+│  ├─ _template.md        템플릿 ('_'로 시작하면 사이트에 안 올라감)
+│  ├─ fsm-state-reduction.md
+│  └─ huffman-proof/      그림을 같이 두려면 폴더로
+│     ├─ index.md
+│     └─ tree.svg
+├─ series.json            시리즈 목록 (글의 series: 값)
+├─ projects/              프로젝트 — 폴더 하나 = 프로젝트 하나
+├─ archive/               과목별 학습 노트
+└─ about.md               소개 페이지 본문
 ```
 
-파일 이름이 곧 주소가 됩니다. `study/digital-logic/karnaugh-map.md` → `/study/digital-logic/karnaugh-map`. 영문 소문자와 `-`를 쓰세요.
-
-### `.md`와 `.mdx`
-
-- **`.md`**: 글·표·수식만 있을 때. 수식이 많은 노트는 `.md`가 안전합니다.
-- **`.mdx`**: 본문에 컴포넌트(PDF 뷰어, 슬라이드, 실습 위젯)를 넣을 때. 단, 본문의 `{ }`는 코드로 해석되므로 글에 중괄호가 필요하면 `` `{}` ``처럼 코드로 감싸세요.
+파일 이름이 곧 주소가 됩니다. `posts/fsm-state-reduction.md` → `/posts/fsm-state-reduction`. 영문 소문자와 `-`를 쓰세요.
 
 ---
 
-## 2면 · 프로젝트
+## 글
 
-### 새 프로젝트
+```yaml
+---
+title: 'FSM 상태 축소가 왜 필요한지 드디어 이해했다'   # 필수
+date: 2026-12-18                                    # 필수. 목록 순서
+summary: '목록에 보일 한두 문장'
+series: digital-logic       # 선택. series.json의 id
+tags: ['FSM', '순차회로']
+cover: './cover.png'        # 선택. 목록 썸네일 (없으면 시리즈 색 + 첫 글자)
+backdrop: blossom           # 선택. 읽을 때 쓸 배경
+draft: true                 # 선택. true면 npm run dev에서만 보이고 배포 안 됨
+---
+```
+
+- 문제 해결 글에는 **문제 상황 → 원인과 해결 방법 → 결과와 한계** 순서의 템플릿을 제공합니다. 다른 주제라면 소제목은 자유롭게 바꾸세요.
+- 시리즈가 있는 글은 위에 "시리즈 · n/N"과 시리즈 글 목록이, 아래에 시리즈 안의 이전/다음 글이 붙습니다.
+- 제목(`##`, `###`)이 3개 이상이면 머리글 오른쪽에 '목차' 메뉴가 생깁니다.
+- 수식은 `$a+b$`(문장 안), `$$ ... $$`(따로 한 줄)로 씁니다. (KaTeX)
+
+### 시리즈
+
+`src/content/series.json`에 추가합니다. `id`가 글의 `series:` 값입니다.
+
+```json
+{ "id": "digital-logic", "title": "디지털 회로개론", "desc": "한 줄 설명", "order": 1 }
+```
+
+글이 하나도 없는 시리즈는 홈에 보이지 않습니다.
+
+---
+
+## 프로젝트
 
 `src/content/projects/<이름>/index.mdx`
 
 ```yaml
 ---
 title: 'Himari'                       # 필수
-tagline: '한 줄 소개'                  # 카드·기사 머리 아래 문구
+tagline: '한 줄 소개'
 status: 'IN PROGRESS'                 # IN PROGRESS | ACTIVE | SHIPPED | ARCHIVED
 period: '2026.09 — 진행 중'
 role: '기획 · 백엔드'                   # 선택
 stack: ['TypeScript', 'React']
-cover: './cover.png'                  # 선택. 없으면 하프톤 달 그림을 자동으로 그림
-slideUrl: './himari-slides.html'      # 선택. 같은 폴더의 HTML 발표자료를 기사에 실음
-order: 1                              # 작을수록 앞. 1면 톱기사 = order가 가장 작은 프로젝트
----
-
-본문 (마크다운)
-```
-
-### 프로젝트의 세부 문서 (같은 지면의 다음 기사)
-
-같은 폴더에 `.md`/`.mdx`를 더 넣으면 됩니다. `order` 순서로 소개 기사 오른쪽에 이어 붙습니다.
-
-```yaml
----
-title: 'DevLog #01 — 구조 결정'
-tagline: '설계 과정 기록'
-docType: 'DEVLOG'          # 기사 머리의 꼬리표
-period: '2026.11.27'
-order: 1
-updatedAt: 2026-11-27      # 넣으면 1면 "최근 업데이트"에 올라감
+cover: './cover.png'                  # 선택. 카드 이미지
+backdrop: sunset                      # 선택. 세부 문서도 이 배경을 사용
+repoUrl: 'https://github.com/…'       # 선택
+demoUrl: 'https://…'                  # 선택
+slideUrl: './himari-slides.html'      # 선택
+featured: true                        # 홈에 보일지 (앞의 2개)
+order: 1                              # 작을수록 앞
 ---
 ```
 
-### 첨부 파일
-
-프로젝트 폴더에 넣은 `.md`/`.mdx`가 아닌 파일은 모두 2면 "발표 · 자료실"에 자동으로 올라가고, 본문에서는 `./파일명`으로 링크합니다. 소개 기사에는 폴더의 PDF가 자동으로 미리보기로 붙습니다.
+- 같은 폴더에 `.md`/`.mdx`를 더 넣으면 **세부 문서**(개발 로그 등)로 붙습니다. `order`, `tagline`, `docType`, `period`를 씁니다.
+- 폴더에 넣은 그 밖의 파일(PDF, HTML 발표자료, 이미지)은 **첨부 자료**에 자동으로 올라갑니다.
 
 ---
 
-## 3면 · 학습
+## 본문에 넣을 수 있는 것
 
-### 새 과목
+이미지는 같은 폴더에 넣고 `![설명](./그림.png)`.
 
-`src/content/study/<과목폴더>/_course.json`
+**회로도(SVG)·움직이는 그림(HTML)**: 빈 줄로 띄운 한 줄에 이미지처럼 쓰면 그 자리에 "그림 N" 캡션과 함께 들어갑니다.
 
-```json
-{
-  "title": "디지털 회로개론",
-  "code": "CS-101 // LOGIC",
-  "desc": "과목 소개 한두 문장",
-  "order": 1
-}
+```md
+![D 래치와 상승 에지 D 플립플롭](./figures/latch-vs-edge.html)
 ```
 
-과목 폴더에 넣은 PDF 등 첨부 파일은 과목 소개 기사(지면의 첫 기사)의 자료실에 자동으로 올라가고 PDF는 미리보기로 붙습니다.
+- HTML 그림은 화면 가까이 오면 불러오고, 높이는 내용에 맞춰 자동. 고정하려면 `"480"`(px) 또는 `"4:3"`(비율)을 따옴표 안에.
+- 어두운 화면: 그림의 `<html>`에 `data-theme="paper"` / `"night"`가 붙습니다. `<meta name="color-scheme" content="light dark">`를 넣으면 그림이 스스로 색을 맞춘다고 보고, 없으면 살짝 어둡게 덮습니다.
+- SVG는 `var(--ink)`, `var(--paper)`, `var(--sch-red)` 같은 색 이름을 쓰면 밝게/어둡게에 맞춰 바뀝니다.
 
-### 새 노트
-
-`src/content/study/<과목폴더>/<노트이름>.md`
-
-```yaml
----
-title: '카르노 맵으로 최소 SOP 구하기'   # 필수
-course: '디지털 회로개론'
-week: 'WEEK 07'                       # 숫자로 정렬 (WEEK 07 → 7). 없으면 맨 뒤
-summary: '한두 문장 요약'
-updatedAt: 2026-11-30                 # 3면 "최근 정리한 노트" 순서
-tags: ['카르노맵', '최소화']
----
-```
-
-- 지면 안의 순서: 과목 소개 → 노트(주차 순).
-- 수식은 `$a+b$`(문장 안), `$$ ... $$`(따로 한 줄)로 씁니다. (KaTeX)
-- 강의 PDF·교재처럼 **저작권이 다른 사람에게 있는 자료는 올리지 마세요.** 이 저장소는 공개입니다.
-
----
-
-## 단원으로 나누기 (프로젝트·과목 공통)
-
-글이 많아지면 프로젝트·과목 폴더 안에 **하위 폴더(단원)** 를 만드세요. 단원 하나가 지면 하나가 됩니다 (연재 지면).
-
-```
-study/digital-logic/
-├─ _course.json
-├─ half-adder.mdx          폴더 밖 글 → 3-A  개요 지면 (과목 소개 다음)
-├─ 01-combinational/       → 3-A1 조합회로
-│  ├─ _unit.json           선택: { "title": "조합회로", "order": 1 }
-│  ├─ karnaugh-map.md
-│  └─ msi.md
-└─ 02-sequential/          → 3-A2 순차회로
-   ├─ flip-flops.md
-   └─ counters.md
-```
-
-- 단원 이름·순서: `_unit.json`이 있으면 그 값, 없으면 폴더 이름 (`01-조합회로` → 1번째, "조합회로").
-- 단원 폴더 안의 더 깊은 폴더에 든 글은 그 단원에 합쳐집니다(아래 장 폴더는 예외). 그림만 든 폴더는 그냥 첨부 폴더입니다.
-- 주소에 폴더 이름이 들어갑니다: `/study/digital-logic/01-combinational/karnaugh-map`. 이미 공개한 글을 옮기면 주소가 바뀝니다.
-- 단원 폴더 안의 글이 같은 폴더의 그림·PDF를 쓸 때는 `./그림.png`처럼 그 폴더 기준으로 씁니다.
-- 바뀌는 곳: 면 번호(3-A1 …), 3면 과목 카드(노트 대신 단원 목록), 오늘의 지면 카드(지금 과목의 단원), 기사 머리(과목 · 단원 · 주차), ↓로 이어 읽기(단원 끝 → 다음 단원).
-- 한 지면에 기사가 10편을 넘으면 빌드할 때 `[paper]` 경고가 나옵니다. 자동으로 나누지는 않으니 적당한 곳에서 폴더로 나누세요.
-
-### 단원을 장으로 묶기
-
-한 장(章)이 단원 여러 개로 나뉘면, 그 단원 폴더들을 **장 폴더**에 넣고 `_part.json`을 두세요. 지면은 그대로 단원마다 하나이고, 장은 폴더와 오늘의 지면 카드에서의 묶음일 뿐입니다.
-
-```
-study/algorithms/
-├─ 04-dp/                  장 폴더 (지면 아님)
-│  ├─ _part.json           필수: { "title": "4장 · 다이내믹 프로그래밍", "label": "4장", "order": 40 }
-│  ├─ 01-foundations/      → 3-B1  4장 · DP 원칙과 격자·연쇄 문제
-│  │  ├─ _unit.json        { "title": "DP 원칙과 격자·연쇄 문제", "order": 1 }
-│  │  └─ dp-overview.md …
-│  └─ 02-sequences/        → 3-B2  4장 · 수열 정렬과 다각형 분할
-└─ 05-greedy/
-   ├─ _part.json           { "title": "5장 · 그리디 방법", "label": "5장", "order": 50 }
-   └─ 01-basics/ …         → 3-B4 (면 번호는 과목 안에서 이어짐)
-```
-
-- `_part.json`이 없으면 장 폴더로 보지 않습니다(그 폴더가 단원이 되고 안쪽 글은 거기에 합쳐짐).
-- 단원 이름은 `label · 단원 title`로 붙어서 기사 머리·지면 이름·3면 카드에 나옵니다("4장 · DP 원칙과 …"). 오늘의 지면 카드에서는 장 이름 아래에 단원 이름만 보입니다.
-- 순서: 장은 `_part.json`의 `order`(장 밖 단원의 `order`와 같은 줄에서 비교), 장 안의 단원은 `_unit.json`의 `order`.
-- 글은 장 폴더에 바로 두지 말고 단원 폴더에 두세요.
-- 주소: `/study/algorithms/04-dp/01-foundations/dp-overview`. 이미 공개한 글을 옮겼다면 `astro.config.mjs`의 `MOVED`에 예전 폴더 → 새 폴더를 적어 두면 예전 주소가 새 주소로 넘어갑니다.
-
----
-
-## 4면 · 기록
-
-`src/content/logs/<이름>.mdx` (또는 `.md`)
-
-```yaml
----
-title: '개인 사이트 설계 노트'
-category: 'SITE LOG'
-summary: '한두 문장 요약'
-publishedAt: 2026-11-27     # 이 날짜의 달 지면(2026년 11월 기록)에 실림
-tags: ['Astro']
----
-```
-
-같은 달의 기록은 한 지면에 최신순으로 실리고, 달이 바뀌면 새 지면(4-B …)이 생깁니다.
-
----
-
-## 본문에 넣을 수 있는 것 (`.mdx`)
+**`.mdx`에서만** 컴포넌트를 쓸 수 있습니다.
 
 ```mdx
 import PdfViewer from '@/components/PdfViewer';
 import WebSlideDeck from '@/components/WebSlideDeck';
-import LogicGateLab from '@/components/LogicGateLab';
-import SortStepper from '@/components/SortStepper';
 
 <PdfViewer client:visible src="./notes.pdf" title="요약 PDF" />
-
-<WebSlideDeck
-  client:visible
-  deckTitle="발표 제목"
-  slides={[{ kicker: '01 // 문제', title: '왜 만들었나', body: '설명', bullets: ['항목'] }]}
-/>
-
-<LogicGateLab client:visible />
-<SortStepper client:visible />
+<WebSlideDeck client:visible deckTitle="발표 제목" slides={[{ kicker: '01', title: '왜 만들었나', body: '설명' }]} />
 ```
 
-이미지는 같은 폴더에 넣고 `![설명](./그림.png)`. 원본 색 그대로 실립니다.
-
-### 개념을 보여 주는 HTML 그림 (`.md`·`.mdx` 모두)
-
-글 중간, 빈 줄로 띄운 한 줄에 이미지처럼 쓰면 그 자리에 **움직이는 그림**이 들어갑니다. 글을 나눌 필요가 없습니다.
-
-```md
-본문 …
-
-![D 래치와 상승 에지 D 플립플롭 — 캡션으로 쓰일 설명](./figures/latch-vs-edge.html)
-
-본문 계속 …
-```
-
-- 그림 번호(그림 1, 2 …)는 기사마다 자동. 설명은 캡션이 됩니다.
-- 높이는 그림 내용에 맞춰 자동. 고정하려면 `![설명](./x.html "480")`(px) 또는 `"4:3"`(비율).
-- 지금 읽는 기사일 때만 실행되고, 넘기는 동안·옆 기사일 때는 제목만 보입니다.
-- **`figures/` 같은 하위 폴더에 두세요.** 과목·프로젝트 폴더 바로 아래 둔 HTML은 자료실 목록에도 올라갑니다. (`.md`가 없는 폴더는 단원으로 치지 않습니다.)
-- 야간판: 신문이 그림의 `<html>`에 `data-theme="paper"` / `"night"`를 달아 줍니다. 그림에 `<meta name="color-scheme" content="light dark">`를 넣고 `:root[data-theme='night'] { … }`로 색을 바꾸면 그대로 쓰고, 없으면 신문이 살짝 어둡게 덮습니다. 배경은 투명(`html { background: transparent }`)으로 두면 지면 색과 이어집니다.
-- 예시: `src/content/study/digital-logic/figures/latch-vs-edge.html` (파형을 눌러 바꿔 보는 그림).
+`.mdx` 본문의 `{ }`는 코드로 해석되므로 글에 중괄호가 필요하면 `` `{}` ``처럼 감싸세요.
 
 ---
 
-## 읽는 법 (키보드)
+## 아카이브
 
-| 키 | 동작 |
-| :--- | :--- |
-| ↓ / ↑ | 화면 높이의 4/5씩 내려(올려) 읽기. 기사 끝(맨 위)에 닿은 뒤 한 번 더 누르면 다음(이전) 기사 → 지면이 끝나면 신문의 다음(이전) 면. ↓만 계속 누르면 1면부터 마지막 기록까지 이어 읽음 |
-| ← / → | 표지에서는 이웃한 표지로, 기사에서는 같은 지면의 옆 기사로 |
-| Esc | 기사에서 들어온 표지로 돌아가기 |
+과목별 강의와 실습 노트를 정리합니다. 새 노트는 `src/content/archive/<과목>/<단원>/<노트>.md`에 추가하고 맨 위 설정에 `title`을 적습니다. 과목에 속하지 않는 독립적인 글은 `src/content/posts/`에 씁니다.
+
+- 과목 폴더 + `_course.json`(`title`, `code`, `desc`, `order`)
+- 단원 폴더(`_unit.json` 또는 `01-이름` 폴더 이름) → 과목 페이지에서 단원별로 묶임
+- 장 폴더(`_part.json` {`title`, `label`, `order`}) → 단원 이름 앞에 '4장 · '처럼 붙음
+- 노트 순서: 단원 순서 → `week` → `updatedAt`
+- 신문판 시절에 달린 댓글(Utterances)은 옛 주소 기준으로 이어지도록 맞춰 두었습니다.
+
+---
 
 ## 사이트 설정
 
-제호·헤드라인·소개·링크 등은 `src/lib/site.ts`의 `SITE` 한 곳에서 고칩니다.
+이름·소개·링크는 `src/lib/site.ts`의 `SITE` 한 곳에서 고칩니다. 소개 페이지 본문은 `src/content/about.md`.
+
+### 배경 그림
+
+배경은 스크롤 중에도 고정됩니다. 밝은 화면에서는 본문 양쪽 여백에만 그림이 은은하게 비치고, 어두운 화면에서는 가장자리까지 불투명합니다. 배경을 바꾸면 종이, 구분선, 코드 블록, 강조색이 함께 바뀝니다. 밝게/어둡게는 별도로 고를 수 있습니다.
+
+글, 아카이브 노트, 프로젝트의 맨 위 설정에 다음처럼 한 줄을 추가합니다.
+
+```yaml
+backdrop: blossom  # city(한밤의 책상), blossom(벚꽃 핀 창가), sunset(노을 진 호수), plain(배경 끄기)
+```
+
+- 글에 설정이 없으면 `series.json`에 있는 시리즈의 `backdrop`을, 프로젝트 세부 문서는 상위 프로젝트의 설정을 따릅니다. 기본값은 `src/lib/site.ts`의 `SITE.backdrop`입니다.
+- 독자는 머리글의 그림 아이콘으로 모든 페이지의 배경을 고정할 수 있습니다. 선택은 이 브라우저에 저장되며 **페이지 기본값**을 고르면 위 설정을 다시 따릅니다.
+- **시간대에 맞추기**는 페이지를 열 때의 기기 시각을 사용합니다. 06시부터 벚꽃 핀 창가, 16시부터 노을 진 호수, 19시부터 다음 날 06시 전까지 한밤의 책상을 보여줍니다. 읽는 중에는 바뀌지 않습니다.
+- 새 그림은 `public/backdrop/`에 넣고 `src/lib/backdrops.ts`의 `BACKDROPS`에 항목을 추가합니다. `position`은 화면에 보일 위치, `paper`와 `ink`는 밝은 화면의 종이와 강조색, `night`와 `glow`는 어두운 화면의 종이와 강조색입니다. `shade`는 배경에 씌우는 음영의 농도입니다.
+
+세 배경은 사람이 없는 가로형 일러스트입니다. 가운데를 본문이 가리므로 그림을 교체할 때는 양쪽 가장자리에 풍경이 남는 구도를 권장합니다.
 
 ## 로컬 실행
 
@@ -267,16 +173,28 @@ Node 22 이상을 권장합니다.
 
 ## 배포
 
-`main`에 푸시하면 `.github/workflows/deploy.yml`이 빌드해 GitHub Pages에 올립니다. 진행 상황은 GitHub 저장소의 **Actions** 탭에서 볼 수 있습니다.
+`main`에 푸시하면 `.github/workflows/deploy.yml`이 빌드해 GitHub Pages에 올립니다.
+
+## 관리자 화면 (`/admin/`)
+
+브라우저에서 글·프로젝트·아카이브를 쓰고 고치면 GitHub에 커밋하는 본인 전용 화면입니다. 로그인과 커밋은 Cloudflare Worker(`admin-worker/`, 무료 플랜 `workers.dev`)가 GitHub OAuth로 대신하고, 배포는 위와 똑같이 `main` 커밋 → Actions입니다.
+
+- 연결·배포·운영 점검: [`docs/admin-setup.md`](docs/admin-setup.md)
+- 계정 없이 시험: `npm run admin:mock` + `npm run dev` → http://localhost:4321/admin/
+- 테스트: `npm run test:admin`
+- 공개 저장소라서 관리자에서 임시저장한 초안과 그림도 GitHub에서 누구나 볼 수 있고, 지워도 커밋 기록에 남습니다.
 
 ## 구조 (코드를 고칠 때)
 
 | 파일 | 역할 |
 | :--- | :--- |
-| `src/lib/paper.ts` | 면 순서와 펼친 지면 구성 (어떤 기사가 어느 지면에 몇 번째로) |
-| `src/lib/pageturn.ts` | 면 넘김 (화면 가운데를 접어 넘기는 종이) |
-| `src/lib/spread.ts` | 펼친 지면: 개관 지면 · 확대 · 기사 옆으로 넘기기 |
-| `src/lib/fit.ts` | 표지를 화면 높이에 맞춤 |
-| `src/components/fronts/` | 1~4면 표지 |
-| `src/components/Spread.astro` | 펼친 지면(속지) 마크업 |
+| `src/content.config.ts` | 글·시리즈·프로젝트·아카이브의 frontmatter 형식 |
+| `src/lib/content.ts` | 목록과 순서 (최신 글, 시리즈별 글, 아카이브 과목→단원→노트) |
+| `src/lib/site.ts` | 사이트 설정, 날짜 형식 |
+| `src/lib/content-assets.mjs` | `src/content/`의 첨부 파일 복사, 본문 그림(SVG·HTML) 변환, 코드 블록 |
+| `src/lib/figures.ts` | HTML 그림 늦게 불러오기 · 높이 맞춤 · 밝게/어둡게 |
+| `src/layouts/BaseLayout.astro` | 머리글 · 바닥글 · 공통 스크립트 |
+| `src/pages/` | 페이지 (홈, 글, 시리즈, 프로젝트, 아카이브, 소개) |
 | `src/styles/global.css` | 전체 스타일 |
+| `src/pages/admin/`, `src/admin/` | 관리자 화면 (React) — frontmatter 보존 편집, 미리보기, Worker 호출 |
+| `admin-worker/` | 관리자용 Cloudflare Worker — OAuth, 권한 확인, GitHub 커밋, 테스트·모의 서버 |

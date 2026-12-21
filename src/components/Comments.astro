@@ -32,15 +32,12 @@ const issuesUrl = `https://github.com/${repo}/issues`;
 
 {
   repo && (
-    <section class="a-comments" id="comments" aria-label="코멘트와 메모">
+    <section class="a-comments" id="comments" aria-label="댓글">
       <div class="a-comments-head">
-        <h2 class="card-label">코멘트 · 메모</h2>
-        <div class="a-comments-meta">
-          <span>GitHub Issues</span>
-          <a href={issuesUrl} target="_blank" rel="noopener noreferrer">
-            전체 메모 ↗
-          </a>
-        </div>
+        <h2>댓글</h2>
+        <a href={issuesUrl} target="_blank" rel="noopener noreferrer">
+          GitHub Issues ↗
+        </a>
       </div>
       <div class="a-comments-box" data-comments-box data-repo={repo} data-term={term} data-label={label || undefined}>
         <noscript>
@@ -58,5 +55,5 @@ const issuesUrl = `https://github.com/${repo}/issues`;
 
 <script>
   import { initComments } from '@/lib/comments';
-  document.addEventListener('astro:page-load', initComments);
+  initComments();
 </script>

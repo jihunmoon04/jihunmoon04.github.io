@@ -1,0 +1,44 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import PostRow from '@/components/PostRow.astro';
+import { getArchive, getSeriesList, postsBySeries, type Series } from '@/lib/content';
+
+export async function getStaticPaths() {
+  const series = await getSeriesList();
+  return series.map((s) => ({ params: { id: s.id }, props: { s } }));
+}
+
+const { s } = Astro.props as { s: Series };
+const [groups, all, archive] = await Promise.all([postsBySeries(), getSeriesList(), getArchive()]);
+const posts = groups.find((g) => g.series.id === s.id)?.posts ?? [];
+// 같은 주제의 학습 노트가 있으면 과목 페이지로 연결
+const courseNotes = archive.find((c) => c.course.slug === s.id && c.flat.length > 0);
+---
+
+<BaseLayout title={s.data.title} description={s.data.desc || undefined} active="/posts" backdrop={s.data.backdrop}>
+  <header class="page-head">
+    <a class="kicker" href="/posts">← 글 전체</a>
+    <h1>{s.data.title}</h1>
+    {s.data.desc && <p>{s.data.desc}</p>}
+  </header>
+
+  {
+    posts.length > 0 ? (
+      <div class="post-list numbered">
+        {posts.map((p) => (
+          <PostRow post={p} series={all} />
+        ))}
+      </div>
+    ) : (
+      <p class="empty">이 시리즈에는 아직 글이 없어요.</p>
+    )
+  }
+
+  {
+    courseNotes && (
+      <p class="note-box">
+        <a href={`/archive/${courseNotes.course.slug}`}>{courseNotes.course.title} 학습 노트 {courseNotes.flat.length}편 보기 →</a>
+      </p>
+    )
+  }
+</BaseLayout>

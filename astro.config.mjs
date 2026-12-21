@@ -12,7 +12,8 @@ import { getShikiThemes } from './src/lib/shiki-themes.mjs';
 
 const shikiThemes = await getShikiThemes();
 
-// 옮긴 단원 폴더의 예전 주소 → 새 주소 (2026-12-01, 알고리즘 4·5장 단원을 장 폴더로 묶음). 예전 링크도 그 글로 감
+// 예전 주소 → 새 주소. 신문판의 /study/…(학습 노트)와 /logs/…(기록)는 /archive/…로 옮김 (2026-12-20)
+// 그 전에 옮긴 단원 폴더의 주소(2026-12-01)도 함께 이어 줌
 const MOVED = {
   'algorithms/04-dp-foundations': 'algorithms/04-dp/01-foundations',
   'algorithms/04-dp-sequences': 'algorithms/04-dp/02-sequences',
@@ -21,39 +22,53 @@ const MOVED = {
   'algorithms/05-greedy-scheduling': 'algorithms/05-greedy/02-scheduling',
 };
 const FILE_REDIRECTS = {
-  '/study/digital-logic/half-adder': '/study/digital-logic/04-combinational-msi/01-adders-and-subtractors',
-  '/study/digital-logic/karnaugh-map': '/study/digital-logic/start',
-  '/study/digital-logic/msi-combinational': '/study/digital-logic/04-combinational-msi/03-bcd-and-comparator',
-  '/study/digital-logic/flip-flops': '/study/digital-logic/05-latches-and-flipflops/04-edge-triggered-ff',
-  '/study/digital-logic/counters': '/study/digital-logic/06-counters-and-fsm/01-counters',
-  '/study/digital-logic/04-combinational-msi/03-bcd-comparator-msi': '/study/digital-logic/04-combinational-msi/03-bcd-and-comparator',
-  '/study/digital-logic/04-combinational-msi/04-pld-prom-pla-pal': '/study/digital-logic/04-combinational-msi/06-pld-prom-pla-pal',
-  '/study/digital-logic/05-latches-and-flipflops/01-latches-and-timing': '/study/digital-logic/05-latches-and-flipflops/01-bistable-and-latches',
-  '/study/digital-logic/05-latches-and-flipflops/02-flipflops': '/study/digital-logic/05-latches-and-flipflops/04-edge-triggered-ff',
-  '/study/digital-logic/05-latches-and-flipflops/03-registers-and-shift': '/study/digital-logic/05-latches-and-flipflops/05-registers-and-shift',
-  '/study/digital-logic/06-counters-and-fsm/03-synchronous-fsm-analysis': '/study/digital-logic/06-counters-and-fsm/03-fsm-models-and-analysis',
+  'digital-logic/half-adder': 'digital-logic/04-combinational-msi/01-adders-and-subtractors',
+  'digital-logic/karnaugh-map': 'digital-logic/start',
+  'digital-logic/msi-combinational': 'digital-logic/04-combinational-msi/03-bcd-and-comparator',
+  'digital-logic/flip-flops': 'digital-logic/05-latches-and-flipflops/04-edge-triggered-ff',
+  'digital-logic/counters': 'digital-logic/06-counters-and-fsm/01-counters',
+  'digital-logic/04-combinational-msi/03-bcd-comparator-msi': 'digital-logic/04-combinational-msi/03-bcd-and-comparator',
+  'digital-logic/04-combinational-msi/04-pld-prom-pla-pal': 'digital-logic/04-combinational-msi/06-pld-prom-pla-pal',
+  'digital-logic/05-latches-and-flipflops/01-latches-and-timing': 'digital-logic/05-latches-and-flipflops/01-bistable-and-latches',
+  'digital-logic/05-latches-and-flipflops/02-flipflops': 'digital-logic/05-latches-and-flipflops/04-edge-triggered-ff',
+  'digital-logic/05-latches-and-flipflops/03-registers-and-shift': 'digital-logic/05-latches-and-flipflops/05-registers-and-shift',
+  'digital-logic/06-counters-and-fsm/03-synchronous-fsm-analysis': 'digital-logic/06-counters-and-fsm/03-fsm-models-and-analysis',
 };
 
+const archiveRoot = new URL('./src/content/archive/', import.meta.url);
+/** 아카이브의 모든 노트 주소 ('algorithms/04-dp/01-foundations/grid-dp') */
+function archiveSlugs(dir = archiveRoot, prefix = '') {
+  if (!fs.existsSync(dir)) return [];
+  return fs.readdirSync(dir, { withFileTypes: true }).flatMap((e) => {
+    if (e.isDirectory()) return archiveSlugs(new URL(`${e.name}/`, dir), `${prefix}${e.name}/`);
+    return /\.mdx?$/.test(e.name) ? [`${prefix}${e.name.replace(/\.mdx?$/, '')}`.replace(/\/index$/, '')] : [];
+  });
+}
+const slugs = archiveSlugs();
+const courses = fs.existsSync(archiveRoot)
+  ? fs.readdirSync(archiveRoot, { withFileTypes: true }).filter((e) => e.isDirectory()).map((e) => e.name)
+  : [];
+
 const redirects = {
+  '/study': '/archive',
+  '/logs': '/archive/site-log',
+  ...Object.fromEntries(courses.map((c) => [`/study/${c}`, `/archive/${c}`])),
+  ...Object.fromEntries(slugs.map((s) => [`/study/${s}`, `/archive/${s}`])),
   ...Object.fromEntries(
-    Object.entries(MOVED).flatMap(([from, to]) => {
-      const dir = new URL(`./src/content/study/${to}/`, import.meta.url);
-      if (!fs.existsSync(dir)) return [];
-      return fs
-        .readdirSync(dir)
-        .filter((f) => /\.mdx?$/.test(f))
-        .map((f) => f.replace(/\.mdx?$/, ''))
-        .map((slug) => [`/study/${from}/${slug}`, `/study/${to}/${slug}`]);
-    })
+    slugs.filter((s) => s.startsWith('site-log/')).map((s) => [`/logs/${s.slice('site-log/'.length)}`, `/archive/${s}`])
   ),
-  ...FILE_REDIRECTS,
+  ...Object.fromEntries(
+    Object.entries(MOVED).flatMap(([from, to]) =>
+      slugs.filter((s) => s.startsWith(`${to}/`)).map((s) => [`/study/${from}/${s.slice(to.length + 1)}`, `/archive/${s}`])
+    )
+  ),
+  ...Object.fromEntries(Object.entries(FILE_REDIRECTS).map(([from, to]) => [`/study/${from}`, `/archive/${to}`])),
 };
 
 export default defineConfig({
   site: 'https://jihunmoon04.github.io',
   output: 'static',
   redirects,
-  // 이웃한 면을 미리 받아 두어, 넘기자마자 면이 바뀌도록 (src/lib/pageturn.ts)
   prefetch: { prefetchAll: true, defaultStrategy: 'hover' },
   integrations: [contentAssetsIntegration(), react(), mdx()],
   markdown: {

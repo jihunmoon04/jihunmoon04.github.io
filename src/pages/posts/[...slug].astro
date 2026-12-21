@@ -1,0 +1,69 @@
+---
+import { render } from 'astro:content';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import PrevNext from '@/components/PrevNext.astro';
+import Comments from '@/components/Comments.astro';
+import { getPosts, getSeriesList, postHref, type Post } from '@/lib/content';
+import { isoDate, readingMinutes, shortDate } from '@/lib/site';
+
+export async function getStaticPaths() {
+  const posts = await getPosts();
+  return posts.map((post) => ({ params: { slug: post.id }, props: { post } }));
+}
+
+const { post } = Astro.props as { post: Post };
+const { Content, headings } = await render(post);
+const [posts, series] = await Promise.all([getPosts(), getSeriesList()]);
+const s = series.find((x) => x.id === post.data.series?.id);
+
+// 시리즈가 있으면 시리즈 안에서(오래된 글부터), 없으면 전체 글에서 날짜 순으로 이전/다음
+const line = (s ? posts.filter((p) => p.data.series?.id === s.id) : posts).slice().reverse();
+const i = line.findIndex((p) => p.id === post.id);
+const link = (p?: Post) => (p ? { href: postHref(p), title: p.data.title } : undefined);
+---
+
+<BaseLayout title={post.data.title} description={post.data.summary || undefined} active="/posts"
+  backdrop={post.data.backdrop ?? s?.data.backdrop} read headings={headings}>
+  <article class="article">
+    <header class="article-head">
+      {
+        s && (
+          <a class="kicker" href={`/series/${s.id}`}>
+            {s.data.title} 시리즈 · {i + 1}/{line.length}
+          </a>
+        )
+      }
+      <h1>{post.data.title}</h1>
+      <div class="meta dotted">
+        {post.data.draft && <span class="badge warn">초안 — 배포되지 않음</span>}
+        <time datetime={isoDate(post.data.date)}>{shortDate(post.data.date)}</time>
+        <span>{readingMinutes(post.body)}분 읽기</span>
+        {post.data.tags.length > 0 && <span class="tags">{post.data.tags.map((t) => <span class="tag">{t}</span>)}</span>}
+      </div>
+    </header>
+
+    {
+      s && line.length > 1 && (
+        <details class="series-box">
+          <summary>
+            <b>{s.data.title}</b> 시리즈의 글 {line.length}편
+          </summary>
+          <ol>
+            {line.map((p) => (
+              <li class:list={{ on: p.id === post.id }}>
+                <a href={postHref(p)}>{p.data.title}</a>
+              </li>
+            ))}
+          </ol>
+        </details>
+      )
+    }
+
+    <div class="prose">
+      <Content />
+    </div>
+
+    <PrevNext prev={link(line[i - 1])} next={link(line[i + 1])} />
+    <Comments href={postHref(post)} />
+  </article>
+</BaseLayout>

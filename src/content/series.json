@@ -1,0 +1,32 @@
+[
+  {
+    "id": "digital-logic",
+    "title": "디지털 회로개론",
+    "desc": "조합회로부터 플립플롭, 카운터와 FSM까지.",
+    "order": 1
+  },
+  {
+    "id": "algorithms",
+    "title": "알고리즘",
+    "desc": "동적 계획법, 그리디, 그래프.",
+    "order": 2
+  },
+  {
+    "id": "java",
+    "title": "Java",
+    "desc": "AWT와 이벤트, 스레드, 입출력과 네트워킹.",
+    "order": 3
+  },
+  {
+    "id": "computer-engineering-lab-2",
+    "title": "컴퓨터공학실험2",
+    "desc": "FPGA와 Verilog 실습.",
+    "order": 4
+  },
+  {
+    "id": "devlog",
+    "title": "개발기",
+    "desc": "프로젝트를 만들면서 고민한 것들.",
+    "order": 5
+  }
+]
