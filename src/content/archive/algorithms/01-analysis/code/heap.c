@@ -43,6 +43,25 @@ void heap_build(Heap *h) {
     for (int i = h->size / 2; i >= 1; i--) sift_down(h, i);
 }
 
+/* 힙 정렬에는 최대 힙을 쓴다. a[1..n]을 오름차순으로 정렬한다. */
+static void sift_down_max(int a[], int i, int size) {
+    while (2 * i <= size) {
+        int child = 2 * i;
+        if (child < size && a[child + 1] > a[child]) child++;
+        if (a[i] >= a[child]) break;
+        swap(&a[i], &a[child]);
+        i = child;
+    }
+}
+
+void heap_sort(int a[], int n) {
+    for (int i = n / 2; i >= 1; i--) sift_down_max(a, i, n);  /* 최대 힙 만들기 */
+    for (int size = n; size > 1; size--) {
+        swap(&a[1], &a[size]);               /* 최댓값을 맨 뒤로 */
+        sift_down_max(a, 1, size - 1);
+    }
+}
+
 int main(void) {
     static Heap h;
     int data[] = {7, 6, 5, 4, 3, 2, 1};
@@ -68,5 +87,13 @@ int main(void) {
     for (int i = 1; i <= n; i++) b.key[i] = n + 1 - i;
     heap_build(&b);
     printf("한꺼번에 구축: 교환 %ld번\n", swaps);
+
+    int s[] = {0, 4, 10, 3, 5, 1};
+    for (int i = 5 / 2; i >= 1; i--) sift_down_max(s, i, 5);
+    for (int size = 5; size >= 1; size--) {
+        for (int k = 1; k <= 5; k++) printf("%s%d", k == size + 1 ? " | " : " ", s[k]);
+        printf("\n");
+        if (size > 1) { swap(&s[1], &s[size]); sift_down_max(s, 1, size - 1); }
+    }
     return 0;
 }

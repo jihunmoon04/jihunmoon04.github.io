@@ -1,0 +1,40 @@
+<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light dark"><title>[5, 2, 4, 1, 3]을 정렬하기</title>
+<style>
+:root{--ink:#1e3643;--bg:#f3f7f8;--line:#ccdadf;--a:#006c67;--b:#a94b1a;--muted:#526975;color-scheme:light}
+:root[data-theme="night"]{--ink:#e6eef2;--bg:#1e2b36;--line:#465866;--a:#69dcd1;--b:#ffa678;--muted:#bccfd9;color-scheme:dark}
+body{margin:0;background:var(--bg);color:var(--ink);padding:16px;font:15px/1.65 'Malgun Gothic',sans-serif;word-break:keep-all}
+strong{font-size:16px}svg{display:block;width:100%;max-width:660px;margin:8px auto;overflow:visible}svg text{font:600 16px 'Malgun Gothic',sans-serif;fill:var(--ink)}button{font:600 15px Consolas,monospace;background:transparent;color:var(--ink);padding:7px 10px;border:1px solid var(--line);border-radius:6px;cursor:pointer}button[aria-pressed=true]{color:var(--bg);background:var(--a);border-color:var(--a)}button:hover{border-color:var(--a)}nav{display:flex;gap:5px;flex-wrap:wrap;align-items:center;margin:8px 0}output{display:block;border-top:1px solid var(--line);padding-top:10px;font-size:14px}b{color:var(--a)}em{color:var(--b);font-style:normal;font-weight:700}small{color:var(--muted);font-size:13px}@media(max-width:480px){body{padding:10px}button{padding:6px 8px}svg text{font-size:19px}}
+.row{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:8px 0}.row span{min-width:44px;font-size:13px;color:var(--muted)}ol{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:8px}li{border-left:4px solid var(--line);padding:4px 0 4px 12px}li.ok{border-color:var(--a)}li.no{border-color:var(--b)}li.off{opacity:.55}code{font:600 14px Consolas,monospace}
+</style>
+<body><strong>[5, 2, 4, 1, 3]을 정렬하기</strong>
+<div class="row" id="how"><span>방법</span></div><div class="row" id="step"><span>단계</span></div>
+<svg role="img" viewBox="0 0 600 160"></svg><output aria-live="polite"></output>
+<script>
+function pick(id,labels,on){const r=document.getElementById(id);labels.forEach((x,i)=>{const b=document.createElement('button');b.textContent=x;b.onclick=()=>{[...r.querySelectorAll('button')].forEach(c=>c.setAttribute('aria-pressed',String(c===b)));on(i)};r.append(b)})}
+const press=(id,i)=>document.getElementById(id).querySelectorAll('button')[i].click();
+const svg=document.querySelector('svg'),out=document.querySelector('output');
+const code=s=>'<code>'+s+'</code>';
+const zoom=innerWidth<480?1.32:1;
+const txt=(x,y,s,c,a,z)=>'<text x="'+x+'" y="'+y+'" text-anchor="'+(a||'middle')+'" style="fill:var(--'+(c||'ink')+')'+(z?';font-size:'+z*zoom+'px':'')+'">'+s+'</text>';
+const box=(x,y,w,h,c,f)=>'<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="6" fill="var(--'+c+')" fill-opacity="'+(f??.12)+'" stroke="var(--'+c+')" stroke-width="2"/>';
+const defs='<defs>'+['a','b','muted','ink'].map(c=>'<marker id="m-'+c+'" markerWidth="8" markerHeight="8" refX="6.5" refY="4" orient="auto"><path d="M0 0.5L7 4L0 7.5Z" fill="var(--'+c+')"/></marker>').join('')+'</defs>';
+const arr=(d,c,dash)=>'<path d="'+d+'" fill="none" stroke="var(--'+(c||'ink')+')" stroke-width="2.5"'+(dash?' stroke-dasharray="6 5"':'')+' marker-end="url(#m-'+(c||'ink')+')"/>';
+
+const v25=v=>v===2||v===4||v===5,un=v=>v+(v25(v)?'는':'은'),ul=v=>v+(v25(v)?'를':'을'),wa=v=>v+(v25(v)?'와':'과');
+const A=[5,2,4,1,3],R=[[],[],[]];
+{const a=A.slice();R[0].push([a.slice(),1,[],'첫 원소 하나는 이미 정렬되어 있다.']);
+ for(let i=1;i<5;i++){const x=a[i],m=[];let j=i;while(j&&x<a[j-1]){a[j]=a[j-1];m.unshift(a[j]);j--}a[j]=x;R[0].push([a.slice(),i+1,[j],ul(x)+' 꺼내, 더 큰 <b>'+m.join(', ')+'</b>'+(v25(m.at(-1))?'를':'을')+' 한 칸씩 밀고 끼워 넣는다. '+(i<4?'앞부분은 정렬되어 있지만 자리는 아직 바뀔 수 있다.':'')])}}
+{const a=A.slice();R[1].push([a.slice(),0,[],'아직 확정된 자리가 없다.']);
+ for(let i=0;i<4;i++){let m=i;for(let j=i+1;j<5;j++)if(a[j]<a[m])m=j;const x=a[m],y=a[i];[a[i],a[m]]=[x,y];const e=i===3;R[1].push([a.slice(),e?5:i+1,m===i?[i]:[i,m],'남은 원소 중 가장 작은 '+ul(x)+(m===i?' 찾았다. 이미 맨 앞에 있으므로 그대로 둔다.':' 찾아 '+wa(y)+' 맞바꾼다.')])}}
+{const a=A.slice();R[2].push([a.slice(),0,[],'아직 확정된 자리가 없다.']);
+ for(let i=0;i<4;i++){let c=0;for(let j=4;j>i;j--)if(a[j]<a[j-1]){[a[j],a[j-1]]=[a[j-1],a[j]];c++}R[2].push([a.slice(),i===3?5:i+1,[i],'뒤에서부터 이웃끼리 비교하며 '+c+'번 맞바꾸었다. 남은 원소 중 가장 작은 '+un(a[i])+' 앞에 도착한다.'])}}
+let h_=0,s_=1;
+function show(){const [a,k,hi,t]=R[h_][s_];let h='';
+ a.forEach((v,i)=>{const x=60+i*98,on=i<k;h+=box(x,38,84,56,on?'a':'ink',hi.includes(i)?.34:on?.12:.03)+txt(x+42,74,v,'ink','middle',22)});
+ h+=txt(60,24,k===5?'모두 정렬됨':h_===0?'정렬된 앞부분 '+k+'개':'자리가 확정된 원소 '+k+'개','a','start',15);
+ h+=txt(60,126,'진한 칸: 이번에 다룬 원소','muted','start',14);
+ svg.innerHTML=h;svg.setAttribute('aria-label','배열 '+a.join(', '));out.innerHTML=t}
+pick('how',['삽입','선택','버블'],i=>{h_=i;show()});
+pick('step',['시작','1','2','3','4'],i=>{s_=i;show()});
+press('how',0);press('step',1);
+</script></body></html>

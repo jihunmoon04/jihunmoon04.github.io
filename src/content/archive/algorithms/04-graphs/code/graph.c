@@ -29,6 +29,28 @@ static int adjacent_in_list(int u, int v, int *read) {
     return 0;
 }
 
+/* 간선이 있는 정점이 모두 이어져 있고 차수가 모두 짝수인가 */
+int has_euler_circuit(int n, int m[MAX][MAX]) {
+    int seen[MAX] = {0}, stack[MAX], top = 0, start = -1;
+    for (int u = 0; u < n; u++) {
+        int degree = 0;
+        for (int v = 0; v < n; v++) degree += m[u][v];
+        if (degree % 2 != 0) return 0;
+        if (degree > 0 && start < 0) start = u;
+    }
+    if (start < 0) return 1;
+    seen[start] = 1;
+    stack[top++] = start;
+    while (top > 0) {
+        int u = stack[--top];
+        for (int v = 0; v < n; v++)
+            if (m[u][v] && !seen[v]) { seen[v] = 1; stack[top++] = v; }
+    }
+    for (int u = 0; u < n; u++)
+        for (int v = 0; v < n; v++) if (m[u][v] && !seen[u]) return 0;
+    return 1;
+}
+
 int main(void) {
     const char *name = "ABCDEFG";
     int edge[][2] = {{0,1},{0,2},{1,3},{2,3},{3,4},{5,6}};
@@ -44,5 +66,12 @@ int main(void) {
     }
     int read, found = adjacent_in_list(3, 5, &read);
     printf("D와 F: %s, 리스트에서 읽은 항목 %d\n", found ? "이웃" : "이웃 아님", read);
+
+    int bow[MAX][MAX] = {{0}}, b[][2] = {{0,1},{1,2},{2,0},{0,3},{3,4},{4,0}};
+    for (int i = 0; i < 6; i++) bow[b[i][0]][b[i][1]] = bow[b[i][1]][b[i][0]] = 1;
+    printf("한 정점을 함께 쓰는 두 삼각형: 오일러 회로 %s\n", has_euler_circuit(5, bow) ? "있음" : "없음");
+    printf("A~G 그래프: 오일러 회로 %s\n", has_euler_circuit(7, matrix) ? "있음" : "없음");
+    for (int u = 0; u < 7; u++)
+        while (list[u]) { Edge *next = list[u]->next; free(list[u]); list[u] = next; }
     return 0;
 }

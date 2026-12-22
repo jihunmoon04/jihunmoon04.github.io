@@ -50,6 +50,27 @@ void quick_sort_safe(int a[], int lo, int hi) {
     depth--;
 }
 
+/* 크기가 CUTOFF 이하인 구간은 그대로 두고, 마지막에 삽입 정렬을 한 번 한다. */
+#define CUTOFF 16
+
+static void leave_small(int a[], int lo, int hi) {
+    while (hi - lo + 1 > CUTOFF) {
+        median_to_end(a, lo, hi);
+        int p = partition(a, lo, hi);
+        if (p - lo < hi - p) { leave_small(a, lo, p - 1); lo = p + 1; }
+        else { leave_small(a, p + 1, hi); hi = p - 1; }
+    }
+}
+
+void quick_sort_cutoff(int a[], int lo, int hi) {
+    leave_small(a, lo, hi);
+    for (int i = lo + 1; i <= hi; i++) {
+        int x = a[i], j = i;
+        while (j > lo && x < a[j - 1]) { a[j] = a[j - 1]; j--; }
+        a[j] = x;
+    }
+}
+
 /* k번째로 작은 원소를 찾는다. k는 1부터 센다. */
 int quick_select(int a[], int n, int k) {
     int lo = 0, hi = n - 1, target = k - 1;
@@ -84,5 +105,20 @@ int main(void) {
     printf("정렬된 입력 1000개\n");
     report("  마지막 원소 피벗:", quick_sort, 1000);
     report("  세 값의 중앙값:  ", quick_sort_safe, 1000);
+
+    static int r[1000];
+    unsigned seed = 1;
+    long total = 0;
+    for (int t = 0; t < 200; t++) {
+        for (int i = 0; i < 1000; i++) r[i] = i;
+        for (int i = 999; i > 0; i--) {
+            seed = seed * 1103515245u + 12345u;
+            swap(&r[i], &r[(seed >> 8) % (unsigned)(i + 1)]);
+        }
+        comparisons = 0;
+        quick_sort(r, 0, 999);
+        total += comparisons;
+    }
+    printf("무작위 입력 1000개, 200번 평균: 비교 %ld\n", total / 200);
     return 0;
 }
