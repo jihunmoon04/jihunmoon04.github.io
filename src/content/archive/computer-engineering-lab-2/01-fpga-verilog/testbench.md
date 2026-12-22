@@ -6,11 +6,9 @@ summary: "2주차 · NOT과 BUF에 같은 자극을 넣고, 입력이 바뀌는 
 updatedAt: 2026-12-22
 ---
 
-인버터와 버퍼의 파형이 모두 0으로 보인다. 입력을 바꾼 직후에 읽었는지, 두 모듈의 포트를 잘못 연결했는지 구별하려면 시간축과 연결표가 모두 필요하다. 첫 실험에서는 0 ns부터 80 ns까지 입력이 두 주기를 돌게 만든다.
-
 ## 테스트벤치와 설계 모듈 연결
 
-테스트벤치(TB)는 외부 핀 없이도 입력을 만들어 주는 시뮬레이션 최상위 모듈이다. 검사 대상(DUT)은 [2주차의 inv와 my_buf](/archive/computer-engineering-lab-2/01-fpga-verilog/02-verilog)다. 입력 aa는 절차형 블록이 바꾸고 두 출력은 각 모듈이 구동한다.
+테스트벤치(TB)는 외부 핀 없이도 입력을 만들어 주는 시뮬레이션 최상위 모듈이다. 검사 대상(DUT)은 [2주차의 inv와 my_buf](/archive/computer-engineering-lab-2/01-fpga-verilog/02-verilog)다. 두 모듈에 같은 입력 `aa`를 연결한다. 입력을 20 ns마다 반전하면 0~80 ns 동안 두 주기가 생긴다. 버퍼 출력은 `aa`와 같고 인버터 출력은 반대여야 한다.
 
 ```verilog
 `timescale 1ns/1ps

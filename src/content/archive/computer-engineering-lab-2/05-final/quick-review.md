@@ -6,14 +6,14 @@ summary: "입력 규격부터 출력 관측 시점까지 설계와 검증 순서
 updatedAt: 2026-12-22
 ---
 
-처음에는 오른쪽 열을 가리고 각 코드의 출력 폭과 동작을 말해 본다. 식을 기억해도 조건이 빠지면 아래 점검표에서 해당 회로로 돌아간다.
-
 ## 코드를 읽는 순서
 
 1. 포트 방향·폭·MSB를 표시한다. 대소문자와 실제 RTL Top을 확인한다.
 2. `assign`이면 조합식, `always @*`는 모든 경로에서 대입하는지, `always @(posedge clk)`는 에지·리셋의 우선순위를 본다.
 3. TB에서 첫 입력, 시간 단위, 다음 자극, 관측 시점, 종료 시점을 표시한다. 에지 직전값과 NBA 이후를 구분한다.
 4. XDC에서 `PACKAGE_PIN`·`IOSTANDARD`·벡터 중괄호·클록 `create_clock`을 읽는다. RTL과 보드의 비트 순서·활성 레벨을 맞춘다.
+
+### Verilog 코드별 확인 사항
 
 | 자주 쓰는 패턴 | 확인할 조건 |
 |---|---|
@@ -29,14 +29,22 @@ updatedAt: 2026-12-22
 
 ## 카르노맵 풀이
 
-진리표에서 바꿀 출력 하나를 고른다. 변수 순서에 따라 10진 minterm을 이진수로 바꾼다. 축 순서 `00,01,11,10`을 쓴다. SOP는 1 묶음, POS는 0 묶음이다. 가장자리도 붙어 있다. 묶음에서 값이 바뀐 변수는 제거하고, 필수 셀이 모두 덮였는지 검사한다. 완성한 식은 유효 입력 전부를 돌리는 TB로 확인한다.
+진리표에서 간소화할 출력 한 개를 고른다. 행과 열의 변수 순서를 정하고 `00, 01, 11, 10` 순으로 칸을 채운다. SOP는 1을, POS는 0을 묶는다. 첫 행과 마지막 행, 첫 열과 마지막 열도 서로 이웃한다. 묶음 안에서 값이 바뀌는 변수는 제거한다. 완성한 식은 모든 유효 입력에서 원래 진리표와 대조한다.
 
-8421에서 2421로 변환하는 상위 비트 식을 구한다. 다음은 JK의 네 전이에 필요한 입력을 적고, 1101101에서 Mealy와 Moore의 출력을 언제 읽을지 표시한다.
+## 회로별 복습 문제
+
+- [8421 → 2421 변환기](/archive/computer-engineering-lab-2/03-combinational/06-code-converter) · 입력 10~15를 무관항으로 두고 최상위 출력 `y[3]`의 SOP와 POS를 각각 구한다.
+- [JK 플립플롭](/archive/computer-engineering-lab-2/04-sequential/ff-tables) · 0→0, 0→1, 1→0, 1→1을 만드는 J와 K의 값을 여기표에 적는다.
+- [중첩형 1101 검출기](/archive/computer-engineering-lab-2/fsm/14-sequence-detector) · 입력 `1101101`에서 두 검출 위치를 찾고, 각 상승 에지 직전과 갱신 후의 Mealy·Moore 출력을 비교한다.
 
 ## 오류에서 원인으로 돌아가기
 
-- 시뮬레이션만 맞으면 [핀과 활성 레벨](/archive/computer-engineering-lab-2/01-fpga-verilog/01-fpga), 첫 클록부터 X가 보이면 [초기화 순서](/archive/computer-engineering-lab-2/01-fpga-verilog/testbench)를 본다.
-- 15까지 맞고 16에서 틀리면 [첫 캐리를 포함한 보정](/archive/computer-engineering-lab-2/03-combinational/10-arithmetic), 1101 두 번째 검출만 놓치면 [검출 직후 상태](/archive/computer-engineering-lab-2/fsm/detector-design)를 본다.
+| 증상 | 확인할 내용 |
+|---|---|
+| 시뮬레이션과 보드의 출력이 다르다. | [XDC 핀 배정과 활성 레벨](/archive/computer-engineering-lab-2/01-fpga-verilog/01-fpga) |
+| 첫 클록부터 신호가 X로 남는다. | [초깃값과 테스트벤치 실행 순서](/archive/computer-engineering-lab-2/01-fpga-verilog/testbench) |
+| BCD 가산기에서 원합 15는 맞지만 16은 틀린다. | [첫 가산기의 캐리를 포함한 보정 조건](/archive/computer-engineering-lab-2/03-combinational/10-arithmetic) |
+| `1101101`에서 두 번째 `1101`을 놓친다. | [첫 검출 직후의 상태 전이](/archive/computer-engineering-lab-2/fsm/detector-design) |
 
 ## 75분 종합 연습
 
