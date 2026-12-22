@@ -152,3 +152,5 @@ endmodule
 직전은 11과 1, 직후는 00과 0이다. 입력 x가 그대로여도 상태가 바뀌면 조합 출력이 달라진다. 마지막 상태에서 x를 0으로 바꾸면 Q는 11에 머물고 z도 0이다.
 
 </details>
+
+관련 원리 · [리플 카운터와 동기 카운터](/archive/digital-logic/06-counters/binary-counters)

@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" class="sch" viewBox="0 0 640 180" role="img" aria-label="(a+b)c를 NAND 세 개로 만든 회로. NAND(a&#x27;,b&#x27;)는 a+b이고, 마지막 NAND는 1과 묶어 부정으로 쓴다.">
+<path d="M90 40H120A20 20 0 0 1 120 80H90Z" fill="var(--bg-soft, #f4f1ea)" stroke="var(--ink, #141312)" stroke-width="2.2" stroke-linejoin="round"/>
+<circle cx="145" cy="60" r="5" fill="var(--bg-soft, #f4f1ea)" stroke="var(--ink, #141312)" stroke-width="2.2" stroke-linejoin="round"/>
+<path d="M62 51L90 51" fill="none" stroke="var(--ink, #141312)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M62 69L90 69" fill="none" stroke="var(--ink, #141312)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M240 60H270A20 20 0 0 1 270 100H240Z" fill="var(--bg-soft, #f4f1ea)" stroke="var(--ink, #141312)" stroke-width="2.2" stroke-linejoin="round"/>
+<circle cx="295" cy="80" r="5" fill="var(--bg-soft, #f4f1ea)" stroke="var(--ink, #141312)" stroke-width="2.2" stroke-linejoin="round"/>
+<path d="M150 60L200 60L200 71L240 71" fill="none" stroke="var(--ink, #141312)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M62 150L200 150L200 89L240 89" fill="none" stroke="var(--ink, #141312)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M420 80H450A20 20 0 0 1 450 120H420Z" fill="var(--bg-soft, #f4f1ea)" stroke="var(--ink, #141312)" stroke-width="2.2" stroke-linejoin="round"/>
+<circle cx="475" cy="100" r="5" fill="var(--bg-soft, #f4f1ea)" stroke="var(--ink, #141312)" stroke-width="2.2" stroke-linejoin="round"/>
+<path d="M300 80L360 80L360 91L420 91" fill="none" stroke="var(--ink, #141312)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M370 150L395 150L395 109L420 109" fill="none" stroke="var(--ink, #141312)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M480 100L530 100" fill="none" stroke="var(--ink, #141312)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="54" y="56" text-anchor="end" style="font:500 17px 'JetBrains Mono', Consolas, monospace;fill:var(--ink, #141312)">a′</text>
+<text x="54" y="74" text-anchor="end" style="font:500 17px 'JetBrains Mono', Consolas, monospace;fill:var(--ink, #141312)">b′</text>
+<text x="54" y="155" text-anchor="end" style="font:500 17px 'JetBrains Mono', Consolas, monospace;fill:var(--ink, #141312)">c</text>
+<text x="178" y="48" text-anchor="middle" style="font:500 15px 'JetBrains Mono', Consolas, monospace;fill:var(--sch-blue, #1f5fa8)">a + b</text>
+<text x="362" y="155" text-anchor="end" style="font:500 17px 'JetBrains Mono', Consolas, monospace;fill:var(--ink, #141312)">1</text>
+<text x="352" y="62" text-anchor="middle" style="font:500 15px 'JetBrains Mono', Consolas, monospace;fill:var(--sch-blue, #1f5fa8)">((a + b)c)′</text>
+<text x="538" y="106" text-anchor="start" style="font:500 16px 'JetBrains Mono', Consolas, monospace;fill:var(--ink, #141312)">(a + b)c</text>
+</svg>

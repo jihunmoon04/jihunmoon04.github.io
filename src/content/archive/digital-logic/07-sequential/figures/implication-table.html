@@ -1,0 +1,480 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="color-scheme" content="light dark" />
+<title>함의표 상태 축소</title>
+<style>
+  :root {
+    --ink: #141312;
+    --ink-2: #3a3835;
+    --muted: #6e6a63;
+    --rule: rgba(20, 19, 18, 0.16);
+    --panel: rgba(20, 19, 18, 0.04);
+    --bg: #f4f1ea;
+    --accent: #b3261e;
+    --accent-bg: rgba(179, 38, 30, 0.11);
+    --blue: #1f5fa8;
+    --blue-bg: rgba(31, 95, 168, 0.11);
+    --ok: #2e7d32;
+    --ok-bg: rgba(46, 125, 50, 0.11);
+    --amber: #a36a00;
+    --amber-bg: rgba(163, 106, 0, 0.12);
+  }
+  :root[data-theme='night'] {
+    --ink: #ece9e2;
+    --ink-2: #c8c4bc;
+    --muted: #9a958d;
+    --rule: rgba(236, 233, 226, 0.18);
+    --panel: rgba(236, 233, 226, 0.05);
+    --bg: #141312;
+    --accent: #ff8a7a;
+    --accent-bg: rgba(255, 138, 122, 0.15);
+    --blue: #8cb8f0;
+    --blue-bg: rgba(140, 184, 240, 0.15);
+    --ok: #6fd175;
+    --ok-bg: rgba(111, 209, 117, 0.15);
+    --amber: #f0b84a;
+    --amber-bg: rgba(240, 184, 74, 0.15);
+  }
+  html { background: transparent; }
+  body {
+    margin: 0;
+    padding: 12px 12px 10px;
+    color: var(--ink);
+    font: 13px/1.5 'Noto Sans KR', system-ui, sans-serif;
+  }
+  .tabs, .controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 8px;
+    align-items: center;
+  }
+  .tabs { padding-bottom: 8px; border-bottom: 1px solid var(--rule); }
+  .controls { margin-top: 8px; }
+  button {
+    appearance: none;
+    border: 1px solid var(--rule);
+    background: transparent;
+    color: var(--ink);
+    padding: 4px 9px;
+    font: 12px/1.3 'Noto Sans KR', system-ui, sans-serif;
+    cursor: pointer;
+  }
+  button:hover { border-color: var(--ink); }
+  button.is-active { background: var(--ink); color: var(--bg); border-color: var(--ink); font-weight: 700; }
+  .layout {
+    display: grid;
+    grid-template-columns: 1.08fr 1fr;
+    gap: 12px;
+    margin-top: 10px;
+    align-items: start;
+  }
+  @media (max-width: 720px) { .layout { grid-template-columns: 1fr; } }
+  .box {
+    border: 1px solid var(--rule);
+    background: var(--panel);
+    padding: 9px 10px;
+  }
+  .box-title {
+    font: 700 12px/1.4 'Noto Sans KR', sans-serif;
+    margin-bottom: 6px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 6px;
+  }
+  svg { display: block; width: 100%; height: auto; }
+  svg text { font-family: 'Noto Sans KR', ui-monospace, 'JetBrains Mono', monospace; fill: var(--ink); }
+  .tri-cell { cursor: pointer; }
+  .tbl {
+    width: 100%;
+    border-collapse: collapse;
+    font: 11.5px/1.4 ui-monospace, 'JetBrains Mono', monospace;
+  }
+  .tbl th, .tbl td {
+    border: 1px solid var(--rule);
+    padding: 3px 6px;
+    text-align: center;
+  }
+  .tbl th { background: var(--panel); color: var(--muted); font-family: 'Noto Sans KR', sans-serif; font-weight: 700; }
+  .tbl tr.hi td { background: var(--blue-bg); font-weight: 700; }
+  .tbl tr.hi-ok td { background: var(--ok-bg); font-weight: 700; }
+  .explain {
+    margin-top: 8px;
+    padding: 8px 10px;
+    border-left: 3px solid var(--blue);
+    background: var(--bg);
+    font: 12px/1.55 'Noto Sans KR', sans-serif;
+  }
+  .explain.is-x { border-left-color: var(--accent); }
+  .explain.is-ok { border-left-color: var(--ok); }
+  .bit-strip {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 3px;
+    margin-top: 6px;
+  }
+  .bit-chip {
+    min-width: 24px;
+    padding: 3px 2px;
+    text-align: center;
+    border: 1px solid var(--rule);
+    font: 700 11px/1.25 ui-monospace, 'JetBrains Mono', monospace;
+    cursor: pointer;
+    background: var(--bg);
+  }
+  .bit-chip.cur { border-color: var(--blue); background: var(--blue-bg); color: var(--blue); }
+  .bit-chip.hit { border-color: var(--accent); background: var(--accent-bg); color: var(--accent); }
+  .bit-chip small { display: block; font-size: 9px; color: var(--muted); font-weight: 500; }
+  .hidden { display: none; }
+</style>
+<style>*:has(> #tab-imp){display:none!important}</style></head>
+<body>
+<div class="tabs">
+  <button id="tab-imp" class="is-active" type="button">A. 함의표 &amp; 최소 상태표</button>
+  <button id="tab-seq" type="button">B. 시퀀스 인식기 25비트 추적</button>
+</div>
+
+<!-- MODE A: Implication Table Lab -->
+<div id="pane-imp">
+  <div class="controls" id="imp-steps"></div>
+  <div class="layout">
+    <div class="box">
+      <div class="box-title">
+        <span>삼각 함의표 (칸을 클릭하면 근거/연쇄 경로를 추적한다)</span>
+        <span id="imp-count" style="font:700 11px ui-monospace,monospace;color:var(--muted)"></span>
+      </div>
+      <svg id="tri-svg" viewBox="0 0 360 326" role="img" aria-label="삼각 함의표"></svg>
+    </div>
+    <div>
+      <div class="box">
+        <div class="box-title">
+          <span id="rhs-title">원본 상태표 Q</span>
+        </div>
+        <div id="rhs-body"></div>
+      </div>
+      <div class="explain" id="imp-explain"></div>
+    </div>
+  </div>
+</div>
+
+<!-- MODE B: Sequence Recognizer 25-bit Trace -->
+<div id="pane-seq" class="hidden">
+  <div class="controls">
+    <button id="seq-prev" type="button">◀ 이전 비트</button>
+    <button id="seq-next" type="button">다음 비트 ▶</button>
+    <button id="seq-reset" type="button">초기화 (t=0)</button>
+    <button id="seq-gap" type="button" style="border-color:var(--accent);color:var(--accent)">00000 구간 보기</button>
+  </div>
+  <div class="box" style="margin-top:8px">
+    <div class="box-title">
+      <span>25비트 입력열 x (칸 클릭 시 해당 시점 이동)</span>
+      <span id="seq-status" style="font:700 11.5px ui-monospace,monospace;color:var(--blue)"></span>
+    </div>
+    <div id="bit-strip" class="bit-strip"></div>
+  </div>
+  <div class="layout">
+    <div class="box">
+      <div class="box-title"><span>7상태 Mealy 상태도 하이라이트</span></div>
+      <svg id="seq-svg" viewBox="0 0 400 320" role="img" aria-label="상태 추적"></svg>
+    </div>
+    <div class="box">
+      <div class="box-title"><span>현재 전이 해설 및 00+3비트 블록 판정</span></div>
+      <div id="seq-explain" class="explain"></div>
+      <table class="tbl" style="margin-top:8px">
+        <thead><tr><th>구간</th><th>상태 의미</th><th>출력 조건</th></tr></thead>
+        <tbody>
+          <tr><td>A → B → C</td><td>연속 0 두 개 탐색</td><td>항상 z = 0</td></tr>
+          <tr><td>C → D → E → A</td><td>첫 비트가 1 (조건 만족)</td><td>E→A에서 항상 <strong>z = 1</strong></td></tr>
+          <tr><td>C → F → E → A</td><td>둘째 비트가 1 (조건 만족)</td><td>E→A에서 항상 <strong>z = 1</strong></td></tr>
+          <tr><td>C → F → G → A</td><td>앞 둘이 00 (마지막에 달림)</td><td>G→A: x=1만 <strong>z=1</strong>, x=0은 z=0</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<script>
+const T713 = {
+  A: { n0: 'A', n1: 'B', z0: 0, z1: 0, init: true },
+  B: { n0: 'D', n1: 'C', z0: 0, z1: 1 },
+  C: { n0: 'F', n1: 'E', z0: 0, z1: 0 },
+  D: { n0: 'D', n1: 'F', z0: 0, z1: 0 },
+  E: { n0: 'B', n1: 'G', z0: 0, z1: 0 },
+  F: { n0: 'G', n1: 'C', z0: 0, z1: 1 },
+  G: { n0: 'A', n1: 'F', z0: 0, z1: 0 },
+};
+
+const ROWS = ['B', 'C', 'D', 'E', 'F', 'G'];
+const COLS = ['A', 'B', 'C', 'D', 'E', 'F'];
+
+const CELLS = {
+  'A,B': { stage: 0, reason: 'x=1일 때 출력이 다름 (A:0 vs B:1)' },
+  'A,C': { stage: 1, pairs: ['A,F', 'B,E'], reason: 'A,F가 초기 × (및 B,E도 ×) → 1차 훑기에서 소거' },
+  'B,C': { stage: 0, reason: 'x=1일 때 출력이 다름 (B:1 vs C:0)' },
+  'A,D': { stage: 9, pairs: ['B,F'], reason: '유일한 의존 쌍 (B,F)도 끝까지 생존. (D,G)↔(B,F)↔(A,D) 순환 고리 → A ≡ D' },
+  'B,D': { stage: 0, reason: 'x=1일 때 출력이 다름 (B:1 vs D:0)' },
+  'C,D': { stage: 1, pairs: ['D,F', 'E,F'], reason: 'D,F와 E,F가 모두 초기 × → 1차 훑기에서 소거' },
+  'A,E': { stage: 1, pairs: ['A,B', 'B,G'], reason: 'A,B와 B,G가 모두 초기 × → 1차 훑기에서 소거' },
+  'B,E': { stage: 0, reason: 'x=1일 때 출력이 다름 (B:1 vs E:0)' },
+  'C,E': { stage: 2, pairs: ['B,F', 'E,G'], reason: '1차 훑기 완료 후 (E,G)가 ×가 됨을 보고 2차 훑기에서 ×' },
+  'D,E': { stage: 1, pairs: ['B,D', 'F,G'], reason: 'B,D와 F,G가 모두 초기 × → 1차 훑기에서 소거' },
+  'A,F': { stage: 0, reason: 'x=1일 때 출력이 다름 (A:0 vs F:1)' },
+  'B,F': { stage: 9, pairs: ['D,G'], reason: '의존 쌍 (D,G) → (A,D) → (B,F)가 닫힌 루프를 이루어 끝까지 생존 → B ≡ F' },
+  'C,F': { stage: 0, reason: 'x=1일 때 출력이 다름 (C:0 vs F:1)' },
+  'D,F': { stage: 0, reason: 'x=1일 때 출력이 다름 (D:0 vs F:1)' },
+  'E,F': { stage: 0, reason: 'x=1일 때 출력이 다름 (E:0 vs F:1)' },
+  'A,G': { stage: 9, pairs: ['B,F'], reason: '의존 쌍 (B,F) 생존 → A ≡ G (Col A에서 {D,G}와 합쳐 {A,D,G} 형성)' },
+  'B,G': { stage: 0, reason: 'x=1일 때 출력이 다름 (B:1 vs G:0)' },
+  'C,G': { stage: 1, pairs: ['A,F', 'E,F'], reason: 'A,F와 E,F가 모두 초기 × → 1차 훑기에서 소거' },
+  'D,G': { stage: 9, pairs: ['A,D'], reason: 'x=1은 둘 다 F, x=0은 D와 A → (A,D) 생존 → D ≡ G' },
+  'E,G': { stage: 1, pairs: ['A,B', 'F,G'], reason: 'A,B와 F,G가 모두 초기 × → 1차 훑기 마지막 행에서 소거됨' },
+  'F,G': { stage: 0, reason: 'x=1일 때 출력이 다름 (F:1 vs G:0)' },
+};
+
+const IMP_STEPS = [
+  { id: 0, label: '① 1단계: 출력 비교(×) & 쌍 기입' },
+  { id: 1, label: '② 1차 훑기' },
+  { id: 2, label: '③ 2차 훑기' },
+  { id: 3, label: '④ 열 스캔 (오른쪽→왼쪽)' },
+  { id: 4, label: '⑤ 최소 상태표 P' },
+];
+
+const ns = 'http://www.w3.org/2000/svg';
+const el = (tag, attrs, text) => {
+  const n = document.createElementNS(ns, tag);
+  for (const [k, v] of Object.entries(attrs || {})) n.setAttribute(k, String(v));
+  if (text !== undefined) n.textContent = text;
+  return n;
+};
+
+let impStep = 2;
+let selectedCell = 'C,E';
+
+function renderImp() {
+  const stepsEl = document.getElementById('imp-steps');
+  stepsEl.replaceChildren();
+  IMP_STEPS.forEach((s) => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = s.id === impStep ? 'is-active' : '';
+    b.textContent = s.label;
+    b.onclick = () => {
+      impStep = s.id;
+      if (impStep === 1 || impStep === 2) selectedCell = 'C,E';
+      if (impStep === 3 || impStep === 4) selectedCell = 'A,D';
+      renderImp();
+    };
+    stepsEl.append(b);
+  });
+
+  const svg = document.getElementById('tri-svg');
+  svg.replaceChildren();
+  const sz = 46, x0 = 40, y0 = 14;
+  let survived = 0;
+
+  COLS.forEach((c, ci) => {
+    svg.append(el('text', { x: x0 + ci * sz + sz / 2, y: y0 + 6 * sz + 22, 'text-anchor': 'middle', style: 'font:700 12px monospace' }, c));
+  });
+  ROWS.forEach((r, ri) => {
+    svg.append(el('text', { x: x0 - 16, y: y0 + ri * sz + sz / 2 + 4, 'text-anchor': 'middle', style: 'font:700 12px monospace' }, r));
+    COLS.forEach((c, ci) => {
+      if (ci > ri) return;
+      const key = `${c},${r}`;
+      const cell = CELLS[key];
+      const x = x0 + ci * sz;
+      const y = y0 + ri * sz;
+      const crossedNow = (cell.stage === 0) || (cell.stage === 1 && impStep >= 1) || (cell.stage === 2 && impStep >= 2);
+      const isFinalOk = impStep >= 2 && cell.stage === 9;
+      if (!crossedNow) survived++;
+
+      let fill = 'var(--bg)', stroke = 'var(--rule)', sw = 1.2;
+      if (isFinalOk) { fill = 'var(--ok-bg)'; stroke = 'var(--ok)'; sw = 1.5; }
+      else if (cell.stage === 1 && impStep === 1) { fill = 'var(--amber-bg)'; stroke = 'var(--amber)'; }
+      else if (cell.stage === 2 && impStep >= 2) { fill = 'var(--accent-bg)'; stroke = 'var(--accent)'; sw = 1.5; }
+
+      if (key === selectedCell) { stroke = 'var(--blue)'; sw = 2.6; }
+
+      const g = el('g', { class: 'tri-cell' });
+      g.append(el('rect', { x, y, width: sz, height: sz, fill, stroke, 'stroke-width': sw }));
+      if (cell.pairs) {
+        cell.pairs.forEach((p, pi) => {
+          const dy = cell.pairs.length === 1 ? 4 : (pi === 0 ? -5 : 11);
+          g.append(el('text', {
+            x: x + sz / 2, y: y + sz / 2 + dy, 'text-anchor': 'middle',
+            style: `font:700 10.5px ui-monospace,monospace;fill:${isFinalOk ? 'var(--ok)' : 'var(--ink)'}`
+          }, p));
+        });
+      }
+      if (crossedNow) {
+        const clsCol = cell.stage === 0 ? 'var(--muted)' : cell.stage === 1 ? 'var(--amber)' : 'var(--accent)';
+        const swX = cell.stage === 0 ? 1.5 : 2.3;
+        g.append(el('path', { d: `M ${x + 8} ${y + 8} L ${x + sz - 8} ${y + sz - 8} M ${x + sz - 8} ${y + 8} L ${x + 8} ${y + sz - 8}`,
+          stroke: clsCol, 'stroke-width': swX, 'stroke-linecap': 'round' }));
+      }
+      g.onclick = () => { selectedCell = key; renderImp(); };
+      svg.append(g);
+    });
+  });
+
+  document.getElementById('imp-count').textContent = impStep >= 2 ? '생존: 4쌍 (D,G)(B,F)(A,D)(A,G)' : `비-× 후보: ${survived}칸`;
+
+  const rhsTitle = document.getElementById('rhs-title');
+  const rhsBody = document.getElementById('rhs-body');
+  const [cSel, rSel] = selectedCell.split(',');
+
+  if (impStep === 3) {
+    rhsTitle.textContent = '④ 오른쪽 → 왼쪽 열 스캔 과정';
+    rhsBody.innerHTML = `
+      <table class="tbl">
+        <thead><tr><th>열</th><th>비-× 칸</th><th>누적 등가류 집합</th></tr></thead>
+        <tbody>
+          <tr><td>F, E</td><td>없음</td><td>—</td></tr>
+          <tr class="hi-ok"><td>D</td><td>(D, G)</td><td>1. (D, G)</td></tr>
+          <tr><td>C</td><td>없음 (CE 소거)</td><td>1. (D, G)</td></tr>
+          <tr class="hi-ok"><td>B</td><td>(B, F)</td><td>2. (D, G), (B, F)</td></tr>
+          <tr class="hi-ok"><td>A</td><td>(A, D), (A, G)</td><td>3. (A, D, G), (B, F)</td></tr>
+          <tr class="hi"><td>단독 추가</td><td>C, E</td><td>4. *α=(A,D,G), β=(B,F), γ=(C), δ=(E)</td></tr>
+        </tbody>
+      </table>`;
+  } else if (impStep === 4) {
+    rhsTitle.textContent = '⑤ 최소 상태표 P — 4상태 · 2 FF';
+    rhsBody.innerHTML = `
+      <table class="tbl">
+        <thead><tr><th>집합</th><th>새 기호</th><th>NS (x=0)</th><th>NS (x=1)</th><th>Z (x=0)</th><th>Z (x=1)</th></tr></thead>
+        <tbody>
+          <tr class="hi-ok"><td>(A,D,G)</td><td><strong>*α</strong></td><td>α</td><td>β</td><td>0</td><td>0</td></tr>
+          <tr class="hi"><td>(B,F)</td><td><strong>β</strong></td><td>α</td><td>γ</td><td>0</td><td>1</td></tr>
+          <tr><td>(C)</td><td><strong>γ</strong></td><td>β</td><td>δ</td><td>0</td><td>0</td></tr>
+          <tr><td>(E)</td><td><strong>δ</strong></td><td>β</td><td>α</td><td>0</td><td>0</td></tr>
+        </tbody>
+      </table>`;
+  } else {
+    rhsTitle.textContent = `원본 상태표 Q — 선택 쌍: (${cSel}, ${rSel})`;
+    let rowsHtml = '';
+    for (const st of ['A', 'B', 'C', 'D', 'E', 'F', 'G']) {
+      const row = T713[st];
+      const hi = (st === cSel || st === rSel) ? 'hi' : '';
+      rowsHtml += `<tr class="${hi}"><td>${row.init ? '*' : ''}${st}</td><td>${row.n0}</td><td>${row.n1}</td><td>${row.z0}</td><td>${row.z1}</td></tr>`;
+    }
+    rhsBody.innerHTML = `<table class="tbl"><thead><tr><th>현재</th><th>NS(0)</th><th>NS(1)</th><th>Z(0)</th><th>Z(1)</th></tr></thead><tbody>${rowsHtml}</tbody></table>`;
+  }
+
+  const info = CELLS[selectedCell];
+  const ex = document.getElementById('imp-explain');
+  const isCrossed = (info.stage === 0) || (info.stage === 1 && impStep >= 1) || (info.stage === 2 && impStep >= 2);
+  ex.className = 'explain ' + (info.stage === 9 && impStep >= 2 ? 'is-ok' : isCrossed ? 'is-x' : '');
+  ex.innerHTML = `<strong>선택한 칸 (${cSel}, ${rSel})</strong><br/>` +
+    (info.pairs ? `비교된 다음 상태 쌍: <code>${info.pairs.join(' / ')}</code><br/>` : '') +
+    info.reason;
+}
+
+const SEQ_BITS = [0,1,0,0,0,1,0,0,1,0,0,1,0,0,1,0,0,0,0,0,0,0,0,1,1];
+const TRANS = {
+  A: [{ next: 'B', z: 0 }, { next: 'A', z: 0 }],
+  B: [{ next: 'C', z: 0 }, { next: 'A', z: 0 }],
+  C: [{ next: 'F', z: 0 }, { next: 'D', z: 0 }],
+  D: [{ next: 'E', z: 0 }, { next: 'E', z: 0 }],
+  E: [{ next: 'A', z: 1 }, { next: 'A', z: 1 }],
+  F: [{ next: 'G', z: 0 }, { next: 'E', z: 0 }],
+  G: [{ next: 'A', z: 0 }, { next: 'A', z: 1 }],
+};
+const NODE_POS = {
+  A: [200, 44], B: [200, 108], C: [200, 172],
+  F: [128, 232], D: [272, 232], G: [128, 290], E: [272, 290],
+};
+let seqIdx = 6;
+
+function computeTrace() {
+  const out = [];
+  let st = 'A';
+  for (let i = 0; i < SEQ_BITS.length; i++) {
+    const x = SEQ_BITS[i];
+    const tr = TRANS[st][x];
+    out.push({ i, x, prev: st, next: tr.next, z: tr.z });
+    st = tr.next;
+  }
+  return out;
+}
+
+function renderSeq() {
+  const trace = computeTrace();
+  const cur = trace[seqIdx];
+  const strip = document.getElementById('bit-strip');
+  strip.replaceChildren();
+  trace.forEach((step) => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'bit-chip' + (step.i === seqIdx ? ' cur' : step.z ? ' hit' : '');
+    b.innerHTML = `${step.x}<small>${step.prev}→${step.next}/${step.z}</small>`;
+    b.onclick = () => { seqIdx = step.i; renderSeq(); };
+    strip.append(b);
+  });
+
+  document.getElementById('seq-status').textContent =
+    `t=${cur.i} | ${cur.prev} 에서 x=${cur.x} 입력 → 다음 상태 ${cur.next}, 출력 z=${cur.z}`;
+
+  const svg = document.getElementById('seq-svg');
+  svg.replaceChildren();
+  svg.append(el('defs', {}, ''));
+  const edges = [
+    ['A','A','M 188 29 C 176 8, 224 8, 212 29','1/0',200,12],
+    ['A','B','M 206 62 L 206 88','0/0',220,78],
+    ['B','A','M 186 96 Q 168 76 186 56','1/0',160,78],
+    ['B','C','M 200 127 L 200 152','0/0',214,142],
+    ['C','F','M 186 184 L 143 218','0/0',150,198],
+    ['C','D','M 214 184 L 257 218','1/0',250,198],
+    ['F','G','M 128 251 L 128 270','0/0',112,264],
+    ['F','E','M 145 242 L 254 282','1/0',200,256],
+    ['D','E','M 272 251 L 272 270','0/0, 1/0',298,264],
+    ['G','A','M 109 290 C 56 276, 56 54, 180 44','0/0, 1/1',60,170],
+    ['E','A','M 291 290 C 344 276, 344 54, 220 44','0/1, 1/1',340,170],
+  ];
+  edges.forEach(([u, v, d, lbl, lx, ly]) => {
+    const active = cur.prev === u && cur.next === v;
+    const stroke = active ? (cur.z ? 'var(--accent)' : 'var(--blue)') : 'var(--rule)';
+    svg.append(el('path', { d, fill: 'none', stroke, 'stroke-width': active ? 2.6 : 1.4 }));
+    svg.append(el('text', { x: lx, y: ly, 'text-anchor': 'middle', style: `font:700 10px monospace;fill:${active ? stroke : 'var(--muted)'}` }, lbl));
+  });
+  Object.entries(NODE_POS).forEach(([name, [cx, cy]]) => {
+    const isPrev = name === cur.prev, isNext = name === cur.next;
+    let fill = 'var(--bg)', stroke = 'var(--ink)';
+    if (isNext) { fill = cur.z ? 'var(--accent-bg)' : 'var(--ok-bg)'; stroke = cur.z ? 'var(--accent)' : 'var(--ok)'; }
+    else if (isPrev) { fill = 'var(--blue-bg)'; stroke = 'var(--blue)'; }
+    svg.append(el('circle', { cx, cy, r: 18, fill, stroke, 'stroke-width': (isPrev || isNext) ? 2.2 : 1.5 }));
+    svg.append(el('text', { x: cx, y: cy + 4, 'text-anchor': 'middle', style: 'font:700 13px monospace' }, name));
+  });
+
+  const ex = document.getElementById('seq-explain');
+  ex.className = 'explain ' + (cur.z ? 'is-x' : 'is-ok');
+  ex.innerHTML =
+    `<strong>시점 t=${cur.i}</strong>: 현재 상태 <strong>${cur.prev}</strong>에서 입력 <code>x=${cur.x}</code>이 들어와 ` +
+    `출력 <strong>z=${cur.z}</strong>를 내고 다음 상태 <strong>${cur.next}</strong>로 이동했다.` +
+    (cur.i === 19 ? '<br/><strong>초기화 구간:</strong> <code>00</code> 뒤 <code>000</code>을 받아 <code>z=0</code>과 함께 초기 상태 <code>A</code>로 리셋된다. 이어서 오는 <code>0</code>들은 새로운 <code>00</code> 탐색을 처음부터 다시 시작한다' : '') +
+    (cur.z ? '<br/><strong>검출 성공 (z=1):</strong> <code>00</code> 뒤 세 번째 비트와 정확히 동시에 1이 출력되고 <code>A</code>로 복귀한다.' : '');
+}
+
+document.getElementById('tab-imp').onclick = () => {
+  document.getElementById('tab-imp').className = 'is-active';
+  document.getElementById('tab-seq').className = '';
+  document.getElementById('pane-imp').className = '';
+  document.getElementById('pane-seq').className = 'hidden';
+};
+document.getElementById('tab-seq').onclick = () => {
+  document.getElementById('tab-seq').className = 'is-active';
+  document.getElementById('tab-imp').className = '';
+  document.getElementById('pane-seq').className = '';
+  document.getElementById('pane-imp').className = 'hidden';
+};
+document.getElementById('seq-prev').onclick = () => { seqIdx = Math.max(0, seqIdx - 1); renderSeq(); };
+document.getElementById('seq-next').onclick = () => { seqIdx = Math.min(SEQ_BITS.length - 1, seqIdx + 1); renderSeq(); };
+document.getElementById('seq-reset').onclick = () => { seqIdx = 0; renderSeq(); };
+document.getElementById('seq-gap').onclick = () => { seqIdx = 19; renderSeq(); };
+
+renderImp();
+renderSeq();
+</script>
+</body>
+</html>

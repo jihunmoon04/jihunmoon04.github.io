@@ -1,0 +1,27 @@
+<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light dark"><title>주항을 골라 모든 열 덮기</title>
+<style>
+:root{--ink:#1e3643;--bg:#f3f7f8;--line:#ccdadf;--a:#006c67;--b:#a94b1a;--muted:#526975;color-scheme:light}
+:root[data-theme="night"]{--ink:#e6eef2;--bg:#1e2b36;--line:#465866;--a:#69dcd1;--b:#ffa678;--muted:#bccfd9;color-scheme:dark}
+body{margin:0;background:var(--bg);color:var(--ink);padding:16px;font:15px/1.65 'Malgun Gothic',sans-serif;word-break:keep-all}
+strong{font-size:16px}svg{display:block;width:100%;max-width:660px;margin:8px auto;overflow:visible}svg text{font:600 16px 'Malgun Gothic',sans-serif;fill:var(--ink)}button{font:600 15px Consolas,monospace;background:transparent;color:var(--ink);padding:7px 10px;border:1px solid var(--line);border-radius:6px;cursor:pointer}button[aria-pressed=true]{color:var(--bg);background:var(--a);border-color:var(--a)}button:hover{border-color:var(--a)}nav{display:flex;gap:5px;flex-wrap:wrap;align-items:center;margin:8px 0}output{display:block;border-top:1px solid var(--line);padding-top:10px;font-size:14px}b{color:var(--a)}em{color:var(--b);font-style:normal;font-weight:700}small{color:var(--muted);font-size:13px}@media(max-width:480px){body{padding:10px}button{padding:6px 8px}svg text{font-size:19px}}
+.row{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:8px 0}.row span{min-width:44px;font-size:13px;color:var(--muted)}ol{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:8px}li{border-left:4px solid var(--line);padding:4px 0 4px 12px}li.ok{border-color:var(--a)}li.no{border-color:var(--b)}li.off{opacity:.55}code{font:600 14px Consolas,monospace}
+:root{--c:#5b4bb3;--d:#8a6100;--e:#1f5fa8}:root[data-theme="night"]{--c:#b9aeff;--d:#f0c869;--e:#8cb8f0}
+input[type=range]{accent-color:var(--a);flex:1;max-width:320px}input[type=text],input[type=number]{font:600 16px Consolas,monospace;background:transparent;color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:7px 10px;width:130px}table{border-collapse:collapse;font:600 14px Consolas,monospace;margin:8px 0}td,th{border:1px solid var(--line);padding:4px 9px;text-align:center;white-space:nowrap}th{color:var(--muted);font-weight:600}td.on{background:var(--a);color:var(--bg)}td.hi{color:var(--b)}.tw{overflow-x:auto}[data-k]{cursor:pointer}</style>
+<body><strong>주항을 골라 모든 열 덮기</strong>
+<div class="row" id="e"><span>표</span></div><div class="tw"><table></table></div><output aria-live="polite"></output>
+<script>
+function pick(id,labels,on){const r=document.getElementById(id);labels.forEach((x,i)=>{const b=document.createElement('button');b.textContent=x;b.onclick=()=>{[...r.querySelectorAll('button')].forEach(c=>c.setAttribute('aria-pressed',String(c===b)));on(i)};r.append(b)})}
+const press=(id,i)=>document.getElementById(id).querySelectorAll('button')[i].click();
+
+const tab=document.querySelector('table'),out=document.querySelector('output');let S=new Set(),T;
+const D=[{n:'변수 3개',c:[1,2,3,4,5,6],r:[['A',"x′z",[1,3]],['B',"x′y",[2,3]],['C',"yz′",[2,6]],['D',"xz′",[4,6]],['E',"xy′",[4,5]],['F',"y′z",[1,5]]]},
+ {n:'변수 5개',c:[4,5,9,11,12,14,15,27,30],r:[['A',"x′y′z",[9]],['B',"wx′z",[9,11,27]],['C',"wyz",[11,15,27]],['D',"wxy",[14,15,30]],['E',"vwy",[27,30]],['F',"v′w′y′z",[5]],['G',"v′w′xy′",[4,5]],['H',"v′xy′z′",[4,12]],['I',"v′wxz′",[12,14]]]}];
+const cost=r=>r[1].replace(/′/g,'').length+1;
+D.forEach(d=>{const k=d.r.length;d.b=1e9;d.nb=0;for(let q=1;q<1<<k;q++){const g=d.r.filter((_,i)=>q>>i&1);if(!d.c.every(m=>g.some(r=>r[2].includes(m))))continue;const c=g.reduce((a,r)=>a+cost(r),0);if(c<d.b){d.b=c;d.nb=1}else if(c===d.b)d.nb++}});
+function show(){const sel=T.r.filter(r=>S.has(r[0])),cv=new Set(sel.flatMap(r=>r[2]));
+ tab.innerHTML='<tr><th colspan="2">주항</th>'+T.c.map(c=>'<th style="'+(cv.has(c)?'color:var(--a)':'color:var(--b)')+'">'+c+'</th>').join('')+'<th>비용</th></tr>'+T.r.map(r=>'<tr data-k="'+r[0]+'"><td class="'+(S.has(r[0])?'on':'')+'">'+r[0]+'</td><td>'+r[1]+'</td>'+T.c.map(c=>'<td'+(S.has(r[0])&&r[2].includes(c)?' class="on"':'')+'>'+(r[2].includes(c)?'×':'')+'</td>').join('')+'<td>'+cost(r)+'</td></tr>').join('');
+ tab.querySelectorAll('[data-k]').forEach(t=>t.onclick=()=>{const k=t.dataset.k;S.has(k)?S.delete(k):S.add(k);show()});
+ const c=sel.reduce((a,r)=>a+cost(r),0),miss=T.c.filter(m=>!cv.has(m)),red=sel.filter(r=>r[2].every(m=>sel.some(q=>q!==r&&q[2].includes(m))));
+ out.innerHTML=!sel.length?'행을 눌러 주항을 고른다.':'고른 비용 <b>'+c+'</b> · '+(miss.length?'덮지 못한 열 <em>'+miss.join(', ')+'</em>':red.length?'모두 덮었지만 '+red.map(r=>r[0]).join(', ')+'는 없어도 된다.':c===T.b?'<b>모두 덮었고 비용이 가장 작다.</b> 비용이 같은 답이 모두 '+T.nb+'개 있다.':'모두 덮었고 뺄 수 있는 항도 없다. 그러나 비용이 <em>'+T.b+'</em>인 답이 있다.')}
+pick('e',D.map(d=>d.n),i=>{T=D[i];S.clear();show()});press('e',0);
+</script></body></html>

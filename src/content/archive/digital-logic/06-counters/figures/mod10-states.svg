@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" class="sch" viewBox="0 0 620 330" role="img" aria-label="mod-10 카운터의 상태도. 0부터 9까지가 순환하고, 쓰지 않는 여섯 상태는 길어야 두 번의 에지 뒤에 순환으로 들어간다.">
+<path d="M195.8 38.1Q210.7 39.8 216.8 43.2" fill="none" stroke="var(--ink, #141312)" stroke-width="2.2"/><path d="M222.0 46.1L212.0 45.2L216.0 38.1Z" fill="var(--ink, #141312)"/>
+<path d="M265.5 77.5Q276.5 87.6 279.4 93.9" fill="none" stroke="var(--ink, #141312)" stroke-width="2.2"/><path d="M281.9 99.4L274.4 92.8L281.8 89.4Z" fill="var(--ink, #141312)"/>
+<path d="M298.7 150.3Q301.6 165.0 300.3 171.8" fill="none" stroke="var(--ink, #141312)" stroke-width="2.2"/><path d="M299.1 177.7L296.9 168.0L304.9 169.6Z" fill="var(--ink, #141312)"/>
+<path d="M282.8 228.8Q276.5 242.4 271.4 247.1" fill="none" stroke="var(--ink, #141312)" stroke-width="2.2"/><path d="M267.0 251.2L270.9 242.0L276.5 248.0Z" fill="var(--ink, #141312)"/>
+<path d="M223.7 282.9Q210.7 290.2 203.8 291.0" fill="none" stroke="var(--ink, #141312)" stroke-width="2.2"/><path d="M197.8 291.7L206.4 286.6L207.4 294.7Z" fill="var(--ink, #141312)"/>
+<path d="M144.2 291.9Q129.3 290.2 123.2 286.8" fill="none" stroke="var(--ink, #141312)" stroke-width="2.2"/><path d="M118.0 283.9L128.0 284.8L124.0 291.9Z" fill="var(--ink, #141312)"/>
+<path d="M74.5 252.5Q63.5 242.4 60.6 236.1" fill="none" stroke="var(--ink, #141312)" stroke-width="2.2"/><path d="M58.1 230.6L65.6 237.2L58.2 240.6Z" fill="var(--ink, #141312)"/>
+<path d="M41.3 179.7Q38.4 165.0 39.7 158.2" fill="none" stroke="var(--ink, #141312)" stroke-width="2.2"/><path d="M40.9 152.3L43.1 162.0L35.1 160.4Z" fill="var(--ink, #141312)"/>
+<path d="M57.2 101.2Q63.5 87.6 68.6 82.9" fill="none" stroke="var(--ink, #141312)" stroke-width="2.2"/><path d="M73.0 78.8L69.1 88.0L63.5 82.0Z" fill="var(--ink, #141312)"/>
+<path d="M116.3 47.1Q129.3 39.8 136.2 39.0" fill="none" stroke="var(--sch-red, #b3261e)" stroke-width="2.2"/><path d="M142.2 38.3L133.6 43.4L132.6 35.3Z" fill="var(--sch-red, #b3261e)"/>
+<path d="M426.0 66.0Q450.0 66.0 466.0 66.0" fill="none" stroke="var(--muted, #6e6a63)" stroke-width="2.2"/><path d="M472.0 66.0L462.9 70.1L462.9 61.9Z" fill="var(--muted, #6e6a63)"/>
+<path d="M566 66L556.9 70.1L556.9 61.9Z" fill="var(--sch-red, #b3261e)"/>
+<path d="M529 66L566 66" fill="none" stroke="var(--sch-red, #b3261e)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M426.0 142.0Q450.0 142.0 466.0 142.0" fill="none" stroke="var(--muted, #6e6a63)" stroke-width="2.2"/><path d="M472.0 142.0L462.9 146.1L462.9 137.9Z" fill="var(--muted, #6e6a63)"/>
+<path d="M566 142L556.9 146.1L556.9 137.9Z" fill="var(--sch-red, #b3261e)"/>
+<path d="M529 142L566 142" fill="none" stroke="var(--sch-red, #b3261e)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M426.0 218.0Q450.0 218.0 466.0 218.0" fill="none" stroke="var(--muted, #6e6a63)" stroke-width="2.2"/><path d="M472.0 218.0L462.9 222.1L462.9 213.9Z" fill="var(--muted, #6e6a63)"/>
+<path d="M566 218L556.9 222.1L556.9 213.9Z" fill="var(--sch-red, #b3261e)"/>
+<path d="M529 218L566 218" fill="none" stroke="var(--sch-red, #b3261e)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="170" cy="35" r="25" fill="var(--bg-soft, #f4f1ea)" stroke="var(--ink, #141312)" stroke-width="2.4"/>
+<text x="170" y="41" text-anchor="middle" style="font:700 14px 'JetBrains Mono', Consolas, monospace;fill:var(--ink, #141312)">0000</text>
+<circle cx="246.412" cy="59.8278" r="25" fill="var(--bg-soft, #f4f1ea)" stroke="var(--ink, #141312)" stroke-width="2.4"/>
+<text x="246.412" y="65.8278" text-anchor="middle" style="font:700 14px 'JetBrains Mono', Consolas, monospace;fill:var(--ink, #141312)">0001</text>
+<circle cx="293.637" cy="124.828" r="25" fill="var(--bg-soft, #f4f1ea)" stroke="var(--ink, #141312)" stroke-width="2.4"/>
+<text x="293.637" y="130.828" text-anchor="middle" style="font:700 14px 'JetBrains Mono', Consolas, monospace;fill:var(--ink, #141312)">0010</text>
+<circle cx="293.637" cy="205.172" r="25" fill="var(--bg-soft, #f4f1ea)" stroke="var(--ink, #141312)" stroke-width="2.4"/>
+<text x="293.637" y="211.172" text-anchor="middle" style="font:700 14px 'JetBrains Mono', Consolas, monospace;fill:var(--ink, #141312)">0011</text>
+<circle cx="246.412" cy="270.172" r="25" fill="var(--bg-soft, #f4f1ea)" stroke="var(--ink, #141312)" stroke-width="2.4"/>
+<text x="246.412" y="276.172" text-anchor="middle" style="font:700 14px 'JetBrains Mono', Consolas, monospace;fill:var(--ink, #141312)">0100</text>
+<circle cx="170" cy="295" r="25" fill="var(--bg-soft, #f4f1ea)" stroke="var(--ink, #141312)" stroke-width="2.4"/>
+<text x="170" y="301" text-anchor="middle" style="font:700 14px 'JetBrains Mono', Consolas, monospace;fill:var(--ink, #141312)">0101</text>
+<circle cx="93.5879" cy="270.172" r="25" fill="var(--bg-soft, #f4f1ea)" stroke="var(--ink, #141312)" stroke-width="2.4"/>
+<text x="93.5879" y="276.172" text-anchor="middle" style="font:700 14px 'JetBrains Mono', Consolas, monospace;fill:var(--ink, #141312)">0110</text>
+<circle cx="46.3627" cy="205.172" r="25" fill="var(--bg-soft, #f4f1ea)" stroke="var(--ink, #141312)" stroke-width="2.4"/>
+<text x="46.3627" y="211.172" text-anchor="middle" style="font:700 14px 'JetBrains Mono', Consolas, monospace;fill:var(--ink, #141312)">0111</text>
+<circle cx="46.3627" cy="124.828" r="25" fill="var(--bg-soft, #f4f1ea)" stroke="var(--ink, #141312)" stroke-width="2.4"/>
+<text x="46.3627" y="130.828" text-anchor="middle" style="font:700 14px 'JetBrains Mono', Consolas, monospace;fill:var(--ink, #141312)">1000</text>
+<circle cx="93.5879" cy="59.8278" r="25" fill="var(--bg-soft, #f4f1ea)" stroke="var(--sch-red, #b3261e)" stroke-width="2.4"/>
+<text x="93.5879" y="65.8278" text-anchor="middle" style="font:700 14px 'JetBrains Mono', Consolas, monospace;fill:var(--sch-red, #b3261e)">1001</text>
+<text x="170" y="160" text-anchor="middle" style="font:500 14px 'Noto Sans KR', 'Pretendard', system-ui, sans-serif;fill:var(--sch-red, #b3261e)">9에서 다음 에지에</text>
+<text x="170" y="180" text-anchor="middle" style="font:500 14px 'Noto Sans KR', 'Pretendard', system-ui, sans-serif;fill:var(--sch-red, #b3261e)">0000을 로드</text>
+<circle cx="400" cy="66" r="25" fill="var(--bg-soft, #f4f1ea)" stroke="var(--muted, #6e6a63)" stroke-width="2.4"/>
+<text x="400" y="72" text-anchor="middle" style="font:700 14px 'JetBrains Mono', Consolas, monospace;fill:var(--muted, #6e6a63)">1010</text>
+<circle cx="500" cy="66" r="25" fill="var(--bg-soft, #f4f1ea)" stroke="var(--muted, #6e6a63)" stroke-width="2.4"/>
+<text x="500" y="72" text-anchor="middle" style="font:700 14px 'JetBrains Mono', Consolas, monospace;fill:var(--muted, #6e6a63)">1011</text>
+<text x="572" y="71" text-anchor="start" style="font:500 13px 'JetBrains Mono', Consolas, monospace;fill:var(--sch-red, #b3261e)">0000</text>
+<circle cx="400" cy="142" r="25" fill="var(--bg-soft, #f4f1ea)" stroke="var(--muted, #6e6a63)" stroke-width="2.4"/>
+<text x="400" y="148" text-anchor="middle" style="font:700 14px 'JetBrains Mono', Consolas, monospace;fill:var(--muted, #6e6a63)">1100</text>
+<circle cx="500" cy="142" r="25" fill="var(--bg-soft, #f4f1ea)" stroke="var(--muted, #6e6a63)" stroke-width="2.4"/>
+<text x="500" y="148" text-anchor="middle" style="font:700 14px 'JetBrains Mono', Consolas, monospace;fill:var(--muted, #6e6a63)">1101</text>
+<text x="572" y="147" text-anchor="start" style="font:500 13px 'JetBrains Mono', Consolas, monospace;fill:var(--sch-red, #b3261e)">0000</text>
+<circle cx="400" cy="218" r="25" fill="var(--bg-soft, #f4f1ea)" stroke="var(--muted, #6e6a63)" stroke-width="2.4"/>
+<text x="400" y="224" text-anchor="middle" style="font:700 14px 'JetBrains Mono', Consolas, monospace;fill:var(--muted, #6e6a63)">1110</text>
+<circle cx="500" cy="218" r="25" fill="var(--bg-soft, #f4f1ea)" stroke="var(--muted, #6e6a63)" stroke-width="2.4"/>
+<text x="500" y="224" text-anchor="middle" style="font:700 14px 'JetBrains Mono', Consolas, monospace;fill:var(--muted, #6e6a63)">1111</text>
+<text x="572" y="223" text-anchor="start" style="font:500 13px 'JetBrains Mono', Consolas, monospace;fill:var(--sch-red, #b3261e)">0000</text>
+<text x="480" y="302" text-anchor="middle" style="font:500 14px 'Noto Sans KR', 'Pretendard', system-ui, sans-serif;fill:var(--muted, #6e6a63)">쓰지 않는 상태</text>
+</svg>

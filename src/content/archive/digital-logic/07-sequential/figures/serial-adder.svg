@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" class="sch" viewBox="-30 0 620 190" role="img" aria-label="직렬 가산기의 상태도. 상태는 캐리이고, 화살표의 숫자는 두 입력 / 합이다.">
+<path d="M212.3 84.4Q290.0 59.0 360.1 81.9" fill="none" stroke="var(--sch-red, #b3261e)" stroke-width="2.2"/><path d="M365.8 83.8L355.8 84.8L358.4 77.1Z" fill="var(--sch-red, #b3261e)"/>
+<path d="M367.7 105.6Q290.0 131.0 219.9 108.1" fill="none" stroke="var(--sch-blue, #1f5fa8)" stroke-width="2.2"/><path d="M214.2 106.2L224.2 105.2L221.6 112.9Z" fill="var(--sch-blue, #1f5fa8)"/>
+<path d="M149.9 108.5C122.9 130.0 122.9 60.0 142.5 76.5" fill="none" stroke="var(--ink, #141312)" stroke-width="2.2"/><path d="M147.1 80.3L137.5 77.6L142.8 71.3Z" fill="var(--ink, #141312)"/>
+<path d="M430.1 81.5C457.1 60.0 457.1 130.0 437.5 113.5" fill="none" stroke="var(--ink, #141312)" stroke-width="2.2"/><path d="M432.9 109.7L442.5 112.4L437.2 118.7Z" fill="var(--ink, #141312)"/>
+<circle cx="180" cy="95" r="33" fill="var(--bg-soft, #f4f1ea)" stroke="var(--ink, #141312)" stroke-width="2.4"/>
+<text x="180" y="93" text-anchor="middle" style="font:700 17px 'JetBrains Mono', Consolas, monospace;fill:var(--ink, #141312)">A</text>
+<text x="180" y="112" text-anchor="middle" style="font:500 14px 'JetBrains Mono', Consolas, monospace;fill:var(--ink, #141312)">c=0</text>
+<circle cx="400" cy="95" r="33" fill="var(--bg-soft, #f4f1ea)" stroke="var(--ink, #141312)" stroke-width="2.4"/>
+<text x="400" y="93" text-anchor="middle" style="font:700 17px 'JetBrains Mono', Consolas, monospace;fill:var(--ink, #141312)">B</text>
+<text x="400" y="112" text-anchor="middle" style="font:500 14px 'JetBrains Mono', Consolas, monospace;fill:var(--ink, #141312)">c=1</text>
+<text x="289.525" y="63.5568" text-anchor="middle" style="font:500 15px 'JetBrains Mono', Consolas, monospace;fill:var(--sch-red, #b3261e)">11/0</text>
+<text x="290.475" y="136.443" text-anchor="middle" style="font:500 15px 'JetBrains Mono', Consolas, monospace;fill:var(--sch-blue, #1f5fa8)">00/1</text>
+<text x="114.48" y="100" text-anchor="end" style="font:500 15px 'JetBrains Mono', Consolas, monospace;fill:var(--ink, #141312)"></text>
+<text x="465.52" y="100" text-anchor="start" style="font:500 15px 'JetBrains Mono', Consolas, monospace;fill:var(--ink, #141312)"></text>
+<text x="92" y="76" text-anchor="end" style="font:500 15px 'JetBrains Mono', Consolas, monospace;fill:var(--ink, #141312)">00/0</text>
+<text x="92" y="98" text-anchor="end" style="font:500 15px 'JetBrains Mono', Consolas, monospace;fill:var(--ink, #141312)">01/1</text>
+<text x="92" y="120" text-anchor="end" style="font:500 15px 'JetBrains Mono', Consolas, monospace;fill:var(--ink, #141312)">10/1</text>
+<text x="488" y="76" text-anchor="start" style="font:500 15px 'JetBrains Mono', Consolas, monospace;fill:var(--ink, #141312)">01/0</text>
+<text x="488" y="98" text-anchor="start" style="font:500 15px 'JetBrains Mono', Consolas, monospace;fill:var(--ink, #141312)">10/0</text>
+<text x="488" y="120" text-anchor="start" style="font:500 15px 'JetBrains Mono', Consolas, monospace;fill:var(--ink, #141312)">11/1</text>
+</svg>

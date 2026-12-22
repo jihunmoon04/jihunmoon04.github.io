@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" class="sch" viewBox="0 0 640 270" role="img" aria-label="16비트 가산기. 네 블록이 G와 P를 위쪽 룩어헤드 회로에 보내고 블록의 캐리을 돌려받는다.">
+<rect x="490" y="40" width="110" height="62" rx="4" fill="var(--bg-soft, #f4f1ea)" stroke="var(--ink, #141312)" stroke-width="2.2"/>
+<path d="M520 168L515.9 158.9L524.1 158.9Z" fill="var(--sch-blue, #1f5fa8)"/>
+<path d="M520 102L520 168" fill="none" stroke="var(--sch-blue, #1f5fa8)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="340" y="40" width="110" height="62" rx="4" fill="var(--bg-soft, #f4f1ea)" stroke="var(--ink, #141312)" stroke-width="2.2"/>
+<path d="M370 168L365.9 158.9L374.1 158.9Z" fill="var(--sch-blue, #1f5fa8)"/>
+<path d="M370 102L370 168" fill="none" stroke="var(--sch-blue, #1f5fa8)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M424 104L428.1 113.1L419.9 113.1Z" fill="var(--sch-red, #b3261e)"/>
+<path d="M424 170L424 104" fill="none" stroke="var(--sch-red, #b3261e)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="190" y="40" width="110" height="62" rx="4" fill="var(--bg-soft, #f4f1ea)" stroke="var(--ink, #141312)" stroke-width="2.2"/>
+<path d="M220 168L215.9 158.9L224.1 158.9Z" fill="var(--sch-blue, #1f5fa8)"/>
+<path d="M220 102L220 168" fill="none" stroke="var(--sch-blue, #1f5fa8)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M274 104L278.1 113.1L269.9 113.1Z" fill="var(--sch-red, #b3261e)"/>
+<path d="M274 170L274 104" fill="none" stroke="var(--sch-red, #b3261e)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="40" y="40" width="110" height="62" rx="4" fill="var(--bg-soft, #f4f1ea)" stroke="var(--ink, #141312)" stroke-width="2.2"/>
+<path d="M70 168L65.9 158.9L74.1 158.9Z" fill="var(--sch-blue, #1f5fa8)"/>
+<path d="M70 102L70 168" fill="none" stroke="var(--sch-blue, #1f5fa8)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M124 104L128.1 113.1L119.9 113.1Z" fill="var(--sch-red, #b3261e)"/>
+<path d="M124 170L124 104" fill="none" stroke="var(--sch-red, #b3261e)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="40" y="170" width="560" height="52" rx="4" fill="var(--bg-soft, #f4f1ea)" stroke="var(--sch-blue, #1f5fa8)" stroke-width="2.2"/>
+<path d="M602 196L611.1 191.9L611.1 200.1Z" fill="var(--ink, #141312)"/>
+<path d="M632 196L602 196" fill="none" stroke="var(--ink, #141312)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M8 196L17.1 191.9L17.1 200.1Z" fill="var(--ink, #141312)"/>
+<path d="M40 196L8 196" fill="none" stroke="var(--ink, #141312)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="545" y="77" text-anchor="middle" style="font:700 17px 'JetBrains Mono', Consolas, monospace;fill:var(--ink, #141312)">3…0</text>
+<text x="512" y="140" text-anchor="end" style="font:500 14px 'JetBrains Mono', Consolas, monospace;fill:var(--sch-blue, #1f5fa8)">G, P</text>
+<text x="395" y="77" text-anchor="middle" style="font:700 17px 'JetBrains Mono', Consolas, monospace;fill:var(--ink, #141312)">7…4</text>
+<text x="362" y="140" text-anchor="end" style="font:500 14px 'JetBrains Mono', Consolas, monospace;fill:var(--sch-blue, #1f5fa8)">G, P</text>
+<text x="432" y="140" text-anchor="start" style="font:500 14px 'JetBrains Mono', Consolas, monospace;fill:var(--sch-red, #b3261e)">c<tspan dy="3.9" font-size="10.1">4</tspan></text>
+<text x="245" y="77" text-anchor="middle" style="font:700 17px 'JetBrains Mono', Consolas, monospace;fill:var(--ink, #141312)">11…8</text>
+<text x="212" y="140" text-anchor="end" style="font:500 14px 'JetBrains Mono', Consolas, monospace;fill:var(--sch-blue, #1f5fa8)">G, P</text>
+<text x="282" y="140" text-anchor="start" style="font:500 14px 'JetBrains Mono', Consolas, monospace;fill:var(--sch-red, #b3261e)">c<tspan dy="3.9" font-size="10.1">8</tspan></text>
+<text x="95" y="77" text-anchor="middle" style="font:700 17px 'JetBrains Mono', Consolas, monospace;fill:var(--ink, #141312)">15…12</text>
+<text x="62" y="140" text-anchor="end" style="font:500 14px 'JetBrains Mono', Consolas, monospace;fill:var(--sch-blue, #1f5fa8)">G, P</text>
+<text x="132" y="140" text-anchor="start" style="font:500 14px 'JetBrains Mono', Consolas, monospace;fill:var(--sch-red, #b3261e)">c<tspan dy="3.9" font-size="10.1">12</tspan></text>
+<text x="320" y="24" text-anchor="middle" style="font:700 16px 'Noto Sans KR', 'Pretendard', system-ui, sans-serif;fill:var(--ink, #141312)">4비트 룩어헤드 가산기 네 개</text>
+<text x="320" y="202" text-anchor="middle" style="font:700 17px 'Noto Sans KR', 'Pretendard', system-ui, sans-serif;fill:var(--sch-blue, #1f5fa8)">블록 사이의 룩어헤드</text>
+<text x="622" y="186" text-anchor="middle" style="font:500 14px 'JetBrains Mono', Consolas, monospace;fill:var(--ink, #141312)">c<tspan dy="3.9" font-size="10.1">0</tspan></text>
+<text x="22" y="186" text-anchor="middle" style="font:500 14px 'JetBrains Mono', Consolas, monospace;fill:var(--ink, #141312)">c<tspan dy="3.9" font-size="10.1">16</tspan></text>
+<text x="320" y="250" text-anchor="middle" style="font:500 15px 'Noto Sans KR', 'Pretendard', system-ui, sans-serif;fill:var(--muted, #6e6a63)">c₄, c₈, c₁₂가 차례를 기다리지 않고 함께 나온다</text>
+</svg>

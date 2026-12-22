@@ -1,50 +1,64 @@
 ---
-title: '학습 가이드'
-course: '디지털 회로개론'
-courseSlug: 'digital-logic'
-week: '00'
-summary: 'Lecture 13~22 해설의 17개 상세 학습 문서 순서와, 회로도·타이밍·검산 단계별로 바로 찾아볼 수 있는 핵심 예제를 정리합니다.'
-updatedAt: 2026-12-07
-tags: ['디지털회로개론', '학습안내']
+title: "디지털 회로 학습 가이드"
+course: "디지털 회로개론"
+courseSlug: "digital-logic"
+week: "NOTE 00"
+summary: "디지털 회로개론 아카이브의 일곱 단원이 다루는 내용과 읽는 순서, 회로를 만들 때 필요한 부품을 고르는 기준을 안내한다."
+updatedAt: 2026-12-23
+tags: ["디지털 회로"]
 ---
 
-이 사이트의 디지털 회로개론 해설(Lecture 13~22)은 총 **17개 문서, 60장의 인라인 회로도(SVG), 17개의 인터랙티브 시뮬레이터**로 구성되어 있다. **조합 논리 모듈(MSI·PLD)** 에서 출발해 **래치·플립플롭과 레지스터**를 거쳐 **카운터와 동기 순차회로(Mealy·Moore) 분석·설계** 로 이어지며, 각 주제는 회로도의 배선 추적 · 진리표/상태표 · 타이밍도 · 오류 검토 순서로 정리했다.
+이 아카이브는 디지털 회로개론에서 배운 내용을 **개념과 회로**를 중심으로 정리한 학습 노트다. 글마다 대상 하나를 정의하고, 왜 필요한지와 어떻게 동작하는지를 작은 예제로 추적한 뒤 확인 문제로 마친다.
 
-## 막힌 부분부터 찾아보기
+## 단원
 
-- [초기 상태에 따라 101 검출 결과가 왜 달라지나?](/archive/digital-logic/06-counters-and-fsm/04-fsm-behavior-and-false-outputs#detect-101)
-- [회로도의 게이트를 보고 플립플롭 입력식을 어떻게 쓰나?](/archive/digital-logic/06-counters-and-fsm/03-fsm-models-and-analysis#read-circuit)
-- [짧은 Mealy 출력 펄스는 왜 출력열에 안 보이나?](/archive/digital-logic/06-counters-and-fsm/04-fsm-behavior-and-false-outputs#false-output)
-- [문장 명세를 어떻게 Mealy 상태도(직렬 가산기·시퀀스 인식기)로 옮기나?](/archive/digital-logic/06-counters-and-fsm/05-fsm-synthesis-and-reduction#spec-to-state-diagram) · [함의표 Pass 2 & 최소 상태표](/archive/digital-logic/06-counters-and-fsm/05-fsm-synthesis-and-reduction#implication-table)
-- [mod-10 카운터에서 9는 어느 에지에 0으로 바뀌나?](/archive/digital-logic/06-counters-and-fsm/01-counters#mod10-example)
-- [Master-Slave JK에서 0/1 포착(Catching)이 왜 일어나나?](/archive/digital-logic/05-latches-and-flipflops/03-master-slave-ff#catching-puzzle)
-- [같은 D 입력을 래치와 에지 플립플롭에 넣으면 언제 따라가나?](/archive/digital-logic/05-latches-and-flipflops/04-edge-triggered-ff#same-d-waveform)
-- [BCD 가산기는 왜 6을 더할까?](/archive/digital-logic/04-combinational-msi/03-bcd-and-comparator#bcd-example) · [MUX 선택선 순서를 바꾸면 어떻게 될까?](/archive/digital-logic/04-combinational-msi/05-multiplexers#mux-example)
+| 단원 | 다루는 내용 |
+|---|---|
+| [1. 수와 코드](/archive/digital-logic/01-number-codes/number-systems) | 진법 변환, 2의 보수와 오버플로, 해밍 코드 |
+| [2. 부울 대수와 게이트](/archive/digital-logic/02-boolean/boolean-algebra) | 부울 대수의 법칙, 정준형, 섀넌 전개, NAND 회로, 잡음 여유와 지연 |
+| [3. 논리식 최소화](/archive/digital-logic/03-minimization/prime-implicants) | 주항, 카르노 맵, Quine–McCluskey, 주항 표, 다중 출력 |
+| [4. 조합회로](/archive/digital-logic/04-combinational/adders) | 가산기, BCD, 비교기, 디코더, 인코더, 멀티플렉서, PLD |
+| [5. 래치와 플립플롭](/archive/digital-logic/05-flip-flops/latches) | 래치와 타이밍, 마스터–슬레이브, 에지 트리거, 특성 방정식, 레지스터 |
+| [6. 카운터](/archive/digital-logic/06-counters/binary-counters) | 리플과 동기, mod-m, 링·존슨·그레이 |
+| [7. 동기 순차회로](/archive/digital-logic/07-sequential/analysis) | 밀리와 무어, 거짓 출력, 상태도 설계, 상태 축소, 상태 할당 |
 
-## 다른 핵심 예제
+앞의 네 단원은 현재의 입력만으로 출력이 정해지는 **조합회로**, 뒤의 세 단원은 과거를 기억하는 **순차회로**를 다룬다. 2단원의 정준형과 3단원의 카르노 맵은 이후의 모든 설계에서 쓰이므로 먼저 익힌다.
 
-- **조합회로 (MSI · PLD)** · [같은 4비트 결과의 캐리와 오버플로 읽기](/archive/digital-logic/04-combinational-msi/01-adders-and-subtractors#carry-vs-overflow) · [두 자리 캐리를 한 식으로 펼치기](/archive/digital-logic/04-combinational-msi/02-carry-lookahead#lookahead-two-bits) · [같은 함수를 PROM·PLA·PAL에 연결하기](/archive/digital-logic/04-combinational-msi/06-pld-prom-pla-pal#pld-same-functions)
-- **래치 · 플립플롭 · 레지스터** · [NOR vs NAND SR 래치와 금지 상태 해제 경쟁](/archive/digital-logic/05-latches-and-flipflops/01-bistable-and-latches#sr-hold) · [래치가 닫히는 시각에서 셋업과 홀드 판정하기](/archive/digital-logic/05-latches-and-flipflops/02-latch-timing#latch-close-window) · [시프트 레지스터의 에지 하나 추적하기](/archive/digital-logic/05-latches-and-flipflops/05-registers-and-shift#shift-one-edge)
-- **카운터 · 순차회로 (FSM)** · [피드백 한 비트로 링·존슨 카운터 상태 구하기](/archive/digital-logic/06-counters-and-fsm/02-special-counters#counter-feedback) · [그레이 코드 카운터의 다음 비트 판별하기](/archive/digital-logic/06-counters-and-fsm/02-special-counters#gray-next-bit) · [상태 할당 인접 규칙과 FF 여기표 변환하기](/archive/digital-logic/06-counters-and-fsm/06-state-assignment-and-excitation#state-assignment-rules)
+## 두 가지 설계 절차
 
-## 단원 구성과 강의 대응 (총 17편)
+| 조합회로 | 순차회로 |
+|---|---|
+| 1. 입력과 출력을 비트로 정한다 | 1. 기억할 정보를 [상태](/archive/digital-logic/07-sequential/state-diagrams)로 정한다 |
+| 2. [진리표](/archive/digital-logic/02-boolean/canonical-forms)를 만든다 | 2. [상태를 축소](/archive/digital-logic/07-sequential/state-reduction)하고 [비트를 할당](/archive/digital-logic/07-sequential/state-assignment)한다 |
+| 3. 출력마다 식을 [최소화](/archive/digital-logic/03-minimization/minimal-sums)한다 | 3. [여기표](/archive/digital-logic/05-flip-flops/characteristic-equations)로 플립플롭의 입력식을 구한다 |
+| 4. 게이트로 옮긴다 | 4. 입력식과 출력식을 조합회로로 만든다 |
 
-| 단원 | 기사 | 강의 범위 | 핵심 주제와 회로·검산 포인트 |
-| :--- | :--- | :--- | :--- |
-| **조합회로와 MSI** | [1. 가산기·감산기와 2의 보수 가감산기](/archive/digital-logic/04-combinational-msi/01-adders-and-subtractors) | LEC 13 | FA·FS 카르노맵, 4비트 RCA 병목, XOR 제어 가감산기와 $C$ vs $V=c_3 \oplus c_4$ |
-| | [2. 캐리 룩어헤드 가산기(CLA)](/archive/digital-logic/04-combinational-msi/02-carry-lookahead) | LEC 13 | $p_i=x_i+y_i$(OR) vs $h_i$, 4게이트 지연, 16비트 1단(10) vs 2단 계층형 CLG(6~8) |
-| | [3. BCD 가산기와 반복 크기 비교기](/archive/digital-logic/04-combinational-msi/03-bcd-and-comparator) | LEC 14 | $K+P_3P_2+P_3P_1$ 검출과 $P_3P_0$를 제외하는 이유, 2차 $c_4$ 버림, LSB→MSB 비교기 $(0,1,0)$ 초기화 |
-| | [4. 디코더·DMUX·우선순위 인코더](/archive/digital-logic/04-combinational-msi/04-decoders-and-encoders) | LEC 14 | AND/NAND 디코더 + OR/NOR/NAND/AND 4공식, $5\times\text{2:4}$ 트리, `Valid` 우선순위 인코더 |
-| | [5. 멀티플렉서(MUX)와 함수 구현](/archive/digital-logic/04-combinational-msi/05-multiplexers) | LEC 14 | p.32 `I₃S₁S₀` 교정, K-map 그레이 순서와 선택선 배치, `4:1 + 2:1` MUX 트리 4변수 구현 |
-| | [6. 프로그램 가능 논리 소자(PLD)](/archive/digital-logic/04-combinational-msi/06-pld-prom-pla-pal) | LEC 14–15 | 퓨즈 표기(게이트 안 $\times=0$), $2^3\times2$ PROM, PLA 공유·XOR 극성, PAL 외부 피드백 |
-| **래치 · 플립플롭 · 레지스터** | [1. 쌍안정 소자와 래치](/archive/digital-logic/05-latches-and-flipflops/01-bistable-and-latches) | LEC 15–16 | 쌍안정·준안정, NOR SR vs NAND $\overline{S}\overline{R}$, 금지 해제 경쟁, 게이트형 D 투명성 |
-| | [2. 래치 타이밍 제약](/archive/digital-logic/05-latches-and-flipflops/02-latch-timing) | LEC 16 | $t_{\text{PLH}}/t_{\text{PHL}}$, 최소 펄스 폭 $t_W$, $C$ 하강 에지 셋업($t_{SU}$)·홀드($t_H$) 위반 |
-| | [3. Master-Slave 플립플롭](/archive/digital-logic/05-latches-and-flipflops/03-master-slave-ff) | LEC 17 | 토글 발진 해소, 2단계 래치 구조, JK 0/1 포착(Catching) 문제와 입력 변경 규칙 |
-| | [4. 에지 트리거 FF와 특성 방정식](/archive/digital-logic/05-latches-and-flipflops/04-edge-triggered-ff) | LEC 17–18 | 6-NAND 에지 검출 D FF 내부 추적, 래치 vs 에지 파형, SR/JK/D/T 특성 방정식 |
-| | [5. 레지스터와 범용 시프트 레지스터](/archive/digital-logic/05-latches-and-flipflops/05-registers-and-shift) | LEC 17–18 | 병렬 로드 MUX 제어, SISO/SIPO/PIPO, USR 4모드(`S₁S₀`), 비선형 카운터 변환 |
-| **카운터 · 순차회로 (FSM)** | [1. 리플·동기 카운터와 모듈러스 확장](/archive/digital-logic/06-counters-and-fsm/01-counters) | LEC 20 | 리플 T FF vs 74163 `ENT`/`ENP`/`CLR`/`LOAD`, mod-10 리셋 vs 로드 비교 |
-| | [2. 링·존슨·그레이 코드 카운터](/archive/digital-logic/06-counters-and-fsm/02-special-counters) | LEC 20 | $n$상태 링 vs $2n$상태 존슨(`Q_0'`), 디코딩 AND 2입력, 3비트 그레이 코드 카운터 |
-| | [3. 동기 순차회로 모델과 회로 분석](/archive/digital-logic/06-counters-and-fsm/03-fsm-models-and-analysis) | LEC 20–21 | Mealy vs Moore 구조, 회로도→입력식→상태표→상태도, Example 7.2 6단계 완전 추적 |
-| | [4. 101 패턴 검출기와 Mealy 거짓 출력](/archive/digital-logic/06-counters-and-fsm/04-fsm-behavior-and-false-outputs) | LEC 21 | 초기 상태에 따른 출력열 차이, 비완전 명시·단자 동작, 비동기 $X$ 글리치와 False Output |
-| | [5. 동기 순차회로 설계 I (상태 축소·함의표)](/archive/digital-logic/06-counters-and-fsm/05-fsm-synthesis-and-reduction) | LEC 22 | 명세→상태도(Fig. 7.12/7.15), 함의표 Pass 1/2(`(C,E)`), 열 스캔→최소 상태표(Table 7.14) |
-| | [6. 동기 순차회로 설계 II (상태 할당·여기표)](/archive/digital-logic/06-counters-and-fsm/06-state-assignment-and-excitation) | LEC 22 (후속설계) | 인접 규칙 I·II·III, K-맵 6단계 배치, 4변수 전이 K-맵, 미사용 상태와 Table 7.18 적용표 |
+순차회로의 마지막 두 단계는 다시 조합회로의 설계다.
+
+## 하려는 일에 맞는 부품
+
+| 하려는 일 | 부품 |
+|---|---|
+| 번호에 해당하는 선 하나를 켠다 | [디코더](/archive/digital-logic/04-combinational/decoder) |
+| 켜진 선의 번호를 알아낸다 | [우선순위 인코더](/archive/digital-logic/04-combinational/encoder) |
+| 여러 신호 중 하나를 고른다 | [멀티플렉서](/archive/digital-logic/04-combinational/multiplexer) |
+| 여러 함수를 칩 하나에 넣는다 | [PROM, PLA, PAL](/archive/digital-logic/04-combinational/programmable-logic) |
+| 여러 비트를 저장하거나 옮긴다 | [레지스터](/archive/digital-logic/05-flip-flops/registers) |
+| 정해진 순서로 센다 | [카운터](/archive/digital-logic/06-counters/modulo-counters) |
+
+헷갈리기 쉬운 짝은 함께 읽으면 좋다.
+
+- 마지막 캐리와 오버플로: [보수와 부호 있는 수](/archive/digital-logic/01-number-codes/complements), [가산기와 감산기](/archive/digital-logic/04-combinational/adders)
+- 비중복 식과 최소식: [주항과 최소식](/archive/digital-logic/03-minimization/prime-implicants)
+- 래치와 플립플롭: [래치](/archive/digital-logic/05-flip-flops/latches), [에지 트리거 플립플롭](/archive/digital-logic/05-flip-flops/edge-triggered)
+- 특성 방정식과 여기표: [특성 방정식과 여기표](/archive/digital-logic/05-flip-flops/characteristic-equations)
+- 밀리와 무어: [동기 순차회로의 분석](/archive/digital-logic/07-sequential/analysis), [상태도 설계](/archive/digital-logic/07-sequential/state-diagrams)
+
+## 표기
+
+- 보수는 $x'$로, 곱은 $xy$로, 합은 $x + y$로 적는다. 강의와 교재에서 $\overline{x}$로 적는 것과 같다.
+- 여러 비트는 가장 높은 자리를 왼쪽에 적는다. 첨자가 0인 비트가 가장 낮은 자리다.
+- 표의 X는 입력이 0과 1 어느 쪽이든 된다는 뜻이고, –는 출력을 정하지 않아도 된다는 뜻이다.
+- $Q^+$는 다음 클록 에지가 지난 뒤의 Q다.
+
+Verilog로 구현하고 보드에서 확인하는 과정은 [컴퓨터공학실험2](/archive/computer-engineering-lab-2/start)에서 다룬다.

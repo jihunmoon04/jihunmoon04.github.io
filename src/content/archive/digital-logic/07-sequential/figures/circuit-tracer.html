@@ -1,0 +1,486 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="color-scheme" content="light dark" />
+<title>밀리 회로와 무어 회로의 분석</title>
+<style>
+  :root {
+    --ink: #141312;
+    --ink-2: #3a3835;
+    --muted: #6e6a63;
+    --rule: rgba(20, 19, 18, 0.16);
+    --panel: rgba(20, 19, 18, 0.04);
+    --bg: #f4f1ea;
+    --accent: #b3261e;
+    --accent-bg: rgba(179, 38, 30, 0.12);
+    --blue: #1f5fa8;
+    --blue-bg: rgba(31, 95, 168, 0.10);
+    --ok: #2e7d32;
+    --ok-bg: rgba(46, 125, 50, 0.10);
+  }
+  :root[data-theme='night'] {
+    --ink: #ece9e2;
+    --ink-2: #c8c4bc;
+    --muted: #9a958d;
+    --rule: rgba(236, 233, 226, 0.18);
+    --panel: rgba(236, 233, 226, 0.05);
+    --bg: #141312;
+    --accent: #ff8a7a;
+    --accent-bg: rgba(255, 138, 122, 0.16);
+    --blue: #8cb8f0;
+    --blue-bg: rgba(140, 184, 240, 0.14);
+    --ok: #6fd175;
+    --ok-bg: rgba(111, 209, 117, 0.14);
+  }
+  html { background: transparent; }
+  body {
+    margin: 0;
+    padding: 12px 12px 10px;
+    color: var(--ink);
+    font: 12.5px/1.5 'Noto Sans KR', system-ui, sans-serif;
+  }
+  .tabs, .controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 12px;
+    align-items: center;
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--rule);
+  }
+  .controls { margin-top: 8px; }
+  .group { display: inline-flex; align-items: center; gap: 4px; flex-wrap: wrap; }
+  .lbl { font: 700 11px ui-monospace, 'JetBrains Mono', monospace; color: var(--muted); }
+  button {
+    appearance: none;
+    border: 1px solid var(--rule);
+    background: transparent;
+    color: var(--ink);
+    padding: 3px 9px;
+    font: 12px/1.3 'Noto Sans KR', system-ui, sans-serif;
+    cursor: pointer;
+  }
+  button:hover { border-color: var(--ink); }
+  button.is-active { background: var(--ink); color: var(--bg); border-color: var(--ink); font-weight: 700; }
+  .bit-btn {
+    min-width: 26px;
+    padding: 3px 6px;
+    text-align: center;
+    font: 700 12px ui-monospace, 'JetBrains Mono', monospace;
+    border-color: var(--ink);
+  }
+  .bit-btn.is-on { background: var(--accent); border-color: var(--accent); color: #fff; }
+  :root[data-theme='night'] .bit-btn.is-on { color: #141312; }
+  .clk-btn {
+    border-color: var(--blue);
+    color: var(--blue);
+    background: var(--blue-bg);
+    font-weight: 700;
+  }
+  .layout {
+    display: grid;
+    grid-template-columns: 1.45fr 1fr;
+    gap: 10px;
+    margin-top: 8px;
+    align-items: start;
+  }
+  @media (max-width: 680px) {
+    .layout { grid-template-columns: 1fr; }
+  }
+  svg { display: block; width: 100%; height: auto; user-select: none; }
+  .wire { fill: none; stroke: var(--muted); stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; opacity: 0.7; }
+  .wire.on { stroke: var(--accent); stroke-width: 2.3; opacity: 1; }
+  .gate { fill: var(--bg); stroke: var(--ink); stroke-width: 1.4; stroke-linejoin: round; }
+  .gate.on { stroke: var(--accent); fill: var(--accent-bg); }
+  .box { fill: var(--panel); stroke: var(--ink); stroke-width: 1.4; }
+  .bubble { fill: var(--bg); stroke: var(--ink); stroke-width: 1.3; }
+  .dot { fill: var(--muted); }
+  .dot.on { fill: var(--accent); }
+  .mono { font: 700 10.5px ui-monospace, 'JetBrains Mono', monospace; fill: var(--ink); }
+  .mono.on { fill: var(--accent); }
+  .mono.mute { fill: var(--muted); font-weight: 500; }
+  .zone { fill: none; stroke: var(--rule); stroke-width: 1.1; stroke-dasharray: 4 3; }
+
+  .side { display: flex; flex-direction: column; gap: 8px; }
+  .card { border: 1px solid var(--rule); background: var(--panel); padding: 8px 10px; }
+  .card-title { font: 700 12px 'Noto Sans KR', system-ui, sans-serif; margin-bottom: 5px; }
+  .eq-line { font: 600 11.5px/1.6 ui-monospace, 'JetBrains Mono', monospace; color: var(--ink-2); }
+  .eq-line b { color: var(--ink); }
+  .eq-line .hi { color: var(--accent); font-weight: 700; }
+  table { width: 100%; border-collapse: collapse; font: 11px ui-monospace, 'JetBrains Mono', monospace; }
+  th, td { border: 1px solid var(--rule); padding: 4px 5px; text-align: center; }
+  th { background: var(--panel); color: var(--ink); }
+  td.cur-cell { background: var(--accent-bg); color: var(--accent); font-weight: 700; outline: 1.5px solid var(--accent); }
+  tr.cur-row th { color: var(--blue); background: var(--blue-bg); }
+</style>
+</head>
+<body>
+<div class="tabs">
+  <span class="lbl">회로 선택</span>
+  <button type="button" id="tab-ex71" class="is-active">밀리 회로 (D)</button>
+  <button type="button" id="tab-ex72">무어 회로 (JK)</button>
+</div>
+
+<div class="controls">
+  <div class="group">
+    <span class="lbl">현재 상태 Q₁Q₂:</span>
+    <span id="state-btns" class="group"></span>
+  </div>
+  <div class="group" id="input-ctrls"></div>
+  <button type="button" id="clk-btn" class="clk-btn">클록 ↑ 적용 (다음 상태로)</button>
+</div>
+
+<div class="layout">
+  <div class="card">
+    <svg id="circuit-svg" viewBox="0 0 540 315" role="img" aria-label="순차회로 게이트 추적도"></svg>
+  </div>
+  <div class="side">
+    <div class="card" id="readout-card"></div>
+    <div class="card" id="table-card"></div>
+  </div>
+</div>
+
+<script>
+const NAMES = ['A', 'B', 'C', 'D'];
+let mode = 'ex71';
+let q1 = 0, q2 = 0, x = 1, y = 0;
+
+function evalEx71(q1v, q2v, xv) {
+  const q1n = 1 - q1v, q2n = 1 - q2v, xn = 1 - xv;
+  const a1 = xn & q2n;       // x' Q2'
+  const a2 = q1n & q2v;      // Q1' Q2 (shared)
+  const a3 = xv & q1n;       // x Q1'
+  const d1 = a1 | a2;
+  const d2 = a3 | a2;
+  const o1 = xn & q1v;       // x' Q1
+  const o2 = xv & q1n & q2n; // x Q1' Q2'
+  const z = o1 | o2;
+  return { q1n, q2n, xn, a1, a2, a3, d1, d2, o1, o2, z, n1: d1, n2: d2 };
+}
+
+function evalEx72(q1v, q2v, xv, yv) {
+  const q1n = 1 - q1v, q2n = 1 - q2v, xn = 1 - xv, yn = 1 - yv;
+  const j1 = yv;
+  const k1_a = xv & q2n;
+  const k1 = yv | k1_a;
+  const j2_a = xv & q1n;
+  const j2_b = xn & yv & q1v;
+  const j2 = j2_a | j2_b;
+  const k2_a = xv & yn;
+  const k2_b = yv & q1v;
+  const k2 = k2_a | k2_b;
+  const z1 = q1v & q2n;
+  const z2 = q1v | q2n;
+  const n1 = (j1 & q1n) | ((1 - k1) & q1v);
+  const n2 = (j2 & q2n) | ((1 - k2) & q2v);
+  return { q1n, q2n, xn, yn, j1, k1_a, k1, j2_a, j2_b, j2, k2_a, k2_b, k2, z1, z2, n1, n2 };
+}
+
+function renderEx71Svg(s) {
+  const w = (on) => on ? 'wire on' : 'wire';
+  const g = (on) => on ? 'gate on' : 'gate';
+  const t = (on) => on ? 'mono on' : 'mono mute';
+  return `
+    <rect x="6" y="10" width="218" height="236" rx="4" class="zone"/>
+    <text x="14" y="25" class="mono">① 다음 상태 f</text>
+    <rect x="234" y="10" width="114" height="236" rx="4" class="zone"/>
+    <text x="242" y="25" class="mono">② D-FF</text>
+    <rect x="358" y="10" width="176" height="196" rx="4" class="zone"/>
+    <text x="366" y="25" class="mono">③ 출력 g (z에 x 포함)</text>
+
+    <!-- AND1: x' Q2' -->
+    <text x="16" y="54" class="${t(s.xn)}">x'=${s.xn}</text>
+    <line x1="54" y1="50" x2="88" y2="50" class="${w(s.xn)}"/>
+    <line x1="36" y1="64" x2="88" y2="64" class="${w(s.q2n)}"/>
+    <path d="M88,43 L104,43 A14,14 0 0 1 104,71 L88,71 Z" class="${g(s.a1)}"/>
+    <text x="98" y="61" text-anchor="middle" class="mono">x'Q₂'</text>
+
+    <!-- AND2 shared: Q1' Q2 -->
+    <line x1="26" y1="112" x2="88" y2="112" class="${w(s.q1n)}"/>
+    <line x1="16" y1="126" x2="88" y2="126" class="${w(s.q2)}"/>
+    <path d="M88,105 L104,105 A14,14 0 0 1 104,133 L88,133 Z" class="${g(s.a2)}"/>
+    <text x="98" y="123" text-anchor="middle" class="mono">Q₁'Q₂</text>
+
+    <!-- AND3: x Q1' -->
+    <text x="16" y="182" class="${t(x)}">x=${x}</text>
+    <line x1="54" y1="178" x2="88" y2="178" class="${w(x)}"/>
+    <line x1="26" y1="192" x2="88" y2="192" class="${w(s.q1n)}"/>
+    <path d="M88,171 L104,171 A14,14 0 0 1 104,199 L88,199 Z" class="${g(s.a3)}"/>
+    <text x="98" y="189" text-anchor="middle" class="mono">xQ₁'</text>
+
+    <!-- OR D1 -->
+    <polyline points="118,57 142,57 142,64 162,64" class="${w(s.a1)}"/>
+    <polyline points="118,119 140,119 140,78 162,78" class="${w(s.a2)}"/>
+    <path d="M160,57 Q169,71 160,85 L175,85 Q190,85 198,71 Q190,57 175,57 Z" class="${g(s.d1)}"/>
+    <line x1="198" y1="71" x2="254" y2="71" class="${w(s.d1)}"/>
+    <text x="206" y="64" class="${t(s.d1)}">D₁=${s.d1}</text>
+
+    <!-- OR D2 -->
+    <polyline points="140,119 140,173 162,173" class="${w(s.a2)}"/>
+    <polyline points="118,185 162,185" class="${w(s.a3)}"/>
+    <path d="M160,166 Q169,180 160,194 L175,194 Q190,194 198,180 Q190,166 175,166 Z" class="${g(s.d2)}"/>
+    <line x1="198" y1="180" x2="254" y2="180" class="${w(s.d2)}"/>
+    <text x="206" y="173" class="${t(s.d2)}">D₂=${s.d2}</text>
+
+    <!-- FF1 & FF2 -->
+    <rect x="254" y="54" width="68" height="58" class="box"/>
+    <text x="260" y="74" class="mono">D</text><text x="307" y="74" class="${t(q1)}">Q₁=${q1}</text>
+    <text x="302" y="104" class="${t(s.q1n)}">Q₁'</text><circle cx="326" cy="100" r="3.5" class="bubble"/>
+    <text x="288" y="88" text-anchor="middle" class="mono mute">FF1</text>
+
+    <rect x="254" y="164" width="68" height="58" class="box"/>
+    <text x="260" y="184" class="mono">D</text><text x="307" y="184" class="${t(q2)}">Q₂=${q2}</text>
+    <text x="302" y="214" class="${t(s.q2n)}">Q₂'</text><circle cx="326" cy="210" r="3.5" class="bubble"/>
+    <text x="288" y="198" text-anchor="middle" class="mono mute">FF2</text>
+
+    <!-- Feedback bottom -->
+    <polyline points="322,180 340,180 340,264 16,264 16,126" class="${w(s.q2)}"/>
+    <polyline points="330,100 348,100 348,280 26,280 26,112" class="${w(s.q1n)}"/>
+    <polyline points="26,112 26,192" class="${w(s.q1n)}"/>
+    <polyline points="330,210 356,210 356,296 36,296 36,64" class="${w(s.q2n)}"/>
+    <text x="150" y="259" class="${t(s.q2)}">Q₂=${q2}</text>
+    <text x="210" y="275" class="${t(s.q1n)}">Q₁'=${s.q1n}</text>
+    <text x="270" y="291" class="${t(s.q2n)}">Q₂'=${s.q2n}</text>
+
+    <!-- Zone 3 Output -->
+    <line x1="322" y1="71" x2="404" y2="71" class="${w(q1)}"/>
+    <text x="364" y="88" class="${t(s.xn)}">x'=${s.xn}</text>
+    <line x1="388" y1="84" x2="404" y2="84" class="${w(s.xn)}"/>
+    <path d="M404,63 L420,63 A14,14 0 0 1 420,91 L404,91 Z" class="${g(s.o1)}"/>
+    <text x="415" y="81" text-anchor="middle" class="mono">x'Q₁</text>
+
+    <text x="364" y="138" class="${t(x)}">x=${x}</text>
+    <line x1="388" y1="134" x2="404" y2="134" class="${w(x)}"/>
+    <polyline points="348,100 374,100 374,146 404,146" class="${w(s.q1n)}"/>
+    <polyline points="356,210 384,210 384,158 404,158" class="${w(s.q2n)}"/>
+    <path d="M404,128 L420,128 A18,18 0 0 1 420,164 L404,164 Z" class="${g(s.o2)}"/>
+    <text x="416" y="150" text-anchor="middle" class="mono">xQ₁'Q₂'</text>
+
+    <polyline points="434,77 458,77 458,102 472,102" class="${w(s.o1)}"/>
+    <polyline points="438,146 458,146 458,118 472,118" class="${w(s.o2)}"/>
+    <path d="M470,96 Q479,110 470,124 L485,124 Q500,124 508,110 Q500,96 485,96 Z" class="${g(s.z)}"/>
+    <line x1="508" y1="110" x2="530" y2="110" class="${w(s.z)}"/>
+    <text x="514" y="102" class="${t(s.z)}">z=${s.z}</text>
+  `;
+}
+
+function renderEx72Svg(s) {
+  const w = (on) => on ? 'wire on' : 'wire';
+  const g = (on) => on ? 'gate on' : 'gate';
+  const t = (on) => on ? 'mono on' : 'mono mute';
+  return `
+    <rect x="6" y="10" width="240" height="260" rx="4" class="zone"/>
+    <text x="14" y="25" class="mono">① 다음 상태 f</text>
+    <rect x="254" y="10" width="112" height="260" rx="4" class="zone"/>
+    <text x="262" y="25" class="mono">② JK-FF</text>
+    <rect x="374" y="54" width="160" height="156" rx="4" class="zone"/>
+    <text x="382" y="69" class="mono">③ 출력 g (Q만)</text>
+
+    <!-- J1 = y -->
+    <text x="210" y="54" class="${t(y)}">J₁=y=${s.j1}</text>
+    <line x1="242" y1="50" x2="274" y2="50" class="${w(s.j1)}"/>
+
+    <!-- K1 = y + x Q2' -->
+    <text x="14" y="82" class="${t(x)}">x=${x}</text>
+    <line x1="46" y1="78" x2="78" y2="78" class="${w(x)}"/>
+    <line x1="38" y1="92" x2="78" y2="92" class="${w(s.q2n)}"/>
+    <path d="M78,72 L94,72 A13,13 0 0 1 94,98 L78,98 Z" class="${g(s.k1_a)}"/>
+    <text x="88" y="89" text-anchor="middle" class="mono">xQ₂'</text>
+
+    <text x="122" y="72" class="${t(y)}">y</text>
+    <line x1="132" y1="68" x2="156" y2="68" class="${w(y)}"/>
+    <polyline points="107,85 130,85 130,80 156,80" class="${w(s.k1_a)}"/>
+    <path d="M154,62 Q162,74 154,86 L168,86 Q182,86 190,74 Q182,62 168,62 Z" class="${g(s.k1)}"/>
+    <polyline points="190,74 220,74 220,94 274,94" class="${w(s.k1)}"/>
+    <text x="206" y="89" class="${t(s.k1)}">K₁=${s.k1}</text>
+
+    <!-- J2 = x Q1' + x' y Q1 -->
+    <text x="14" y="128" class="${t(x)}">x</text>
+    <line x1="46" y1="124" x2="78" y2="124" class="${w(x)}"/>
+    <line x1="28" y1="138" x2="78" y2="138" class="${w(s.q1n)}"/>
+    <path d="M78,118 L94,118 A13,13 0 0 1 94,144 L78,144 Z" class="${g(s.j2_a)}"/>
+    <text x="88" y="135" text-anchor="middle" class="mono">xQ₁'</text>
+
+    <text x="14" y="158" class="${t(s.xn)}">x'</text>
+    <line x1="46" y1="154" x2="78" y2="154" class="${w(s.xn)}"/>
+    <text x="14" y="170" class="${t(y)}">y</text>
+    <line x1="46" y1="166" x2="78" y2="166" class="${w(y)}"/>
+    <line x1="18" y1="176" x2="78" y2="176" class="${w(q1)}"/>
+    <path d="M78,149 L94,149 A15,15 0 0 1 94,179 L78,179 Z" class="${g(s.j2_b)}"/>
+    <text x="90" y="168" text-anchor="middle" class="mono">x'yQ₁</text>
+
+    <polyline points="107,131 130,131 130,144 156,144" class="${w(s.j2_a)}"/>
+    <polyline points="109,164 130,164 130,156 156,156" class="${w(s.j2_b)}"/>
+    <path d="M154,138 Q162,150 154,162 L168,162 Q182,162 190,150 Q182,138 168,138 Z" class="${g(s.j2)}"/>
+    <polyline points="190,150 220,150 220,188 274,188" class="${w(s.j2)}"/>
+    <text x="206" y="168" class="${t(s.j2)}">J₂=${s.j2}</text>
+
+    <!-- K2 = x y' + y Q1 -->
+    <text x="14" y="206" class="${t(x)}">x</text>
+    <line x1="46" y1="202" x2="78" y2="202" class="${w(x)}"/>
+    <text x="14" y="218" class="${t(s.yn)}">y'</text>
+    <line x1="46" y1="214" x2="78" y2="214" class="${w(s.yn)}"/>
+    <path d="M78,196 L94,196 A13,13 0 0 1 94,222 L78,222 Z" class="${g(s.k2_a)}"/>
+    <text x="88" y="213" text-anchor="middle" class="mono">xy'</text>
+
+    <text x="14" y="240" class="${t(y)}">y</text>
+    <line x1="46" y1="236" x2="78" y2="236" class="${w(y)}"/>
+    <line x1="18" y1="250" x2="78" y2="250" class="${w(q1)}"/>
+    <path d="M78,230 L94,230 A13,13 0 0 1 94,256 L78,256 Z" class="${g(s.k2_b)}"/>
+    <text x="88" y="247" text-anchor="middle" class="mono">yQ₁</text>
+
+    <polyline points="107,209 130,209 130,221 156,221" class="${w(s.k2_a)}"/>
+    <polyline points="107,243 130,243 130,233 156,233" class="${w(s.k2_b)}"/>
+    <path d="M154,215 Q162,227 154,239 L168,239 Q182,239 190,227 Q182,215 168,215 Z" class="${g(s.k2)}"/>
+    <line x1="190" y1="227" x2="274" y2="227" class="${w(s.k2)}"/>
+    <text x="206" y="244" class="${t(s.k2)}">K₂=${s.k2}</text>
+
+    <!-- FF1 & FF2 -->
+    <rect x="274" y="40" width="68" height="64" class="box"/>
+    <text x="280" y="54" class="mono">J</text><text x="280" y="98" class="mono">K</text>
+    <text x="322" y="56" class="${t(q1)}">Q₁=${q1}</text>
+    <circle cx="346" cy="94" r="3.5" class="bubble"/>
+    <text x="308" y="76" text-anchor="middle" class="mono mute">FF1</text>
+
+    <rect x="274" y="176" width="68" height="64" class="box"/>
+    <text x="280" y="192" class="mono">J</text><text x="280" y="232" class="mono">K</text>
+    <text x="322" y="194" class="${t(q2)}">Q₂=${q2}</text>
+    <circle cx="346" cy="228" r="3.5" class="bubble"/>
+    <text x="308" y="212" text-anchor="middle" class="mono mute">FF2</text>
+
+    <!-- Output z1, z2 -->
+    <polyline points="342,52 384,52 384,104 422,104" class="${w(q1)}"/>
+    <polyline points="384,104 384,158 422,158" class="${w(q1)}"/>
+    <polyline points="350,228 398,228 398,118 422,118" class="${w(s.q2n)}"/>
+    <line x1="398" y1="172" x2="422" y2="172" class="${w(s.q2n)}"/>
+
+    <path d="M422,98 L440,98 A13,13 0 0 1 440,124 L422,124 Z" class="${g(s.z1)}"/>
+    <text x="434" y="115" text-anchor="middle" class="mono">Q₁Q₂'</text>
+    <line x1="453" y1="111" x2="498" y2="111" class="${w(s.z1)}"/>
+    <text x="502" y="115" class="${t(s.z1)}">z₁=${s.z1}</text>
+
+    <path d="M420,152 Q428,165 420,178 L434,178 Q448,178 456,165 Q448,152 434,152 Z" class="${g(s.z2)}"/>
+    <text x="438" y="169" text-anchor="middle" class="mono">Q₁+Q₂'</text>
+    <line x1="456" y1="165" x2="498" y2="165" class="${w(s.z2)}"/>
+    <text x="502" y="169" class="${t(s.z2)}">z₂=${s.z2}</text>
+
+    <!-- Bottom feedback -->
+    <polyline points="384,52 384,284 18,284 18,250" class="${w(q1)}"/>
+    <line x1="18" y1="176" x2="18" y2="250" class="${w(q1)}"/>
+    <polyline points="350,94 358,94 358,296 28,296 28,138" class="${w(s.q1n)}"/>
+    <polyline points="398,228 398,308 38,308 38,92" class="${w(s.q2n)}"/>
+    <text x="120" y="280" class="${t(q1)}">Q₁=${q1}</text>
+    <text x="200" y="293" class="${t(s.q1n)}">Q₁'=${s.q1n}</text>
+    <text x="280" y="305" class="${t(s.q2n)}">Q₂'=${s.q2n}</text>
+  `;
+}
+
+function render() {
+  document.getElementById('tab-ex71').classList.toggle('is-active', mode === 'ex71');
+  document.getElementById('tab-ex72').classList.toggle('is-active', mode === 'ex72');
+
+  const stIdx = (q1 << 1) | q2;
+  const stBox = document.getElementById('state-btns');
+  stBox.replaceChildren();
+  NAMES.forEach((nm, idx) => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = stIdx === idx ? 'is-active' : '';
+    b.textContent = `${nm}(${idx.toString(2).padStart(2, '0')})`;
+    b.onclick = () => { q1 = (idx >> 1) & 1; q2 = idx & 1; render(); };
+    stBox.append(b);
+  });
+
+  const inBox = document.getElementById('input-ctrls');
+  inBox.replaceChildren();
+  const mkBit = (label, val, fn) => {
+    const l = document.createElement('span');
+    l.className = 'lbl';
+    l.textContent = label;
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'bit-btn' + (val ? ' is-on' : '');
+    b.textContent = String(val);
+    b.onclick = fn;
+    inBox.append(l, b);
+  };
+  mkBit('입력 x =', x, () => { x = 1 - x; render(); });
+  if (mode === 'ex72') mkBit('y =', y, () => { y = 1 - y; render(); });
+
+  const svg = document.getElementById('circuit-svg');
+  const readout = document.getElementById('readout-card');
+  const tblCard = document.getElementById('table-card');
+
+  if (mode === 'ex71') {
+    const s = evalEx71(q1, q2, x);
+    s.q2 = q2;
+    svg.innerHTML = renderEx71Svg(s);
+    const ns = NAMES[(s.n1 << 1) | s.n2];
+    readout.innerHTML = `
+      <div class="card-title">현재 계산 결과 · ${NAMES[stIdx]}(${q1}${q2}), x=${x}</div>
+      <div class="eq-line">D₁ = x'Q₂' + Q₁'Q₂ = ${s.a1} + ${s.a2} = <span class="hi">${s.d1}</span></div>
+      <div class="eq-line">D₂ = xQ₁' + Q₁'Q₂ = ${s.a3} + ${s.a2} = <span class="hi">${s.d2}</span></div>
+      <div class="eq-line">다음 상태 Q₁⁺Q₂⁺ = <span class="hi">${s.n1}${s.n2} (${ns})</span></div>
+      <div class="eq-line">현재 출력 z = x'Q₁ + xQ₁'Q₂' = ${s.o1} + ${s.o2} = <span class="hi">${s.z}</span></div>
+    `;
+    let rows = '';
+    for (let i = 0; i < 4; i++) {
+      const r0 = evalEx71((i >> 1) & 1, i & 1, 0);
+      const r1 = evalEx71((i >> 1) & 1, i & 1, 1);
+      const c0 = `${NAMES[(r0.n1 << 1) | r0.n2]}, ${r0.z}`;
+      const c1 = `${NAMES[(r1.n1 << 1) | r1.n2]}, ${r1.z}`;
+      rows += `<tr class="${i === stIdx ? 'cur-row' : ''}">
+        <th>${NAMES[i]}(${i.toString(2).padStart(2, '0')})</th>
+        <td class="${i === stIdx && x === 0 ? 'cur-cell' : ''}">${c0}</td>
+        <td class="${i === stIdx && x === 1 ? 'cur-cell' : ''}">${c1}</td>
+      </tr>`;
+    }
+    tblCard.innerHTML = `
+      <div class="card-title">상태표 (다음 상태, 출력 z)</div>
+      <table><tr><th>현재</th><th>x = 0</th><th>x = 1</th></tr>${rows}</table>
+    `;
+  } else {
+    const s = evalEx72(q1, q2, x, y);
+    svg.innerHTML = renderEx72Svg(s);
+    const ns = NAMES[(s.n1 << 1) | s.n2];
+    readout.innerHTML = `
+      <div class="card-title">현재 계산 결과 · ${NAMES[stIdx]}(${q1}${q2}), xy=${x}${y}</div>
+      <div class="eq-line">J₁K₁ = <span class="hi">${s.j1}${s.k1}</span>, J₂K₂ = <span class="hi">${s.j2}${s.k2}</span></div>
+      <div class="eq-line">다음 상태 Q₁⁺Q₂⁺ = <span class="hi">${s.n1}${s.n2} (${ns})</span></div>
+      <div class="eq-line">현재 출력 z₁z₂ = <span class="hi">${s.z1}${s.z2}</span> (입력 xy와 무관)</div>
+    `;
+    let rows = '';
+    for (let i = 0; i < 4; i++) {
+      const pq1 = (i >> 1) & 1, pq2 = i & 1;
+      const out = evalEx72(pq1, pq2, 0, 0);
+      let cols = '';
+      for (let xy = 0; xy < 4; xy++) {
+        const res = evalEx72(pq1, pq2, (xy >> 1) & 1, xy & 1);
+        const hit = i === stIdx && ((x << 1) | y) === xy;
+        cols += `<td class="${hit ? 'cur-cell' : ''}">${NAMES[(res.n1 << 1) | res.n2]}</td>`;
+      }
+      rows += `<tr class="${i === stIdx ? 'cur-row' : ''}">
+        <th>${NAMES[i]}(${i.toString(2).padStart(2, '0')})</th>
+        ${cols}
+        <td><b>${out.z1}${out.z2}</b></td>
+      </tr>`;
+    }
+    tblCard.innerHTML = `
+      <div class="card-title">상태표 (다음 상태 / 출력 z₁z₂)</div>
+      <table><tr><th>현재</th><th>00</th><th>01</th><th>10</th><th>11</th><th>z₁z₂</th></tr>${rows}</table>
+    `;
+  }
+}
+
+document.getElementById('tab-ex71').onclick = () => { mode = 'ex71'; render(); };
+document.getElementById('tab-ex72').onclick = () => { mode = 'ex72'; render(); };
+document.getElementById('clk-btn').onclick = () => {
+  const s = mode === 'ex71' ? evalEx71(q1, q2, x) : evalEx72(q1, q2, x, y);
+  q1 = s.n1; q2 = s.n2;
+  render();
+};
+render();
+</script>
+</body>
+</html>

@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" class="sch" viewBox="0 0 660 220" role="img" aria-label="T 플립플롭 네 개로 만든 리플 카운터. 앞 단의 Q′이 다음 단의 클록이 된다.">
+<rect x="70" y="56" width="84" height="92" rx="4" fill="var(--bg-soft, #f4f1ea)" stroke="var(--ink, #141312)" stroke-width="2.2"/>
+<path d="M70 115.16L83 123.16L70 131.16" fill="none" stroke="var(--ink, #141312)" stroke-width="2"/>
+<rect x="220" y="56" width="84" height="92" rx="4" fill="var(--bg-soft, #f4f1ea)" stroke="var(--ink, #141312)" stroke-width="2.2"/>
+<path d="M220 115.16L233 123.16L220 131.16" fill="none" stroke="var(--ink, #141312)" stroke-width="2"/>
+<rect x="370" y="56" width="84" height="92" rx="4" fill="var(--bg-soft, #f4f1ea)" stroke="var(--ink, #141312)" stroke-width="2.2"/>
+<path d="M370 115.16L383 123.16L370 131.16" fill="none" stroke="var(--ink, #141312)" stroke-width="2"/>
+<rect x="520" y="56" width="84" height="92" rx="4" fill="var(--bg-soft, #f4f1ea)" stroke="var(--ink, #141312)" stroke-width="2.2"/>
+<path d="M520 115.16L533 123.16L520 131.16" fill="none" stroke="var(--ink, #141312)" stroke-width="2"/>
+<path d="M54 80.84L70 80.84" fill="none" stroke="var(--ink, #141312)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M154 80.84L172 80.84L172 28" fill="none" stroke="var(--ink, #141312)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M154 123.16L166 123.16L166 186L198 186L198 123.16L220 123.16" fill="none" stroke="var(--sch-red, #b3261e)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M204 80.84L220 80.84" fill="none" stroke="var(--ink, #141312)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M304 80.84L322 80.84L322 28" fill="none" stroke="var(--ink, #141312)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M304 123.16L316 123.16L316 186L348 186L348 123.16L370 123.16" fill="none" stroke="var(--sch-red, #b3261e)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M354 80.84L370 80.84" fill="none" stroke="var(--ink, #141312)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M454 80.84L472 80.84L472 28" fill="none" stroke="var(--ink, #141312)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M454 123.16L466 123.16L466 186L498 186L498 123.16L520 123.16" fill="none" stroke="var(--sch-red, #b3261e)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M504 80.84L520 80.84" fill="none" stroke="var(--ink, #141312)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M604 80.84L622 80.84L622 28" fill="none" stroke="var(--ink, #141312)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M14 123.16L70 123.16" fill="none" stroke="var(--sch-blue, #1f5fa8)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="78" y="86.84" text-anchor="start" style="font:500 15px 'JetBrains Mono', Consolas, monospace;fill:var(--ink, #141312)">T</text>
+<text x="87" y="129.16" text-anchor="start" style="font:500 15px 'JetBrains Mono', Consolas, monospace;fill:var(--ink, #141312)">C</text>
+<text x="147" y="86.84" text-anchor="end" style="font:500 15px 'JetBrains Mono', Consolas, monospace;fill:var(--ink, #141312)">Q</text>
+<text x="147" y="129.16" text-anchor="end" style="font:500 15px 'JetBrains Mono', Consolas, monospace;fill:var(--ink, #141312)">Q′</text>
+<text x="112" y="49" text-anchor="middle" style="font:500 15px 'JetBrains Mono', Consolas, monospace;fill:var(--ink, #141312)">FF<tspan dy="4.2" font-size="10.8">0</tspan></text>
+<text x="228" y="86.84" text-anchor="start" style="font:500 15px 'JetBrains Mono', Consolas, monospace;fill:var(--ink, #141312)">T</text>
+<text x="237" y="129.16" text-anchor="start" style="font:500 15px 'JetBrains Mono', Consolas, monospace;fill:var(--ink, #141312)">C</text>
+<text x="297" y="86.84" text-anchor="end" style="font:500 15px 'JetBrains Mono', Consolas, monospace;fill:var(--ink, #141312)">Q</text>
+<text x="297" y="129.16" text-anchor="end" style="font:500 15px 'JetBrains Mono', Consolas, monospace;fill:var(--ink, #141312)">Q′</text>
+<text x="262" y="49" text-anchor="middle" style="font:500 15px 'JetBrains Mono', Consolas, monospace;fill:var(--ink, #141312)">FF<tspan dy="4.2" font-size="10.8">1</tspan></text>
+<text x="378" y="86.84" text-anchor="start" style="font:500 15px 'JetBrains Mono', Consolas, monospace;fill:var(--ink, #141312)">T</text>
+<text x="387" y="129.16" text-anchor="start" style="font:500 15px 'JetBrains Mono', Consolas, monospace;fill:var(--ink, #141312)">C</text>
+<text x="447" y="86.84" text-anchor="end" style="font:500 15px 'JetBrains Mono', Consolas, monospace;fill:var(--ink, #141312)">Q</text>
+<text x="447" y="129.16" text-anchor="end" style="font:500 15px 'JetBrains Mono', Consolas, monospace;fill:var(--ink, #141312)">Q′</text>
+<text x="412" y="49" text-anchor="middle" style="font:500 15px 'JetBrains Mono', Consolas, monospace;fill:var(--ink, #141312)">FF<tspan dy="4.2" font-size="10.8">2</tspan></text>
+<text x="528" y="86.84" text-anchor="start" style="font:500 15px 'JetBrains Mono', Consolas, monospace;fill:var(--ink, #141312)">T</text>
+<text x="537" y="129.16" text-anchor="start" style="font:500 15px 'JetBrains Mono', Consolas, monospace;fill:var(--ink, #141312)">C</text>
+<text x="597" y="86.84" text-anchor="end" style="font:500 15px 'JetBrains Mono', Consolas, monospace;fill:var(--ink, #141312)">Q</text>
+<text x="597" y="129.16" text-anchor="end" style="font:500 15px 'JetBrains Mono', Consolas, monospace;fill:var(--ink, #141312)">Q′</text>
+<text x="562" y="49" text-anchor="middle" style="font:500 15px 'JetBrains Mono', Consolas, monospace;fill:var(--ink, #141312)">FF<tspan dy="4.2" font-size="10.8">3</tspan></text>
+<text x="48" y="86.84" text-anchor="end" style="font:500 15px 'JetBrains Mono', Consolas, monospace;fill:var(--ink, #141312)">1</text>
+<text x="172" y="20" text-anchor="middle" style="font:700 16px 'JetBrains Mono', Consolas, monospace;fill:var(--ink, #141312)">Q<tspan dy="4.5" font-size="11.5">0</tspan></text>
+<text x="198" y="86.84" text-anchor="end" style="font:500 15px 'JetBrains Mono', Consolas, monospace;fill:var(--ink, #141312)">1</text>
+<text x="322" y="20" text-anchor="middle" style="font:700 16px 'JetBrains Mono', Consolas, monospace;fill:var(--ink, #141312)">Q<tspan dy="4.5" font-size="11.5">1</tspan></text>
+<text x="348" y="86.84" text-anchor="end" style="font:500 15px 'JetBrains Mono', Consolas, monospace;fill:var(--ink, #141312)">1</text>
+<text x="472" y="20" text-anchor="middle" style="font:700 16px 'JetBrains Mono', Consolas, monospace;fill:var(--ink, #141312)">Q<tspan dy="4.5" font-size="11.5">2</tspan></text>
+<text x="498" y="86.84" text-anchor="end" style="font:500 15px 'JetBrains Mono', Consolas, monospace;fill:var(--ink, #141312)">1</text>
+<text x="622" y="20" text-anchor="middle" style="font:700 16px 'JetBrains Mono', Consolas, monospace;fill:var(--ink, #141312)">Q<tspan dy="4.5" font-size="11.5">3</tspan></text>
+<text x="8" y="151.16" text-anchor="start" style="font:500 14px 'Noto Sans KR', 'Pretendard', system-ui, sans-serif;fill:var(--sch-blue, #1f5fa8)">카운트</text>
+<text x="330" y="208" text-anchor="middle" style="font:500 14px 'Noto Sans KR', 'Pretendard', system-ui, sans-serif;fill:var(--sch-red, #b3261e)">앞 단의 Q′이 0에서 1로 올라갈 때 다음 단이 뒤집힌다</text>
+</svg>

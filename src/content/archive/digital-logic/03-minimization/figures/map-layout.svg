@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" class="sch" viewBox="0 0 620 300" role="img" aria-label="w, x를 행으로, y, z를 열로 놓은 4변수 카르노 맵의 칸 번호. 맨 왼쪽 열과 맨 오른쪽 열, 맨 위 행과 맨 아래 행도 이웃이다.">
+<rect x="110" y="62" width="240" height="192" fill="var(--bg-soft, #f4f1ea)" stroke="var(--ink, #141312)" stroke-width="2"/>
+<path d="M170 62V254M230 62V254M290 62V254M110 110H350M110 158H350M110 206H350" stroke="var(--muted, #6e6a63)" stroke-width="1" fill="none"/>
+<rect x="103" y="67" width="62" height="38" rx="0" fill="var(--sch-blue-bg, rgba(31,95,168,.12))"/>
+<path d="M103 67L165 67M165 67L165 105M165 105L103 105" fill="none" stroke="var(--sch-blue, #1f5fa8)" stroke-width="2.6" stroke-linecap="round"/>
+<rect x="295" y="67" width="62" height="38" rx="0" fill="var(--sch-blue-bg, rgba(31,95,168,.12))"/>
+<path d="M295 67L357 67M357 105L295 105M295 105L295 67" fill="none" stroke="var(--sch-blue, #1f5fa8)" stroke-width="2.6" stroke-linecap="round"/>
+<rect x="175" y="55" width="50" height="50" rx="0" fill="var(--sch-red-bg, rgba(179,38,30,.12))"/>
+<path d="M225 55L225 105M225 105L175 105M175 105L175 55" fill="none" stroke="var(--sch-red, #b3261e)" stroke-width="2.6" stroke-linecap="round"/>
+<rect x="175" y="211" width="50" height="50" rx="0" fill="var(--sch-red-bg, rgba(179,38,30,.12))"/>
+<path d="M175 211L225 211M225 211L225 261M175 261L175 211" fill="none" stroke="var(--sch-red, #b3261e)" stroke-width="2.6" stroke-linecap="round"/>
+<text x="230" y="35" text-anchor="middle" style="font:500 15px 'JetBrains Mono', Consolas, monospace;fill:var(--muted, #6e6a63)">yz</text>
+<text x="76" y="163" text-anchor="end" style="font:500 15px 'JetBrains Mono', Consolas, monospace;fill:var(--muted, #6e6a63)">wx</text>
+<text x="140" y="54" text-anchor="middle" style="font:500 14px 'JetBrains Mono', Consolas, monospace;fill:var(--muted, #6e6a63)">00</text>
+<text x="200" y="54" text-anchor="middle" style="font:500 14px 'JetBrains Mono', Consolas, monospace;fill:var(--muted, #6e6a63)">01</text>
+<text x="260" y="54" text-anchor="middle" style="font:500 14px 'JetBrains Mono', Consolas, monospace;fill:var(--muted, #6e6a63)">11</text>
+<text x="320" y="54" text-anchor="middle" style="font:500 14px 'JetBrains Mono', Consolas, monospace;fill:var(--muted, #6e6a63)">10</text>
+<text x="101" y="91" text-anchor="end" style="font:500 14px 'JetBrains Mono', Consolas, monospace;fill:var(--muted, #6e6a63)">00</text>
+<text x="101" y="139" text-anchor="end" style="font:500 14px 'JetBrains Mono', Consolas, monospace;fill:var(--muted, #6e6a63)">01</text>
+<text x="101" y="187" text-anchor="end" style="font:500 14px 'JetBrains Mono', Consolas, monospace;fill:var(--muted, #6e6a63)">11</text>
+<text x="101" y="235" text-anchor="end" style="font:500 14px 'JetBrains Mono', Consolas, monospace;fill:var(--muted, #6e6a63)">10</text>
+<text x="140" y="93" text-anchor="middle" style="font:500 19px 'JetBrains Mono', Consolas, monospace;fill:var(--ink, #141312)">0</text>
+<text x="200" y="93" text-anchor="middle" style="font:500 19px 'JetBrains Mono', Consolas, monospace;fill:var(--ink, #141312)">1</text>
+<text x="260" y="93" text-anchor="middle" style="font:500 19px 'JetBrains Mono', Consolas, monospace;fill:var(--ink, #141312)">3</text>
+<text x="320" y="93" text-anchor="middle" style="font:500 19px 'JetBrains Mono', Consolas, monospace;fill:var(--ink, #141312)">2</text>
+<text x="140" y="141" text-anchor="middle" style="font:500 19px 'JetBrains Mono', Consolas, monospace;fill:var(--ink, #141312)">4</text>
+<text x="200" y="141" text-anchor="middle" style="font:500 19px 'JetBrains Mono', Consolas, monospace;fill:var(--ink, #141312)">5</text>
+<text x="260" y="141" text-anchor="middle" style="font:500 19px 'JetBrains Mono', Consolas, monospace;fill:var(--ink, #141312)">7</text>
+<text x="320" y="141" text-anchor="middle" style="font:500 19px 'JetBrains Mono', Consolas, monospace;fill:var(--ink, #141312)">6</text>
+<text x="140" y="189" text-anchor="middle" style="font:500 19px 'JetBrains Mono', Consolas, monospace;fill:var(--ink, #141312)">12</text>
+<text x="200" y="189" text-anchor="middle" style="font:500 19px 'JetBrains Mono', Consolas, monospace;fill:var(--ink, #141312)">13</text>
+<text x="260" y="189" text-anchor="middle" style="font:500 19px 'JetBrains Mono', Consolas, monospace;fill:var(--ink, #141312)">15</text>
+<text x="320" y="189" text-anchor="middle" style="font:500 19px 'JetBrains Mono', Consolas, monospace;fill:var(--ink, #141312)">14</text>
+<text x="140" y="237" text-anchor="middle" style="font:500 19px 'JetBrains Mono', Consolas, monospace;fill:var(--ink, #141312)">8</text>
+<text x="200" y="237" text-anchor="middle" style="font:500 19px 'JetBrains Mono', Consolas, monospace;fill:var(--ink, #141312)">9</text>
+<text x="260" y="237" text-anchor="middle" style="font:500 19px 'JetBrains Mono', Consolas, monospace;fill:var(--ink, #141312)">11</text>
+<text x="320" y="237" text-anchor="middle" style="font:500 19px 'JetBrains Mono', Consolas, monospace;fill:var(--ink, #141312)">10</text>
+<text x="395" y="108" text-anchor="start" style="font:500 16px 'Noto Sans KR', 'Pretendard', system-ui, sans-serif;fill:var(--sch-blue, #1f5fa8)">0과 2는 y만 다르다.</text>
+<text x="395" y="132" text-anchor="start" style="font:500 16px 'Noto Sans KR', 'Pretendard', system-ui, sans-serif;fill:var(--sch-blue, #1f5fa8)">좌우 끝도 이웃이다.</text>
+<text x="395" y="186" text-anchor="start" style="font:500 16px 'Noto Sans KR', 'Pretendard', system-ui, sans-serif;fill:var(--sch-red, #b3261e)">1과 9는 w만 다르다.</text>
+<text x="395" y="210" text-anchor="start" style="font:500 16px 'Noto Sans KR', 'Pretendard', system-ui, sans-serif;fill:var(--sch-red, #b3261e)">위아래 끝도 이웃이다.</text>
+</svg>

@@ -1,0 +1,38 @@
+<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light dark"><title>4비트 덧셈을 원 위에서 보기</title>
+<style>
+:root{--ink:#1e3643;--bg:#f3f7f8;--line:#ccdadf;--a:#006c67;--b:#a94b1a;--muted:#526975;color-scheme:light}
+:root[data-theme="night"]{--ink:#e6eef2;--bg:#1e2b36;--line:#465866;--a:#69dcd1;--b:#ffa678;--muted:#bccfd9;color-scheme:dark}
+body{margin:0;background:var(--bg);color:var(--ink);padding:16px;font:15px/1.65 'Malgun Gothic',sans-serif;word-break:keep-all}
+strong{font-size:16px}svg{display:block;width:100%;max-width:660px;margin:8px auto;overflow:visible}svg text{font:600 16px 'Malgun Gothic',sans-serif;fill:var(--ink)}button{font:600 15px Consolas,monospace;background:transparent;color:var(--ink);padding:7px 10px;border:1px solid var(--line);border-radius:6px;cursor:pointer}button[aria-pressed=true]{color:var(--bg);background:var(--a);border-color:var(--a)}button:hover{border-color:var(--a)}nav{display:flex;gap:5px;flex-wrap:wrap;align-items:center;margin:8px 0}output{display:block;border-top:1px solid var(--line);padding-top:10px;font-size:14px}b{color:var(--a)}em{color:var(--b);font-style:normal;font-weight:700}small{color:var(--muted);font-size:13px}@media(max-width:480px){body{padding:10px}button{padding:6px 8px}svg text{font-size:19px}}
+.row{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:8px 0}.row span{min-width:44px;font-size:13px;color:var(--muted)}ol{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:8px}li{border-left:4px solid var(--line);padding:4px 0 4px 12px}li.ok{border-color:var(--a)}li.no{border-color:var(--b)}li.off{opacity:.55}code{font:600 14px Consolas,monospace}
+:root{--c:#5b4bb3;--d:#8a6100;--e:#1f5fa8}:root[data-theme="night"]{--c:#b9aeff;--d:#f0c869;--e:#8cb8f0}
+input[type=range]{accent-color:var(--a);flex:1;max-width:320px}input[type=text],input[type=number]{font:600 16px Consolas,monospace;background:transparent;color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:7px 10px;width:130px}table{border-collapse:collapse;font:600 14px Consolas,monospace;margin:8px 0}td,th{border:1px solid var(--line);padding:4px 9px;text-align:center;white-space:nowrap}th{color:var(--muted);font-weight:600}td.on{background:var(--a);color:var(--bg)}td.hi{color:var(--b)}.tw{overflow-x:auto}[data-k]{cursor:pointer}</style>
+<body><strong>4비트 덧셈을 원 위에서 보기</strong>
+<div class="row"><span>A</span><input type="range" min="-8" max="7" value="5" aria-label="A"><code id="av"></code></div><div class="row"><span>B</span><input type="range" min="-8" max="7" value="-3" aria-label="B"><code id="bv"></code></div>
+<svg role="img" viewBox="0 0 600 372"></svg><output aria-live="polite"></output>
+<script>
+function pick(id,labels,on){const r=document.getElementById(id);labels.forEach((x,i)=>{const b=document.createElement('button');b.textContent=x;b.onclick=()=>{[...r.querySelectorAll('button')].forEach(c=>c.setAttribute('aria-pressed',String(c===b)));on(i)};r.append(b)})}
+const press=(id,i)=>document.getElementById(id).querySelectorAll('button')[i].click();
+const svg=document.querySelector('svg'),out=document.querySelector('output');
+const code=s=>'<code>'+s+'</code>';
+const zoom=innerWidth<480?1.32:1;
+const txt=(x,y,s,c,a,z)=>'<text x="'+x+'" y="'+y+'" text-anchor="'+(a||'middle')+'" style="fill:var(--'+(c||'ink')+')'+(z?';font-size:'+z*zoom+'px':'')+'">'+s+'</text>';
+const box=(x,y,w,h,c,f)=>'<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="6" fill="var(--'+c+')" fill-opacity="'+(f??.12)+'" stroke="var(--'+c+')" stroke-width="2"/>';
+const defs='<defs>'+['a','b','muted','ink'].map(c=>'<marker id="m-'+c+'" markerWidth="8" markerHeight="8" refX="6.5" refY="4" orient="auto"><path d="M0 0.5L7 4L0 7.5Z" fill="var(--'+c+')"/></marker>').join('')+'</defs>';
+const arr=(d,c,dash)=>'<path d="'+d+'" fill="none" stroke="var(--'+(c||'ink')+')" stroke-width="2.5"'+(dash?' stroke-dasharray="6 5"':'')+' marker-end="url(#m-'+(c||'ink')+')"/>';
+
+const [ia,ib]=document.querySelectorAll('input'),pat=v=>((v+16)%16).toString(2).padStart(4,'0'),sg=v=>(v>0?'+':v<0?'−':'')+Math.abs(v);
+const cx=300,cy=186,pos=(u,r)=>{const a=-Math.PI/2+u*Math.PI/8;return [cx+r*Math.cos(a),cy+r*Math.sin(a)]};
+function show(){
+ const a=+ia.value,b=+ib.value,u=(a+16)%16,s=a+b,w=(s+32)%16,sw=w>7?w-16:w,ov=s!==sw;
+ document.getElementById('av').textContent=sg(a)+' = '+pat(a);document.getElementById('bv').textContent=sg(b)+' = '+pat(b);
+ let h=defs;const [x1,y1]=pos(7.5,96),[x2,y2]=pos(7.5,176);h+='<path d="M'+x1+' '+y1+'L'+x2+' '+y2+'" stroke="var(--b)" stroke-width="2.5" stroke-dasharray="6 5"/>';
+ for(let k=0;k<16;k++){const v=k>7?k-16:k,[x,y]=pos(k,128),[tx,ty]=pos(k,165),on=k===w,st=k===u;h+='<circle cx="'+x+'" cy="'+y+'" r="19" fill="var(--'+(on?ov?'b':'a':'bg')+')" stroke="var(--'+(st?'e':on?ov?'b':'a':'line')+')" stroke-width="'+(st||on?3:1.5)+'"/><text x="'+x+'" y="'+(y+5)+'" text-anchor="middle" style="font-size:14px;fill:var(--'+(on?'bg':'ink')+')">'+sg(v)+'</text>'+txt(tx,ty+5,k.toString(2).padStart(4,'0'),'muted','middle',12)}
+ if(b){const n=Math.abs(b),d=Math.sign(b),P=[];for(let t=0;t<=n*8;t++){const q=pos(u+d*t/8,92);P.push(q[0].toFixed(1)+' '+q[1].toFixed(1))}h+=arr('M'+P.join('L'),ov?'b':'a')}
+ h+=txt(cx,cy-8,sg(a)+(b<0?' − ':' + ')+Math.abs(b),'ink','middle',18)+txt(cx,cy+20,ov?'오버플로':'= '+sg(sw),ov?'b':'a','middle',18);
+ svg.innerHTML=h;svg.setAttribute('aria-label',a+' 더하기 '+b+'의 저장값은 '+sw);
+ const p=(u+(b+16)%16),cin=((u&7)+((b+16)&7))>>3,co=p>>4;
+ out.innerHTML=code(pat(a)+' + '+pat(b)+' = '+(co?'1 ':'')+pat(w))+(co?' · 맨 앞의 1은 버린다.':'')+' '+(ov?'실제 합 '+sg(s)+'는 −8~+7을 벗어나 <em>'+sg(sw)+'</em>로 저장된다.':'저장된 값은 <b>'+sg(sw)+'</b>이다.')+' 부호 자리로 들어온 캐리 '+cin+', 나간 캐리 '+co+(cin!==co?' · <em>서로 다르다</em>':' · 서로 같다');
+}
+ia.oninput=ib.oninput=show;show();
+</script></body></html>

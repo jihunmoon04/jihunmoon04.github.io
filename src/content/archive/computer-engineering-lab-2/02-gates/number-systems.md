@@ -55,3 +55,5 @@ s를 산술 우측 시프트한 결과는 11111110으로 −2다. 음수의 최�
 −3에 16을 더하면 13이므로 하위 비트는 `1101`이다. 부호 없는 3에서 6을 빼므로 `bout=1`이다. [4비트 감산기](/archive/computer-engineering-lab-2/03-combinational/10-arithmetic)의 빌림선을 따라가도 같은 결과가 나와야 한다.
 
 </details>
+
+관련 원리 · [보수와 부호 있는 수](/archive/digital-logic/01-number-codes/complements)

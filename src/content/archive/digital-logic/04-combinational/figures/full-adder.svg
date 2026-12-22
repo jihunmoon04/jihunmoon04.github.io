@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" class="sch" viewBox="0 0 620 300" role="img" aria-label="전가산기. 합은 XOR 두 개, 캐리은 AND 세 개와 OR 하나로 만든다.">
+<path d="M250 34C275 34 290 44.5 300 55C290 65.5 275 76 250 76Q262 55 250 34Z" fill="var(--bg-soft, #f4f1ea)" stroke="var(--ink, #141312)" stroke-width="2.2" stroke-linejoin="round"/>
+<path d="M243 34Q255 55 243 76" fill="none" stroke="var(--ink, #141312)" stroke-width="2.2"/>
+<path d="M243 44H247.354" stroke="var(--ink, #141312)" stroke-width="2"/>
+<path d="M243 66H247.354" stroke="var(--ink, #141312)" stroke-width="2"/>
+<path d="M44 44L243 44" fill="none" stroke="var(--ink, #141312)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M44 66L243 66" fill="none" stroke="var(--ink, #141312)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M380 56C405 56 420 66.5 430 77C420 87.5 405 98 380 98Q392 77 380 56Z" fill="var(--bg-soft, #f4f1ea)" stroke="var(--ink, #141312)" stroke-width="2.2" stroke-linejoin="round"/>
+<path d="M373 56Q385 77 373 98" fill="none" stroke="var(--ink, #141312)" stroke-width="2.2"/>
+<path d="M373 66H377.354" stroke="var(--ink, #141312)" stroke-width="2"/>
+<path d="M373 88H377.354" stroke="var(--ink, #141312)" stroke-width="2"/>
+<path d="M300 55L340 55L340 66L373 66" fill="none" stroke="var(--ink, #141312)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M44 88L373 88" fill="none" stroke="var(--sch-blue, #1f5fa8)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M430 77L540 77" fill="none" stroke="var(--ink, #141312)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M250 131H279A19 19 0 0 1 279 169H250Z" fill="var(--bg-soft, #f4f1ea)" stroke="var(--ink, #141312)" stroke-width="2.2" stroke-linejoin="round"/>
+<path d="M90 44L90 141.45L250 141.45" fill="none" stroke="var(--ink, #141312)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M125 66L125 158.55L250 158.55" fill="none" stroke="var(--ink, #141312)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M250 186H279A19 19 0 0 1 279 224H250Z" fill="var(--bg-soft, #f4f1ea)" stroke="var(--ink, #141312)" stroke-width="2.2" stroke-linejoin="round"/>
+<path d="M90 44L90 196.45L250 196.45" fill="none" stroke="var(--ink, #141312)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M160 88L160 213.55L250 213.55" fill="none" stroke="var(--sch-blue, #1f5fa8)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M250 241H279A19 19 0 0 1 279 279H250Z" fill="var(--bg-soft, #f4f1ea)" stroke="var(--ink, #141312)" stroke-width="2.2" stroke-linejoin="round"/>
+<path d="M125 66L125 251.45L250 251.45" fill="none" stroke="var(--ink, #141312)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M160 88L160 268.55L250 268.55" fill="none" stroke="var(--sch-blue, #1f5fa8)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M400 175C428 175 444.8 190 456 205C444.8 220 428 235 400 235Q413.44 205 400 175Z" fill="var(--bg-soft, #f4f1ea)" stroke="var(--ink, #141312)" stroke-width="2.2" stroke-linejoin="round"/>
+<path d="M400 187H404.301" stroke="var(--ink, #141312)" stroke-width="2"/>
+<path d="M400 205H406.72" stroke="var(--ink, #141312)" stroke-width="2"/>
+<path d="M400 223H404.301" stroke="var(--ink, #141312)" stroke-width="2"/>
+<path d="M298 150L360 150L360 187L400 187" fill="none" stroke="var(--ink, #141312)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M298 205L400 205" fill="none" stroke="var(--ink, #141312)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M298 260L360 260L360 223L400 223" fill="none" stroke="var(--ink, #141312)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M456 205L540 205" fill="none" stroke="var(--ink, #141312)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="26" y="50" text-anchor="middle" style="font:500 17px 'JetBrains Mono', Consolas, monospace;fill:var(--ink, #141312)">x<tspan dy="4.8" font-size="12.2">i</tspan></text>
+<text x="26" y="72" text-anchor="middle" style="font:500 17px 'JetBrains Mono', Consolas, monospace;fill:var(--ink, #141312)">y<tspan dy="4.8" font-size="12.2">i</tspan></text>
+<text x="26" y="94" text-anchor="middle" style="font:500 17px 'JetBrains Mono', Consolas, monospace;fill:var(--sch-blue, #1f5fa8)">c<tspan dy="4.8" font-size="12.2">i</tspan></text>
+<text x="552" y="83" text-anchor="start" style="font:700 17px 'JetBrains Mono', Consolas, monospace;fill:var(--ink, #141312)">s<tspan dy="4.8" font-size="12.2">i</tspan></text>
+<circle cx="90" cy="44" r="4" fill="var(--ink, #141312)"/>
+<circle cx="90" cy="141.45" r="4" fill="var(--ink, #141312)"/>
+<circle cx="125" cy="66" r="4" fill="var(--ink, #141312)"/>
+<circle cx="125" cy="158.55" r="4" fill="var(--ink, #141312)"/>
+<circle cx="90" cy="44" r="4" fill="var(--ink, #141312)"/>
+<circle cx="90" cy="196.45" r="4" fill="var(--ink, #141312)"/>
+<circle cx="160" cy="88" r="4" fill="var(--sch-blue, #1f5fa8)"/>
+<circle cx="160" cy="213.55" r="4" fill="var(--sch-blue, #1f5fa8)"/>
+<circle cx="125" cy="66" r="4" fill="var(--ink, #141312)"/>
+<circle cx="125" cy="251.45" r="4" fill="var(--ink, #141312)"/>
+<circle cx="160" cy="88" r="4" fill="var(--sch-blue, #1f5fa8)"/>
+<circle cx="160" cy="268.55" r="4" fill="var(--sch-blue, #1f5fa8)"/>
+<text x="552" y="211" text-anchor="start" style="font:700 17px 'JetBrains Mono', Consolas, monospace;fill:var(--ink, #141312)">c<tspan dy="4.8" font-size="12.2">i+1</tspan></text>
+</svg>

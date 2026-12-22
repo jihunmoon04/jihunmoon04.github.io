@@ -1,0 +1,438 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="color-scheme" content="light dark" />
+<title>래치 4종 의 게이트 신호</title>
+<style>
+  :root {
+    --ink: #141312; --ink-2: #3a3835; --muted: #6e6a63;
+    --rule: rgba(20, 19, 18, 0.16); --panel: rgba(20, 19, 18, 0.04); --bg: #f4f1ea;
+    --red: #b3261e; --red-bg: rgba(179, 38, 30, 0.14);
+    --blue: #1f5fa8; --blue-bg: rgba(31, 95, 168, 0.14);
+    --green: #2e7d32; --green-bg: rgba(46, 125, 50, 0.14);
+    --amber: #a36a00; --amber-bg: rgba(163, 106, 0, 0.16);
+  }
+  :root[data-theme='night'] {
+    --ink: #ece9e2; --ink-2: #c8c4bc; --muted: #9a958d;
+    --rule: rgba(236, 233, 226, 0.18); --panel: rgba(236, 233, 226, 0.05); --bg: #141312;
+    --red: #ff8a7a; --red-bg: rgba(255, 138, 122, 0.16);
+    --blue: #8cb8f0; --blue-bg: rgba(140, 184, 240, 0.16);
+    --green: #6fd175; --green-bg: rgba(111, 209, 117, 0.16);
+    --amber: #f3bd56; --amber-bg: rgba(243, 189, 86, 0.16);
+  }
+  html { background: transparent; }
+  body { margin: 0; padding: 12px 12px 10px; color: var(--ink); font: 12.5px/1.5 'Noto Sans KR', system-ui, sans-serif; }
+  .bar { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; padding-bottom: 8px; border-bottom: 1px solid var(--rule); }
+  .bar-sep { width: 1px; height: 18px; background: var(--rule); margin: 0 2px; }
+  button {
+    appearance: none; border: 1px solid var(--rule); background: transparent; color: var(--ink);
+    padding: 4px 9px; font: 600 11.5px 'Noto Sans KR', system-ui, sans-serif; cursor: pointer;
+  }
+  button:hover { border-color: var(--ink); }
+  button.is-active { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+  button.bit-1 { background: var(--red-bg); color: var(--red); border-color: var(--red); font-family: ui-monospace, monospace; }
+  button.bit-0 { background: var(--blue-bg); color: var(--blue); border-color: var(--blue); font-family: ui-monospace, monospace; }
+  button.warn { border-color: var(--amber); color: var(--amber); }
+  .grid { display: grid; grid-template-columns: 1.35fr 1fr; gap: 10px; margin-top: 8px; align-items: start; }
+  @media (max-width: 660px) { .grid { grid-template-columns: 1fr; } }
+  .card { border: 1px solid var(--rule); background: var(--panel); padding: 8px 10px; }
+  svg { display: block; width: 100%; height: auto; user-select: none; }
+  table { width: 100%; border-collapse: collapse; font: 11.5px ui-monospace, 'JetBrains Mono', monospace; }
+  th, td { padding: 4px 6px; border-bottom: 1px solid var(--rule); text-align: center; }
+  th { font-weight: 700; color: var(--muted); }
+  tr.hit { background: var(--green-bg); font-weight: 700; }
+  tr.hit-bad { background: var(--red-bg); font-weight: 700; color: var(--red); }
+  .log { margin-top: 8px; padding: 7px 9px; border-left: 3px solid var(--ink); background: var(--panel); font-size: 12px; }
+  .log.race { border-left-color: var(--amber); background: var(--amber-bg); }
+  .badge { display: inline-block; padding: 1px 6px; font: 700 11px ui-monospace, monospace; margin-left: 6px; }
+  .b-ok { background: var(--green-bg); color: var(--green); }
+  .b-warn { background: var(--red-bg); color: var(--red); }
+</style>
+</head>
+<body>
+  <div class="bar" id="mode-bar">
+    <button data-mode="nor" class="is-active">NOR SR 래치</button>
+    <button data-mode="nand">NAND S′R′ 래치</button>
+    <button data-mode="gated-sr">게이트형 SR 래치</button>
+    <button data-mode="gated-d">게이트형 D 래치</button>
+    <span class="bar-sep"></span>
+    <span id="input-btns" style="display:flex;gap:5px;flex-wrap:wrap"></span>
+    <span id="race-btns" style="display:flex;gap:5px;flex-wrap:wrap"></span>
+  </div>
+
+  <div class="grid">
+    <div class="card">
+      <svg id="sch" viewBox="0 0 430 225"></svg>
+    </div>
+    <div class="card">
+      <div style="font-weight:700;margin-bottom:5px;display:flex;justify-content:space-between;align-items:center">
+        <span id="tbl-title">특성 표</span>
+        <span id="state-badge" class="badge b-ok">Q=0, Q′=1</span>
+      </div>
+      <table id="ttable"></table>
+      <div class="log" id="log"></div>
+    </div>
+  </div>
+
+<script>
+(() => {
+  const NS = 'http://www.w3.org/2000/svg';
+  const el = (tag, attrs = {}, txt = null) => {
+    const n = document.createElementNS(NS, tag);
+    for (const [k, v] of Object.entries(attrs)) n.setAttribute(k, v);
+    if (txt !== null) n.textContent = txt;
+    return n;
+  };
+  const col = (v) => v === 1 ? 'var(--red)' : (v === 0 ? 'var(--blue)' : 'var(--amber)');
+  const lbl = (v) => v === '?' ? '?' : String(v);
+
+  const state = { mode: 'nor', S: 0, R: 0, Sb: 1, Rb: 1, C: 1, D: 0, Q: 0, Qb: 1, race: false, wasForbidden: false, msg: '초기 상태 Q=0, Q′=1 유지 중.' };
+
+  function stepLogic(raceAction = null) {
+    state.race = false;
+    const m = state.mode;
+    if (raceAction === 'sim') {
+      if (m === 'nor') { state.S = 0; state.R = 0; }
+      else if (m === 'nand') { state.Sb = 1; state.Rb = 1; }
+      else if (m === 'gated-sr') { state.C = 0; }
+      state.Q = '?'; state.Qb = '?'; state.race = true; state.wasForbidden = false;
+      state.msg = '금지 상태에서 두 입력이 동시에 해제됨 → 두 출력이 경쟁해 결과를 예측할 수 없다';
+      render(); return;
+    }
+    if (raceAction === 'seq') {
+      if (m === 'nor') { state.S = 1; state.R = 0; state.Q = 1; state.Qb = 0; state.msg = '하나씩 해제: R만 먼저 0 → S=1이 살아있어 Q=1 결정 (이어서 S=0 하면 Q=1 유지).'; }
+      else if (m === 'nand') { state.Sb = 0; state.Rb = 1; state.Q = 1; state.Qb = 0; state.msg = '하나씩 해제: R′만 먼저 1로 복귀 → S′=0이 살아있어 Q=1 결정'; }
+      else if (m === 'gated-sr') { state.C = 1; state.S = 1; state.R = 0; state.Q = 1; state.Qb = 0; state.msg = 'C=1 상태에서 R만 먼저 0으로 내려 Q=1 확정'; }
+      state.wasForbidden = false;
+      render(); return;
+    }
+
+    if (m === 'nor') {
+      if (state.S === 1 && state.R === 1) {
+        state.Q = 0; state.Qb = 0; state.wasForbidden = true;
+        state.msg = 'S=R=1 금지 입력: 두 NOR 출력이 모두 0으로 눌림 (Q=Q′=0).';
+      } else if (state.S === 1 && state.R === 0) {
+        state.Q = 1; state.Qb = 0; state.wasForbidden = false;
+        state.msg = 'S=1, R=0 (Set): 아래 NOR가 Q′=0 → 위 NOR가 Q=1 출력.';
+      } else if (state.S === 0 && state.R === 1) {
+        state.Q = 0; state.Qb = 1; state.wasForbidden = false;
+        state.msg = 'S=0, R=1 (Reset): 위 NOR가 Q=0 → 아래 NOR가 Q′=1 출력.';
+      } else {
+        if (state.wasForbidden) {
+          state.Q = '?'; state.Qb = '?'; state.race = true;
+          state.msg = 'S=R=1에서 동시에 (0,0)이 되어 경쟁이 생긴다. 실제 회로의 결과는 예측할 수 없다.';
+        } else {
+          if (state.Q === '?') { state.Q = 0; state.Qb = 1; }
+          state.msg = `S=R=0 (Hold): 교차 루프가 기존 상태 Q=${state.Q}를 그대로 유지.`;
+        }
+        state.wasForbidden = false;
+      }
+    } else if (m === 'nand') {
+      if (state.Sb === 0 && state.Rb === 0) {
+        state.Q = 1; state.Qb = 1; state.wasForbidden = true;
+        state.msg = 'S′=R′=0 금지 입력: 두 NAND 출력이 모두 1로 고정됨 (Q=Q′=1).';
+      } else if (state.Sb === 0 && state.Rb === 1) {
+        state.Q = 1; state.Qb = 0; state.wasForbidden = false;
+        state.msg = 'S′=0, R′=1 (Active-Low Set): 위 NAND가 Q=1 → 아래 NAND가 Q′=0.';
+      } else if (state.Sb === 1 && state.Rb === 0) {
+        state.Q = 0; state.Qb = 1; state.wasForbidden = false;
+        state.msg = 'S′=1, R′=0 (Active-Low Reset): 아래 NAND가 Q′=1 → 위 NAND가 Q=0.';
+      } else {
+        if (state.wasForbidden) {
+          state.Q = '?'; state.Qb = '?'; state.race = true;
+          state.msg = 'S′=R′=0에서 동시에 (1,1)로 올라와 경쟁이 생긴다. 결과를 예측할 수 없다.';
+        } else {
+          if (state.Q === '?') { state.Q = 0; state.Qb = 1; }
+          state.msg = `S′=R′=1 (Hold): 기존 상태 Q=${state.Q} 유지.`;
+        }
+        state.wasForbidden = false;
+      }
+    } else if (m === 'gated-sr') {
+      const sp = (state.S && state.C) ? 0 : 1;
+      const rp = (state.R && state.C) ? 0 : 1;
+      if (state.C === 0) {
+        if (state.wasForbidden) {
+          state.Q = '?'; state.Qb = '?'; state.race = true;
+          state.msg = 'S=R=1 상태에서 C가 1→0으로 내려가 S′=R′이 동시 0→1. 경쟁 발생.';
+        } else {
+          if (state.Q === '?') { state.Q = 0; state.Qb = 1; }
+          state.msg = `C=0 (닫힘): 앞단 두 NAND 출력 S′=R′=1로 차단되어 Q=${state.Q} 유지.`;
+        }
+        state.wasForbidden = false;
+      } else {
+        if (state.S === 1 && state.R === 1) {
+          state.Q = 1; state.Qb = 1; state.wasForbidden = true;
+          state.msg = 'C=1, S=R=1 (금지): S′=R′=0 → 내부 S′R′ 래치가 Q=Q′=1 출력';
+        } else if (state.S === 1) {
+          state.Q = 1; state.Qb = 0; state.wasForbidden = false;
+          state.msg = 'C=1, S=1, R=0: S′=0, R′=1 → Q=1, Q′=0 (Set).';
+        } else if (state.R === 1) {
+          state.Q = 0; state.Qb = 1; state.wasForbidden = false;
+          state.msg = 'C=1, S=0, R=1: S′=1, R′=0 → Q=0, Q′=1 (Reset).';
+        } else {
+          if (state.Q === '?') { state.Q = 0; state.Qb = 1; }
+          state.wasForbidden = false;
+          state.msg = `C=1, S=R=0: S′=R′=1 → 현재 상태 Q=${state.Q} 유지.`;
+        }
+      }
+    } else if (m === 'gated-d') {
+      state.wasForbidden = false;
+      if (state.C === 0) {
+        if (state.Q === '?') { state.Q = 0; state.Qb = 1; }
+        state.msg = `C=0 (닫힘): D=${state.D} 변화가 차단되어 기존 Q=${state.Q} 유지.`;
+      } else {
+        state.Q = state.D; state.Qb = 1 - state.D;
+        state.msg = `C=1 (투명 열림): 인버터 덕분에 S=${state.D}, R=${1 - state.D} → Q=${state.Q} 즉시 추적.`;
+      }
+    }
+    render();
+  }
+
+  function renderControls() {
+    document.querySelectorAll('#mode-bar button[data-mode]').forEach(b => {
+      b.classList.toggle('is-active', b.dataset.mode === state.mode);
+    });
+    const ib = document.getElementById('input-btns');
+    ib.replaceChildren();
+    const mkBtn = (text, val, cb) => {
+      const b = document.createElement('button');
+      b.textContent = `${text} = ${val}`;
+      b.className = val ? 'bit-1' : 'bit-0';
+      b.onclick = cb;
+      ib.appendChild(b);
+    };
+    if (state.mode === 'nor') {
+      mkBtn('S', state.S, () => { state.S = 1 - state.S; stepLogic(); });
+      mkBtn('R', state.R, () => { state.R = 1 - state.R; stepLogic(); });
+    } else if (state.mode === 'nand') {
+      mkBtn('S′', state.Sb, () => { state.Sb = 1 - state.Sb; stepLogic(); });
+      mkBtn('R′', state.Rb, () => { state.Rb = 1 - state.Rb; stepLogic(); });
+    } else if (state.mode === 'gated-sr') {
+      mkBtn('C', state.C, () => { state.C = 1 - state.C; stepLogic(); });
+      mkBtn('S', state.S, () => { state.S = 1 - state.S; stepLogic(); });
+      mkBtn('R', state.R, () => { state.R = 1 - state.R; stepLogic(); });
+    } else {
+      mkBtn('C', state.C, () => { state.C = 1 - state.C; stepLogic(); });
+      mkBtn('D', state.D, () => { state.D = 1 - state.D; stepLogic(); });
+    }
+
+    const rb = document.getElementById('race-btns');
+    rb.replaceChildren();
+    if (state.mode !== 'gated-d') {
+      const bSim = document.createElement('button');
+      bSim.className = 'warn';
+      bSim.textContent = '금지 → 동시에 해제';
+      bSim.onclick = () => {
+        if (state.mode === 'nor') { state.S = 1; state.R = 1; }
+        else if (state.mode === 'nand') { state.Sb = 0; state.Rb = 0; }
+        else { state.S = 1; state.R = 1; state.C = 1; }
+        stepLogic('sim');
+      };
+      const bSeq = document.createElement('button');
+      bSeq.textContent = '금지 → 하나씩 해제';
+      bSeq.onclick = () => stepLogic('seq');
+      rb.append(bSim, bSeq);
+    }
+  }
+
+  function norPath(x, y) {
+    return `M ${x - 6} ${y - 20} Q ${x + 6} ${y} ${x - 6} ${y + 20} L ${x + 24} ${y + 20} Q ${x + 44} ${y + 20} ${x + 54} ${y} Q ${x + 44} ${y - 20} ${x + 24} ${y - 20} Z`;
+  }
+  function nandPath(x, y) {
+    return `M ${x} ${y - 20} L ${x + 28} ${y - 20} A 20 20 0 0 1 ${x + 28} ${y + 20} L ${x} ${y + 20} Z`;
+  }
+
+  function renderSvg() {
+    const svg = document.getElementById('sch');
+    svg.replaceChildren();
+    const wire = (pts, val) => el('polyline', {
+      points: pts, fill: 'none', stroke: col(val),
+      'stroke-width': 2.2, 'stroke-linecap': 'round', 'stroke-linejoin': 'round',
+      ...(val === '?' ? { 'stroke-dasharray': '4 3' } : {})
+    });
+    const gate = (d, label, bx, by) => {
+      svg.append(
+        el('path', { d, fill: 'var(--bg)', stroke: 'var(--ink)', 'stroke-width': 1.7 }),
+        el('circle', { cx: bx, cy: by, r: 4, fill: 'var(--bg)', stroke: 'var(--ink)', 'stroke-width': 1.5 }),
+        el('text', { x: bx - 32, y: by + 4, 'text-anchor': 'middle', style: 'font:700 10.5px sans-serif;fill:var(--muted)' }, label)
+      );
+    };
+
+    if (state.mode === 'nor' || state.mode === 'nand') {
+      const isNor = state.mode === 'nor';
+      const topIn = isNor ? state.R : state.Sb;
+      const botIn = isNor ? state.S : state.Rb;
+      const topName = isNor ? `R=${topIn}` : `S′=${topIn}`;
+      const botName = isNor ? `S=${botIn}` : `R′=${botIn}`;
+
+      svg.append(
+        wire('330,68 330,98 118,136 118,150 156,150', state.Q),
+        wire('330,164 330,136 118,98 118,82 156,82', state.Qb),
+        wire(`46,56 156,56`, topIn),
+        wire(`46,176 156,176`, botIn),
+        wire('226,68 380,68', state.Q),
+        wire('226,164 380,164', state.Qb),
+        el('circle', { cx: 330, cy: 68, r: 3.5, fill: col(state.Q) }),
+        el('circle', { cx: 330, cy: 164, r: 3.5, fill: col(state.Qb) })
+      );
+      gate(isNor ? norPath(158, 68) : nandPath(158, 68), isNor ? 'NOR' : 'NAND', 220, 68);
+      gate(isNor ? norPath(158, 164) : nandPath(158, 164), isNor ? 'NOR' : 'NAND', 220, 164);
+
+      svg.append(
+        el('text', { x: 18, y: 60, style: `font:700 13px ui-monospace,monospace;fill:${col(topIn)}` }, topName),
+        el('text', { x: 18, y: 180, style: `font:700 13px ui-monospace,monospace;fill:${col(botIn)}` }, botName),
+        el('text', { x: 386, y: 72, style: `font:700 13px ui-monospace,monospace;fill:${col(state.Q)}` }, `Q=${lbl(state.Q)}`),
+        el('text', { x: 386, y: 168, style: `font:700 13px ui-monospace,monospace;fill:${col(state.Qb)}` }, `Q′=${lbl(state.Qb)}`),
+        el('text', { x: 215, y: 210, 'text-anchor': 'middle', style: 'font:11px sans-serif;fill:var(--muted)' }, isNor ? 'NOR 래치는 위 입력이 R, 아래가 S' : 'NAND S′R′ 래치는 위 입력이 S′, 아래가 R′')
+      );
+    } else {
+      const isD = state.mode === 'gated-d';
+      const topIn = isD ? state.D : state.S;
+      const botIn = isD ? (1 - state.D) : state.R;
+      const sp = (topIn && state.C) ? 0 : 1;
+      const rp = (botIn && state.C) ? 0 : 1;
+
+      if (isD) {
+
+        svg.append(
+          wire('44,54 128,54', state.D),
+          wire('68,54 68,118', state.D),
+          el('circle', { cx: 68, cy: 54, r: 3, fill: col(state.D) }),
+          el('polygon', { points: '54,118 82,118 68,144', fill: 'var(--bg)', stroke: 'var(--ink)', 'stroke-width': 1.6 }),
+          el('circle', { cx: 68, cy: 149, r: 3.5, fill: 'var(--bg)', stroke: 'var(--ink)', 'stroke-width': 1.4 }),
+          wire('68,153 68,178 128,178', botIn),
+          el('text', { x: 16, y: 58, style: `font:700 13px ui-monospace,monospace;fill:${col(state.D)}` }, `D=${state.D}`)
+        );
+      } else {
+        svg.append(
+          wire('44,54 128,54', state.S),
+          wire('44,178 128,178', state.R),
+          el('text', { x: 16, y: 58, style: `font:700 13px ui-monospace,monospace;fill:${col(state.S)}` }, `S=${state.S}`),
+          el('text', { x: 16, y: 182, style: `font:700 13px ui-monospace,monospace;fill:${col(state.R)}` }, `R=${state.R}`)
+        );
+      }
+
+      svg.append(
+        wire('112,76 112,156', state.C),
+        wire('96,116 112,116', state.C),
+        wire('112,76 128,76', state.C),
+        wire('112,156 128,156', state.C),
+        el('circle', { cx: 112, cy: 116, r: 3, fill: col(state.C) }),
+        el('text', { x: 84, y: 110, style: `font:700 12px ui-monospace,monospace;fill:${col(state.C)}` }, `C=${state.C}`)
+      );
+
+      svg.append(
+        wire('184,65 266,65', sp),
+        wire('184,167 266,167', rp),
+        el('text', { x: 224, y: 57, 'text-anchor': 'middle', style: `font:700 11.5px ui-monospace,monospace;fill:${col(sp)}` }, `S′=${sp}`),
+        el('text', { x: 224, y: 185, 'text-anchor': 'middle', style: `font:700 11.5px ui-monospace,monospace;fill:${col(rp)}` }, `R′=${rp}`),
+
+        wire('356,77 356,102 244,132 244,151 266,151', state.Q),
+        wire('356,155 356,132 244,102 244,83 266,83', state.Qb),
+        wire('326,77 386,77', state.Q),
+        wire('326,155 386,155', state.Qb),
+        el('circle', { cx: 356, cy: 77, r: 3.3, fill: col(state.Q) }),
+        el('circle', { cx: 356, cy: 155, r: 3.3, fill: col(state.Qb) })
+      );
+      gate(nandPath(128, 65), 'A', 180, 65);
+      gate(nandPath(128, 167), 'B', 180, 167);
+      gate(nandPath(266, 77), 'N', 318, 77);
+      gate(nandPath(266, 155), 'N', 318, 155);
+      svg.append(
+        el('text', { x: 392, y: 81, style: `font:700 12.5px ui-monospace,monospace;fill:${col(state.Q)}` }, `Q=${lbl(state.Q)}`),
+        el('text', { x: 392, y: 159, style: `font:700 12.5px ui-monospace,monospace;fill:${col(state.Qb)}` }, `Q′=${lbl(state.Qb)}`),
+        el('text', { x: 215, y: 212, 'text-anchor': 'middle', style: 'font:11px sans-serif;fill:var(--muted)' }, isD ? '인버터로 인해 S′과 R′은 C=1일 때 절대 동시에 0이 되지 않음' : 'C=0이면 S′=R′=1이 되어 내부 S′R′ 래치가 현재 값을 잠금')
+      );
+    }
+  }
+
+  function renderTable() {
+    const tbl = document.getElementById('ttable');
+    tbl.replaceChildren();
+    const specs = {
+      nor: {
+        title: 'NOR SR 특성 표',
+        cols: ['S', 'R', 'Q⁺', '(Q′)⁺', '동작'],
+        rows: [
+          ['0', '0', 'Q', 'Q′', '유지', () => state.S === 0 && state.R === 0, false],
+          ['0', '1', '0', '1', '리셋', () => state.S === 0 && state.R === 1, false],
+          ['1', '0', '1', '0', '셋', () => state.S === 1 && state.R === 0, false],
+          ['1', '1', '0*', '0*', '금지', () => state.S === 1 && state.R === 1, true],
+        ]
+      },
+      nand: {
+        title: 'NAND S′R′ 특성 표',
+        cols: ['S′', 'R′', 'Q⁺', '(Q′)⁺', '동작'],
+        rows: [
+          ['0', '0', '1*', '1*', '금지', () => state.Sb === 0 && state.Rb === 0, true],
+          ['0', '1', '1', '0', '셋', () => state.Sb === 0 && state.Rb === 1, false],
+          ['1', '0', '0', '1', '리셋', () => state.Sb === 1 && state.Rb === 0, false],
+          ['1', '1', 'Q', 'Q′', '유지', () => state.Sb === 1 && state.Rb === 1, false],
+        ]
+      },
+      'gated-sr': {
+        title: '게이트형 SR 특성 표',
+        cols: ['S', 'R', 'C', 'Q⁺', '동작'],
+        rows: [
+          ['0', '0', '1', 'Q', '유지', () => state.C === 1 && state.S === 0 && state.R === 0, false],
+          ['0', '1', '1', '0', '리셋', () => state.C === 1 && state.S === 0 && state.R === 1, false],
+          ['1', '0', '1', '1', '셋', () => state.C === 1 && state.S === 1 && state.R === 0, false],
+          ['1', '1', '1', '1*', '금지', () => state.C === 1 && state.S === 1 && state.R === 1, true],
+          ['X', 'X', '0', 'Q', '차단', () => state.C === 0, false],
+        ]
+      },
+      'gated-d': {
+        title: '게이트형 D 특성 표',
+        cols: ['D', 'C', 'Q⁺', '(Q′)⁺', '동작'],
+        rows: [
+          ['0', '1', '0', '1', '투명(0)', () => state.C === 1 && state.D === 0, false],
+          ['1', '1', '1', '0', '투명(1)', () => state.C === 1 && state.D === 1, false],
+          ['X', '0', 'Q', 'Q′', '닫힘(유지)', () => state.C === 0, false],
+        ]
+      }
+    };
+    const sp = specs[state.mode];
+    document.getElementById('tbl-title').textContent = sp.title;
+    const trh = document.createElement('tr');
+    sp.cols.forEach(c => { const th = document.createElement('th'); th.textContent = c; trh.appendChild(th); });
+    tbl.appendChild(trh);
+    sp.rows.forEach(r => {
+      const tr = document.createElement('tr');
+      const isHit = r[5]();
+      if (isHit) tr.className = r[6] ? 'hit-bad' : 'hit';
+      for (let i = 0; i < 5; i++) {
+        const td = document.createElement('td');
+        td.textContent = r[i];
+        tr.appendChild(td);
+      }
+      tbl.appendChild(tr);
+    });
+  }
+
+  function render() {
+    renderControls();
+    renderSvg();
+    renderTable();
+    const b = document.getElementById('state-badge');
+    b.textContent = `Q=${lbl(state.Q)}, Q′=${lbl(state.Qb)}`;
+    b.className = 'badge ' + ((state.race || state.wasForbidden) ? 'b-warn' : 'b-ok');
+    const log = document.getElementById('log');
+    log.textContent = state.msg;
+    log.className = 'log' + (state.race ? ' race' : '');
+  }
+
+  document.querySelectorAll('#mode-bar button[data-mode]').forEach(b => {
+    b.onclick = () => {
+      state.mode = b.dataset.mode;
+      state.Q = 0; state.Qb = 1; state.S = 0; state.R = 0; state.Sb = 1; state.Rb = 1; state.C = 1; state.D = 0;
+      state.wasForbidden = false; state.race = false;
+      stepLogic();
+    };
+  });
+  stepLogic();
+})();
+</script>
+</body>
+</html>

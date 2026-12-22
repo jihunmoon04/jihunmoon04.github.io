@@ -57,3 +57,5 @@ assign mux = b ? c : ~d;
 같은 BCD를 가진 i와 i+8을 비교한다. 예를 들어 6과 14는 모두 1이다. 0부터 7까지 여덟 쌍을 대조하면 식에서 A가 사라진 이유를 진리표로도 확인할 수 있다.
 
 </details>
+
+관련 원리 · [최소항과 최대항](/archive/digital-logic/02-boolean/canonical-forms), [카르노 맵의 구조](/archive/digital-logic/03-minimization/karnaugh-map)

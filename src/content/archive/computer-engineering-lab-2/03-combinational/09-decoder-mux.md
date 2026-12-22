@@ -167,3 +167,5 @@ MUX TB에서 `a=1, b=0`이면 선택값은 `{b,a}=01`이다. 이때 활성화되
 한 선만 0이고 나머지는 1이라 네 선의 OR는 항상 1이다. 필요한 최소항의 활성 Low 출력들을 NAND로 묶으면 선택한 항 중 하나라도 0일 때 1을 얻는다.
 
 </details>
+
+관련 원리 · [디코더](/archive/digital-logic/04-combinational/decoder), [멀티플렉서](/archive/digital-logic/04-combinational/multiplexer)

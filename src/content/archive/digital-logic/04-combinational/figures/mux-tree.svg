@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" class="sch" viewBox="0 0 640 330" role="img" aria-label="f = Σm(0,1,5,6,7,9,13,14)를 4-to-1 하나와 2-to-1 세 개로 구현한 멀티플렉서 트리">
+<path d="M420 40L510 78.4V241.6L420 280Z" fill="var(--bg-soft, #f4f1ea)" stroke="var(--ink, #141312)" stroke-width="2.2" stroke-linejoin="round"/>
+<path d="M510 160L570 160" fill="none" stroke="var(--ink, #141312)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M451.5 266.56L451.5 296" fill="none" stroke="var(--ink, #141312)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M478.5 255.04L478.5 296" fill="none" stroke="var(--ink, #141312)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M330 70L420 70" fill="none" stroke="var(--ink, #141312)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M200 92L244 101.92V144.08L200 154Z" fill="var(--bg-soft, #f4f1ea)" stroke="var(--ink, #141312)" stroke-width="2.2" stroke-linejoin="round"/>
+<path d="M172 107.5L200 107.5" fill="none" stroke="var(--ink, #141312)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M172 138.5L200 138.5" fill="none" stroke="var(--ink, #141312)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M244 123L340 123L380 123L380 130L420 130" fill="none" stroke="var(--ink, #141312)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M222 149.04L222 161.04" fill="none" stroke="var(--sch-blue, #1f5fa8)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M200 168L244 177.92V220.08L200 230Z" fill="var(--bg-soft, #f4f1ea)" stroke="var(--ink, #141312)" stroke-width="2.2" stroke-linejoin="round"/>
+<path d="M172 183.5L200 183.5" fill="none" stroke="var(--ink, #141312)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M172 214.5L200 214.5" fill="none" stroke="var(--ink, #141312)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M244 199L340 199L380 199L380 190L420 190" fill="none" stroke="var(--ink, #141312)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M222 225.04L222 237.04" fill="none" stroke="var(--sch-blue, #1f5fa8)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M200 244L244 253.92V296.08L200 306Z" fill="var(--bg-soft, #f4f1ea)" stroke="var(--ink, #141312)" stroke-width="2.2" stroke-linejoin="round"/>
+<path d="M172 259.5L200 259.5" fill="none" stroke="var(--ink, #141312)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M172 290.5L200 290.5" fill="none" stroke="var(--ink, #141312)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M244 275L340 275L380 275L380 250L420 250" fill="none" stroke="var(--ink, #141312)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M222 301.04L222 313.04" fill="none" stroke="var(--sch-blue, #1f5fa8)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="426" y="75" text-anchor="start" style="font:500 14px 'JetBrains Mono', Consolas, monospace;fill:var(--ink, #141312)">0</text>
+<text x="426" y="135" text-anchor="start" style="font:500 14px 'JetBrains Mono', Consolas, monospace;fill:var(--ink, #141312)">1</text>
+<text x="426" y="195" text-anchor="start" style="font:500 14px 'JetBrains Mono', Consolas, monospace;fill:var(--ink, #141312)">2</text>
+<text x="426" y="255" text-anchor="start" style="font:500 14px 'JetBrains Mono', Consolas, monospace;fill:var(--ink, #141312)">3</text>
+<text x="580" y="166" text-anchor="start" style="font:700 17px 'JetBrains Mono', Consolas, monospace;fill:var(--ink, #141312)">f</text>
+<text x="451.5" y="316" text-anchor="middle" style="font:500 17px 'JetBrains Mono', Consolas, monospace;fill:var(--ink, #141312)">w</text>
+<text x="478.5" y="316" text-anchor="middle" style="font:500 17px 'JetBrains Mono', Consolas, monospace;fill:var(--ink, #141312)">x</text>
+<text x="322" y="76" text-anchor="end" style="font:500 17px 'JetBrains Mono', Consolas, monospace;fill:var(--ink, #141312)">y′</text>
+<text x="206" y="112.5" text-anchor="start" style="font:500 14px 'JetBrains Mono', Consolas, monospace;fill:var(--ink, #141312)">0</text>
+<text x="206" y="143.5" text-anchor="start" style="font:500 14px 'JetBrains Mono', Consolas, monospace;fill:var(--ink, #141312)">1</text>
+<text x="164" y="113.5" text-anchor="end" style="font:500 17px 'JetBrains Mono', Consolas, monospace;fill:var(--ink, #141312)">z</text>
+<text x="164" y="144.5" text-anchor="end" style="font:500 17px 'JetBrains Mono', Consolas, monospace;fill:var(--ink, #141312)">1</text>
+<text x="232" y="163.04" text-anchor="start" style="font:500 15px 'JetBrains Mono', Consolas, monospace;fill:var(--sch-blue, #1f5fa8)">y</text>
+<text x="312" y="115" text-anchor="middle" style="font:500 14px 'JetBrains Mono', Consolas, monospace;fill:var(--muted, #6e6a63)">I<tspan dy="3.9" font-size="10.1">1</tspan><tspan dy="-3.9"> </tspan>= y + z</text>
+<text x="206" y="188.5" text-anchor="start" style="font:500 14px 'JetBrains Mono', Consolas, monospace;fill:var(--ink, #141312)">0</text>
+<text x="206" y="219.5" text-anchor="start" style="font:500 14px 'JetBrains Mono', Consolas, monospace;fill:var(--ink, #141312)">1</text>
+<text x="164" y="189.5" text-anchor="end" style="font:500 17px 'JetBrains Mono', Consolas, monospace;fill:var(--ink, #141312)">z</text>
+<text x="164" y="220.5" text-anchor="end" style="font:500 17px 'JetBrains Mono', Consolas, monospace;fill:var(--ink, #141312)">0</text>
+<text x="232" y="239.04" text-anchor="start" style="font:500 15px 'JetBrains Mono', Consolas, monospace;fill:var(--sch-blue, #1f5fa8)">y</text>
+<text x="312" y="191" text-anchor="middle" style="font:500 14px 'JetBrains Mono', Consolas, monospace;fill:var(--muted, #6e6a63)">I<tspan dy="3.9" font-size="10.1">2</tspan><tspan dy="-3.9"> </tspan>= y′z</text>
+<text x="206" y="264.5" text-anchor="start" style="font:500 14px 'JetBrains Mono', Consolas, monospace;fill:var(--ink, #141312)">0</text>
+<text x="206" y="295.5" text-anchor="start" style="font:500 14px 'JetBrains Mono', Consolas, monospace;fill:var(--ink, #141312)">1</text>
+<text x="164" y="265.5" text-anchor="end" style="font:500 17px 'JetBrains Mono', Consolas, monospace;fill:var(--ink, #141312)">z</text>
+<text x="164" y="296.5" text-anchor="end" style="font:500 17px 'JetBrains Mono', Consolas, monospace;fill:var(--ink, #141312)">z′</text>
+<text x="232" y="315.04" text-anchor="start" style="font:500 15px 'JetBrains Mono', Consolas, monospace;fill:var(--sch-blue, #1f5fa8)">y</text>
+<text x="312" y="267" text-anchor="middle" style="font:500 14px 'JetBrains Mono', Consolas, monospace;fill:var(--muted, #6e6a63)">I<tspan dy="3.9" font-size="10.1">3</tspan><tspan dy="-3.9"> </tspan>= y ⊕ z</text>
+</svg>

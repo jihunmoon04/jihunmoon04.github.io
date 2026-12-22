@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" class="sch" viewBox="0 0 620 190" role="img" aria-label="D 래치의 파형. C가 1인 동안 Q가 D를 따라가고 0이 되면 마지막 값을 유지한다.">
+<rect x="142" y="20" width="168" height="146" fill="var(--sch-green-bg, rgba(46,125,50,.12))"/>
+<rect x="430" y="20" width="96" height="146" fill="var(--sch-green-bg, rgba(46,125,50,.12))"/>
+<path d="M70 56H142L142 30H310L310 56H430L430 30H526L526 56H598" fill="none" stroke="var(--sch-blue, #1f5fa8)" stroke-width="2.4" stroke-linejoin="round"/>
+<path d="M70 106H94L94 80H118L118 106H190L190 80H238L238 106H274L274 80H358L358 106H466L466 80H490L490 106H550L550 80H598" fill="none" stroke="var(--ink, #141312)" stroke-width="2.4" stroke-linejoin="round"/>
+<path d="M70 156H190L190 130H238L238 156H274L274 130H430L430 156H466L466 130H490L490 156H598" fill="none" stroke="var(--sch-red, #b3261e)" stroke-width="2.4" stroke-linejoin="round"/>
+<text x="58" y="49" text-anchor="end" style="font:500 16px 'JetBrains Mono', Consolas, monospace;fill:var(--sch-blue, #1f5fa8)">C</text>
+<text x="58" y="99" text-anchor="end" style="font:500 16px 'JetBrains Mono', Consolas, monospace;fill:var(--ink, #141312)">D</text>
+<text x="58" y="149" text-anchor="end" style="font:500 16px 'JetBrains Mono', Consolas, monospace;fill:var(--sch-red, #b3261e)">Q</text>
+<text x="226" y="184" text-anchor="middle" style="font:500 14px 'Noto Sans KR', 'Pretendard', system-ui, sans-serif;fill:var(--sch-green, #2e7d32)">열림</text>
+<text x="370" y="184" text-anchor="middle" style="font:500 14px 'Noto Sans KR', 'Pretendard', system-ui, sans-serif;fill:var(--muted, #6e6a63)">닫힘</text>
+<text x="478" y="184" text-anchor="middle" style="font:500 14px 'Noto Sans KR', 'Pretendard', system-ui, sans-serif;fill:var(--sch-green, #2e7d32)">열림</text>
+</svg>

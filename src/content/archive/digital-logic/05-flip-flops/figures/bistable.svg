@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" class="sch" viewBox="-100 0 620 220" role="img" aria-label="NOT 게이트 두 개의 출력을 서로의 입력에 연결한 쌍안정 소자">
+<path d="M170 38L202 55L170 72Z" fill="var(--bg-soft, #f4f1ea)" stroke="var(--ink, #141312)" stroke-width="2.2" stroke-linejoin="round"/>
+<circle cx="207" cy="55" r="5" fill="var(--bg-soft, #f4f1ea)" stroke="var(--ink, #141312)" stroke-width="2.2" stroke-linejoin="round"/>
+<path d="M170 148L202 165L170 182Z" fill="var(--bg-soft, #f4f1ea)" stroke="var(--ink, #141312)" stroke-width="2.2" stroke-linejoin="round"/>
+<circle cx="207" cy="165" r="5" fill="var(--bg-soft, #f4f1ea)" stroke="var(--ink, #141312)" stroke-width="2.2" stroke-linejoin="round"/>
+<path d="M212 55L238 55L238 94L144 126L144 165L170 165" fill="none" stroke="var(--ink, #141312)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M212 165L238 165L238 126L144 94L144 55L170 55" fill="none" stroke="var(--ink, #141312)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M238 55L330 55" fill="none" stroke="var(--ink, #141312)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M238 165L330 165" fill="none" stroke="var(--ink, #141312)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="238" cy="55" r="4" fill="var(--ink, #141312)"/>
+<circle cx="238" cy="165" r="4" fill="var(--ink, #141312)"/>
+<text x="340" y="61" text-anchor="start" style="font:700 17px 'JetBrains Mono', Consolas, monospace;fill:var(--ink, #141312)">Q</text>
+<text x="340" y="171" text-anchor="start" style="font:700 17px 'JetBrains Mono', Consolas, monospace;fill:var(--ink, #141312)">Q′</text>
+</svg>

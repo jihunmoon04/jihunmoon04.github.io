@@ -132,3 +132,5 @@ RS/JK TB는 먼저 유효한 세트 또는 리셋을 주고, 클록이 움직이
 래치는 직전 High 구간에 마지막으로 전달된 0을 기억하고, 플립플롭은 직전 상승 순간의 1을 기억한다. 다음 상승에서 D가 계속 0이면 둘 다 0이 된다.
 
 </details>
+
+관련 원리 · [래치](/archive/digital-logic/05-flip-flops/latches), [에지 트리거 플립플롭](/archive/digital-logic/05-flip-flops/edge-triggered)

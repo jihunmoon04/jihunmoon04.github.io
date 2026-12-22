@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" class="sch" viewBox="-30 0 620 230" role="img" aria-label="2-to-4 디코더 두 개와 NOT 게이트로 만든 3-to-8 디코더. x2가 두 디코더 가운데 하나만 켠다.">
+<rect x="300" y="30" width="110" height="80" rx="4" fill="var(--bg-soft, #f4f1ea)" stroke="var(--ink, #141312)" stroke-width="2.2"/>
+<path d="M410 43L440 43" fill="none" stroke="var(--ink, #141312)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M410 61L440 61" fill="none" stroke="var(--ink, #141312)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M410 79L440 79" fill="none" stroke="var(--ink, #141312)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M410 97L440 97" fill="none" stroke="var(--ink, #141312)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="300" y="136" width="110" height="80" rx="4" fill="var(--bg-soft, #f4f1ea)" stroke="var(--ink, #141312)" stroke-width="2.2"/>
+<path d="M410 149L440 149" fill="none" stroke="var(--ink, #141312)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M410 167L440 167" fill="none" stroke="var(--ink, #141312)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M410 185L440 185" fill="none" stroke="var(--ink, #141312)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M410 203L440 203" fill="none" stroke="var(--ink, #141312)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M56 44L298 44" fill="none" stroke="var(--ink, #141312)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M230 44L230 150L298 150" fill="none" stroke="var(--ink, #141312)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M56 68L298 68" fill="none" stroke="var(--ink, #141312)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M205 68L205 174L298 174" fill="none" stroke="var(--ink, #141312)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M56 206L298 206" fill="none" stroke="var(--sch-blue, #1f5fa8)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M150 83L182 100L150 117Z" fill="var(--bg-soft, #f4f1ea)" stroke="var(--sch-blue, #1f5fa8)" stroke-width="2.2" stroke-linejoin="round"/>
+<circle cx="187" cy="100" r="5" fill="var(--bg-soft, #f4f1ea)" stroke="var(--sch-blue, #1f5fa8)" stroke-width="2.2" stroke-linejoin="round"/>
+<path d="M110 206L110 100L150 100" fill="none" stroke="var(--sch-blue, #1f5fa8)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M192 100L298 100" fill="none" stroke="var(--sch-blue, #1f5fa8)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="355" y="76" text-anchor="middle" style="font:700 17px 'Noto Sans KR', 'Pretendard', system-ui, sans-serif;fill:var(--ink, #141312)">2-to-4</text>
+<text x="452" y="76" text-anchor="start" style="font:500 17px 'JetBrains Mono', Consolas, monospace;fill:var(--ink, #141312)">z<tspan dy="4.8" font-size="12.2">0</tspan><tspan dy="-4.8"> </tspan>… z<tspan dy="4.8" font-size="12.2">3</tspan></text>
+<text x="308" y="102" text-anchor="start" style="font:500 14px 'JetBrains Mono', Consolas, monospace;fill:var(--sch-blue, #1f5fa8)">E</text>
+<text x="355" y="182" text-anchor="middle" style="font:700 17px 'Noto Sans KR', 'Pretendard', system-ui, sans-serif;fill:var(--ink, #141312)">2-to-4</text>
+<text x="452" y="182" text-anchor="start" style="font:500 17px 'JetBrains Mono', Consolas, monospace;fill:var(--ink, #141312)">z<tspan dy="4.8" font-size="12.2">4</tspan><tspan dy="-4.8"> </tspan>… z<tspan dy="4.8" font-size="12.2">7</tspan></text>
+<text x="308" y="208" text-anchor="start" style="font:500 14px 'JetBrains Mono', Consolas, monospace;fill:var(--sch-blue, #1f5fa8)">E</text>
+<text x="24" y="50" text-anchor="start" style="font:500 17px 'JetBrains Mono', Consolas, monospace;fill:var(--ink, #141312)">x<tspan dy="4.8" font-size="12.2">1</tspan></text>
+<circle cx="230" cy="44" r="4" fill="var(--ink, #141312)"/>
+<text x="24" y="74" text-anchor="start" style="font:500 17px 'JetBrains Mono', Consolas, monospace;fill:var(--ink, #141312)">x<tspan dy="4.8" font-size="12.2">0</tspan></text>
+<circle cx="205" cy="68" r="4" fill="var(--ink, #141312)"/>
+<text x="24" y="212" text-anchor="start" style="font:500 17px 'JetBrains Mono', Consolas, monospace;fill:var(--sch-blue, #1f5fa8)">x<tspan dy="4.8" font-size="12.2">2</tspan></text>
+<circle cx="110" cy="206" r="4" fill="var(--sch-blue, #1f5fa8)"/>
+</svg>

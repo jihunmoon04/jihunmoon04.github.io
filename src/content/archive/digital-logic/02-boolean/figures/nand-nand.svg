@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" class="sch" viewBox="0 0 660 214" role="img" aria-label="ab + cd를 AND–OR 회로에서 NAND–NAND 회로로 바꾸는 세 단계. 가운데 선에 부정을 두 번 넣어도 값은 같다.">
+<path d="M34 56H60A18 18 0 0 1 60 92H34Z" fill="var(--bg-soft, #f4f1ea)" stroke="var(--ink, #141312)" stroke-width="2.2" stroke-linejoin="round"/>
+<path d="M34 134H60A18 18 0 0 1 60 170H34Z" fill="var(--bg-soft, #f4f1ea)" stroke="var(--ink, #141312)" stroke-width="2.2" stroke-linejoin="round"/>
+<path d="M20 65.9L34 65.9" fill="none" stroke="var(--ink, #141312)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M20 82.1L34 82.1" fill="none" stroke="var(--ink, #141312)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M20 143.9L34 143.9" fill="none" stroke="var(--ink, #141312)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M20 160.1L34 160.1" fill="none" stroke="var(--ink, #141312)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M130 91C154 91 168.4 102 178 113C168.4 124 154 135 130 135Q141.52 113 130 91Z" fill="var(--bg-soft, #f4f1ea)" stroke="var(--ink, #141312)" stroke-width="2.2" stroke-linejoin="round"/>
+<path d="M130 103.1H134.594" stroke="var(--ink, #141312)" stroke-width="2"/>
+<path d="M130 122.9H134.594" stroke="var(--ink, #141312)" stroke-width="2"/>
+<path d="M78 74L106 74L106 103.1L130 103.1" fill="none" stroke="var(--ink, #141312)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M78 152L106 152L106 122.9L130 122.9" fill="none" stroke="var(--ink, #141312)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M178 113L196 113" fill="none" stroke="var(--ink, #141312)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M259 56H285A18 18 0 0 1 285 92H259Z" fill="var(--bg-soft, #f4f1ea)" stroke="var(--ink, #141312)" stroke-width="2.2" stroke-linejoin="round"/>
+<circle cx="308" cy="74" r="5" fill="var(--bg-soft, #f4f1ea)" stroke="var(--ink, #141312)" stroke-width="2.2" stroke-linejoin="round"/>
+<path d="M259 134H285A18 18 0 0 1 285 170H259Z" fill="var(--bg-soft, #f4f1ea)" stroke="var(--ink, #141312)" stroke-width="2.2" stroke-linejoin="round"/>
+<circle cx="308" cy="152" r="5" fill="var(--bg-soft, #f4f1ea)" stroke="var(--ink, #141312)" stroke-width="2.2" stroke-linejoin="round"/>
+<path d="M245 65.9L259 65.9" fill="none" stroke="var(--ink, #141312)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M245 82.1L259 82.1" fill="none" stroke="var(--ink, #141312)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M245 143.9L259 143.9" fill="none" stroke="var(--ink, #141312)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M245 160.1L259 160.1" fill="none" stroke="var(--ink, #141312)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M355 91C379 91 393.4 102 403 113C393.4 124 379 135 355 135Q366.52 113 355 91Z" fill="var(--bg-soft, #f4f1ea)" stroke="var(--ink, #141312)" stroke-width="2.2" stroke-linejoin="round"/>
+<path d="M355 103.1H359.594" stroke="var(--ink, #141312)" stroke-width="2"/>
+<path d="M355 122.9H359.594" stroke="var(--ink, #141312)" stroke-width="2"/>
+<path d="M313 74L331 74L331 103.1L345 103.1" fill="none" stroke="var(--ink, #141312)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M313 152L331 152L331 122.9L345 122.9" fill="none" stroke="var(--ink, #141312)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M403 113L421 113" fill="none" stroke="var(--ink, #141312)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M484 56H510A18 18 0 0 1 510 92H484Z" fill="var(--bg-soft, #f4f1ea)" stroke="var(--ink, #141312)" stroke-width="2.2" stroke-linejoin="round"/>
+<circle cx="533" cy="74" r="5" fill="var(--bg-soft, #f4f1ea)" stroke="var(--ink, #141312)" stroke-width="2.2" stroke-linejoin="round"/>
+<path d="M484 134H510A18 18 0 0 1 510 170H484Z" fill="var(--bg-soft, #f4f1ea)" stroke="var(--ink, #141312)" stroke-width="2.2" stroke-linejoin="round"/>
+<circle cx="533" cy="152" r="5" fill="var(--bg-soft, #f4f1ea)" stroke="var(--ink, #141312)" stroke-width="2.2" stroke-linejoin="round"/>
+<path d="M470 65.9L484 65.9" fill="none" stroke="var(--ink, #141312)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M470 82.1L484 82.1" fill="none" stroke="var(--ink, #141312)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M470 143.9L484 143.9" fill="none" stroke="var(--ink, #141312)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M470 160.1L484 160.1" fill="none" stroke="var(--ink, #141312)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M580 93H604A20 20 0 0 1 604 133H580Z" fill="var(--bg-soft, #f4f1ea)" stroke="var(--ink, #141312)" stroke-width="2.2" stroke-linejoin="round"/>
+<circle cx="629" cy="113" r="5" fill="var(--bg-soft, #f4f1ea)" stroke="var(--ink, #141312)" stroke-width="2.2" stroke-linejoin="round"/>
+<path d="M538 74L556 74L556 104L580 104" fill="none" stroke="var(--ink, #141312)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M538 152L556 152L556 122L580 122" fill="none" stroke="var(--ink, #141312)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M634 113L646 113" fill="none" stroke="var(--ink, #141312)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="98" y="24" text-anchor="middle" style="font:700 16px 'Noto Sans KR', 'Pretendard', system-ui, sans-serif;fill:var(--ink, #141312)">① AND–OR</text>
+<text x="14" y="70.9" text-anchor="end" style="font:500 16px 'JetBrains Mono', Consolas, monospace;fill:var(--ink, #141312)">a</text>
+<text x="14" y="87.1" text-anchor="end" style="font:500 16px 'JetBrains Mono', Consolas, monospace;fill:var(--ink, #141312)">b</text>
+<text x="14" y="148.9" text-anchor="end" style="font:500 16px 'JetBrains Mono', Consolas, monospace;fill:var(--ink, #141312)">c</text>
+<text x="14" y="165.1" text-anchor="end" style="font:500 16px 'JetBrains Mono', Consolas, monospace;fill:var(--ink, #141312)">d</text>
+<text x="200" y="103" text-anchor="end" style="font:700 17px 'JetBrains Mono', Consolas, monospace;fill:var(--ink, #141312)">f</text>
+<text x="323" y="24" text-anchor="middle" style="font:700 16px 'Noto Sans KR', 'Pretendard', system-ui, sans-serif;fill:var(--ink, #141312)">② 부정을 두 번</text>
+<text x="239" y="70.9" text-anchor="end" style="font:500 16px 'JetBrains Mono', Consolas, monospace;fill:var(--ink, #141312)">a</text>
+<text x="239" y="87.1" text-anchor="end" style="font:500 16px 'JetBrains Mono', Consolas, monospace;fill:var(--ink, #141312)">b</text>
+<text x="239" y="148.9" text-anchor="end" style="font:500 16px 'JetBrains Mono', Consolas, monospace;fill:var(--ink, #141312)">c</text>
+<text x="239" y="165.1" text-anchor="end" style="font:500 16px 'JetBrains Mono', Consolas, monospace;fill:var(--ink, #141312)">d</text>
+<circle cx="350" cy="103.1" r="5" fill="var(--bg-soft, #f4f1ea)" stroke="var(--ink, #141312)" stroke-width="2.2"/>
+<circle cx="350" cy="122.9" r="5" fill="var(--bg-soft, #f4f1ea)" stroke="var(--ink, #141312)" stroke-width="2.2"/>
+<text x="425" y="103" text-anchor="end" style="font:700 17px 'JetBrains Mono', Consolas, monospace;fill:var(--ink, #141312)">f</text>
+<text x="548" y="24" text-anchor="middle" style="font:700 16px 'Noto Sans KR', 'Pretendard', system-ui, sans-serif;fill:var(--ink, #141312)">③ NAND–NAND</text>
+<text x="464" y="70.9" text-anchor="end" style="font:500 16px 'JetBrains Mono', Consolas, monospace;fill:var(--ink, #141312)">a</text>
+<text x="464" y="87.1" text-anchor="end" style="font:500 16px 'JetBrains Mono', Consolas, monospace;fill:var(--ink, #141312)">b</text>
+<text x="464" y="148.9" text-anchor="end" style="font:500 16px 'JetBrains Mono', Consolas, monospace;fill:var(--ink, #141312)">c</text>
+<text x="464" y="165.1" text-anchor="end" style="font:500 16px 'JetBrains Mono', Consolas, monospace;fill:var(--ink, #141312)">d</text>
+<text x="650" y="103" text-anchor="end" style="font:700 17px 'JetBrains Mono', Consolas, monospace;fill:var(--ink, #141312)">f</text>
+</svg>

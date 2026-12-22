@@ -1,0 +1,38 @@
+<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light dark"><title>해밍 코드로 한 비트 고치기</title>
+<style>
+:root{--ink:#1e3643;--bg:#f3f7f8;--line:#ccdadf;--a:#006c67;--b:#a94b1a;--muted:#526975;color-scheme:light}
+:root[data-theme="night"]{--ink:#e6eef2;--bg:#1e2b36;--line:#465866;--a:#69dcd1;--b:#ffa678;--muted:#bccfd9;color-scheme:dark}
+body{margin:0;background:var(--bg);color:var(--ink);padding:16px;font:15px/1.65 'Malgun Gothic',sans-serif;word-break:keep-all}
+strong{font-size:16px}svg{display:block;width:100%;max-width:660px;margin:8px auto;overflow:visible}svg text{font:600 16px 'Malgun Gothic',sans-serif;fill:var(--ink)}button{font:600 15px Consolas,monospace;background:transparent;color:var(--ink);padding:7px 10px;border:1px solid var(--line);border-radius:6px;cursor:pointer}button[aria-pressed=true]{color:var(--bg);background:var(--a);border-color:var(--a)}button:hover{border-color:var(--a)}nav{display:flex;gap:5px;flex-wrap:wrap;align-items:center;margin:8px 0}output{display:block;border-top:1px solid var(--line);padding-top:10px;font-size:14px}b{color:var(--a)}em{color:var(--b);font-style:normal;font-weight:700}small{color:var(--muted);font-size:13px}@media(max-width:480px){body{padding:10px}button{padding:6px 8px}svg text{font-size:19px}}
+.row{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:8px 0}.row span{min-width:44px;font-size:13px;color:var(--muted)}ol{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:8px}li{border-left:4px solid var(--line);padding:4px 0 4px 12px}li.ok{border-color:var(--a)}li.no{border-color:var(--b)}li.off{opacity:.55}code{font:600 14px Consolas,monospace}
+:root{--c:#5b4bb3;--d:#8a6100;--e:#1f5fa8}:root[data-theme="night"]{--c:#b9aeff;--d:#f0c869;--e:#8cb8f0}
+input[type=range]{accent-color:var(--a);flex:1;max-width:320px}input[type=text],input[type=number]{font:600 16px Consolas,monospace;background:transparent;color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:7px 10px;width:130px}table{border-collapse:collapse;font:600 14px Consolas,monospace;margin:8px 0}td,th{border:1px solid var(--line);padding:4px 9px;text-align:center;white-space:nowrap}th{color:var(--muted);font-weight:600}td.on{background:var(--a);color:var(--bg)}td.hi{color:var(--b)}.tw{overflow-x:auto}[data-k]{cursor:pointer}</style>
+<body><strong>해밍 코드로 한 비트 고치기</strong>
+<div class="row" id="m"><span>메시지</span></div><svg role="img" viewBox="0 0 600 262"></svg><output aria-live="polite"></output><div class="row"><button id="reset">오류 지우기</button></div>
+<script>
+function pick(id,labels,on){const r=document.getElementById(id);labels.forEach((x,i)=>{const b=document.createElement('button');b.textContent=x;b.onclick=()=>{[...r.querySelectorAll('button')].forEach(c=>c.setAttribute('aria-pressed',String(c===b)));on(i)};r.append(b)})}
+const press=(id,i)=>document.getElementById(id).querySelectorAll('button')[i].click();
+const svg=document.querySelector('svg'),out=document.querySelector('output');
+const code=s=>'<code>'+s+'</code>';
+const zoom=innerWidth<480?1.32:1;
+const txt=(x,y,s,c,a,z)=>'<text x="'+x+'" y="'+y+'" text-anchor="'+(a||'middle')+'" style="fill:var(--'+(c||'ink')+')'+(z?';font-size:'+z*zoom+'px':'')+'">'+s+'</text>';
+const box=(x,y,w,h,c,f)=>'<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="6" fill="var(--'+c+')" fill-opacity="'+(f??.12)+'" stroke="var(--'+c+')" stroke-width="2"/>';
+const defs='<defs>'+['a','b','muted','ink'].map(c=>'<marker id="m-'+c+'" markerWidth="8" markerHeight="8" refX="6.5" refY="4" orient="auto"><path d="M0 0.5L7 4L0 7.5Z" fill="var(--'+c+')"/></marker>').join('')+'</defs>';
+const arr=(d,c,dash)=>'<path d="'+d+'" fill="none" stroke="var(--'+(c||'ink')+')" stroke-width="2.5"'+(dash?' stroke-dasharray="6 5"':'')+' marker-end="url(#m-'+(c||'ink')+')"/>';
+
+let msg=[1,0,0,1],err=new Set([5]);const ms=[4,3,2,1].map((k,i)=>{const b=document.createElement('button');b.onclick=()=>{msg[i]^=1;show()};document.getElementById('m').append(b);return b});
+const N={7:'b₄',6:'b₃',5:'b₂',4:'p₃',3:'b₁',2:'p₂',1:'p₁'},K=[[1,3,5,7],[2,3,6,7],[4,5,6,7]];
+function show(){
+ ms.forEach((b,i)=>{b.textContent='b'+'₄₃₂₁'[i]+' = '+msg[i];b.setAttribute('aria-pressed',String(!!msg[i]))});
+ const c={7:msg[0],6:msg[1],5:msg[2],3:msg[3]};c[1]=c[3]^c[5]^c[7];c[2]=c[3]^c[6]^c[7];c[4]=c[5]^c[6]^c[7];
+ const r={};for(let i=1;i<8;i++)r[i]=c[i]^(err.has(i)?1:0);const s=K.map(k=>k.reduce((a,i)=>a^r[i],0)),p=s[0]+2*s[1]+4*s[2];
+ let h=txt(64,26,'자리','muted','end',14)+txt(64,88,'받은 비트','muted','end',14);const X=i=>96+(7-i)*70;
+ for(let i=1;i<8;i++){const x=X(i),e=err.has(i);h+=txt(x+25,26,i,p===i?'b':'muted','middle',15)+'<g data-k="'+i+'">'+box(x,44,50,68,e?'b':'ink',e?.2:.05)+txt(x+25,76,r[i],e?'b':'ink','middle',22)+txt(x+25,102,N[i],'muted','middle',13)+'</g>'}
+ K.forEach((k,j)=>{const y=142+j*34;h+='<path d="M'+(X(7)+25)+' '+y+'H'+(X(1)+25)+'" stroke="var(--line)" stroke-width="1.5"/>';h+=txt(64,y+5,'검사 '+(j+1),'muted','end',14);k.forEach(i=>h+='<circle cx="'+(X(i)+25)+'" cy="'+y+'" r="8" fill="var(--'+(s[j]?'b':'a')+')"/>');h+=txt(592,y+5,'s'+'₁₂₃'[j]+'='+s[j],s[j]?'b':'a','end',14)});
+ svg.innerHTML=h;svg.setAttribute('aria-label','받은 부호어 '+[7,6,5,4,3,2,1].map(i=>r[i]).join('')+', 신드롬 '+p);
+ svg.querySelectorAll('[data-k]').forEach(g=>g.onclick=()=>{const i=+g.dataset.k;err.has(i)?err.delete(i):err.add(i);show()});
+ const sy='s₃s₂s₁ = '+s[2]+s[1]+s[0],f={...r};if(p)f[p]^=1;const d=''+f[7]+f[6]+f[5]+f[3];
+ out.innerHTML='<b>'+sy+'</b> · '+(!p?err.size?'검사를 모두 통과한다. 하지만 '+err.size+'개의 비트가 뒤집혀 <em>다른 부호어</em>가 되었다.':'오류가 없다.':'자리 '+p+'을 뒤집어 메시지 '+code(d)+'을 얻는다. '+(err.size===1?'<b>보낸 메시지와 같다.</b>':d===msg.join('')?'':'오류가 '+err.size+'개라 <em>엉뚱한 메시지로 고쳤다.</em>'));
+}
+document.getElementById('reset').onclick=()=>{err.clear();show()};show();
+</script></body></html>

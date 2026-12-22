@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" class="sch" viewBox="0 0 640 210" role="img" aria-label="동기 순차회로의 구조. 밀리 회로에서는 점선처럼 입력 X가 출력 논리에도 들어간다.">
+<rect x="130" y="70" width="130" height="66" rx="4" fill="var(--bg-soft, #f4f1ea)" stroke="var(--ink, #141312)" stroke-width="2.2"/>
+<rect x="310" y="70" width="110" height="66" rx="4" fill="var(--bg-soft, #f4f1ea)" stroke="var(--ink, #141312)" stroke-width="2.2"/>
+<rect x="470" y="70" width="100" height="66" rx="4" fill="var(--bg-soft, #f4f1ea)" stroke="var(--ink, #141312)" stroke-width="2.2"/>
+<path d="M128 86L118.9 90.1L118.9 81.9Z" fill="var(--ink, #141312)"/>
+<path d="M40 86L128 86" fill="none" stroke="var(--ink, #141312)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M308 103L298.9 107.1L298.9 98.9Z" fill="var(--ink, #141312)"/>
+<path d="M260 103L308 103" fill="none" stroke="var(--ink, #141312)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M468 103L458.9 107.1L458.9 98.9Z" fill="var(--ink, #141312)"/>
+<path d="M420 103L468 103" fill="none" stroke="var(--ink, #141312)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M616 103L606.9 107.1L606.9 98.9Z" fill="var(--ink, #141312)"/>
+<path d="M570 103L616 103" fill="none" stroke="var(--ink, #141312)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M128 120L118.9 124.1L118.9 115.9Z" fill="var(--ink, #141312)"/>
+<path d="M446 103L446 180L100 180L100 120L128 120" fill="none" stroke="var(--ink, #141312)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M365 138L369.1 147.1L360.9 147.1Z" fill="var(--sch-blue, #1f5fa8)"/>
+<path d="M365 166L365 138" fill="none" stroke="var(--sch-blue, #1f5fa8)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M520 68L515.9 58.9L524.1 58.9Z" fill="var(--sch-red, #b3261e)"/>
+<path d="M80 86L80 34L520 34L520 68" fill="none" stroke="var(--sch-red, #b3261e)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="6 5"/>
+<text x="195" y="99" text-anchor="middle" style="font:700 15px 'Noto Sans KR', 'Pretendard', system-ui, sans-serif;fill:var(--ink, #141312)">다음 상태 논리</text>
+<text x="195" y="119" text-anchor="middle" style="font:500 14px 'Noto Sans KR', 'Pretendard', system-ui, sans-serif;fill:var(--muted, #6e6a63)">조합회로</text>
+<text x="365" y="99" text-anchor="middle" style="font:700 15px 'Noto Sans KR', 'Pretendard', system-ui, sans-serif;fill:var(--ink, #141312)">플립플롭</text>
+<text x="365" y="119" text-anchor="middle" style="font:500 14px 'Noto Sans KR', 'Pretendard', system-ui, sans-serif;fill:var(--muted, #6e6a63)">상태 Q</text>
+<text x="520" y="99" text-anchor="middle" style="font:700 15px 'Noto Sans KR', 'Pretendard', system-ui, sans-serif;fill:var(--ink, #141312)">출력 논리</text>
+<text x="520" y="119" text-anchor="middle" style="font:500 14px 'Noto Sans KR', 'Pretendard', system-ui, sans-serif;fill:var(--muted, #6e6a63)">조합회로</text>
+<text x="30" y="92" text-anchor="end" style="font:700 17px 'JetBrains Mono', Consolas, monospace;fill:var(--ink, #141312)">X</text>
+<text x="284" y="94" text-anchor="middle" style="font:500 15px 'JetBrains Mono', Consolas, monospace;fill:var(--ink, #141312)">Q<tspan dy="-5.7" font-size="10.8">+</tspan></text>
+<text x="440" y="94" text-anchor="middle" style="font:500 15px 'JetBrains Mono', Consolas, monospace;fill:var(--ink, #141312)">Q</text>
+<text x="604" y="92" text-anchor="middle" style="font:700 17px 'JetBrains Mono', Consolas, monospace;fill:var(--ink, #141312)">Z</text>
+<circle cx="446" cy="103" r="4" fill="var(--ink, #141312)"/>
+<text x="380" y="163" text-anchor="start" style="font:500 14px 'Noto Sans KR', 'Pretendard', system-ui, sans-serif;fill:var(--sch-blue, #1f5fa8)">클록</text>
+<circle cx="80" cy="86" r="4" fill="var(--sch-red, #b3261e)"/>
+<text x="300" y="24" text-anchor="middle" style="font:500 15px 'Noto Sans KR', 'Pretendard', system-ui, sans-serif;fill:var(--sch-red, #b3261e)">밀리 회로에만 있는 경로</text>
+</svg>

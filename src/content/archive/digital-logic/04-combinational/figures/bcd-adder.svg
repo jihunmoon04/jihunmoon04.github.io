@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" class="sch" viewBox="0 0 640 360" role="img" aria-label="BCD 한 자리 가산기. 첫 가산기의 합이 9를 넘으면 둘째 가산기가 6을 더한다.">
+<rect x="150" y="40" width="340" height="56" rx="4" fill="var(--bg-soft, #f4f1ea)" stroke="var(--ink, #141312)" stroke-width="2.2"/>
+<path d="M230 38L225.9 28.9L234.1 28.9Z" fill="var(--ink, #141312)"/>
+<path d="M230 10L230 38" fill="none" stroke="var(--ink, #141312)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M400 38L395.9 28.9L404.1 28.9Z" fill="var(--ink, #141312)"/>
+<path d="M400 10L400 38" fill="none" stroke="var(--ink, #141312)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M492 68L501.1 63.9L501.1 72.1Z" fill="var(--ink, #141312)"/>
+<path d="M530 68L492 68" fill="none" stroke="var(--ink, #141312)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="150" y="250" width="340" height="56" rx="4" fill="var(--bg-soft, #f4f1ea)" stroke="var(--ink, #141312)" stroke-width="2.2"/>
+<path d="M190 248L185.9 238.9L194.1 238.9Z" fill="var(--ink, #141312)"/>
+<path d="M190 96L190 248" fill="none" stroke="var(--ink, #141312)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M250 248L245.9 238.9L254.1 238.9Z" fill="var(--ink, #141312)"/>
+<path d="M250 96L250 248" fill="none" stroke="var(--ink, #141312)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M310 248L305.9 238.9L314.1 238.9Z" fill="var(--ink, #141312)"/>
+<path d="M310 96L310 248" fill="none" stroke="var(--ink, #141312)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M370 248L365.9 238.9L374.1 238.9Z" fill="var(--ink, #141312)"/>
+<path d="M370 96L370 248" fill="none" stroke="var(--ink, #141312)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M150 68L90 68L90 216L430 216" fill="none" stroke="var(--ink, #141312)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M440 125H465A15 15 0 0 1 465 155H440Z" fill="var(--bg-soft, #f4f1ea)" stroke="var(--ink, #141312)" stroke-width="2.2" stroke-linejoin="round"/>
+<path d="M190 133.25L440 133.25" fill="none" stroke="var(--sch-red, #b3261e)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M250 146.75L440 146.75" fill="none" stroke="var(--sch-red, #b3261e)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M440 169H465A15 15 0 0 1 465 199H440Z" fill="var(--bg-soft, #f4f1ea)" stroke="var(--ink, #141312)" stroke-width="2.2" stroke-linejoin="round"/>
+<path d="M190 177.25L440 177.25" fill="none" stroke="var(--sch-red, #b3261e)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M310 190.75L440 190.75" fill="none" stroke="var(--sch-red, #b3261e)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M510 150C533 150 546.8 165 556 180C546.8 195 533 210 510 210Q521.04 180 510 150Z" fill="var(--bg-soft, #f4f1ea)" stroke="var(--sch-red, #b3261e)" stroke-width="2.2" stroke-linejoin="round"/>
+<path d="M510 162H513.533" stroke="var(--sch-red, #b3261e)" stroke-width="2"/>
+<path d="M510 180H515.52" stroke="var(--sch-red, #b3261e)" stroke-width="2"/>
+<path d="M510 198H513.533" stroke="var(--sch-red, #b3261e)" stroke-width="2"/>
+<path d="M480 140L496 140L496 162L510 162" fill="none" stroke="var(--sch-red, #b3261e)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M480 184L490 184L490 180L510 180" fill="none" stroke="var(--sch-red, #b3261e)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M430 216L500 216L500 198L510 198" fill="none" stroke="var(--ink, #141312)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M612 180L602.9 184.1L602.9 175.9Z" fill="var(--sch-red, #b3261e)"/>
+<path d="M556 180L612 180" fill="none" stroke="var(--sch-red, #b3261e)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M492 278L501.1 273.9L501.1 282.1Z" fill="var(--sch-red, #b3261e)"/>
+<path d="M576 180L576 278L492 278" fill="none" stroke="var(--sch-red, #b3261e)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M190 334L185.9 324.9L194.1 324.9Z" fill="var(--ink, #141312)"/>
+<path d="M190 306L190 334" fill="none" stroke="var(--ink, #141312)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M250 334L245.9 324.9L254.1 324.9Z" fill="var(--ink, #141312)"/>
+<path d="M250 306L250 334" fill="none" stroke="var(--ink, #141312)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M310 334L305.9 324.9L314.1 324.9Z" fill="var(--ink, #141312)"/>
+<path d="M310 306L310 334" fill="none" stroke="var(--ink, #141312)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M370 334L365.9 324.9L374.1 324.9Z" fill="var(--ink, #141312)"/>
+<path d="M370 306L370 334" fill="none" stroke="var(--ink, #141312)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="320" y="74" text-anchor="middle" style="font:700 17px 'Noto Sans KR', 'Pretendard', system-ui, sans-serif;fill:var(--ink, #141312)">4비트 가산기 (이진 덧셈)</text>
+<text x="222" y="20" text-anchor="end" style="font:500 17px 'JetBrains Mono', Consolas, monospace;fill:var(--ink, #141312)">A</text>
+<text x="392" y="20" text-anchor="end" style="font:500 17px 'JetBrains Mono', Consolas, monospace;fill:var(--ink, #141312)">B</text>
+<text x="540" y="74" text-anchor="start" style="font:500 17px 'JetBrains Mono', Consolas, monospace;fill:var(--ink, #141312)">C<tspan dy="4.8" font-size="12.2">in</tspan></text>
+<text x="320" y="284" text-anchor="middle" style="font:700 17px 'Noto Sans KR', 'Pretendard', system-ui, sans-serif;fill:var(--ink, #141312)">4비트 가산기 (보정)</text>
+<text x="198" y="114" text-anchor="start" style="font:500 14px 'JetBrains Mono', Consolas, monospace;fill:var(--ink, #141312)">P<tspan dy="3.9" font-size="10.1">3</tspan></text>
+<text x="258" y="114" text-anchor="start" style="font:500 14px 'JetBrains Mono', Consolas, monospace;fill:var(--ink, #141312)">P<tspan dy="3.9" font-size="10.1">2</tspan></text>
+<text x="318" y="114" text-anchor="start" style="font:500 14px 'JetBrains Mono', Consolas, monospace;fill:var(--ink, #141312)">P<tspan dy="3.9" font-size="10.1">1</tspan></text>
+<text x="378" y="114" text-anchor="start" style="font:500 14px 'JetBrains Mono', Consolas, monospace;fill:var(--ink, #141312)">P<tspan dy="3.9" font-size="10.1">0</tspan></text>
+<text x="80" y="62" text-anchor="end" style="font:500 17px 'JetBrains Mono', Consolas, monospace;fill:var(--ink, #141312)">K</text>
+<circle cx="190" cy="133.25" r="4" fill="var(--sch-red, #b3261e)"/>
+<circle cx="250" cy="146.75" r="4" fill="var(--sch-red, #b3261e)"/>
+<circle cx="190" cy="177.25" r="4" fill="var(--sch-red, #b3261e)"/>
+<circle cx="310" cy="190.75" r="4" fill="var(--sch-red, #b3261e)"/>
+<text x="604" y="170" text-anchor="middle" style="font:500 16px 'JetBrains Mono', Consolas, monospace;fill:var(--sch-red, #b3261e)">C<tspan dy="4.5" font-size="11.5">out</tspan></text>
+<circle cx="576" cy="180" r="4" fill="var(--sch-red, #b3261e)"/>
+<text x="532" y="270" text-anchor="middle" style="font:500 14px 'JetBrains Mono', Consolas, monospace;fill:var(--sch-red, #b3261e)">+0110</text>
+<text x="190" y="352" text-anchor="middle" style="font:500 16px 'JetBrains Mono', Consolas, monospace;fill:var(--ink, #141312)">Z<tspan dy="4.5" font-size="11.5">3</tspan></text>
+<text x="250" y="352" text-anchor="middle" style="font:500 16px 'JetBrains Mono', Consolas, monospace;fill:var(--ink, #141312)">Z<tspan dy="4.5" font-size="11.5">2</tspan></text>
+<text x="310" y="352" text-anchor="middle" style="font:500 16px 'JetBrains Mono', Consolas, monospace;fill:var(--ink, #141312)">Z<tspan dy="4.5" font-size="11.5">1</tspan></text>
+<text x="370" y="352" text-anchor="middle" style="font:500 16px 'JetBrains Mono', Consolas, monospace;fill:var(--ink, #141312)">Z<tspan dy="4.5" font-size="11.5">0</tspan></text>
+</svg>

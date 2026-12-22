@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" class="sch" viewBox="0 0 620 330" role="img" aria-label="출력이 내보내는 전압 구간과 입력이 받아들이는 전압 구간. 0에서는 VIL−VOL, 1에서는 VOH−VIH가 잡음 여유다.">
+<rect x="135" y="260.8" width="130" height="31.2" fill="var(--sch-blue-bg, rgba(31,95,168,.12))" stroke="var(--sch-blue, #1f5fa8)" stroke-width="2"/>
+<rect x="135" y="34.6" width="130" height="46.8" fill="var(--sch-red-bg, rgba(179,38,30,.12))" stroke="var(--sch-red, #b3261e)" stroke-width="2"/>
+<rect x="355" y="221.8" width="130" height="70.2" fill="var(--sch-blue-bg, rgba(31,95,168,.12))" stroke="var(--sch-blue, #1f5fa8)" stroke-width="2"/>
+<rect x="355" y="34.6" width="130" height="93.6" fill="var(--sch-red-bg, rgba(179,38,30,.12))" stroke="var(--sch-red, #b3261e)" stroke-width="2"/>
+<path d="M265 260.8L355 260.8" fill="none" stroke="var(--sch-blue, #1f5fa8)" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="6 5"/>
+<path d="M290 222.8L294.1 231.9L285.9 231.9Z" fill="var(--sch-blue, #1f5fa8)"/>
+<path d="M290 259.8L290 222.8" fill="none" stroke="var(--sch-blue, #1f5fa8)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M290 259.8L285.9 250.7L294.1 250.7Z" fill="var(--sch-blue, #1f5fa8)"/>
+<path d="M290 222.8L290 259.8" fill="none" stroke="var(--sch-blue, #1f5fa8)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M265 221.8L355 221.8" fill="none" stroke="var(--sch-blue, #1f5fa8)" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="6 5"/>
+<path d="M265 81.4L355 81.4" fill="none" stroke="var(--sch-red, #b3261e)" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="6 5"/>
+<path d="M290 82.4L294.1 91.5L285.9 91.5Z" fill="var(--sch-red, #b3261e)"/>
+<path d="M290 127.2L290 82.4" fill="none" stroke="var(--sch-red, #b3261e)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M290 127.2L285.9 118.1L294.1 118.1Z" fill="var(--sch-red, #b3261e)"/>
+<path d="M290 82.4L290 127.2" fill="none" stroke="var(--sch-red, #b3261e)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M265 128.2L355 128.2" fill="none" stroke="var(--sch-red, #b3261e)" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="6 5"/>
+<text x="200" y="24" text-anchor="middle" style="font:700 16px 'Noto Sans KR', 'Pretendard', system-ui, sans-serif;fill:var(--ink, #141312)">앞 게이트의 출력</text>
+<text x="420" y="24" text-anchor="middle" style="font:700 16px 'Noto Sans KR', 'Pretendard', system-ui, sans-serif;fill:var(--ink, #141312)">다음 게이트의 입력</text>
+<text x="200" y="282.4" text-anchor="middle" style="font:700 16px 'Noto Sans KR', 'Pretendard', system-ui, sans-serif;fill:var(--sch-blue, #1f5fa8)">논리 0</text>
+<text x="200" y="64" text-anchor="middle" style="font:700 16px 'Noto Sans KR', 'Pretendard', system-ui, sans-serif;fill:var(--sch-red, #b3261e)">논리 1</text>
+<text x="420" y="262.9" text-anchor="middle" style="font:700 16px 'Noto Sans KR', 'Pretendard', system-ui, sans-serif;fill:var(--sch-blue, #1f5fa8)">0으로 인식</text>
+<text x="420" y="87.4" text-anchor="middle" style="font:700 16px 'Noto Sans KR', 'Pretendard', system-ui, sans-serif;fill:var(--sch-red, #b3261e)">1로 인식</text>
+<text x="420" y="181" text-anchor="middle" style="font:500 15px 'Noto Sans KR', 'Pretendard', system-ui, sans-serif;fill:var(--muted, #6e6a63)">정해지지 않음</text>
+<text x="128" y="265.8" text-anchor="end" style="font:500 13px 'JetBrains Mono', Consolas, monospace;fill:var(--ink, #141312)">V<tspan dy="3.6" font-size="9.4">OL(max)</tspan><tspan dy="-3.6"> </tspan>= 0.4</text>
+<text x="128" y="86.4" text-anchor="end" style="font:500 13px 'JetBrains Mono', Consolas, monospace;fill:var(--ink, #141312)">V<tspan dy="3.6" font-size="9.4">OH(min)</tspan><tspan dy="-3.6"> </tspan>= 2.7</text>
+<text x="492" y="226.8" text-anchor="start" style="font:500 13px 'JetBrains Mono', Consolas, monospace;fill:var(--ink, #141312)">V<tspan dy="3.6" font-size="9.4">IL(max)</tspan><tspan dy="-3.6"> </tspan>= 0.9</text>
+<text x="492" y="133.2" text-anchor="start" style="font:500 13px 'JetBrains Mono', Consolas, monospace;fill:var(--ink, #141312)">V<tspan dy="3.6" font-size="9.4">IH(min)</tspan><tspan dy="-3.6"> </tspan>= 2.1</text>
+<text x="299" y="246.3" text-anchor="start" style="font:500 14px 'JetBrains Mono', Consolas, monospace;fill:var(--sch-blue, #1f5fa8)">0.5 V</text>
+<text x="299" y="109.8" text-anchor="start" style="font:500 14px 'JetBrains Mono', Consolas, monospace;fill:var(--sch-red, #b3261e)">0.6 V</text>
+<text x="310" y="322" text-anchor="middle" style="font:500 14px 'Noto Sans KR', 'Pretendard', system-ui, sans-serif;fill:var(--muted, #6e6a63)">점선 사이가 잡음 여유다</text>
+</svg>

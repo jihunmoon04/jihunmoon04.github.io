@@ -1,0 +1,54 @@
+<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light dark"><title>주항에서 최소식까지</title>
+<style>
+:root{--ink:#1e3643;--bg:#f3f7f8;--line:#ccdadf;--a:#006c67;--b:#a94b1a;--muted:#526975;color-scheme:light}
+:root[data-theme="night"]{--ink:#e6eef2;--bg:#1e2b36;--line:#465866;--a:#69dcd1;--b:#ffa678;--muted:#bccfd9;color-scheme:dark}
+body{margin:0;background:var(--bg);color:var(--ink);padding:16px;font:15px/1.65 'Malgun Gothic',sans-serif;word-break:keep-all}
+strong{font-size:16px}svg{display:block;width:100%;max-width:660px;margin:8px auto;overflow:visible}svg text{font:600 16px 'Malgun Gothic',sans-serif;fill:var(--ink)}button{font:600 15px Consolas,monospace;background:transparent;color:var(--ink);padding:7px 10px;border:1px solid var(--line);border-radius:6px;cursor:pointer}button[aria-pressed=true]{color:var(--bg);background:var(--a);border-color:var(--a)}button:hover{border-color:var(--a)}nav{display:flex;gap:5px;flex-wrap:wrap;align-items:center;margin:8px 0}output{display:block;border-top:1px solid var(--line);padding-top:10px;font-size:14px}b{color:var(--a)}em{color:var(--b);font-style:normal;font-weight:700}small{color:var(--muted);font-size:13px}@media(max-width:480px){body{padding:10px}button{padding:6px 8px}svg text{font-size:19px}}
+.row{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:8px 0}.row span{min-width:44px;font-size:13px;color:var(--muted)}ol{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:8px}li{border-left:4px solid var(--line);padding:4px 0 4px 12px}li.ok{border-color:var(--a)}li.no{border-color:var(--b)}li.off{opacity:.55}code{font:600 14px Consolas,monospace}
+:root{--c:#5b4bb3;--d:#8a6100;--e:#1f5fa8}:root[data-theme="night"]{--c:#b9aeff;--d:#f0c869;--e:#8cb8f0}
+input[type=range]{accent-color:var(--a);flex:1;max-width:320px}input[type=text],input[type=number]{font:600 16px Consolas,monospace;background:transparent;color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:7px 10px;width:130px}table{border-collapse:collapse;font:600 14px Consolas,monospace;margin:8px 0}td,th{border:1px solid var(--line);padding:4px 9px;text-align:center;white-space:nowrap}th{color:var(--muted);font-weight:600}td.on{background:var(--a);color:var(--bg)}td.hi{color:var(--b)}.tw{overflow-x:auto}[data-k]{cursor:pointer}</style>
+<body><strong>주항에서 최소식까지</strong>
+<div class="row" id="e"><span>함수</span></div><div class="row" id="s"><span>단계</span></div>
+<svg role="img" viewBox="0 0 640 262"></svg><output aria-live="polite"></output>
+<script>
+function pick(id,labels,on){const r=document.getElementById(id);labels.forEach((x,i)=>{const b=document.createElement('button');b.textContent=x;b.onclick=()=>{[...r.querySelectorAll('button')].forEach(c=>c.setAttribute('aria-pressed',String(c===b)));on(i)};r.append(b)})}
+const press=(id,i)=>document.getElementById(id).querySelectorAll('button')[i].click();
+const svg=document.querySelector('svg'),out=document.querySelector('output');
+const code=s=>'<code>'+s+'</code>';
+const zoom=innerWidth<480?1.32:1;
+const txt=(x,y,s,c,a,z)=>'<text x="'+x+'" y="'+y+'" text-anchor="'+(a||'middle')+'" style="fill:var(--'+(c||'ink')+')'+(z?';font-size:'+z*zoom+'px':'')+'">'+s+'</text>';
+const box=(x,y,w,h,c,f)=>'<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="6" fill="var(--'+c+')" fill-opacity="'+(f??.12)+'" stroke="var(--'+c+')" stroke-width="2"/>';
+const defs='<defs>'+['a','b','muted','ink'].map(c=>'<marker id="m-'+c+'" markerWidth="8" markerHeight="8" refX="6.5" refY="4" orient="auto"><path d="M0 0.5L7 4L0 7.5Z" fill="var(--'+c+')"/></marker>').join('')+'</defs>';
+const arr=(d,c,dash)=>'<path d="'+d+'" fill="none" stroke="var(--'+(c||'ink')+')" stroke-width="2.5"'+(dash?' stroke-dasharray="6 5"':'')+' marker-end="url(#m-'+(c||'ink')+')"/>';
+const GR=[0,1,3,2];
+const pc=x=>{let n=0;while(x){n+=x&1;x>>=1}return n};
+// 카르노 맵: x0,y0 왼쪽 위, rb/cb 행·열 비트 수, L: [칸 목록, 색, 안쪽 여백]
+function kmap(x0,y0,rb,cb,cw,ch,rv,cv,val,L,base,z){
+ const R=GR.slice(0,1<<rb),K=GR.slice(0,1<<cb),W=K.length*cw,H=R.length*ch;let h=txt(x0+W/2,y0-25,cv,'muted','middle',14)+txt(x0-34,y0+H/2+5,rv,'muted','end',14);
+ K.forEach((k,j)=>h+=txt(x0+(j+.5)*cw,y0-8,k.toString(2).padStart(cb,'0'),'muted','middle',13));R.forEach((r,i)=>h+=txt(x0-8,y0+(i+.5)*ch+5,r.toString(2).padStart(rb,'0'),'muted','end',13));
+ h+='<path d="M'+x0+' '+y0+'h'+W+'v'+H+'h-'+W+'z'+K.slice(1).map((_,j)=>'M'+(x0+(j+1)*cw)+' '+y0+'v'+H).join('')+R.slice(1).map((_,i)=>'M'+x0+' '+(y0+(i+1)*ch)+'h'+W).join('')+'" fill="none" stroke="var(--line)" stroke-width="1.5"/>';
+ const seg=a=>{if(a.at(-1)-a[0]===a.length-1)return [[a[0],a.at(-1),0,0]];const k=a.findIndex((v,i)=>i&&v!==a[i-1]+1);return [[a[0],a[k-1],1,0],[a[k],a.at(-1),0,1]]};
+ L.forEach(([cs,c,ins=5])=>{const f=(b,s,m)=>[...new Set(cs.map(q=>b.indexOf((q>>s)&m)))].sort((a,b)=>a-b);
+  seg(f(R,cb,(1<<rb)-1)).forEach(([r0,r1,ot,ob])=>seg(f(K,0,(1<<cb)-1)).forEach(([c0,c1,ol,or])=>{const X0=ol?x0-6:x0+c0*cw+ins,X1=or?x0+W+6:x0+(c1+1)*cw-ins,Y0=ot?y0-6:y0+r0*ch+ins,Y1=ob?y0+H+6:y0+(r1+1)*ch-ins,w=ol||or||ot||ob;
+   h+='<rect x="'+X0+'" y="'+Y0+'" width="'+(X1-X0)+'" height="'+(Y1-Y0)+'" rx="'+(w?0:9)+'" fill="var(--'+c+')" fill-opacity=".16"'+(w?'':' stroke="var(--'+c+')" stroke-width="2.6"')+'/>';
+   if(w)h+='<path d="'+(ot?'':'M'+X0+' '+Y0+'H'+X1)+(ob?'':'M'+X0+' '+Y1+'H'+X1)+(ol?'':'M'+X0+' '+Y0+'V'+Y1)+(or?'':'M'+X1+' '+Y0+'V'+Y1)+'" stroke="var(--'+c+')" stroke-width="2.6" stroke-linecap="round" fill="none"/>'}))});
+ R.forEach((r,i)=>K.forEach((k,j)=>{const m=(r<<cb|k)+(base||0),v=val(m),x=x0+j*cw,y=y0+i*ch;h+='<g data-k="'+m+'"><rect x="'+x+'" y="'+y+'" width="'+cw+'" height="'+ch+'" fill="transparent"/>'+txt(x+cw/2,y+ch/2+6,v,v==='0'?'muted':'ink','middle',z||18)+(z?'':txt(x+cw-6,y+ch-7,m,'muted','end',10))+'</g>'}));return h}
+const lit=(p,vs)=>[...p].map((b,i)=>b==='-'?'':vs[i]+(b==='0'?'′':'')).join('')||'1';
+
+let f=[],st=2;const P=[['본문의 예',[0,1,5,6,7,8],[]],['무관항',[0,1,2,5,8,15],[6,7,10]],['필수만으로',[2,3,6,7,8,9,10,11,13,15],[]],['필수가 없음',[0,1,5,7,8,10,14,15],[]]],vs='wxyz',col=['a','b','c','d','e'];
+const cube=p=>[...Array(16).keys()].filter(m=>[...p].every((b,i)=>b==='-'||+b===(m>>(3-i)&1)));
+function solve(){const T=[];for(let k=0;k<81;k++){let q=k,p='';for(let i=0;i<4;i++){p+='01-'[q%3];q=q/3|0}const c=cube(p);if(c.every(m=>f[m]!==0))T.push([p,c])}
+ const PI=T.filter(([p,c])=>!T.some(([q,d])=>d.length>c.length&&c.every(m=>d.includes(m)))).filter(([,c])=>c.some(m=>f[m]===1)),one=f.flatMap((v,i)=>v===1?[i]:[]);
+ const es=PI.filter(([,c])=>c.some(m=>f[m]===1&&PI.filter(([,d])=>d.includes(m)).length===1));let best=1e9,B=[];
+ const rest=PI.filter(x=>!es.includes(x));for(let k=0;k<1<<rest.length;k++){const ch=[...es,...rest.filter((_,i)=>k>>i&1)];if(!one.every(m=>ch.some(([,c])=>c.includes(m))))continue;const c=ch.reduce((a,[p])=>{const l=p.replace(/-/g,'').length;return a+l+(l>1)},0);if(c<best){best=c;B=[ch]}else if(c===best)B.push(ch)}
+ return {PI,es,one,B}}
+function show(){const {PI,es,one,B}=solve(),S=st===0?PI:st===1?es:B[0]||[],cl=new Map(PI.map((x,i)=>[x,col[i%5]]));
+ let h=kmap(74,54,2,2,60,48,'wx','yz',m=>f[m]===2?'–':String(f[m]),S.map((x,i)=>[x[1],cl.get(x),4+(st===0?i%3*3:0)]));
+ PI.slice(0,8).forEach((x,i)=>{const y=52+i*26,on=S.includes(x);h+='<g opacity="'+(on?1:.35)+'"><rect x="350" y="'+(y-13)+'" width="16" height="16" rx="4" fill="var(--'+cl.get(x)+')"/>'+txt(376,y,lit(x[0],vs),'ink','start',16)+txt(452,y,x[1].join(','),'muted','start',13)+(es.includes(x)?txt(620,y,'필수','b','end',13):'')+'</g>'});
+ svg.innerHTML=h;const nm=c=>c.map(([p])=>lit(p,vs)).join(' + ')||'0';svg.setAttribute('aria-label','최소식 '+nm(B[0]||[]));
+ svg.querySelectorAll('[data-k]').forEach(g=>g.onclick=()=>{const m=+g.dataset.k;f[m]=(f[m]+1)%3;show()});
+ const left=one.filter(m=>!es.some(([,c])=>c.includes(m)));
+ out.innerHTML=!one.length?'1인 칸이 없으므로 f = 0이다.':st===0?'주항 '+PI.length+'개. 무관항은 1로 보고 찾는다.':st===1?(es.length?'필수 주항은 <b>'+es.map(([p])=>lit(p,vs)).join(', ')+'</b>이다. ':'<em>필수 주항이 없다.</em> ')+(left.length?'아직 덮지 못한 칸은 '+left.join(', ')+'이다.':'모든 1을 덮었다.'):'f = <b>'+nm(B[0])+'</b>'+(B.length>1?' · 비용이 같은 최소식이 '+B.length+'개다. 다른 하나는 '+nm(B[1])+'이다.':' · 최소식은 하나다.')+' 칸을 누르면 0, 1, 무관항(–)으로 바뀐다.'}
+pick('s',['① 주항','② 필수 주항','③ 최소식'],i=>{st=i;if(f.length)show()});
+pick('e',P.map(p=>p[0]),i=>{f=Array(16).fill(0);P[i][1].forEach(m=>f[m]=1);P[i][2].forEach(m=>f[m]=2);show()});press('s',0);press('e',0);
+</script></body></html>

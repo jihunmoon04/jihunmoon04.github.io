@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" class="sch" viewBox="0 0 640 236" role="img" aria-label="AND, OR, NOT, NAND, NOR, XOR, XNOR 게이트의 기호와 식">
+<path d="M52 36H82A20 20 0 0 1 82 76H52Z" fill="var(--bg-soft, #f4f1ea)" stroke="var(--ink, #141312)" stroke-width="2.2" stroke-linejoin="round"/>
+<path d="M26 47L52 47" fill="none" stroke="var(--ink, #141312)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M26 65L52 65" fill="none" stroke="var(--ink, #141312)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M102 56L140 56" fill="none" stroke="var(--ink, #141312)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M212 36C237 36 252 46 262 56C252 66 237 76 212 76Q224 56 212 36Z" fill="var(--bg-soft, #f4f1ea)" stroke="var(--ink, #141312)" stroke-width="2.2" stroke-linejoin="round"/>
+<path d="M212 47H216.785" stroke="var(--ink, #141312)" stroke-width="2"/>
+<path d="M212 65H216.785" stroke="var(--ink, #141312)" stroke-width="2"/>
+<path d="M186 47L212 47" fill="none" stroke="var(--ink, #141312)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M186 65L212 65" fill="none" stroke="var(--ink, #141312)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M262 56L300 56" fill="none" stroke="var(--ink, #141312)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M381 39L413 56L381 73Z" fill="var(--bg-soft, #f4f1ea)" stroke="var(--ink, #141312)" stroke-width="2.2" stroke-linejoin="round"/>
+<circle cx="418" cy="56" r="5" fill="var(--bg-soft, #f4f1ea)" stroke="var(--ink, #141312)" stroke-width="2.2" stroke-linejoin="round"/>
+<path d="M346 56L381 56" fill="none" stroke="var(--ink, #141312)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M423 56L460 56" fill="none" stroke="var(--ink, #141312)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M532 36C557 36 572 46 582 56C572 66 557 76 532 76Q544 56 532 36Z" fill="var(--bg-soft, #f4f1ea)" stroke="var(--ink, #141312)" stroke-width="2.2" stroke-linejoin="round"/>
+<path d="M525 36Q537 56 525 76" fill="none" stroke="var(--ink, #141312)" stroke-width="2.2"/>
+<path d="M525 47H529.785" stroke="var(--ink, #141312)" stroke-width="2"/>
+<path d="M525 65H529.785" stroke="var(--ink, #141312)" stroke-width="2"/>
+<path d="M506 47L525 47" fill="none" stroke="var(--ink, #141312)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M506 65L525 65" fill="none" stroke="var(--ink, #141312)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M582 56L620 56" fill="none" stroke="var(--ink, #141312)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M52 148H82A20 20 0 0 1 82 188H52Z" fill="var(--bg-soft, #f4f1ea)" stroke="var(--ink, #141312)" stroke-width="2.2" stroke-linejoin="round"/>
+<circle cx="107" cy="168" r="5" fill="var(--bg-soft, #f4f1ea)" stroke="var(--ink, #141312)" stroke-width="2.2" stroke-linejoin="round"/>
+<path d="M26 159L52 159" fill="none" stroke="var(--ink, #141312)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M26 177L52 177" fill="none" stroke="var(--ink, #141312)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M112 168L140 168" fill="none" stroke="var(--ink, #141312)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M212 148C237 148 252 158 262 168C252 178 237 188 212 188Q224 168 212 148Z" fill="var(--bg-soft, #f4f1ea)" stroke="var(--ink, #141312)" stroke-width="2.2" stroke-linejoin="round"/>
+<circle cx="267" cy="168" r="5" fill="var(--bg-soft, #f4f1ea)" stroke="var(--ink, #141312)" stroke-width="2.2" stroke-linejoin="round"/>
+<path d="M212 159H216.785" stroke="var(--ink, #141312)" stroke-width="2"/>
+<path d="M212 177H216.785" stroke="var(--ink, #141312)" stroke-width="2"/>
+<path d="M186 159L212 159" fill="none" stroke="var(--ink, #141312)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M186 177L212 177" fill="none" stroke="var(--ink, #141312)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M272 168L300 168" fill="none" stroke="var(--ink, #141312)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M532 148C557 148 572 158 582 168C572 178 557 188 532 188Q544 168 532 148Z" fill="var(--bg-soft, #f4f1ea)" stroke="var(--ink, #141312)" stroke-width="2.2" stroke-linejoin="round"/>
+<path d="M525 148Q537 168 525 188" fill="none" stroke="var(--ink, #141312)" stroke-width="2.2"/>
+<circle cx="587" cy="168" r="5" fill="var(--bg-soft, #f4f1ea)" stroke="var(--ink, #141312)" stroke-width="2.2" stroke-linejoin="round"/>
+<path d="M525 159H529.785" stroke="var(--ink, #141312)" stroke-width="2"/>
+<path d="M525 177H529.785" stroke="var(--ink, #141312)" stroke-width="2"/>
+<path d="M506 159L525 159" fill="none" stroke="var(--ink, #141312)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M506 177L525 177" fill="none" stroke="var(--ink, #141312)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M592 168L620 168" fill="none" stroke="var(--ink, #141312)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="78" y="24" text-anchor="middle" style="font:700 16px 'Noto Sans KR', 'Pretendard', system-ui, sans-serif;fill:var(--ink, #141312)">AND</text>
+<text x="78" y="104" text-anchor="middle" style="font:500 17px 'JetBrains Mono', Consolas, monospace;fill:var(--sch-blue, #1f5fa8)">xy</text>
+<text x="238" y="24" text-anchor="middle" style="font:700 16px 'Noto Sans KR', 'Pretendard', system-ui, sans-serif;fill:var(--ink, #141312)">OR</text>
+<text x="238" y="104" text-anchor="middle" style="font:500 17px 'JetBrains Mono', Consolas, monospace;fill:var(--sch-blue, #1f5fa8)">x + y</text>
+<text x="398" y="24" text-anchor="middle" style="font:700 16px 'Noto Sans KR', 'Pretendard', system-ui, sans-serif;fill:var(--ink, #141312)">NOT</text>
+<text x="398" y="104" text-anchor="middle" style="font:500 17px 'JetBrains Mono', Consolas, monospace;fill:var(--sch-blue, #1f5fa8)">x′</text>
+<text x="558" y="24" text-anchor="middle" style="font:700 16px 'Noto Sans KR', 'Pretendard', system-ui, sans-serif;fill:var(--ink, #141312)">XOR</text>
+<text x="558" y="104" text-anchor="middle" style="font:500 17px 'JetBrains Mono', Consolas, monospace;fill:var(--sch-blue, #1f5fa8)">x ⊕ y</text>
+<text x="78" y="136" text-anchor="middle" style="font:700 16px 'Noto Sans KR', 'Pretendard', system-ui, sans-serif;fill:var(--ink, #141312)">NAND</text>
+<text x="78" y="216" text-anchor="middle" style="font:500 17px 'JetBrains Mono', Consolas, monospace;fill:var(--sch-blue, #1f5fa8)">(xy)′</text>
+<text x="238" y="136" text-anchor="middle" style="font:700 16px 'Noto Sans KR', 'Pretendard', system-ui, sans-serif;fill:var(--ink, #141312)">NOR</text>
+<text x="238" y="216" text-anchor="middle" style="font:500 17px 'JetBrains Mono', Consolas, monospace;fill:var(--sch-blue, #1f5fa8)">(x + y)′</text>
+<text x="558" y="136" text-anchor="middle" style="font:700 16px 'Noto Sans KR', 'Pretendard', system-ui, sans-serif;fill:var(--ink, #141312)">XNOR</text>
+<text x="558" y="216" text-anchor="middle" style="font:500 17px 'JetBrains Mono', Consolas, monospace;fill:var(--sch-blue, #1f5fa8)">(x ⊕ y)′</text>
+</svg>

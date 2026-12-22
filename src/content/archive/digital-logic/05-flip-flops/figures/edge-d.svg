@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" class="sch" viewBox="0 0 620 190" role="img" aria-label="D 래치 두 개로 만든 상승 에지 D 플립플롭. 앞의 래치는 C가 0일 때, 뒤의 래치는 C가 1일 때 열린다.">
+<rect x="190" y="40" width="92" height="88" rx="4" fill="var(--bg-soft, #f4f1ea)" stroke="var(--ink, #141312)" stroke-width="2.2"/>
+<rect x="400" y="40" width="92" height="88" rx="4" fill="var(--bg-soft, #f4f1ea)" stroke="var(--ink, #141312)" stroke-width="2.2"/>
+<path d="M46 64L190 64" fill="none" stroke="var(--ink, #141312)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M282 64L400 64" fill="none" stroke="var(--ink, #141312)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M492 64L560 64" fill="none" stroke="var(--ink, #141312)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M46 160L360 160L360 104L400 104" fill="none" stroke="var(--sch-blue, #1f5fa8)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M110 87L142 104L110 121Z" fill="var(--bg-soft, #f4f1ea)" stroke="var(--sch-blue, #1f5fa8)" stroke-width="2.2" stroke-linejoin="round"/>
+<circle cx="147" cy="104" r="5" fill="var(--bg-soft, #f4f1ea)" stroke="var(--sch-blue, #1f5fa8)" stroke-width="2.2" stroke-linejoin="round"/>
+<path d="M80 160L80 104L110 104" fill="none" stroke="var(--sch-blue, #1f5fa8)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M152 104L190 104" fill="none" stroke="var(--sch-blue, #1f5fa8)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="236" y="30" text-anchor="middle" style="font:700 16px 'Noto Sans KR', 'Pretendard', system-ui, sans-serif;fill:var(--ink, #141312)">앞 래치</text>
+<text x="199" y="70" text-anchor="start" style="font:500 15px 'JetBrains Mono', Consolas, monospace;fill:var(--ink, #141312)">D</text>
+<text x="199" y="110" text-anchor="start" style="font:500 15px 'JetBrains Mono', Consolas, monospace;fill:var(--ink, #141312)">C</text>
+<text x="274" y="70" text-anchor="end" style="font:500 15px 'JetBrains Mono', Consolas, monospace;fill:var(--ink, #141312)">Q</text>
+<text x="446" y="30" text-anchor="middle" style="font:700 16px 'Noto Sans KR', 'Pretendard', system-ui, sans-serif;fill:var(--ink, #141312)">뒤 래치</text>
+<text x="409" y="70" text-anchor="start" style="font:500 15px 'JetBrains Mono', Consolas, monospace;fill:var(--ink, #141312)">D</text>
+<text x="409" y="110" text-anchor="start" style="font:500 15px 'JetBrains Mono', Consolas, monospace;fill:var(--ink, #141312)">C</text>
+<text x="484" y="70" text-anchor="end" style="font:500 15px 'JetBrains Mono', Consolas, monospace;fill:var(--ink, #141312)">Q</text>
+<text x="38" y="70" text-anchor="end" style="font:700 17px 'JetBrains Mono', Consolas, monospace;fill:var(--ink, #141312)">D</text>
+<text x="568" y="70" text-anchor="start" style="font:700 17px 'JetBrains Mono', Consolas, monospace;fill:var(--ink, #141312)">Q</text>
+<text x="38" y="166" text-anchor="end" style="font:700 17px 'JetBrains Mono', Consolas, monospace;fill:var(--sch-blue, #1f5fa8)">C</text>
+<circle cx="80" cy="160" r="4" fill="var(--sch-blue, #1f5fa8)"/>
+</svg>

@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" class="sch" viewBox="0 0 640 210" role="img" aria-label="A = 1011과 B = 1001을 낮은 자리부터 비교한다. 1번 자리에서 A가 커지고 그 결과가 끝까지 전달된다.">
+<rect x="490" y="72" width="88" height="62" rx="4" fill="var(--bg-soft, #f4f1ea)" stroke="var(--ink, #141312)" stroke-width="2.2"/>
+<path d="M534 70L529.9 60.9L538.1 60.9Z" fill="var(--ink, #141312)"/>
+<path d="M534 40L534 70" fill="none" stroke="var(--ink, #141312)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M440 103L449.1 98.9L449.1 107.1Z" fill="var(--ink, #141312)"/>
+<path d="M490 103L440 103" fill="none" stroke="var(--ink, #141312)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="350" y="72" width="88" height="62" rx="4" fill="var(--bg-soft, #f4f1ea)" stroke="var(--sch-red, #b3261e)" stroke-width="2.2"/>
+<path d="M394 70L389.9 60.9L398.1 60.9Z" fill="var(--ink, #141312)"/>
+<path d="M394 40L394 70" fill="none" stroke="var(--ink, #141312)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M300 103L309.1 98.9L309.1 107.1Z" fill="var(--sch-red, #b3261e)"/>
+<path d="M350 103L300 103" fill="none" stroke="var(--sch-red, #b3261e)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="210" y="72" width="88" height="62" rx="4" fill="var(--bg-soft, #f4f1ea)" stroke="var(--ink, #141312)" stroke-width="2.2"/>
+<path d="M254 70L249.9 60.9L258.1 60.9Z" fill="var(--ink, #141312)"/>
+<path d="M254 40L254 70" fill="none" stroke="var(--ink, #141312)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M160 103L169.1 98.9L169.1 107.1Z" fill="var(--sch-red, #b3261e)"/>
+<path d="M210 103L160 103" fill="none" stroke="var(--sch-red, #b3261e)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="70" y="72" width="88" height="62" rx="4" fill="var(--bg-soft, #f4f1ea)" stroke="var(--ink, #141312)" stroke-width="2.2"/>
+<path d="M114 70L109.9 60.9L118.1 60.9Z" fill="var(--ink, #141312)"/>
+<path d="M114 40L114 70" fill="none" stroke="var(--ink, #141312)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M36 103L45.1 98.9L45.1 107.1Z" fill="var(--sch-red, #b3261e)"/>
+<path d="M70 103L36 103" fill="none" stroke="var(--sch-red, #b3261e)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M580 103L589.1 98.9L589.1 107.1Z" fill="var(--ink, #141312)"/>
+<path d="M620 103L580 103" fill="none" stroke="var(--ink, #141312)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="534" y="99" text-anchor="middle" style="font:700 17px 'JetBrains Mono', Consolas, monospace;fill:var(--ink, #141312)">1 , 1</text>
+<text x="534" y="119" text-anchor="middle" style="font:500 14px 'Noto Sans KR', 'Pretendard', system-ui, sans-serif;fill:var(--muted, #6e6a63)">같다</text>
+<text x="534" y="32" text-anchor="middle" style="font:500 14px 'JetBrains Mono', Consolas, monospace;fill:var(--muted, #6e6a63)">A<tspan dy="3.9" font-size="10.1">0</tspan><tspan dy="-3.9">,</tspan> B<tspan dy="3.9" font-size="10.1">0</tspan></text>
+<text x="464" y="160" text-anchor="middle" style="font:700 16px 'JetBrains Mono', Consolas, monospace;fill:var(--ink, #141312)">010</text>
+<text x="394" y="99" text-anchor="middle" style="font:700 17px 'JetBrains Mono', Consolas, monospace;fill:var(--sch-red, #b3261e)">1 , 0</text>
+<text x="394" y="119" text-anchor="middle" style="font:500 14px 'Noto Sans KR', 'Pretendard', system-ui, sans-serif;fill:var(--muted, #6e6a63)">A &gt; B</text>
+<text x="394" y="32" text-anchor="middle" style="font:500 14px 'JetBrains Mono', Consolas, monospace;fill:var(--muted, #6e6a63)">A<tspan dy="3.9" font-size="10.1">1</tspan><tspan dy="-3.9">,</tspan> B<tspan dy="3.9" font-size="10.1">1</tspan></text>
+<text x="324" y="160" text-anchor="middle" style="font:700 16px 'JetBrains Mono', Consolas, monospace;fill:var(--sch-red, #b3261e)">100</text>
+<text x="254" y="99" text-anchor="middle" style="font:700 17px 'JetBrains Mono', Consolas, monospace;fill:var(--ink, #141312)">0 , 0</text>
+<text x="254" y="119" text-anchor="middle" style="font:500 14px 'Noto Sans KR', 'Pretendard', system-ui, sans-serif;fill:var(--muted, #6e6a63)">같다</text>
+<text x="254" y="32" text-anchor="middle" style="font:500 14px 'JetBrains Mono', Consolas, monospace;fill:var(--muted, #6e6a63)">A<tspan dy="3.9" font-size="10.1">2</tspan><tspan dy="-3.9">,</tspan> B<tspan dy="3.9" font-size="10.1">2</tspan></text>
+<text x="184" y="160" text-anchor="middle" style="font:700 16px 'JetBrains Mono', Consolas, monospace;fill:var(--sch-red, #b3261e)">100</text>
+<text x="114" y="99" text-anchor="middle" style="font:700 17px 'JetBrains Mono', Consolas, monospace;fill:var(--ink, #141312)">1 , 1</text>
+<text x="114" y="119" text-anchor="middle" style="font:500 14px 'Noto Sans KR', 'Pretendard', system-ui, sans-serif;fill:var(--muted, #6e6a63)">같다</text>
+<text x="114" y="32" text-anchor="middle" style="font:500 14px 'JetBrains Mono', Consolas, monospace;fill:var(--muted, #6e6a63)">A<tspan dy="3.9" font-size="10.1">3</tspan><tspan dy="-3.9">,</tspan> B<tspan dy="3.9" font-size="10.1">3</tspan></text>
+<text x="36" y="160" text-anchor="middle" style="font:700 16px 'JetBrains Mono', Consolas, monospace;fill:var(--sch-red, #b3261e)">100</text>
+<text x="604" y="160" text-anchor="middle" style="font:700 16px 'JetBrains Mono', Consolas, monospace;fill:var(--ink, #141312)">010</text>
+<text x="320" y="196" text-anchor="middle" style="font:500 15px 'Noto Sans KR', 'Pretendard', system-ui, sans-serif;fill:var(--muted, #6e6a63)">아래의 세 비트는 차례로 G, E, L이다</text>
+</svg>

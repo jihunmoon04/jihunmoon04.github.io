@@ -60,7 +60,7 @@ q는 2비트 레지스터다. 상위 비트는 A⁺ = A ⊕ Bx, 하위 비트는
 | S₂ | 2 |
 | S₃ | 1 |
 
-모든 쌍에 구별 가능한 입력열이 있다. 반대로 모든 입력에서 출력이 같고 다음 상태도 동등한 상태끼리만 합칠 수 있다. 더 복잡한 회로는 [디지털논리회로의 상태 축소 절차](/archive/digital-logic/06-counters-and-fsm/05-fsm-synthesis-and-reduction)를 참고한다.
+모든 쌍에 구별 가능한 입력열이 있다. 반대로 모든 입력에서 출력이 같고 다음 상태도 동등한 상태끼리만 합칠 수 있다. 더 복잡한 회로는 [디지털논리회로의 상태 축소 절차](/archive/digital-logic/07-sequential/state-reduction)를 참고한다.
 
 <details>
 <summary>확인 문제 · 3비트로 늘리면 최상위 T 입력은?</summary>

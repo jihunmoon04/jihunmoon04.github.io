@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" class="sch" viewBox="0 0 620 250" role="img" aria-label="병렬 로드가 있는 4비트 카운터로 만든 mod-10 카운터. 9가 되면 다음 에지에 0000을 로드한다.">
+<rect x="200" y="30" width="180" height="190" rx="4" fill="var(--bg-soft, #f4f1ea)" stroke="var(--ink, #141312)" stroke-width="2.2"/>
+<path d="M170 54L200 54" fill="none" stroke="var(--ink, #141312)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M380 54L560 54" fill="none" stroke="var(--ink, #141312)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M170 84L200 84" fill="none" stroke="var(--ink, #141312)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M380 84L560 84" fill="none" stroke="var(--ink, #141312)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M170 114L200 114" fill="none" stroke="var(--ink, #141312)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M380 114L560 114" fill="none" stroke="var(--ink, #141312)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M170 144L200 144" fill="none" stroke="var(--ink, #141312)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M380 144L560 144" fill="none" stroke="var(--ink, #141312)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M170 54L170 144" fill="none" stroke="var(--ink, #141312)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M140 99L170 99" fill="none" stroke="var(--ink, #141312)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M150 204L200 204" fill="none" stroke="var(--ink, #141312)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<g transform="translate(560,0) scale(-1,1)">
+<path d="M100 176H126A18 18 0 0 1 126 212H100Z" fill="var(--bg-soft, #f4f1ea)" stroke="var(--sch-red, #b3261e)" stroke-width="2.2" stroke-linejoin="round"/>
+</g>
+<path d="M500 54L500 185.9L460 185.9" fill="none" stroke="var(--sch-red, #b3261e)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M520 144L520 202.1L460 202.1" fill="none" stroke="var(--sch-red, #b3261e)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M416 194L400 194L400 236L90 236L90 180L200 180" fill="none" stroke="var(--sch-red, #b3261e)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="290" y="130" text-anchor="middle" style="font:700 16px 'Noto Sans KR', 'Pretendard', system-ui, sans-serif;fill:var(--ink, #141312)">4비트 카운터</text>
+<text x="210" y="59" text-anchor="start" style="font:500 15px 'JetBrains Mono', Consolas, monospace;fill:var(--ink, #141312)">D<tspan dy="4.2" font-size="10.8">3</tspan></text>
+<text x="370" y="59" text-anchor="end" style="font:500 15px 'JetBrains Mono', Consolas, monospace;fill:var(--ink, #141312)">Q<tspan dy="4.2" font-size="10.8">3</tspan></text>
+<text x="568" y="59" text-anchor="start" style="font:500 15px 'JetBrains Mono', Consolas, monospace;fill:var(--ink, #141312)">Q<tspan dy="4.2" font-size="10.8">3</tspan></text>
+<text x="210" y="89" text-anchor="start" style="font:500 15px 'JetBrains Mono', Consolas, monospace;fill:var(--ink, #141312)">D<tspan dy="4.2" font-size="10.8">2</tspan></text>
+<text x="370" y="89" text-anchor="end" style="font:500 15px 'JetBrains Mono', Consolas, monospace;fill:var(--ink, #141312)">Q<tspan dy="4.2" font-size="10.8">2</tspan></text>
+<text x="568" y="89" text-anchor="start" style="font:500 15px 'JetBrains Mono', Consolas, monospace;fill:var(--ink, #141312)">Q<tspan dy="4.2" font-size="10.8">2</tspan></text>
+<text x="210" y="119" text-anchor="start" style="font:500 15px 'JetBrains Mono', Consolas, monospace;fill:var(--ink, #141312)">D<tspan dy="4.2" font-size="10.8">1</tspan></text>
+<text x="370" y="119" text-anchor="end" style="font:500 15px 'JetBrains Mono', Consolas, monospace;fill:var(--ink, #141312)">Q<tspan dy="4.2" font-size="10.8">1</tspan></text>
+<text x="568" y="119" text-anchor="start" style="font:500 15px 'JetBrains Mono', Consolas, monospace;fill:var(--ink, #141312)">Q<tspan dy="4.2" font-size="10.8">1</tspan></text>
+<text x="210" y="149" text-anchor="start" style="font:500 15px 'JetBrains Mono', Consolas, monospace;fill:var(--ink, #141312)">D<tspan dy="4.2" font-size="10.8">0</tspan></text>
+<text x="370" y="149" text-anchor="end" style="font:500 15px 'JetBrains Mono', Consolas, monospace;fill:var(--ink, #141312)">Q<tspan dy="4.2" font-size="10.8">0</tspan></text>
+<text x="568" y="149" text-anchor="start" style="font:500 15px 'JetBrains Mono', Consolas, monospace;fill:var(--ink, #141312)">Q<tspan dy="4.2" font-size="10.8">0</tspan></text>
+<circle cx="170" cy="84" r="4" fill="var(--ink, #141312)"/>
+<circle cx="170" cy="114" r="4" fill="var(--ink, #141312)"/>
+<circle cx="170" cy="99" r="4" fill="var(--ink, #141312)"/>
+<text x="132" y="105" text-anchor="end" style="font:700 17px 'JetBrains Mono', Consolas, monospace;fill:var(--ink, #141312)">0</text>
+<text x="210" y="185" text-anchor="start" style="font:500 15px 'JetBrains Mono', Consolas, monospace;fill:var(--sch-red, #b3261e)">Load</text>
+<text x="210" y="209" text-anchor="start" style="font:500 15px 'JetBrains Mono', Consolas, monospace;fill:var(--ink, #141312)">Count</text>
+<text x="142" y="210" text-anchor="end" style="font:700 17px 'JetBrains Mono', Consolas, monospace;fill:var(--ink, #141312)">1</text>
+<circle cx="500" cy="54" r="4" fill="var(--sch-red, #b3261e)"/>
+<circle cx="520" cy="144" r="4" fill="var(--sch-red, #b3261e)"/>
+</svg>

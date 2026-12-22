@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" class="sch" viewBox="0 0 640 230" role="img" aria-label="NOR 게이트로 만든 SR 래치와 NAND 게이트로 만든 활성 0 SR 래치">
+<path d="M130 54C155 54 170 64.5 180 75C170 85.5 155 96 130 96Q142 75 130 54Z" fill="var(--bg-soft, #f4f1ea)" stroke="var(--ink, #141312)" stroke-width="2.2" stroke-linejoin="round"/>
+<circle cx="185" cy="75" r="5" fill="var(--bg-soft, #f4f1ea)" stroke="var(--ink, #141312)" stroke-width="2.2" stroke-linejoin="round"/>
+<path d="M130 65.55H134.785" stroke="var(--ink, #141312)" stroke-width="2"/>
+<path d="M130 84.45H134.785" stroke="var(--ink, #141312)" stroke-width="2"/>
+<path d="M130 154C155 154 170 164.5 180 175C170 185.5 155 196 130 196Q142 175 130 154Z" fill="var(--bg-soft, #f4f1ea)" stroke="var(--ink, #141312)" stroke-width="2.2" stroke-linejoin="round"/>
+<circle cx="185" cy="175" r="5" fill="var(--bg-soft, #f4f1ea)" stroke="var(--ink, #141312)" stroke-width="2.2" stroke-linejoin="round"/>
+<path d="M130 165.55H134.785" stroke="var(--ink, #141312)" stroke-width="2"/>
+<path d="M130 184.45H134.785" stroke="var(--ink, #141312)" stroke-width="2"/>
+<path d="M190 75L216 75L216 109L104 141L104 165.55L130 165.55" fill="none" stroke="var(--ink, #141312)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M190 175L216 175L216 141L104 109L104 84.45L130 84.45" fill="none" stroke="var(--ink, #141312)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M54 65.55L130 65.55" fill="none" stroke="var(--ink, #141312)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M54 184.45L130 184.45" fill="none" stroke="var(--ink, #141312)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M216 75L262 75" fill="none" stroke="var(--ink, #141312)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M216 175L262 175" fill="none" stroke="var(--ink, #141312)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M450 54H479A21 21 0 0 1 479 96H450Z" fill="var(--bg-soft, #f4f1ea)" stroke="var(--ink, #141312)" stroke-width="2.2" stroke-linejoin="round"/>
+<circle cx="505" cy="75" r="5" fill="var(--bg-soft, #f4f1ea)" stroke="var(--ink, #141312)" stroke-width="2.2" stroke-linejoin="round"/>
+<path d="M450 154H479A21 21 0 0 1 479 196H450Z" fill="var(--bg-soft, #f4f1ea)" stroke="var(--ink, #141312)" stroke-width="2.2" stroke-linejoin="round"/>
+<circle cx="505" cy="175" r="5" fill="var(--bg-soft, #f4f1ea)" stroke="var(--ink, #141312)" stroke-width="2.2" stroke-linejoin="round"/>
+<path d="M510 75L536 75L536 109L424 141L424 165.55L450 165.55" fill="none" stroke="var(--ink, #141312)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M510 175L536 175L536 141L424 109L424 84.45L450 84.45" fill="none" stroke="var(--ink, #141312)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M374 65.55L450 65.55" fill="none" stroke="var(--ink, #141312)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M374 184.45L450 184.45" fill="none" stroke="var(--ink, #141312)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M536 75L582 75" fill="none" stroke="var(--ink, #141312)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M536 175L582 175" fill="none" stroke="var(--ink, #141312)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="216" cy="75" r="4" fill="var(--ink, #141312)"/>
+<circle cx="216" cy="175" r="4" fill="var(--ink, #141312)"/>
+<text x="46" y="71.55" text-anchor="end" style="font:700 17px 'JetBrains Mono', Consolas, monospace;fill:var(--ink, #141312)">R</text>
+<text x="46" y="190.45" text-anchor="end" style="font:700 17px 'JetBrains Mono', Consolas, monospace;fill:var(--ink, #141312)">S</text>
+<text x="270" y="81" text-anchor="start" style="font:700 17px 'JetBrains Mono', Consolas, monospace;fill:var(--ink, #141312)">Q</text>
+<text x="270" y="181" text-anchor="start" style="font:700 17px 'JetBrains Mono', Consolas, monospace;fill:var(--ink, #141312)">Q′</text>
+<text x="150" y="24" text-anchor="middle" style="font:700 16px 'Noto Sans KR', 'Pretendard', system-ui, sans-serif;fill:var(--ink, #141312)">NOR · 1일 때 작용</text>
+<circle cx="536" cy="75" r="4" fill="var(--ink, #141312)"/>
+<circle cx="536" cy="175" r="4" fill="var(--ink, #141312)"/>
+<text x="366" y="71.55" text-anchor="end" style="font:700 17px 'JetBrains Mono', Consolas, monospace;fill:var(--ink, #141312)">S′</text>
+<text x="366" y="190.45" text-anchor="end" style="font:700 17px 'JetBrains Mono', Consolas, monospace;fill:var(--ink, #141312)">R′</text>
+<text x="590" y="81" text-anchor="start" style="font:700 17px 'JetBrains Mono', Consolas, monospace;fill:var(--ink, #141312)">Q</text>
+<text x="590" y="181" text-anchor="start" style="font:700 17px 'JetBrains Mono', Consolas, monospace;fill:var(--ink, #141312)">Q′</text>
+<text x="470" y="24" text-anchor="middle" style="font:700 16px 'Noto Sans KR', 'Pretendard', system-ui, sans-serif;fill:var(--ink, #141312)">NAND · 0일 때 작용</text>
+</svg>

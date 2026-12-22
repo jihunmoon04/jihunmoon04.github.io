@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" class="sch" viewBox="0 0 620 230" role="img" aria-label="범용 시프트 레지스터의 한 자리. 멀티플렉서가 다음에 저장할 값을 네 가지 중에서 고른다.">
+<path d="M250 30L330 55.6V164.4L250 190Z" fill="var(--bg-soft, #f4f1ea)" stroke="var(--ink, #141312)" stroke-width="2.2" stroke-linejoin="round"/>
+<path d="M206 50L250 50" fill="none" stroke="var(--ink, #141312)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M206 90L250 90" fill="none" stroke="var(--ink, #141312)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M206 130L250 130" fill="none" stroke="var(--ink, #141312)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M206 170L250 170" fill="none" stroke="var(--ink, #141312)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="430" y="84.08" width="84" height="96" rx="4" fill="var(--bg-soft, #f4f1ea)" stroke="var(--ink, #141312)" stroke-width="2.2"/>
+<path d="M430 146.16L443 154.16L430 162.16" fill="none" stroke="var(--ink, #141312)" stroke-width="2"/>
+<path d="M330 110L430 110L380 110L430 110" fill="none" stroke="var(--ink, #141312)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M514 110L580 110" fill="none" stroke="var(--ink, #141312)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M400 212L400 154.16L430 154.16" fill="none" stroke="var(--sch-blue, #1f5fa8)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M278 181.04L278 206" fill="none" stroke="var(--sch-blue, #1f5fa8)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M302 173.36L302 206" fill="none" stroke="var(--sch-blue, #1f5fa8)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="256" y="55" text-anchor="start" style="font:500 14px 'JetBrains Mono', Consolas, monospace;fill:var(--ink, #141312)">0</text>
+<text x="256" y="95" text-anchor="start" style="font:500 14px 'JetBrains Mono', Consolas, monospace;fill:var(--ink, #141312)">1</text>
+<text x="256" y="135" text-anchor="start" style="font:500 14px 'JetBrains Mono', Consolas, monospace;fill:var(--ink, #141312)">2</text>
+<text x="256" y="175" text-anchor="start" style="font:500 14px 'JetBrains Mono', Consolas, monospace;fill:var(--ink, #141312)">3</text>
+<text x="198" y="55" text-anchor="end" style="font:500 14px 'Noto Sans KR', 'Pretendard', system-ui, sans-serif;fill:var(--ink, #141312)">자기 자신 (유지)</text>
+<text x="198" y="95" text-anchor="end" style="font:500 14px 'Noto Sans KR', 'Pretendard', system-ui, sans-serif;fill:var(--ink, #141312)">왼쪽 이웃 (오른쪽 이동)</text>
+<text x="198" y="135" text-anchor="end" style="font:500 14px 'Noto Sans KR', 'Pretendard', system-ui, sans-serif;fill:var(--ink, #141312)">오른쪽 이웃 (왼쪽 이동)</text>
+<text x="198" y="175" text-anchor="end" style="font:500 14px 'Noto Sans KR', 'Pretendard', system-ui, sans-serif;fill:var(--ink, #141312)">병렬 입력 (로드)</text>
+<text x="438" y="116" text-anchor="start" style="font:500 15px 'JetBrains Mono', Consolas, monospace;fill:var(--ink, #141312)">D</text>
+<text x="447" y="160.16" text-anchor="start" style="font:500 15px 'JetBrains Mono', Consolas, monospace;fill:var(--ink, #141312)">C</text>
+<text x="507" y="116" text-anchor="end" style="font:500 15px 'JetBrains Mono', Consolas, monospace;fill:var(--ink, #141312)">Q</text>
+<text x="588" y="116" text-anchor="start" style="font:700 17px 'JetBrains Mono', Consolas, monospace;fill:var(--ink, #141312)">Q<tspan dy="4.8" font-size="12.2">i</tspan></text>
+<text x="410" y="218" text-anchor="start" style="font:500 14px 'Noto Sans KR', 'Pretendard', system-ui, sans-serif;fill:var(--sch-blue, #1f5fa8)">클록</text>
+<text x="278" y="224" text-anchor="middle" style="font:500 15px 'JetBrains Mono', Consolas, monospace;fill:var(--sch-blue, #1f5fa8)">S<tspan dy="4.2" font-size="10.8">1</tspan></text>
+<text x="302" y="224" text-anchor="middle" style="font:500 15px 'JetBrains Mono', Consolas, monospace;fill:var(--sch-blue, #1f5fa8)">S<tspan dy="4.2" font-size="10.8">0</tspan></text>
+</svg>

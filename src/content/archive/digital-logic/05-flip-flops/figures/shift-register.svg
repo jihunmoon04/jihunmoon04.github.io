@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" class="sch" viewBox="0 0 640 196" role="img" aria-label="D 플립플롭 네 개를 이은 시프트 레지스터. 상승 에지마다 값이 오른쪽으로 한 칸 옮겨진다.">
+<rect x="110" y="46" width="78" height="80" rx="4" fill="var(--bg-soft, #f4f1ea)" stroke="var(--ink, #141312)" stroke-width="2.2"/>
+<path d="M110 96.4L123 104.4L110 112.4" fill="none" stroke="var(--ink, #141312)" stroke-width="2"/>
+<rect x="240" y="46" width="78" height="80" rx="4" fill="var(--bg-soft, #f4f1ea)" stroke="var(--ink, #141312)" stroke-width="2.2"/>
+<path d="M240 96.4L253 104.4L240 112.4" fill="none" stroke="var(--ink, #141312)" stroke-width="2"/>
+<rect x="370" y="46" width="78" height="80" rx="4" fill="var(--bg-soft, #f4f1ea)" stroke="var(--ink, #141312)" stroke-width="2.2"/>
+<path d="M370 96.4L383 104.4L370 112.4" fill="none" stroke="var(--ink, #141312)" stroke-width="2"/>
+<rect x="500" y="46" width="78" height="80" rx="4" fill="var(--bg-soft, #f4f1ea)" stroke="var(--ink, #141312)" stroke-width="2.2"/>
+<path d="M500 96.4L513 104.4L500 112.4" fill="none" stroke="var(--ink, #141312)" stroke-width="2"/>
+<path d="M60 160L478 160" fill="none" stroke="var(--sch-blue, #1f5fa8)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M88 160L88 104.4L110 104.4" fill="none" stroke="var(--sch-blue, #1f5fa8)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M218 160L218 104.4L240 104.4" fill="none" stroke="var(--sch-blue, #1f5fa8)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M348 160L348 104.4L370 104.4" fill="none" stroke="var(--sch-blue, #1f5fa8)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M478 160L478 104.4L500 104.4" fill="none" stroke="var(--sch-blue, #1f5fa8)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M52 67.6L110 67.6" fill="none" stroke="var(--ink, #141312)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M188 67.6L240 67.6" fill="none" stroke="var(--ink, #141312)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M318 67.6L370 67.6" fill="none" stroke="var(--ink, #141312)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M448 67.6L500 67.6" fill="none" stroke="var(--ink, #141312)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M578 67.6L628 67.6" fill="none" stroke="var(--ink, #141312)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="118" y="73.6" text-anchor="start" style="font:500 15px 'JetBrains Mono', Consolas, monospace;fill:var(--ink, #141312)">D</text>
+<text x="127" y="110.4" text-anchor="start" style="font:500 15px 'JetBrains Mono', Consolas, monospace;fill:var(--ink, #141312)">C</text>
+<text x="181" y="73.6" text-anchor="end" style="font:500 15px 'JetBrains Mono', Consolas, monospace;fill:var(--ink, #141312)">Q</text>
+<text x="149" y="39" text-anchor="middle" style="font:500 15px 'JetBrains Mono', Consolas, monospace;fill:var(--ink, #141312)">A</text>
+<text x="248" y="73.6" text-anchor="start" style="font:500 15px 'JetBrains Mono', Consolas, monospace;fill:var(--ink, #141312)">D</text>
+<text x="257" y="110.4" text-anchor="start" style="font:500 15px 'JetBrains Mono', Consolas, monospace;fill:var(--ink, #141312)">C</text>
+<text x="311" y="73.6" text-anchor="end" style="font:500 15px 'JetBrains Mono', Consolas, monospace;fill:var(--ink, #141312)">Q</text>
+<text x="279" y="39" text-anchor="middle" style="font:500 15px 'JetBrains Mono', Consolas, monospace;fill:var(--ink, #141312)">B</text>
+<text x="378" y="73.6" text-anchor="start" style="font:500 15px 'JetBrains Mono', Consolas, monospace;fill:var(--ink, #141312)">D</text>
+<text x="387" y="110.4" text-anchor="start" style="font:500 15px 'JetBrains Mono', Consolas, monospace;fill:var(--ink, #141312)">C</text>
+<text x="441" y="73.6" text-anchor="end" style="font:500 15px 'JetBrains Mono', Consolas, monospace;fill:var(--ink, #141312)">Q</text>
+<text x="409" y="39" text-anchor="middle" style="font:500 15px 'JetBrains Mono', Consolas, monospace;fill:var(--ink, #141312)">C</text>
+<text x="508" y="73.6" text-anchor="start" style="font:500 15px 'JetBrains Mono', Consolas, monospace;fill:var(--ink, #141312)">D</text>
+<text x="517" y="110.4" text-anchor="start" style="font:500 15px 'JetBrains Mono', Consolas, monospace;fill:var(--ink, #141312)">C</text>
+<text x="571" y="73.6" text-anchor="end" style="font:500 15px 'JetBrains Mono', Consolas, monospace;fill:var(--ink, #141312)">Q</text>
+<text x="539" y="39" text-anchor="middle" style="font:500 15px 'JetBrains Mono', Consolas, monospace;fill:var(--ink, #141312)">D</text>
+<circle cx="88" cy="160" r="4" fill="var(--sch-blue, #1f5fa8)"/>
+<circle cx="218" cy="160" r="4" fill="var(--sch-blue, #1f5fa8)"/>
+<circle cx="348" cy="160" r="4" fill="var(--sch-blue, #1f5fa8)"/>
+<text x="8" y="57.6" text-anchor="start" style="font:500 14px 'Noto Sans KR', 'Pretendard', system-ui, sans-serif;fill:var(--ink, #141312)">직렬 입력</text>
+<text x="8" y="166" text-anchor="start" style="font:500 14px 'Noto Sans KR', 'Pretendard', system-ui, sans-serif;fill:var(--sch-blue, #1f5fa8)">클록</text>
+<text x="634" y="57.6" text-anchor="end" style="font:500 14px 'Noto Sans KR', 'Pretendard', system-ui, sans-serif;fill:var(--ink, #141312)">출력</text>
+</svg>

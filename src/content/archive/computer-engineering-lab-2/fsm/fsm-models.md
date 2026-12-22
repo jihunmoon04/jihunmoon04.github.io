@@ -62,3 +62,5 @@ Mealy 회로에서 상태가 110을 기억하는 동안 x가 1이 되면 출력�
 없다. 길이 1, 2, 3인 끝부분은 0, 00, 100이다. 패턴의 시작인 1, 11, 110 어느 것과도 같지 않아 처음으로 돌아간다.
 
 </details>
+
+관련 원리 · [동기 순차회로의 분석](/archive/digital-logic/07-sequential/analysis), [밀리 회로의 거짓 출력](/archive/digital-logic/07-sequential/false-outputs)

@@ -1,0 +1,25 @@
+<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light dark"><title>기본 인코더와 우선순위 인코더</title>
+<style>
+:root{--ink:#1e3643;--bg:#f3f7f8;--line:#ccdadf;--a:#006c67;--b:#a94b1a;--muted:#526975;color-scheme:light}
+:root[data-theme="night"]{--ink:#e6eef2;--bg:#1e2b36;--line:#465866;--a:#69dcd1;--b:#ffa678;--muted:#bccfd9;color-scheme:dark}
+body{margin:0;background:var(--bg);color:var(--ink);padding:16px;font:15px/1.65 'Malgun Gothic',sans-serif;word-break:keep-all}
+strong{font-size:16px}svg{display:block;width:100%;max-width:660px;margin:8px auto;overflow:visible}svg text{font:600 16px 'Malgun Gothic',sans-serif;fill:var(--ink)}button{font:600 15px Consolas,monospace;background:transparent;color:var(--ink);padding:7px 10px;border:1px solid var(--line);border-radius:6px;cursor:pointer}button[aria-pressed=true]{color:var(--bg);background:var(--a);border-color:var(--a)}button:hover{border-color:var(--a)}nav{display:flex;gap:5px;flex-wrap:wrap;align-items:center;margin:8px 0}output{display:block;border-top:1px solid var(--line);padding-top:10px;font-size:14px}b{color:var(--a)}em{color:var(--b);font-style:normal;font-weight:700}small{color:var(--muted);font-size:13px}@media(max-width:480px){body{padding:10px}button{padding:6px 8px}svg text{font-size:19px}}
+.row{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:8px 0}.row span{min-width:44px;font-size:13px;color:var(--muted)}ol{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:8px}li{border-left:4px solid var(--line);padding:4px 0 4px 12px}li.ok{border-color:var(--a)}li.no{border-color:var(--b)}li.off{opacity:.55}code{font:600 14px Consolas,monospace}
+:root{--c:#5b4bb3;--d:#8a6100;--e:#1f5fa8}:root[data-theme="night"]{--c:#b9aeff;--d:#f0c869;--e:#8cb8f0}
+input[type=range]{accent-color:var(--a);flex:1;max-width:320px}input[type=text],input[type=number]{font:600 16px Consolas,monospace;background:transparent;color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:7px 10px;width:130px}table{border-collapse:collapse;font:600 14px Consolas,monospace;margin:8px 0}td,th{border:1px solid var(--line);padding:4px 9px;text-align:center;white-space:nowrap}th{color:var(--muted);font-weight:600}td.on{background:var(--a);color:var(--bg)}td.hi{color:var(--b)}.tw{overflow-x:auto}[data-k]{cursor:pointer}</style>
+<body><strong>기본 인코더와 우선순위 인코더</strong>
+<div class="row" id="x"><span>입력</span></div><div class="row" id="e"><span>예</span></div>
+<div class="tw"><table></table></div><output aria-live="polite"></output>
+<script>
+function pick(id,labels,on){const r=document.getElementById(id);labels.forEach((x,i)=>{const b=document.createElement('button');b.textContent=x;b.onclick=()=>{[...r.querySelectorAll('button')].forEach(c=>c.setAttribute('aria-pressed',String(c===b)));on(i)};r.append(b)})}
+const press=(id,i)=>document.getElementById(id).querySelectorAll('button')[i].click();
+
+let v=[0,0,0,1,0,1,0,0];const tab=document.querySelector('table'),out=document.querySelector('output'),X=document.getElementById('x'),SUB='₀₁₂₃₄₅₆₇';
+const bs=[7,6,5,4,3,2,1,0].map(i=>{const b=document.createElement('button');b.onclick=()=>{v[i]^=1;show()};X.append(b);return [i,b]});
+const b3=n=>n.toString(2).padStart(3,'0');
+function show(){bs.forEach(([i,b])=>{b.textContent='x'+SUB[i]+'='+v[i];b.setAttribute('aria-pressed',String(!!v[i]))});
+ const on=v.flatMap((q,i)=>q?[i]:[]),or=on.reduce((a,i)=>a|i,0),hi=on.length?Math.max(...on):0;
+ tab.innerHTML='<tr><th></th><th>z₂z₁z₀</th><th>유효</th></tr><tr><th>기본</th><td class="'+(on.length===1?'on':'hi')+'">'+b3(or)+'</td><td>없음</td></tr><tr><th>우선순위</th><td class="'+(on.length?'on':'')+'">'+(on.length?b3(hi):'000')+'</td><td>'+(on.length?1:0)+'</td></tr>';
+ out.innerHTML=!on.length?'켜진 입력이 없다. 두 인코더 모두 000을 내보내지만, 우선순위 인코더는 <b>유효 = 0</b>으로 이 상황을 알린다.':on.length===1?'켜진 입력이 하나이므로 두 인코더의 결과가 같다.'+(on[0]===0?' 기본 인코더에서는 <em>아무것도 켜지지 않은 때와 구별되지 않는다.</em>':''):'켜진 입력은 '+on.map(i=>i+'('+b3(i)+')').join(', ')+'이다. 기본 인코더는 번호의 비트를 모두 OR해 '+(or===hi?b3(or)+'을 내보낸다. 이 경우에는 우연히 맞는다.':'<em>'+b3(or)+'</em>을 내보낸다. '+(on.includes(or)?'가장 큰 번호가 아니다.':'켜지지도 않은 입력의 번호다.'))+' 우선순위 인코더는 가장 큰 번호 <b>'+hi+'</b>을 내보낸다.'}
+const E=[[3,5],[0],[],[6,7]],R=document.getElementById('e');['3과 5','0만','없음','6과 7'].forEach((t,k)=>{const b=document.createElement('button');b.textContent=t;b.onclick=()=>{v=v.map((_,i)=>+E[k].includes(i));show()};R.append(b)});show();
+</script></body></html>

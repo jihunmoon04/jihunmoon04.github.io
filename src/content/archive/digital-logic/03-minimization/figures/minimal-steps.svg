@@ -1,0 +1,112 @@
+<svg xmlns="http://www.w3.org/2000/svg" class="sch" viewBox="0 0 640 300" role="img" aria-label="함수 Σm(0,1,5,6,7,8)의 카르노 맵. 왼쪽은 다섯 주항, 오른쪽은 고른 세 주항이다.">
+<rect x="64" y="72" width="224" height="192" fill="var(--bg-soft, #f4f1ea)" stroke="var(--ink, #141312)" stroke-width="2"/>
+<path d="M120 72V264M176 72V264M232 72V264M64 120H288M64 168H288M64 216H288" stroke="var(--muted, #6e6a63)" stroke-width="1" fill="none"/>
+<rect x="68" y="65" width="48" height="51" rx="0" fill="var(--sch-red-bg, rgba(179,38,30,.12))"/>
+<path d="M116 65L116 116M116 116L68 116M68 116L68 65" fill="none" stroke="var(--sch-red, #b3261e)" stroke-width="2.6" stroke-linecap="round"/>
+<rect x="68" y="220" width="48" height="51" rx="0" fill="var(--sch-red-bg, rgba(179,38,30,.12))"/>
+<path d="M68 220L116 220M116 220L116 271M68 271L68 220" fill="none" stroke="var(--sch-red, #b3261e)" stroke-width="2.6" stroke-linecap="round"/>
+<rect x="180" y="124" width="104" height="40" rx="9" fill="var(--sch-red-bg, rgba(179,38,30,.12))"/>
+<rect x="180" y="124" width="104" height="40" rx="9" fill="none" stroke="var(--sch-red, #b3261e)" stroke-width="2.6"/>
+<rect x="72" y="80" width="96" height="32" rx="9" fill="var(--sch-blue-bg, rgba(31,95,168,.12))"/>
+<rect x="72" y="80" width="96" height="32" rx="9" fill="none" stroke="var(--sch-blue, #1f5fa8)" stroke-width="2.6"/>
+<rect x="124" y="76" width="48" height="88" rx="9" fill="var(--sch-blue-bg, rgba(31,95,168,.12))"/>
+<rect x="124" y="76" width="48" height="88" rx="9" fill="none" stroke="var(--sch-blue, #1f5fa8)" stroke-width="2.6"/>
+<rect x="128" y="128" width="96" height="32" rx="9" fill="var(--sch-blue-bg, rgba(31,95,168,.12))"/>
+<rect x="128" y="128" width="96" height="32" rx="9" fill="none" stroke="var(--sch-blue, #1f5fa8)" stroke-width="2.6"/>
+<rect x="390" y="72" width="224" height="192" fill="var(--bg-soft, #f4f1ea)" stroke="var(--ink, #141312)" stroke-width="2"/>
+<path d="M446 72V264M502 72V264M558 72V264M390 120H614M390 168H614M390 216H614" stroke="var(--muted, #6e6a63)" stroke-width="1" fill="none"/>
+<rect x="395" y="65" width="46" height="50" rx="0" fill="var(--sch-red-bg, rgba(179,38,30,.12))"/>
+<path d="M441 65L441 115M441 115L395 115M395 115L395 65" fill="none" stroke="var(--sch-red, #b3261e)" stroke-width="2.6" stroke-linecap="round"/>
+<rect x="395" y="221" width="46" height="50" rx="0" fill="var(--sch-red-bg, rgba(179,38,30,.12))"/>
+<path d="M395 221L441 221M441 221L441 271M395 271L395 221" fill="none" stroke="var(--sch-red, #b3261e)" stroke-width="2.6" stroke-linecap="round"/>
+<rect x="507" y="125" width="102" height="38" rx="9" fill="var(--sch-red-bg, rgba(179,38,30,.12))"/>
+<rect x="507" y="125" width="102" height="38" rx="9" fill="none" stroke="var(--sch-red, #b3261e)" stroke-width="2.6"/>
+<rect x="451" y="77" width="46" height="86" rx="9" fill="var(--sch-blue-bg, rgba(31,95,168,.12))"/>
+<rect x="451" y="77" width="46" height="86" rx="9" fill="none" stroke="var(--sch-blue, #1f5fa8)" stroke-width="2.6"/>
+<text x="176" y="45" text-anchor="middle" style="font:500 15px 'JetBrains Mono', Consolas, monospace;fill:var(--muted, #6e6a63)">yz</text>
+<text x="30" y="173" text-anchor="end" style="font:500 15px 'JetBrains Mono', Consolas, monospace;fill:var(--muted, #6e6a63)">wx</text>
+<text x="92" y="64" text-anchor="middle" style="font:500 14px 'JetBrains Mono', Consolas, monospace;fill:var(--muted, #6e6a63)">00</text>
+<text x="148" y="64" text-anchor="middle" style="font:500 14px 'JetBrains Mono', Consolas, monospace;fill:var(--muted, #6e6a63)">01</text>
+<text x="204" y="64" text-anchor="middle" style="font:500 14px 'JetBrains Mono', Consolas, monospace;fill:var(--muted, #6e6a63)">11</text>
+<text x="260" y="64" text-anchor="middle" style="font:500 14px 'JetBrains Mono', Consolas, monospace;fill:var(--muted, #6e6a63)">10</text>
+<text x="55" y="101" text-anchor="end" style="font:500 14px 'JetBrains Mono', Consolas, monospace;fill:var(--muted, #6e6a63)">00</text>
+<text x="55" y="149" text-anchor="end" style="font:500 14px 'JetBrains Mono', Consolas, monospace;fill:var(--muted, #6e6a63)">01</text>
+<text x="55" y="197" text-anchor="end" style="font:500 14px 'JetBrains Mono', Consolas, monospace;fill:var(--muted, #6e6a63)">11</text>
+<text x="55" y="245" text-anchor="end" style="font:500 14px 'JetBrains Mono', Consolas, monospace;fill:var(--muted, #6e6a63)">10</text>
+<text x="92" y="103" text-anchor="middle" style="font:700 19px 'JetBrains Mono', Consolas, monospace;fill:var(--ink, #141312)">1</text>
+<text x="112" y="111" text-anchor="end" style="font:500 10px 'JetBrains Mono', Consolas, monospace;fill:var(--muted, #6e6a63)">0</text>
+<text x="148" y="103" text-anchor="middle" style="font:700 19px 'JetBrains Mono', Consolas, monospace;fill:var(--ink, #141312)">1</text>
+<text x="168" y="111" text-anchor="end" style="font:500 10px 'JetBrains Mono', Consolas, monospace;fill:var(--muted, #6e6a63)">1</text>
+<text x="204" y="103" text-anchor="middle" style="font:500 19px 'JetBrains Mono', Consolas, monospace;fill:var(--muted, #6e6a63)">0</text>
+<text x="224" y="111" text-anchor="end" style="font:500 10px 'JetBrains Mono', Consolas, monospace;fill:var(--muted, #6e6a63)">3</text>
+<text x="260" y="103" text-anchor="middle" style="font:500 19px 'JetBrains Mono', Consolas, monospace;fill:var(--muted, #6e6a63)">0</text>
+<text x="280" y="111" text-anchor="end" style="font:500 10px 'JetBrains Mono', Consolas, monospace;fill:var(--muted, #6e6a63)">2</text>
+<text x="92" y="151" text-anchor="middle" style="font:500 19px 'JetBrains Mono', Consolas, monospace;fill:var(--muted, #6e6a63)">0</text>
+<text x="112" y="159" text-anchor="end" style="font:500 10px 'JetBrains Mono', Consolas, monospace;fill:var(--muted, #6e6a63)">4</text>
+<text x="148" y="151" text-anchor="middle" style="font:700 19px 'JetBrains Mono', Consolas, monospace;fill:var(--ink, #141312)">1</text>
+<text x="168" y="159" text-anchor="end" style="font:500 10px 'JetBrains Mono', Consolas, monospace;fill:var(--muted, #6e6a63)">5</text>
+<text x="204" y="151" text-anchor="middle" style="font:700 19px 'JetBrains Mono', Consolas, monospace;fill:var(--ink, #141312)">1</text>
+<text x="224" y="159" text-anchor="end" style="font:500 10px 'JetBrains Mono', Consolas, monospace;fill:var(--muted, #6e6a63)">7</text>
+<text x="260" y="151" text-anchor="middle" style="font:700 19px 'JetBrains Mono', Consolas, monospace;fill:var(--ink, #141312)">1</text>
+<text x="280" y="159" text-anchor="end" style="font:500 10px 'JetBrains Mono', Consolas, monospace;fill:var(--muted, #6e6a63)">6</text>
+<text x="92" y="199" text-anchor="middle" style="font:500 19px 'JetBrains Mono', Consolas, monospace;fill:var(--muted, #6e6a63)">0</text>
+<text x="112" y="207" text-anchor="end" style="font:500 10px 'JetBrains Mono', Consolas, monospace;fill:var(--muted, #6e6a63)">12</text>
+<text x="148" y="199" text-anchor="middle" style="font:500 19px 'JetBrains Mono', Consolas, monospace;fill:var(--muted, #6e6a63)">0</text>
+<text x="168" y="207" text-anchor="end" style="font:500 10px 'JetBrains Mono', Consolas, monospace;fill:var(--muted, #6e6a63)">13</text>
+<text x="204" y="199" text-anchor="middle" style="font:500 19px 'JetBrains Mono', Consolas, monospace;fill:var(--muted, #6e6a63)">0</text>
+<text x="224" y="207" text-anchor="end" style="font:500 10px 'JetBrains Mono', Consolas, monospace;fill:var(--muted, #6e6a63)">15</text>
+<text x="260" y="199" text-anchor="middle" style="font:500 19px 'JetBrains Mono', Consolas, monospace;fill:var(--muted, #6e6a63)">0</text>
+<text x="280" y="207" text-anchor="end" style="font:500 10px 'JetBrains Mono', Consolas, monospace;fill:var(--muted, #6e6a63)">14</text>
+<text x="92" y="247" text-anchor="middle" style="font:700 19px 'JetBrains Mono', Consolas, monospace;fill:var(--ink, #141312)">1</text>
+<text x="112" y="255" text-anchor="end" style="font:500 10px 'JetBrains Mono', Consolas, monospace;fill:var(--muted, #6e6a63)">8</text>
+<text x="148" y="247" text-anchor="middle" style="font:500 19px 'JetBrains Mono', Consolas, monospace;fill:var(--muted, #6e6a63)">0</text>
+<text x="168" y="255" text-anchor="end" style="font:500 10px 'JetBrains Mono', Consolas, monospace;fill:var(--muted, #6e6a63)">9</text>
+<text x="204" y="247" text-anchor="middle" style="font:500 19px 'JetBrains Mono', Consolas, monospace;fill:var(--muted, #6e6a63)">0</text>
+<text x="224" y="255" text-anchor="end" style="font:500 10px 'JetBrains Mono', Consolas, monospace;fill:var(--muted, #6e6a63)">11</text>
+<text x="260" y="247" text-anchor="middle" style="font:500 19px 'JetBrains Mono', Consolas, monospace;fill:var(--muted, #6e6a63)">0</text>
+<text x="280" y="255" text-anchor="end" style="font:500 10px 'JetBrains Mono', Consolas, monospace;fill:var(--muted, #6e6a63)">10</text>
+<text x="502" y="45" text-anchor="middle" style="font:500 15px 'JetBrains Mono', Consolas, monospace;fill:var(--muted, #6e6a63)">yz</text>
+<text x="356" y="173" text-anchor="end" style="font:500 15px 'JetBrains Mono', Consolas, monospace;fill:var(--muted, #6e6a63)">wx</text>
+<text x="418" y="64" text-anchor="middle" style="font:500 14px 'JetBrains Mono', Consolas, monospace;fill:var(--muted, #6e6a63)">00</text>
+<text x="474" y="64" text-anchor="middle" style="font:500 14px 'JetBrains Mono', Consolas, monospace;fill:var(--muted, #6e6a63)">01</text>
+<text x="530" y="64" text-anchor="middle" style="font:500 14px 'JetBrains Mono', Consolas, monospace;fill:var(--muted, #6e6a63)">11</text>
+<text x="586" y="64" text-anchor="middle" style="font:500 14px 'JetBrains Mono', Consolas, monospace;fill:var(--muted, #6e6a63)">10</text>
+<text x="381" y="101" text-anchor="end" style="font:500 14px 'JetBrains Mono', Consolas, monospace;fill:var(--muted, #6e6a63)">00</text>
+<text x="381" y="149" text-anchor="end" style="font:500 14px 'JetBrains Mono', Consolas, monospace;fill:var(--muted, #6e6a63)">01</text>
+<text x="381" y="197" text-anchor="end" style="font:500 14px 'JetBrains Mono', Consolas, monospace;fill:var(--muted, #6e6a63)">11</text>
+<text x="381" y="245" text-anchor="end" style="font:500 14px 'JetBrains Mono', Consolas, monospace;fill:var(--muted, #6e6a63)">10</text>
+<text x="418" y="103" text-anchor="middle" style="font:700 19px 'JetBrains Mono', Consolas, monospace;fill:var(--ink, #141312)">1</text>
+<text x="438" y="111" text-anchor="end" style="font:500 10px 'JetBrains Mono', Consolas, monospace;fill:var(--muted, #6e6a63)">0</text>
+<text x="474" y="103" text-anchor="middle" style="font:700 19px 'JetBrains Mono', Consolas, monospace;fill:var(--ink, #141312)">1</text>
+<text x="494" y="111" text-anchor="end" style="font:500 10px 'JetBrains Mono', Consolas, monospace;fill:var(--muted, #6e6a63)">1</text>
+<text x="530" y="103" text-anchor="middle" style="font:500 19px 'JetBrains Mono', Consolas, monospace;fill:var(--muted, #6e6a63)">0</text>
+<text x="550" y="111" text-anchor="end" style="font:500 10px 'JetBrains Mono', Consolas, monospace;fill:var(--muted, #6e6a63)">3</text>
+<text x="586" y="103" text-anchor="middle" style="font:500 19px 'JetBrains Mono', Consolas, monospace;fill:var(--muted, #6e6a63)">0</text>
+<text x="606" y="111" text-anchor="end" style="font:500 10px 'JetBrains Mono', Consolas, monospace;fill:var(--muted, #6e6a63)">2</text>
+<text x="418" y="151" text-anchor="middle" style="font:500 19px 'JetBrains Mono', Consolas, monospace;fill:var(--muted, #6e6a63)">0</text>
+<text x="438" y="159" text-anchor="end" style="font:500 10px 'JetBrains Mono', Consolas, monospace;fill:var(--muted, #6e6a63)">4</text>
+<text x="474" y="151" text-anchor="middle" style="font:700 19px 'JetBrains Mono', Consolas, monospace;fill:var(--ink, #141312)">1</text>
+<text x="494" y="159" text-anchor="end" style="font:500 10px 'JetBrains Mono', Consolas, monospace;fill:var(--muted, #6e6a63)">5</text>
+<text x="530" y="151" text-anchor="middle" style="font:700 19px 'JetBrains Mono', Consolas, monospace;fill:var(--ink, #141312)">1</text>
+<text x="550" y="159" text-anchor="end" style="font:500 10px 'JetBrains Mono', Consolas, monospace;fill:var(--muted, #6e6a63)">7</text>
+<text x="586" y="151" text-anchor="middle" style="font:700 19px 'JetBrains Mono', Consolas, monospace;fill:var(--ink, #141312)">1</text>
+<text x="606" y="159" text-anchor="end" style="font:500 10px 'JetBrains Mono', Consolas, monospace;fill:var(--muted, #6e6a63)">6</text>
+<text x="418" y="199" text-anchor="middle" style="font:500 19px 'JetBrains Mono', Consolas, monospace;fill:var(--muted, #6e6a63)">0</text>
+<text x="438" y="207" text-anchor="end" style="font:500 10px 'JetBrains Mono', Consolas, monospace;fill:var(--muted, #6e6a63)">12</text>
+<text x="474" y="199" text-anchor="middle" style="font:500 19px 'JetBrains Mono', Consolas, monospace;fill:var(--muted, #6e6a63)">0</text>
+<text x="494" y="207" text-anchor="end" style="font:500 10px 'JetBrains Mono', Consolas, monospace;fill:var(--muted, #6e6a63)">13</text>
+<text x="530" y="199" text-anchor="middle" style="font:500 19px 'JetBrains Mono', Consolas, monospace;fill:var(--muted, #6e6a63)">0</text>
+<text x="550" y="207" text-anchor="end" style="font:500 10px 'JetBrains Mono', Consolas, monospace;fill:var(--muted, #6e6a63)">15</text>
+<text x="586" y="199" text-anchor="middle" style="font:500 19px 'JetBrains Mono', Consolas, monospace;fill:var(--muted, #6e6a63)">0</text>
+<text x="606" y="207" text-anchor="end" style="font:500 10px 'JetBrains Mono', Consolas, monospace;fill:var(--muted, #6e6a63)">14</text>
+<text x="418" y="247" text-anchor="middle" style="font:700 19px 'JetBrains Mono', Consolas, monospace;fill:var(--ink, #141312)">1</text>
+<text x="438" y="255" text-anchor="end" style="font:500 10px 'JetBrains Mono', Consolas, monospace;fill:var(--muted, #6e6a63)">8</text>
+<text x="474" y="247" text-anchor="middle" style="font:500 19px 'JetBrains Mono', Consolas, monospace;fill:var(--muted, #6e6a63)">0</text>
+<text x="494" y="255" text-anchor="end" style="font:500 10px 'JetBrains Mono', Consolas, monospace;fill:var(--muted, #6e6a63)">9</text>
+<text x="530" y="247" text-anchor="middle" style="font:500 19px 'JetBrains Mono', Consolas, monospace;fill:var(--muted, #6e6a63)">0</text>
+<text x="550" y="255" text-anchor="end" style="font:500 10px 'JetBrains Mono', Consolas, monospace;fill:var(--muted, #6e6a63)">11</text>
+<text x="586" y="247" text-anchor="middle" style="font:500 19px 'JetBrains Mono', Consolas, monospace;fill:var(--muted, #6e6a63)">0</text>
+<text x="606" y="255" text-anchor="end" style="font:500 10px 'JetBrains Mono', Consolas, monospace;fill:var(--muted, #6e6a63)">10</text>
+<text x="176" y="24" text-anchor="middle" style="font:700 16px 'Noto Sans KR', 'Pretendard', system-ui, sans-serif;fill:var(--ink, #141312)">주항 다섯 개</text>
+<text x="502" y="24" text-anchor="middle" style="font:700 16px 'Noto Sans KR', 'Pretendard', system-ui, sans-serif;fill:var(--ink, #141312)">고른 주항 세 개</text>
+</svg>

@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" class="sch" viewBox="0 0 620 196" role="img" aria-label="Q′을 D에 이었을 때. 래치는 C가 1인 동안 계속 뒤집히고, 마스터–슬레이브 플립플롭은 하강 에지마다 한 번만 뒤집힌다.">
+<path d="M100 56H172L172 30H316L316 56H436L436 30H580L580 56H604" fill="none" stroke="var(--sch-blue, #1f5fa8)" stroke-width="2.4" stroke-linejoin="round"/>
+<rect x="320.8" y="86" width="283.2" height="26" fill="var(--sch-amber-bg, rgba(154,91,0,.12))" stroke="var(--sch-amber, #9a5b00)" stroke-width="1.5"/>
+<path d="M100 112H191.2L191.2 86H210.4L210.4 112H229.6L229.6 86H248.8L248.8 112H268L268 86H287.2L287.2 112H306.4L306.4 86H320.8" fill="none" stroke="var(--sch-red, #b3261e)" stroke-width="2.4" stroke-linejoin="round"/>
+<path d="M100 168H325.6L325.6 142H589.6L589.6 168H604" fill="none" stroke="var(--sch-green, #2e7d32)" stroke-width="2.4" stroke-linejoin="round"/>
+<path d="M316 20V180" stroke="var(--muted, #6e6a63)" stroke-width="1.3" stroke-dasharray="4 4"/>
+<path d="M580 20V180" stroke="var(--muted, #6e6a63)" stroke-width="1.3" stroke-dasharray="4 4"/>
+<text x="88" y="49" text-anchor="end" style="font:500 16px 'JetBrains Mono', Consolas, monospace;fill:var(--sch-blue, #1f5fa8)">C</text>
+<text x="88" y="105" text-anchor="end" style="font:500 16px 'JetBrains Mono', Consolas, monospace;fill:var(--sch-red, #b3261e)">래치 Q</text>
+<text x="462.4" y="105" text-anchor="middle" style="font:500 16px 'JetBrains Mono', Consolas, monospace;fill:var(--sch-amber, #9a5b00)">?</text>
+<text x="88" y="161" text-anchor="end" style="font:500 16px 'JetBrains Mono', Consolas, monospace;fill:var(--sch-green, #2e7d32)">M–S Q</text>
+</svg>

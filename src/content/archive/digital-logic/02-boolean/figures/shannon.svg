@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" class="sch" viewBox="0 0 640 190" role="img" aria-label="x가 0이면 f(0,y,z), 1이면 f(1,y,z)를 골라 f로 내보내는 선택 회로">
+<rect x="110" y="30" width="140" height="46" rx="4" fill="var(--bg-soft, #f4f1ea)" stroke="var(--ink, #141312)" stroke-width="2.2"/>
+<rect x="110" y="110" width="140" height="46" rx="4" fill="var(--bg-soft, #f4f1ea)" stroke="var(--ink, #141312)" stroke-width="2.2"/>
+<path d="M40 53L110 53" fill="none" stroke="var(--ink, #141312)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M40 133L110 133" fill="none" stroke="var(--ink, #141312)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M40 53L40 133" fill="none" stroke="var(--ink, #141312)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M20 93L40 93" fill="none" stroke="var(--ink, #141312)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M340 28L410 48.8V137.2L340 158Z" fill="var(--bg-soft, #f4f1ea)" stroke="var(--ink, #141312)" stroke-width="2.2" stroke-linejoin="round"/>
+<path d="M250 53L300 53L300 60.5L340 60.5" fill="none" stroke="var(--ink, #141312)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M250 133L300 133L300 125.5L340 125.5" fill="none" stroke="var(--ink, #141312)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M410 93L490 93" fill="none" stroke="var(--ink, #141312)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M375 147.6L375 174" fill="none" stroke="var(--sch-blue, #1f5fa8)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="180" y="59" text-anchor="middle" style="font:700 17px 'JetBrains Mono', Consolas, monospace;fill:var(--ink, #141312)">f(0, y, z)</text>
+<text x="180" y="139" text-anchor="middle" style="font:700 17px 'JetBrains Mono', Consolas, monospace;fill:var(--ink, #141312)">f(1, y, z)</text>
+<circle cx="40" cy="93" r="4" fill="var(--ink, #141312)"/>
+<text x="4" y="82" text-anchor="start" style="font:500 15px 'JetBrains Mono', Consolas, monospace;fill:var(--ink, #141312)">y,z</text>
+<text x="346" y="65.5" text-anchor="start" style="font:500 14px 'JetBrains Mono', Consolas, monospace;fill:var(--ink, #141312)">0</text>
+<text x="346" y="130.5" text-anchor="start" style="font:500 14px 'JetBrains Mono', Consolas, monospace;fill:var(--ink, #141312)">1</text>
+<text x="502" y="99" text-anchor="start" style="font:500 17px 'JetBrains Mono', Consolas, monospace;fill:var(--ink, #141312)">f(x, y, z)</text>
+<text x="387" y="178" text-anchor="start" style="font:500 17px 'JetBrains Mono', Consolas, monospace;fill:var(--sch-blue, #1f5fa8)">x</text>
+</svg>

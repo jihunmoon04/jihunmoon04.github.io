@@ -65,3 +65,5 @@ D는 목표 열을 복사한다. T는 두 값이 다른 행에만 1을 쓴다. �
 x=0에서 유지, x=1에서 토글이므로 T=x와 같다. 특성식도 xQ′+x′Q = x⊕Q로 정리된다. 이 결과를 두 비트에 따로 적용하면 동기식 계수기를 설계할 수 있다.
 
 </details>
+
+관련 원리 · [특성 방정식과 여기표](/archive/digital-logic/05-flip-flops/characteristic-equations)

@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" class="sch" viewBox="-30 0 620 190" role="img" aria-label="여덟 상태를 3비트 코드에 배치한 맵. 이웃한 칸의 코드는 한 비트만 다르다.">
+<rect x="160" y="66" width="280" height="108" fill="var(--bg-soft, #f4f1ea)" stroke="var(--ink, #141312)" stroke-width="2"/>
+<path d="M230 66V174M300 66V174M370 66V174M160 120H440" stroke="var(--muted, #6e6a63)" stroke-width="1" fill="none"/>
+<text x="300" y="39" text-anchor="middle" style="font:500 15px 'JetBrains Mono', Consolas, monospace;fill:var(--muted, #6e6a63)">Q<tspan dy="4.2" font-size="10.8">1</tspan><tspan dy="-4.2">Q</tspan><tspan dy="4.2" font-size="10.8">3</tspan></text>
+<text x="126" y="125" text-anchor="end" style="font:500 15px 'JetBrains Mono', Consolas, monospace;fill:var(--muted, #6e6a63)">Q<tspan dy="4.2" font-size="10.8">2</tspan></text>
+<text x="195" y="58" text-anchor="middle" style="font:500 14px 'JetBrains Mono', Consolas, monospace;fill:var(--muted, #6e6a63)">00</text>
+<text x="265" y="58" text-anchor="middle" style="font:500 14px 'JetBrains Mono', Consolas, monospace;fill:var(--muted, #6e6a63)">01</text>
+<text x="335" y="58" text-anchor="middle" style="font:500 14px 'JetBrains Mono', Consolas, monospace;fill:var(--muted, #6e6a63)">11</text>
+<text x="405" y="58" text-anchor="middle" style="font:500 14px 'JetBrains Mono', Consolas, monospace;fill:var(--muted, #6e6a63)">10</text>
+<text x="151" y="98" text-anchor="end" style="font:500 14px 'JetBrains Mono', Consolas, monospace;fill:var(--muted, #6e6a63)">0</text>
+<text x="151" y="152" text-anchor="end" style="font:500 14px 'JetBrains Mono', Consolas, monospace;fill:var(--muted, #6e6a63)">1</text>
+<text x="195" y="100" text-anchor="middle" style="font:500 19px 'JetBrains Mono', Consolas, monospace;fill:var(--ink, #141312)">A</text>
+<text x="265" y="100" text-anchor="middle" style="font:500 19px 'JetBrains Mono', Consolas, monospace;fill:var(--ink, #141312)">B</text>
+<text x="335" y="100" text-anchor="middle" style="font:500 19px 'JetBrains Mono', Consolas, monospace;fill:var(--ink, #141312)">G</text>
+<text x="405" y="100" text-anchor="middle" style="font:500 19px 'JetBrains Mono', Consolas, monospace;fill:var(--ink, #141312)">E</text>
+<text x="195" y="154" text-anchor="middle" style="font:500 19px 'JetBrains Mono', Consolas, monospace;fill:var(--ink, #141312)">H</text>
+<text x="265" y="154" text-anchor="middle" style="font:500 19px 'JetBrains Mono', Consolas, monospace;fill:var(--ink, #141312)">C</text>
+<text x="335" y="154" text-anchor="middle" style="font:500 19px 'JetBrains Mono', Consolas, monospace;fill:var(--ink, #141312)">F</text>
+<text x="405" y="154" text-anchor="middle" style="font:500 19px 'JetBrains Mono', Consolas, monospace;fill:var(--ink, #141312)">D</text>
+</svg>

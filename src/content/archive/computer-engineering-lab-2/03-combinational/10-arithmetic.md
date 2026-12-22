@@ -131,3 +131,5 @@ if (diff !== total[3:0] || borrow_out !== (total < 0))
 5+5는 첫 합이 0/1010이고 6을 더할 때 캐리가 생긴다. 9+7은 첫 합부터 1/0000이어서 보정 단계에서는 캐리가 없다. 두 경우 모두 십진 올림 Cout은 1이다.
 
 </details>
+
+관련 원리 · [가산기와 감산기](/archive/digital-logic/04-combinational/adders), [BCD 가산기](/archive/digital-logic/04-combinational/bcd-adder)

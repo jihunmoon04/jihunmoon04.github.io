@@ -80,3 +80,5 @@ ABC=100, x=1을 대입하면 D₁의 마지막 항만 1이어서 다음 상태�
 현재 z는 0이다. A와 C가 모두 1이라 D₂, D₁, D₀의 어떤 곱항도 참이 되지 않는다. 다음 상태는 000이다. 입력 0에서도 같은 결과가 나온다.
 
 </details>
+
+관련 원리 · [상태도 설계](/archive/digital-logic/07-sequential/state-diagrams)

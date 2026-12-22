@@ -128,3 +128,5 @@ STEP은 가운데 버튼 G21, 시스템 클록은 R4에 연결한다. XDC의 클
 0100 → 0010 → 0001 → 1000이다. 마지막 비트를 그대로 되먹이면 1의 개수가 변하지 않는다. 일반 링을 0000에서 시작하면 1을 만들 경로가 없다. 존슨은 마지막 비트를 반전해 넣어 0000에서도 1000으로 진행한다.
 
 </details>
+
+관련 원리 · [레지스터와 시프트 레지스터](/archive/digital-logic/05-flip-flops/registers), [링 · 존슨 · 그레이 카운터](/archive/digital-logic/06-counters/shift-counters)

@@ -14,17 +14,38 @@ const shikiThemes = await getShikiThemes();
 
 // 예전 주소 → 새 주소. 신문판의 /study/…(학습 노트)와 /logs/…(기록)는 /archive/…로 옮김 (2026-12-20)
 const FILE_REDIRECTS = {
-  'digital-logic/half-adder': 'digital-logic/04-combinational-msi/01-adders-and-subtractors',
-  'digital-logic/karnaugh-map': 'digital-logic/start',
-  'digital-logic/msi-combinational': 'digital-logic/04-combinational-msi/03-bcd-and-comparator',
-  'digital-logic/flip-flops': 'digital-logic/05-latches-and-flipflops/04-edge-triggered-ff',
-  'digital-logic/counters': 'digital-logic/06-counters-and-fsm/01-counters',
-  'digital-logic/04-combinational-msi/03-bcd-comparator-msi': 'digital-logic/04-combinational-msi/03-bcd-and-comparator',
-  'digital-logic/04-combinational-msi/04-pld-prom-pla-pal': 'digital-logic/04-combinational-msi/06-pld-prom-pla-pal',
-  'digital-logic/05-latches-and-flipflops/01-latches-and-timing': 'digital-logic/05-latches-and-flipflops/01-bistable-and-latches',
-  'digital-logic/05-latches-and-flipflops/02-flipflops': 'digital-logic/05-latches-and-flipflops/04-edge-triggered-ff',
-  'digital-logic/05-latches-and-flipflops/03-registers-and-shift': 'digital-logic/05-latches-and-flipflops/05-registers-and-shift',
-  'digital-logic/06-counters-and-fsm/03-synchronous-fsm-analysis': 'digital-logic/06-counters-and-fsm/03-fsm-models-and-analysis',
+  'digital-logic/half-adder': 'digital-logic/04-combinational/adders',
+  'digital-logic/karnaugh-map': 'digital-logic/03-minimization/karnaugh-map',
+  'digital-logic/msi-combinational': 'digital-logic/04-combinational/bcd-adder',
+  'digital-logic/flip-flops': 'digital-logic/05-flip-flops/edge-triggered',
+  'digital-logic/counters': 'digital-logic/06-counters/binary-counters',
+  'digital-logic/04-combinational-msi/03-bcd-comparator-msi': 'digital-logic/04-combinational/bcd-adder',
+  'digital-logic/04-combinational-msi/04-pld-prom-pla-pal': 'digital-logic/04-combinational/programmable-logic',
+  'digital-logic/05-latches-and-flipflops/01-latches-and-timing': 'digital-logic/05-flip-flops/latches',
+  'digital-logic/05-latches-and-flipflops/02-flipflops': 'digital-logic/05-flip-flops/edge-triggered',
+  'digital-logic/05-latches-and-flipflops/03-registers-and-shift': 'digital-logic/05-flip-flops/registers',
+  'digital-logic/06-counters-and-fsm/03-synchronous-fsm-analysis': 'digital-logic/07-sequential/analysis',
+};
+
+// 디지털 회로개론을 일곱 단원으로 다시 쓰면서 바뀐 주소 (2026-12-23). /study/…와 /archive/… 양쪽을 모두 이어 줌
+const DIGITAL_MOVED = {
+  '04-combinational-msi/01-adders-and-subtractors': '04-combinational/adders',
+  '04-combinational-msi/02-carry-lookahead': '04-combinational/carry-lookahead',
+  '04-combinational-msi/03-bcd-and-comparator': '04-combinational/bcd-adder',
+  '04-combinational-msi/04-decoders-and-encoders': '04-combinational/decoder',
+  '04-combinational-msi/05-multiplexers': '04-combinational/multiplexer',
+  '04-combinational-msi/06-pld-prom-pla-pal': '04-combinational/programmable-logic',
+  '05-latches-and-flipflops/01-bistable-and-latches': '05-flip-flops/latches',
+  '05-latches-and-flipflops/02-latch-timing': '05-flip-flops/latch-timing',
+  '05-latches-and-flipflops/03-master-slave-ff': '05-flip-flops/master-slave',
+  '05-latches-and-flipflops/04-edge-triggered-ff': '05-flip-flops/edge-triggered',
+  '05-latches-and-flipflops/05-registers-and-shift': '05-flip-flops/registers',
+  '06-counters-and-fsm/01-counters': '06-counters/binary-counters',
+  '06-counters-and-fsm/02-special-counters': '06-counters/shift-counters',
+  '06-counters-and-fsm/03-fsm-models-and-analysis': '07-sequential/analysis',
+  '06-counters-and-fsm/04-fsm-behavior-and-false-outputs': '07-sequential/false-outputs',
+  '06-counters-and-fsm/05-fsm-synthesis-and-reduction': '07-sequential/state-reduction',
+  '06-counters-and-fsm/06-state-assignment-and-excitation': '07-sequential/state-assignment',
 };
 
 // Java 아카이브를 여섯 단원으로 다시 쓰면서 바뀐 주소 (2026-12-22). /study/…와 /archive/… 양쪽을 모두 이어 줌
@@ -126,6 +147,11 @@ const redirects = {
       Object.entries(ALGORITHMS_MOVED)
         .filter(([from]) => from.startsWith(`${unit}/`))
         .map(([from, to]) => [`/study/algorithms/${old}/${from.slice(unit.length + 1)}`, `/archive/algorithms/${to}`])
+    )
+  ),
+  ...Object.fromEntries(
+    Object.entries(DIGITAL_MOVED).flatMap(([from, to]) =>
+      ['study', 'archive'].map((root) => [`/${root}/digital-logic/${from}`, `/archive/digital-logic/${to}`])
     )
   ),
   ...Object.fromEntries(Object.entries(FILE_REDIRECTS).map(([from, to]) => [`/study/${from}`, `/archive/${to}`])),

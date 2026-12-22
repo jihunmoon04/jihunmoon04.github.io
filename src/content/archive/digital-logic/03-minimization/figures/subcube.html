@@ -1,0 +1,51 @@
+<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light dark"><title>칸을 골라 곱항으로 읽기</title>
+<style>
+:root{--ink:#1e3643;--bg:#f3f7f8;--line:#ccdadf;--a:#006c67;--b:#a94b1a;--muted:#526975;color-scheme:light}
+:root[data-theme="night"]{--ink:#e6eef2;--bg:#1e2b36;--line:#465866;--a:#69dcd1;--b:#ffa678;--muted:#bccfd9;color-scheme:dark}
+body{margin:0;background:var(--bg);color:var(--ink);padding:16px;font:15px/1.65 'Malgun Gothic',sans-serif;word-break:keep-all}
+strong{font-size:16px}svg{display:block;width:100%;max-width:660px;margin:8px auto;overflow:visible}svg text{font:600 16px 'Malgun Gothic',sans-serif;fill:var(--ink)}button{font:600 15px Consolas,monospace;background:transparent;color:var(--ink);padding:7px 10px;border:1px solid var(--line);border-radius:6px;cursor:pointer}button[aria-pressed=true]{color:var(--bg);background:var(--a);border-color:var(--a)}button:hover{border-color:var(--a)}nav{display:flex;gap:5px;flex-wrap:wrap;align-items:center;margin:8px 0}output{display:block;border-top:1px solid var(--line);padding-top:10px;font-size:14px}b{color:var(--a)}em{color:var(--b);font-style:normal;font-weight:700}small{color:var(--muted);font-size:13px}@media(max-width:480px){body{padding:10px}button{padding:6px 8px}svg text{font-size:19px}}
+.row{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:8px 0}.row span{min-width:44px;font-size:13px;color:var(--muted)}ol{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:8px}li{border-left:4px solid var(--line);padding:4px 0 4px 12px}li.ok{border-color:var(--a)}li.no{border-color:var(--b)}li.off{opacity:.55}code{font:600 14px Consolas,monospace}
+:root{--c:#5b4bb3;--d:#8a6100;--e:#1f5fa8}:root[data-theme="night"]{--c:#b9aeff;--d:#f0c869;--e:#8cb8f0}
+input[type=range]{accent-color:var(--a);flex:1;max-width:320px}input[type=text],input[type=number]{font:600 16px Consolas,monospace;background:transparent;color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:7px 10px;width:130px}table{border-collapse:collapse;font:600 14px Consolas,monospace;margin:8px 0}td,th{border:1px solid var(--line);padding:4px 9px;text-align:center;white-space:nowrap}th{color:var(--muted);font-weight:600}td.on{background:var(--a);color:var(--bg)}td.hi{color:var(--b)}.tw{overflow-x:auto}[data-k]{cursor:pointer}</style>
+<body><strong>칸을 골라 곱항으로 읽기</strong>
+<div class="row" id="n"><span>변수</span></div><div class="row" id="e"><span>예</span></div>
+<svg role="img"></svg><output aria-live="polite"></output>
+<script>
+function pick(id,labels,on){const r=document.getElementById(id);labels.forEach((x,i)=>{const b=document.createElement('button');b.textContent=x;b.onclick=()=>{[...r.querySelectorAll('button')].forEach(c=>c.setAttribute('aria-pressed',String(c===b)));on(i)};r.append(b)})}
+const press=(id,i)=>document.getElementById(id).querySelectorAll('button')[i].click();
+const svg=document.querySelector('svg'),out=document.querySelector('output');
+const code=s=>'<code>'+s+'</code>';
+const zoom=innerWidth<480?1.32:1;
+const txt=(x,y,s,c,a,z)=>'<text x="'+x+'" y="'+y+'" text-anchor="'+(a||'middle')+'" style="fill:var(--'+(c||'ink')+')'+(z?';font-size:'+z*zoom+'px':'')+'">'+s+'</text>';
+const box=(x,y,w,h,c,f)=>'<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="6" fill="var(--'+c+')" fill-opacity="'+(f??.12)+'" stroke="var(--'+c+')" stroke-width="2"/>';
+const defs='<defs>'+['a','b','muted','ink'].map(c=>'<marker id="m-'+c+'" markerWidth="8" markerHeight="8" refX="6.5" refY="4" orient="auto"><path d="M0 0.5L7 4L0 7.5Z" fill="var(--'+c+')"/></marker>').join('')+'</defs>';
+const arr=(d,c,dash)=>'<path d="'+d+'" fill="none" stroke="var(--'+(c||'ink')+')" stroke-width="2.5"'+(dash?' stroke-dasharray="6 5"':'')+' marker-end="url(#m-'+(c||'ink')+')"/>';
+const GR=[0,1,3,2];
+const pc=x=>{let n=0;while(x){n+=x&1;x>>=1}return n};
+// 카르노 맵: x0,y0 왼쪽 위, rb/cb 행·열 비트 수, L: [칸 목록, 색, 안쪽 여백]
+function kmap(x0,y0,rb,cb,cw,ch,rv,cv,val,L,base,z){
+ const R=GR.slice(0,1<<rb),K=GR.slice(0,1<<cb),W=K.length*cw,H=R.length*ch;let h=txt(x0+W/2,y0-25,cv,'muted','middle',14)+txt(x0-34,y0+H/2+5,rv,'muted','end',14);
+ K.forEach((k,j)=>h+=txt(x0+(j+.5)*cw,y0-8,k.toString(2).padStart(cb,'0'),'muted','middle',13));R.forEach((r,i)=>h+=txt(x0-8,y0+(i+.5)*ch+5,r.toString(2).padStart(rb,'0'),'muted','end',13));
+ h+='<path d="M'+x0+' '+y0+'h'+W+'v'+H+'h-'+W+'z'+K.slice(1).map((_,j)=>'M'+(x0+(j+1)*cw)+' '+y0+'v'+H).join('')+R.slice(1).map((_,i)=>'M'+x0+' '+(y0+(i+1)*ch)+'h'+W).join('')+'" fill="none" stroke="var(--line)" stroke-width="1.5"/>';
+ const seg=a=>{if(a.at(-1)-a[0]===a.length-1)return [[a[0],a.at(-1),0,0]];const k=a.findIndex((v,i)=>i&&v!==a[i-1]+1);return [[a[0],a[k-1],1,0],[a[k],a.at(-1),0,1]]};
+ L.forEach(([cs,c,ins=5])=>{const f=(b,s,m)=>[...new Set(cs.map(q=>b.indexOf((q>>s)&m)))].sort((a,b)=>a-b);
+  seg(f(R,cb,(1<<rb)-1)).forEach(([r0,r1,ot,ob])=>seg(f(K,0,(1<<cb)-1)).forEach(([c0,c1,ol,or])=>{const X0=ol?x0-6:x0+c0*cw+ins,X1=or?x0+W+6:x0+(c1+1)*cw-ins,Y0=ot?y0-6:y0+r0*ch+ins,Y1=ob?y0+H+6:y0+(r1+1)*ch-ins,w=ol||or||ot||ob;
+   h+='<rect x="'+X0+'" y="'+Y0+'" width="'+(X1-X0)+'" height="'+(Y1-Y0)+'" rx="'+(w?0:9)+'" fill="var(--'+c+')" fill-opacity=".16"'+(w?'':' stroke="var(--'+c+')" stroke-width="2.6"')+'/>';
+   if(w)h+='<path d="'+(ot?'':'M'+X0+' '+Y0+'H'+X1)+(ob?'':'M'+X0+' '+Y1+'H'+X1)+(ol?'':'M'+X0+' '+Y0+'V'+Y1)+(or?'':'M'+X1+' '+Y0+'V'+Y1)+'" stroke="var(--'+c+')" stroke-width="2.6" stroke-linecap="round" fill="none"/>'}))});
+ R.forEach((r,i)=>K.forEach((k,j)=>{const m=(r<<cb|k)+(base||0),v=val(m),x=x0+j*cw,y=y0+i*ch;h+='<g data-k="'+m+'"><rect x="'+x+'" y="'+y+'" width="'+cw+'" height="'+ch+'" fill="transparent"/>'+txt(x+cw/2,y+ch/2+6,v,v==='0'?'muted':'ink','middle',z||18)+(z?'':txt(x+cw-6,y+ch-7,m,'muted','end',10))+'</g>'}));return h}
+const lit=(p,vs)=>[...p].map((b,i)=>b==='-'?'':vs[i]+(b==='0'?'′':'')).join('')||'1';
+
+let n=4,S=new Set();const EX={3:[[1,3],[0,2,4,6],[1,3,5]],4:[[5,7,13,15],[0,2,8,10],[0,1,3,2],[5,7,13]],5:[[0,2,16,18],[10,11,26,27],[13,29,15]]};
+function show(){
+ const vs={3:'xyz',4:'wxyz',5:'vwxyz'}[n],a=[...S],m=a.reduce((x,c)=>x|(c^a[0]),0),k=pc(m),ok=a.length>0&&a.length===1<<k,val=c=>S.has(c)?'1':'0';
+ let h;if(n===5){svg.setAttribute('viewBox','0 0 640 262');h=[0,1].map(v=>txt(150+v*320,18,'v = '+v,v?'b':'a','middle',16)+kmap(66+v*310,66,2,2,46,42,v?'':'wx','yz',val,ok&&a.some(c=>c>>4===v)?[[a.filter(c=>c>>4===v).map(c=>c&15),'a']]:[],v*16)).join('')}
+ else{svg.setAttribute('viewBox',n===3?'0 0 560 180':'0 0 560 272');h=kmap(170,52,n-2,2,64,50,n===3?'x':'wx','yz',val,ok?[[a,'a']]:[])}
+ svg.innerHTML=h;svg.setAttribute('aria-label','고른 칸 '+a.join(', '));
+ svg.querySelectorAll('[data-k]').forEach(g=>g.onclick=()=>{const c=+g.dataset.k;S.has(c)?S.delete(c):S.add(c);show()});
+ const ch=[...vs].filter((_,i)=>m>>(n-1-i)&1);
+ if(!a.length)out.innerHTML='칸을 눌러 묶을 칸을 고른다.';
+ else if(ok){const p=[...vs].map((_,i)=>m>>(n-1-i)&1?'-':String(a[0]>>(n-1-i)&1)).join('');out.innerHTML='곱항 <b>'+lit(p,vs)+'</b> · '+a.length+'칸'+(ch.length?'. 값이 바뀌는 '+ch.join(', ')+'가 사라지고 나머지 변수가 남는다.':'. 모든 변수가 남는 최소항이다.')+(n===5&&m>>4?' 두 층의 같은 자리를 함께 묶었다.':'')}
+ else out.innerHTML='<em>곱항 하나로 적을 수 없다.</em> 값이 바뀌는 변수가 '+ch.join(', ')+' '+k+'개이므로 '+(1<<k)+'칸이 모두 있어야 하는데 '+a.length+'칸뿐이다.'}
+function ex(){const r=document.getElementById('e');r.querySelectorAll('button').forEach(b=>b.remove());EX[n].forEach(x=>{const b=document.createElement('button');b.textContent=x.join(',');b.onclick=()=>{S=new Set(x);show()};r.append(b)});const b=document.createElement('button');b.textContent='지우기';b.onclick=()=>{S.clear();show()};r.append(b)}
+pick('n',['3개','4개','5개'],i=>{n=3+i;S=new Set(EX[n][1]);ex();show()});press('n',1);
+</script></body></html>

@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" class="sch" viewBox="0 0 620 200" role="img" aria-label="4비트 카운터 두 개를 이은 8비트 카운터. 아래 카운터가 1111일 때만 위 카운터의 Count가 1이 된다.">
+<rect x="90" y="40" width="150" height="96" rx="4" fill="var(--bg-soft, #f4f1ea)" stroke="var(--ink, #141312)" stroke-width="2.2"/>
+<path d="M165 40L165 20" fill="none" stroke="var(--ink, #141312)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="360" y="40" width="150" height="96" rx="4" fill="var(--bg-soft, #f4f1ea)" stroke="var(--ink, #141312)" stroke-width="2.2"/>
+<path d="M435 40L435 20" fill="none" stroke="var(--ink, #141312)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M60 113L90 113" fill="none" stroke="var(--ink, #141312)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M360 113L350.9 117.1L350.9 108.9Z" fill="var(--sch-red, #b3261e)"/>
+<path d="M240 113L360 113" fill="none" stroke="var(--sch-red, #b3261e)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M435 138L439.1 147.1L430.9 147.1Z" fill="var(--sch-blue, #1f5fa8)"/>
+<path d="M40 176L435 176L435 138" fill="none" stroke="var(--sch-blue, #1f5fa8)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M165 138L169.1 147.1L160.9 147.1Z" fill="var(--sch-blue, #1f5fa8)"/>
+<path d="M165 176L165 138" fill="none" stroke="var(--sch-blue, #1f5fa8)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="165" y="82" text-anchor="middle" style="font:700 16px 'Noto Sans KR', 'Pretendard', system-ui, sans-serif;fill:var(--ink, #141312)">아래 4비트</text>
+<text x="100" y="118" text-anchor="start" style="font:500 14px 'JetBrains Mono', Consolas, monospace;fill:var(--ink, #141312)">Count</text>
+<text x="174" y="24" text-anchor="start" style="font:500 15px 'JetBrains Mono', Consolas, monospace;fill:var(--ink, #141312)">Q<tspan dy="4.2" font-size="10.8">3</tspan><tspan dy="-4.2"> </tspan>… Q<tspan dy="4.2" font-size="10.8">0</tspan></text>
+<text x="435" y="82" text-anchor="middle" style="font:700 16px 'Noto Sans KR', 'Pretendard', system-ui, sans-serif;fill:var(--ink, #141312)">위 4비트</text>
+<text x="370" y="118" text-anchor="start" style="font:500 14px 'JetBrains Mono', Consolas, monospace;fill:var(--ink, #141312)">Count</text>
+<text x="444" y="24" text-anchor="start" style="font:500 15px 'JetBrains Mono', Consolas, monospace;fill:var(--ink, #141312)">Q<tspan dy="4.2" font-size="10.8">7</tspan><tspan dy="-4.2"> </tspan>… Q<tspan dy="4.2" font-size="10.8">4</tspan></text>
+<text x="52" y="119" text-anchor="end" style="font:700 17px 'JetBrains Mono', Consolas, monospace;fill:var(--ink, #141312)">E</text>
+<text x="230" y="119" text-anchor="end" style="font:500 14px 'JetBrains Mono', Consolas, monospace;fill:var(--sch-red, #b3261e)">CO</text>
+<circle cx="165" cy="176" r="4" fill="var(--sch-blue, #1f5fa8)"/>
+<text x="44" y="168" text-anchor="start" style="font:500 14px 'Noto Sans KR', 'Pretendard', system-ui, sans-serif;fill:var(--sch-blue, #1f5fa8)">클록</text>
+</svg>

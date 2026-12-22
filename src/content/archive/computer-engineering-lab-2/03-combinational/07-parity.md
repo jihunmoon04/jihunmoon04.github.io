@@ -131,3 +131,5 @@ if ({f1,f2,f3} !== expected)
 상위 두 비트의 XNOR가 1인 경우에만 하위 자리의 대소 판정을 사용한다. 예를 들어 10과 11에서는 상위가 같고 하위가 0과 1이므로 LT다. 10과 01에서는 상위에서 이미 GT가 결정된다.
 
 </details>
+
+관련 원리 · [오류 검출과 해밍 코드](/archive/digital-logic/01-number-codes/hamming-code), [크기 비교기](/archive/digital-logic/04-combinational/comparator)

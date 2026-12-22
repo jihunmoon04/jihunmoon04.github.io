@@ -1,0 +1,306 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="color-scheme" content="light dark" />
+<title>BCD 한 자리 가산기 동작</title>
+<style>
+  :root {
+    --ink: #141312;
+    --ink-2: #3a3835;
+    --muted: #6e6a63;
+    --rule: rgba(20, 19, 18, 0.16);
+    --panel: rgba(20, 19, 18, 0.04);
+    --bg: #f4f1ea;
+    --accent: #b3261e;
+    --accent-bg: rgba(179, 38, 30, 0.10);
+    --blue: #1f5fa8;
+    --blue-bg: rgba(31, 95, 168, 0.10);
+    --ok: #2e7d32;
+    --ok-bg: rgba(46, 125, 50, 0.10);
+  }
+  :root[data-theme='night'] {
+    --ink: #ece9e2;
+    --ink-2: #c8c4bc;
+    --muted: #9a958d;
+    --rule: rgba(236, 233, 226, 0.18);
+    --panel: rgba(236, 233, 226, 0.05);
+    --bg: #141312;
+    --accent: #ff8a7a;
+    --accent-bg: rgba(255, 138, 122, 0.14);
+    --blue: #8cb8f0;
+    --blue-bg: rgba(140, 184, 240, 0.14);
+    --ok: #6fd175;
+    --ok-bg: rgba(111, 209, 117, 0.14);
+  }
+  html { background: transparent; }
+  body {
+    margin: 0;
+    padding: 12px 12px 10px;
+    color: var(--ink);
+    font: 13px/1.5 'Noto Sans KR', system-ui, sans-serif;
+  }
+  .controls, .presets {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 12px;
+    align-items: center;
+  }
+  .controls {
+    padding-bottom: 9px;
+    border-bottom: 1px solid var(--rule);
+  }
+  .presets { margin-top: 8px; }
+  .group { display: inline-flex; align-items: center; gap: 5px; flex-wrap: wrap; }
+  .lbl { font: 700 11px ui-monospace, 'JetBrains Mono', monospace; color: var(--muted); }
+  button {
+    appearance: none;
+    border: 1px solid var(--rule);
+    background: transparent;
+    color: var(--ink);
+    padding: 3px 8px;
+    font: 12px/1.3 'Noto Sans KR', system-ui, sans-serif;
+    cursor: pointer;
+  }
+  button:hover { border-color: var(--ink); }
+  .dig-btn {
+    width: 24px;
+    padding: 3px 0;
+    text-align: center;
+    font: 700 12px ui-monospace, 'JetBrains Mono', monospace;
+  }
+  .dig-btn.is-on { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+  .bit-btn {
+    width: 26px;
+    padding: 3px 0;
+    text-align: center;
+    font: 700 12px ui-monospace, 'JetBrains Mono', monospace;
+    border-color: var(--ink);
+  }
+  .bit-btn.is-on { background: var(--ink); color: var(--bg); }
+  .trap-btn { font: 600 11.5px/1.3 'Noto Sans KR', sans-serif; border-color: var(--accent); color: var(--accent); }
+  .trap-btn.is-on { background: var(--accent); color: var(--bg); }
+  .preset-btn { font-size: 11.5px; color: var(--ink-2); }
+  .preset-btn.is-active { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+  .svg-wrap {
+    margin-top: 10px;
+    border: 1px solid var(--rule);
+    background: var(--panel);
+    padding: 6px;
+  }
+  .svg-wrap svg { display: block; width: 100%; height: auto; }
+  .svg-wrap text { font-family: 'Noto Sans KR', ui-monospace, 'JetBrains Mono', monospace; fill: var(--ink); }
+  .svg-wrap .sm { font-size: 10px; fill: var(--muted); }
+  .svg-wrap .bd { font-size: 11px; font-weight: 700; }
+  .svg-wrap .box { fill: var(--bg); stroke: var(--rule); stroke-width: 1.4; }
+  .svg-wrap .box.blue { fill: var(--blue-bg); stroke: var(--blue); stroke-width: 1.6; }
+  .svg-wrap .box.red { fill: var(--accent-bg); stroke: var(--accent); stroke-width: 1.7; }
+  .svg-wrap .box.ok { fill: var(--ok-bg); stroke: var(--ok); stroke-width: 1.6; }
+  .svg-wrap .wire { fill: none; stroke: var(--ink-2); stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+  .svg-wrap .wire.red { stroke: var(--accent); stroke-width: 2.1; }
+  .svg-wrap .wire.blue { stroke: var(--blue); stroke-width: 2; }
+  .svg-wrap .wire.ok { stroke: var(--ok); stroke-width: 2; }
+  .summary {
+    margin-top: 8px;
+    padding: 8px 10px;
+    border: 1px solid var(--rule);
+    background: var(--panel);
+    font: 12px/1.6 ui-monospace, 'JetBrains Mono', monospace;
+  }
+  .warn {
+    margin-top: 8px;
+    padding: 7px 10px;
+    border: 1px solid var(--accent);
+    background: var(--accent-bg);
+    color: var(--accent);
+    font: 600 12px/1.5 'Noto Sans KR', system-ui, sans-serif;
+  }
+  .warn.hidden { display: none; }
+</style>
+</head>
+<body>
+<div class="controls">
+  <div class="group">
+    <span class="lbl">A =</span>
+    <span id="a-digs" class="group"></span>
+    <span id="a-bits" class="lbl"></span>
+  </div>
+  <div class="group">
+    <span class="lbl">B =</span>
+    <span id="b-digs" class="group"></span>
+    <span id="b-bits" class="lbl"></span>
+  </div>
+  <div class="group">
+    <span class="lbl">Cᵢₙ =</span>
+    <button id="cin-btn" type="button" class="bit-btn">0</button>
+  </div>
+  <button id="trap-btn" type="button" class="trap-btn">P₃P₀도 더해 보기</button>
+</div>
+
+<div class="presets">
+  <span class="lbl">예제</span>
+  <span id="preset-list" class="group"></span>
+</div>
+
+<div class="svg-wrap">
+  <svg id="bcd-svg" viewBox="0 0 760 284" role="img" aria-label="BCD 한 자리 가산기 동작 회로도"></svg>
+</div>
+
+<div class="summary" id="summary"></div>
+<div class="warn hidden" id="warn-box"></div>
+
+<script>
+  const PRESETS = [
+    { label: '7 + 8 = 15 (보정 +6)', a: 7, b: 8, cin: 0, trap: false },
+    { label: '5 + 4 = 9 (보정 없음)', a: 5, b: 4, cin: 0, trap: false },
+    { label: '5 + 4 (P₃P₀ 추가)', a: 5, b: 4, cin: 0, trap: true },
+    { label: '9 + 9 + 1 = 19 (K=1)', a: 9, b: 9, cin: 1, trap: false },
+    { label: '8 + 2 = 10 (K=0, P₃P₁=1)', a: 8, b: 2, cin: 0, trap: false },
+  ];
+
+  let state = { a: 7, b: 8, cin: 0, trap: false };
+  const bin4 = (n) => n.toString(2).padStart(4, '0');
+  const ns = 'http://www.w3.org/2000/svg';
+  const el = (tag, attrs, text) => {
+    const node = document.createElementNS(ns, tag);
+    for (const [k, v] of Object.entries(attrs || {})) node.setAttribute(k, String(v));
+    if (text !== undefined) node.textContent = text;
+    return node;
+  };
+
+  function buildDigitButtons(containerId, key) {
+    const wrap = document.getElementById(containerId);
+    wrap.replaceChildren();
+    for (let d = 0; d <= 9; d++) {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'dig-btn' + (state[key] === d ? ' is-on' : '');
+      btn.textContent = String(d);
+      btn.onclick = () => { state[key] = d; render(); };
+      wrap.append(btn);
+    }
+  }
+
+  function render() {
+    buildDigitButtons('a-digs', 'a');
+    buildDigitButtons('b-digs', 'b');
+    document.getElementById('a-bits').textContent = `(${bin4(state.a)})`;
+    document.getElementById('b-bits').textContent = `(${bin4(state.b)})`;
+    const cinBtn = document.getElementById('cin-btn');
+    cinBtn.textContent = String(state.cin);
+    cinBtn.className = 'bit-btn' + (state.cin ? ' is-on' : '');
+
+    const trapBtn = document.getElementById('trap-btn');
+    trapBtn.textContent = state.trap ? 'P₃P₀를 더한 회로' : 'P₃P₀도 더해 보기';
+    trapBtn.className = 'trap-btn' + (state.trap ? ' is-on' : '');
+
+    const presetWrap = document.getElementById('preset-list');
+    presetWrap.replaceChildren();
+    PRESETS.forEach((p) => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      const active = state.a === p.a && state.b === p.b && state.cin === p.cin && state.trap === p.trap;
+      b.className = 'preset-btn' + (active ? ' is-active' : '');
+      b.textContent = p.label;
+      b.onclick = () => { state = { a: p.a, b: p.b, cin: p.cin, trap: p.trap }; render(); };
+      presetWrap.append(b);
+    });
+
+    const raw = state.a + state.b + state.cin;
+    const K = (raw >> 4) & 1;
+    const P = raw & 0xf;
+    const p3 = (P >> 3) & 1, p2 = (P >> 2) & 1, p1 = (P >> 1) & 1, p0 = P & 1;
+    const t32 = p3 & p2;
+    const t31 = p3 & p1;
+    const t30 = p3 & p0;
+    const coutTrue = (K | t32 | t31);
+    const coutUsed = state.trap ? (coutTrue | t30) : coutTrue;
+    const corrVal = coutUsed ? 6 : 0;
+    const sum2 = P + corrVal;
+    const c4Discarded = (sum2 >> 4) & 1;
+    const Z = sum2 & 0xf;
+    const isTrapBroken = state.trap && raw === 9;
+
+    const svg = document.getElementById('bcd-svg');
+    svg.replaceChildren();
+
+    svg.append(
+      el('text', { x: 185, y: 18, 'text-anchor': 'middle', class: 'sm' }, `A=${bin4(state.a)} (${state.a})   +   B=${bin4(state.b)} (${state.b})   +   Cᵢₙ=${state.cin}`),
+      el('path', { d: 'M 140 24 L 140 38 M 230 24 L 230 38', class: 'wire blue' }),
+      el('rect', { x: 48, y: 38, width: 274, height: 50, rx: 6, class: 'box blue' }),
+      el('text', { x: 185, y: 60, 'text-anchor': 'middle', class: 'bd' }, '첫 4비트 가산기'),
+      el('text', { x: 185, y: 77, 'text-anchor': 'middle', class: 'sm' }, `이진 합 = ${raw} → K=${K}, P₃P₂P₁P₀ = ${bin4(P)}`)
+    );
+
+    svg.append(
+      el('path', { d: 'M 48 63 L 22 63 L 22 146 L 442 146', class: K ? 'wire red' : 'wire' }),
+      el('text', { x: 34, y: 56, 'text-anchor': 'middle', class: 'bd' }, `K=${K}`),
+      el('path', { d: 'M 185 88 L 185 200', class: 'wire blue' }),
+      el('text', { x: 194, y: 141, class: 'bd' }, `P = ${bin4(P)} (${P})`)
+    );
+
+    svg.append(
+      el('path', { d: 'M 185 104 L 408 104 M 185 125 L 408 125', class: 'wire' }),
+      el('rect', { x: 408, y: 92, width: 108, height: 22, rx: 4, class: t32 ? 'box red' : 'box' }),
+      el('text', { x: 462, y: 107, 'text-anchor': 'middle', class: 'bd' }, `P₃·P₂ = ${p3}·${p2} = ${t32}`),
+      el('rect', { x: 408, y: 117, width: 108, height: 22, rx: 4, class: t31 ? 'box red' : 'box' }),
+      el('text', { x: 462, y: 132, 'text-anchor': 'middle', class: 'bd' }, `P₃·P₁ = ${p3}·${p1} = ${t31}`)
+    );
+
+    if (state.trap) {
+      svg.append(
+        el('rect', { x: 408, y: 152, width: 108, height: 22, rx: 4, class: t30 ? 'box red' : 'box' }),
+        el('text', { x: 462, y: 167, 'text-anchor': 'middle', class: 'bd' }, `P₃·P₀ = ${t30}`)
+      );
+    }
+
+    const orCls = isTrapBroken ? 'box red' : coutUsed ? 'box red' : 'box ok';
+    svg.append(
+      el('path', { d: 'M 516 103 L 542 103 L 542 122 L 560 122 M 516 128 L 560 128 M 442 146 L 542 146 L 542 136 L 560 136', class: coutUsed ? 'wire red' : 'wire' }),
+      el('rect', { x: 560, y: 102, width: 178, height: 50, rx: 6, class: orCls }),
+      el('text', { x: 649, y: 123, 'text-anchor': 'middle', class: 'bd' }, state.trap ? 'K + P₃P₂ + P₃P₁ + P₃P₀' : 'Cₒᵤₜ = K + P₃P₂ + P₃P₁'),
+      el('text', { x: 649, y: 141, 'text-anchor': 'middle', class: 'bd' }, `보정 신호 Cₒᵤₜ = ${coutUsed} (${coutUsed ? '+6 보정' : '+0 통과'})`)
+    );
+
+    svg.append(
+      el('path', { d: 'M 649 152 L 649 186 L 252 186 L 252 200', class: coutUsed ? 'wire red' : 'wire' }),
+      el('text', { x: 258, y: 180, class: 'bd' }, `보정 가산값: (0,${coutUsed},${coutUsed},0) = ${bin4(corrVal)}`)
+    );
+
+    svg.append(
+      el('rect', { x: 48, y: 200, width: 274, height: 50, rx: 6, class: isTrapBroken ? 'box red' : 'box ok' }),
+      el('text', { x: 185, y: 222, 'text-anchor': 'middle', class: 'bd' }, '둘째 4비트 가산기 (cᵢₙ = 0)'),
+      el('text', { x: 185, y: 239, 'text-anchor': 'middle', class: 'sm' }, `${bin4(P)} + ${bin4(corrVal)} = (${c4Discarded}) ${bin4(Z)}`),
+      el('rect', { x: 344, y: 206, width: 136, height: 38, rx: 5, class: 'box' }),
+      el('text', { x: 412, y: 223, 'text-anchor': 'middle', class: 'sm' }, `2차 c₄ = ${c4Discarded}`),
+      el('text', { x: 412, y: 238, 'text-anchor': 'middle', class: 'bd' }, '버림'),
+      el('rect', { x: 502, y: 200, width: 236, height: 50, rx: 6, class: isTrapBroken ? 'box red' : 'box ok' }),
+      el('text', { x: 620, y: 222, 'text-anchor': 'middle', class: 'bd' }, `BCD 출력: ${coutUsed} | ${bin4(Z)}`),
+      el('text', { x: 620, y: 240, 'text-anchor': 'middle', class: 'sm' },
+        isTrapBroken ? `오류 · Z=${Z}(1111)는 BCD가 아니다` : `10진수 결과 = ${coutUsed * 10 + Z}`)
+    );
+
+    svg.append(el('text', { x: 48, y: 272, class: 'sm' }, '10의 자리는 이미 Cₒᵤₜ으로 내보냈으므로 2차 가산기의 캐리 c₄는 버린다.'));
+
+    document.getElementById('summary').textContent =
+      `A(${state.a}) + B(${state.b}) + Cᵢₙ(${state.cin}) = 1차 합 ${raw} (K=${K}, P=${bin4(P)}) → Cₒᵤₜ=${coutUsed} → 보정 +${corrVal} → 2차 (c₄=${c4Discarded} 버림, Z=${bin4(Z)}=${Z})`;
+
+    const warnBox = document.getElementById('warn-box');
+    if (isTrapBroken) {
+      warnBox.className = 'warn';
+      warnBox.textContent = '합이 9(1001)인데 P₃·P₀ = 1이 되어 6을 더했다. Z = 1001 + 0110 = 1111은 BCD가 아니고 Cₒᵤₜ도 틀린다.';
+    } else if (state.trap) {
+      warnBox.className = 'warn';
+      warnBox.textContent = '보정 조건에 P₃P₀를 더한 회로다. 합이 9가 되는 5 + 4나 9 + 0을 넣어 본다.';
+    } else {
+      warnBox.className = 'warn hidden';
+    }
+  }
+
+  document.getElementById('cin-btn').onclick = () => { state.cin = 1 - state.cin; render(); };
+  document.getElementById('trap-btn').onclick = () => { state.trap = !state.trap; render(); };
+  render();
+</script>
+</body>
+</html>
