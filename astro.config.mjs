@@ -131,12 +131,15 @@ const courses = fs.existsSync(archiveRoot)
 
 const redirects = {
   '/study': '/archive',
-  '/logs': '/archive/site-log',
+  // 신문판 사이트 기록은 2026-12-23에 내렸다. 옛 주소는 아카이브 첫 화면으로 보낸다.
+  '/logs': '/archive',
+  '/logs/2026-11-site-architecture': '/archive',
+  '/study/site-log': '/archive',
+  '/study/site-log/2026-11-site-architecture': '/archive',
+  '/archive/site-log': '/archive',
+  '/archive/site-log/2026-11-site-architecture': '/archive',
   ...Object.fromEntries(courses.map((c) => [`/study/${c}`, `/archive/${c}`])),
   ...Object.fromEntries(slugs.map((s) => [`/study/${s}`, `/archive/${s}`])),
-  ...Object.fromEntries(
-    slugs.filter((s) => s.startsWith('site-log/')).map((s) => [`/logs/${s.slice('site-log/'.length)}`, `/archive/${s}`])
-  ),
   ...Object.fromEntries(
     Object.entries(ALGORITHMS_MOVED).flatMap(([from, to]) =>
       ['study', 'archive'].map((root) => [`/${root}/algorithms/${from}`, `/archive/algorithms/${to}`])
