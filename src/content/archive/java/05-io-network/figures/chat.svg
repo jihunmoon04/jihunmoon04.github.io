@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" class="jfig2" viewBox="0 0 660 392" role="img" aria-label="클라이언트 둘이 서버에 접속해 있다. 서버에는 접속을 받는 main 스레드와 클라이언트마다 하나씩 Member 스레드가 있고, 참가자 목록을 함께 쓴다.">
+  <style>
+    .jfig2 text { font-family: 'Noto Sans KR', 'Pretendard', system-ui, sans-serif; font-size: 18px; fill: var(--ink, #141312); }
+    .jfig2 .t { font-weight: 700; }
+    .jfig2 .s { font-size: 15.5px; fill: var(--muted, #6e6a63); }
+    .jfig2 .o { fill: none; stroke: var(--ink, #141312); stroke-width: 2; }
+    .jfig2 .th { fill: var(--sch-blue, #1f5fa8); fill-opacity: .1; stroke: var(--sch-blue, #1f5fa8); stroke-width: 2; }
+    .jfig2 .li { fill: var(--sch-red, #b3261e); fill-opacity: .08; stroke: var(--sch-red, #b3261e); stroke-width: 2; }
+    .jfig2 .a { fill: none; stroke: var(--ink, #141312); stroke-width: 2; }
+    .jfig2 .d { fill: none; stroke: var(--sch-red, #b3261e); stroke-width: 2; stroke-dasharray: 5 4; }
+  </style>
+  <defs><marker id="jch" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M1 1L9 5L1 9z" fill="var(--ink, #141312)"/></marker></defs>
+  <rect class="o" x="6" y="32" width="178" height="144" rx="8"/><text class="t" x="14" y="22">클라이언트 · 수진</text>
+  <rect class="th" x="18" y="44" width="154" height="54" rx="6"/><text x="95" y="67" text-anchor="middle">main</text><text class="s" x="95" y="88" text-anchor="middle">키보드 → 서버</text>
+  <rect class="th" x="18" y="110" width="154" height="54" rx="6"/><text x="95" y="133" text-anchor="middle">receiver</text><text class="s" x="95" y="154" text-anchor="middle">서버 → 화면</text>
+  <rect class="o" x="6" y="236" width="178" height="144" rx="8"/><text class="t" x="14" y="226">클라이언트 · 도윤</text>
+  <rect class="th" x="18" y="248" width="154" height="54" rx="6"/><text x="95" y="271" text-anchor="middle">main</text><text class="s" x="95" y="292" text-anchor="middle">키보드 → 서버</text>
+  <rect class="th" x="18" y="314" width="154" height="54" rx="6"/><text x="95" y="337" text-anchor="middle">receiver</text><text class="s" x="95" y="358" text-anchor="middle">서버 → 화면</text>
+  <rect class="o" x="256" y="32" width="398" height="348" rx="8"/><text class="t" x="266" y="22">서버</text>
+  <rect class="th" x="272" y="78" width="124" height="54" rx="6"/><text x="334" y="101" text-anchor="middle">Member</text><text class="s" x="334" y="122" text-anchor="middle">수진 담당</text>
+  <rect class="th" x="272" y="282" width="124" height="54" rx="6"/><text x="334" y="305" text-anchor="middle">Member</text><text class="s" x="334" y="326" text-anchor="middle">도윤 담당</text>
+  <rect class="th" x="466" y="48" width="174" height="54" rx="6"/><text x="553" y="71" text-anchor="middle">main</text><text class="s" x="553" y="92" text-anchor="middle">accept()로 접속 받기</text>
+  <rect class="li" x="466" y="162" width="174" height="92" rx="6"/><text x="553" y="188" text-anchor="middle">참가자 목록</text><text class="s" x="553" y="213" text-anchor="middle">수진, 도윤</text><text class="s" x="553" y="238" text-anchor="middle">synchronized로 보호</text>
+  <path class="a" d="M174 71H222L268 94" marker-end="url(#jch)"/><path class="a" d="M270 118L222 137H176" marker-end="url(#jch)"/>
+  <path class="a" d="M174 275H222L268 298" marker-end="url(#jch)"/><path class="a" d="M270 322L222 341H176" marker-end="url(#jch)"/>
+  <path class="d" d="M398 116L464 182M398 298L464 236"/>
+</svg>

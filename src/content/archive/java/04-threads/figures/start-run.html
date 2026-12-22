@@ -1,0 +1,40 @@
+<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light dark"><title>Start와 Close를 처리하는 스레드</title>
+<style>
+:root{--ink:#1e3643;--bg:#f3f7f8;--line:#ccdadf;--a:#006c67;--b:#a94b1a;--muted:#526975;color-scheme:light}
+:root[data-theme="night"]{--ink:#e6eef2;--bg:#1e2b36;--line:#465866;--a:#69dcd1;--b:#ffa678;--muted:#bccfd9;color-scheme:dark}
+body{margin:0;background:var(--bg);color:var(--ink);padding:16px;font:15px/1.65 'Malgun Gothic',sans-serif;word-break:keep-all}
+strong{font-size:16px}svg{display:block;width:100%;max-width:660px;margin:8px auto;overflow:visible}svg text{font:600 16px 'Malgun Gothic',sans-serif;fill:var(--ink)}button{font:600 15px Consolas,monospace;background:transparent;color:var(--ink);padding:7px 10px;border:1px solid var(--line);border-radius:6px;cursor:pointer}button[aria-pressed=true]{color:var(--bg);background:var(--a);border-color:var(--a)}button:hover{border-color:var(--a)}nav{display:flex;gap:5px;flex-wrap:wrap;align-items:center;margin:8px 0}output{display:block;border-top:1px solid var(--line);padding-top:10px;font-size:14px}b{color:var(--a)}em{color:var(--b);font-style:normal;font-weight:700}small{color:var(--muted);font-size:13px}@media(max-width:480px){body{padding:10px}button{padding:6px 8px}svg text{font-size:19px}}
+.row{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:8px 0}.row span{min-width:44px;font-size:13px;color:var(--muted)}ol{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:8px}li{border-left:4px solid var(--line);padding:4px 0 4px 12px}li.ok{border-color:var(--a)}li.no{border-color:var(--b)}li.off{opacity:.55}code{font:600 14px Consolas,monospace}
+</style>
+<body><strong>Start와 Close를 처리하는 스레드</strong>
+<div class="row" id="how"><span>호출</span></div>
+<svg role="img" viewBox="0 0 600 190"></svg>
+<div class="row" id="when"><span>시점</span></div><output aria-live="polite"></output><script>
+function pick(id,labels,on){const r=document.getElementById(id);labels.forEach((x,i)=>{const b=document.createElement('button');b.textContent=x;b.onclick=()=>{[...r.querySelectorAll('button')].forEach(c=>c.setAttribute('aria-pressed',String(c===b)));on(i)};r.append(b)})}
+const press=(id,i)=>document.getElementById(id).querySelectorAll('button')[i].click();
+const svg=document.querySelector('svg'),out=document.querySelector('output');
+let how=0,when=1;const X=[118,250,470,540];
+const txt=(x,y,s,c,a)=>'<text x="'+x+'" y="'+y+'" text-anchor="'+(a||'start')+'" style="fill:var(--'+(c||'ink')+')">'+s+'</text>';
+const bar=(x,y,w,c,s)=>'<rect x="'+x+'" y="'+y+'" width="'+w+'" height="38" rx="5" fill="var(--'+c+')" fill-opacity=".18" stroke="var(--'+c+')" stroke-width="2"/>'+(s?txt(x+w/2,y+25,s,c,'middle'):'');
+const T=[
+ [['Start 직후','이벤트 처리 스레드가 <code>run()</code>에 들어가 공을 직접 움직인다. 새 스레드는 없다. <code>ball</code>의 상태는 <b>NEW</b>.'],
+  ['Close 클릭','이벤트 처리 스레드가 아직 <code>run()</code> 안에 있다. <em>Close는 큐에서 기다린다.</em>'],
+  ['이동 끝','<code>run()</code>이 돌아오고 나서야 Close를 처리한다. <code>ball</code>은 시작된 적이 없으므로 여전히 <b>NEW</b>.']],
+ [['Start 직후','<code>start()</code>는 바로 돌아온다. 공은 새 스레드가 움직인다. 상태는 <b>RUNNABLE</b>과 <b>TIMED_WAITING</b>을 오간다.'],
+  ['Close 클릭','이벤트 처리 스레드가 비어 있다. <b>Close를 바로 처리한다.</b> 공은 계속 움직인다.'],
+  ['이동 끝','새 스레드의 <code>run()</code>이 끝나 <code>ball</code>의 상태는 <b>TERMINATED</b>가 된다.']]];
+function show(){
+ let h='';
+ [['이벤트 처리',40],['새 스레드',110]].forEach(([n,y])=>{h+=txt(0,y+25,n)+(how===0&&y===110?'':'<path d="M112 '+(y+19)+'H596" stroke="var(--line)" stroke-width="2"/>')});
+ if(how===0){h+=bar(118,40,352,'b','ball.run()')+bar(474,40,66,'a','Close')+txt(354,135,'시작되지 않음','muted','middle')+'<path d="M250 30V34H506V38" fill="none" stroke="var(--b)" stroke-dasharray="4 4" stroke-width="2"/>'}
+ else{h+=bar(118,40,14,'a')+bar(250,40,66,'a','Close')+bar(134,110,336,'a','run()')+'<path d="M126 80V129H132" fill="none" stroke="var(--a)" stroke-width="2"/>'}
+ h+=txt(118,20,'Start 클릭','muted','middle')+txt(250,20,'Close 클릭','muted','middle')+txt(470,20,'이동 끝','muted','middle');
+ const x=[142,250,470][when];
+ h+='<path d="M'+x+' 28V160" stroke="var(--ink)" stroke-dasharray="5 4" stroke-width="2"/><path d="M'+(x-7)+' 172h14l-7 -10z" fill="var(--ink)"/>';
+ svg.innerHTML=h;svg.setAttribute('aria-label',how?'start()를 부르면 새 스레드가 run()을 실행하고 이벤트 처리 스레드는 Close를 바로 처리한다.':'run()을 직접 부르면 이벤트 처리 스레드가 이동을 끝낸 뒤 Close를 처리한다.');
+ out.innerHTML=T[how][when][1];
+}
+pick('how',['ball.run()','ball.start()'],i=>{how=i;show()});
+pick('when',T[0].map(x=>x[0]),i=>{when=i;show()});
+press('how',0);press('when',1);
+</script></body></html>

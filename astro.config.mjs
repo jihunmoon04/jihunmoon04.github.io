@@ -35,6 +35,31 @@ const FILE_REDIRECTS = {
   'digital-logic/06-counters-and-fsm/03-synchronous-fsm-analysis': 'digital-logic/06-counters-and-fsm/03-fsm-models-and-analysis',
 };
 
+// Java 아카이브를 여섯 단원으로 다시 쓰면서 바뀐 주소 (2026-12-22). /study/…와 /archive/… 양쪽을 모두 이어 줌
+const JAVA_MOVED = {
+  '05-awt/01-frame-and-paint': '03-awt/frame-and-paint',
+  '05-awt/02-shapes-color-and-text': '03-awt/frame-and-paint',
+  '05-awt/03-images-insets-and-xor': '03-awt/frame-and-paint',
+  '05-awt/04-panels-and-layouts': '03-awt/layouts',
+  '06-awt-events/01-delegation-and-listeners': '03-awt/events',
+  '06-awt-events/02-keyboard-and-mouse': '03-awt/events',
+  '06-awt-events/03-button-choice-and-canvas': '03-awt/events',
+  '06-awt-events/04-text-components-and-lists': '03-awt/events',
+  '06-awt-events/05-dialogs-and-scrollbars': '03-awt/events',
+  '06-awt-events/06-menus-and-printing': '03-awt/events',
+  '07-threads/01-exceptions-and-input': '04-threads/exceptions',
+  '07-threads/02-threads-states-and-priority': '04-threads/start-and-run',
+  '07-threads/03-timers-calendar-and-daemons': '04-threads/start-and-run',
+  '09-java-io/01-files-and-directories': '05-io-network/streams',
+  '09-java-io/02-character-streams': '05-io-network/streams',
+  '09-java-io/03-byte-streams': '05-io-network/streams',
+  '09-java-io/04-data-streams': '05-io-network/streams',
+  '10-java-networking/01-addresses-and-urls': '05-io-network/tcp-sockets',
+  '10-java-networking/02-tcp-sockets': '05-io-network/tcp-sockets',
+  '10-java-networking/03-multithreaded-chat': '05-io-network/chat',
+  '10-java-networking/04-java-security-and-signing': 'start',
+};
+
 const archiveRoot = new URL('./src/content/archive/', import.meta.url);
 /** 아카이브의 모든 노트 주소 ('algorithms/04-dp/01-foundations/grid-dp') */
 function archiveSlugs(dir = archiveRoot, prefix = '') {
@@ -63,6 +88,11 @@ const redirects = {
     )
   ),
   ...Object.fromEntries(Object.entries(FILE_REDIRECTS).map(([from, to]) => [`/study/${from}`, `/archive/${to}`])),
+  ...Object.fromEntries(
+    Object.entries(JAVA_MOVED).flatMap(([from, to]) =>
+      ['study', 'archive'].map((root) => [`/${root}/java/${from}`, `/archive/java/${to}`])
+    )
+  ),
 };
 
 export default defineConfig({

@@ -1,0 +1,30 @@
+<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light dark"><title>메서드 호출의 두 단계</title>
+<style>
+:root{--ink:#1e3643;--bg:#f3f7f8;--line:#ccdadf;--a:#006c67;--b:#a94b1a;--muted:#526975;color-scheme:light}
+:root[data-theme="night"]{--ink:#e6eef2;--bg:#1e2b36;--line:#465866;--a:#69dcd1;--b:#ffa678;--muted:#bccfd9;color-scheme:dark}
+body{margin:0;background:var(--bg);color:var(--ink);padding:16px;font:15px/1.65 'Malgun Gothic',sans-serif;word-break:keep-all}
+strong{font-size:16px}svg{display:block;width:100%;max-width:660px;margin:8px auto;overflow:visible}svg text{font:600 16px 'Malgun Gothic',sans-serif;fill:var(--ink)}button{font:600 15px Consolas,monospace;background:transparent;color:var(--ink);padding:7px 10px;border:1px solid var(--line);border-radius:6px;cursor:pointer}button[aria-pressed=true]{color:var(--bg);background:var(--a);border-color:var(--a)}button:hover{border-color:var(--a)}nav{display:flex;gap:5px;flex-wrap:wrap;align-items:center;margin:8px 0}output{display:block;border-top:1px solid var(--line);padding-top:10px;font-size:14px}b{color:var(--a)}em{color:var(--b);font-style:normal;font-weight:700}small{color:var(--muted);font-size:13px}@media(max-width:480px){body{padding:10px}button{padding:6px 8px}svg text{font-size:19px}}
+.row{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:8px 0}.row span{min-width:44px;font-size:13px;color:var(--muted)}ol{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:8px}li{border-left:4px solid var(--line);padding:4px 0 4px 12px}li.ok{border-color:var(--a)}li.no{border-color:var(--b)}li.off{opacity:.55}code{font:600 14px Consolas,monospace}
+</style>
+<body><strong>메서드 호출의 두 단계</strong>
+<div class="row" id="decl"><span>선언</span></div><div class="row" id="call"><span>호출</span></div>
+<ol aria-live="polite"><li id="s1"></li><li id="s2"></li></ol><output></output><script>
+function pick(id,labels,on){const r=document.getElementById(id);labels.forEach((x,i)=>{const b=document.createElement('button');b.textContent=x;b.onclick=()=>{[...r.querySelectorAll('button')].forEach(c=>c.setAttribute('aria-pressed',String(c===b)));on(i)};r.append(b)})}
+const press=(id,i)=>document.getElementById(id).querySelectorAll('button')[i].click();
+const D=[['Message','Photo'],['Photo','Photo'],['Message','Message']];
+let d=0,c=0;
+const set=(id,k,h)=>{const e=document.getElementById(id);e.className=k;e.innerHTML=h};
+function show(){
+ const [t,o]=D[d],code=x=>'<code>'+x+'</code>',out=document.querySelector('output');
+ const type=c===2?'Photo':t,name=c===0?'describe()':'zoom()',sub=c?'이':'가',obj=c?'을':'를';
+ const ok=!(type==='Message'&&c===1);
+ set('s1',ok?'ok':'no','<b style="color:inherit">1. 컴파일</b> · '+(c===2?'캐스팅한 타입 ':'선언 타입 ')+code(type)+'에 '+code(name)+sub+(ok?' 있다. 통과':' 없다. <em>컴파일 오류</em>'));
+ if(!ok){set('s2','off','<b style="color:inherit">2. 실행</b> · 여기까지 오지 않는다.');out.innerHTML=o==='Photo'?'실제 객체는 '+code(o)+'지만 컴파일러는 선언 타입만 확인한다.':'컴파일러는 선언 타입만 확인한다.';return}
+ if(c===2&&o==='Message'){set('s2','no','<b style="color:inherit">2. 실행</b> · 실제 객체는 '+code('Message')+'라서 '+code('Photo')+'로 다룰 수 없다. <em>ClassCastException</em>');out.innerHTML='컴파일은 통과했지만 캐스팅하는 순간 실패한다. '+code('zoom()')+'은 실행되지 않는다.';return}
+ set('s2','ok','<b style="color:inherit">2. 실행</b> · 실제 객체 '+code(o)+'의 '+code(name)+obj+' 실행한다.');
+ out.innerHTML='결과 · <b>'+(c?'1600px로 확대':o==='Photo'?'수진의 메시지 · 사진 800px':'수진의 메시지')+'</b>';
+}
+pick('decl',D.map(([t,o])=>t+' m = new '+o+'(…)'),i=>{d=i;show()});
+pick('call',['m.describe()','m.zoom()','((Photo) m).zoom()'],i=>{c=i;show()});
+press('decl',0);press('call',1);
+</script></body></html>

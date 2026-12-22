@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" class="jfig" viewBox="0 0 640 330" role="img" aria-label="창 전체의 원점은 제목 표시줄을 포함한 왼쪽 위 모서리이고, 안쪽 영역의 원점은 left와 top만큼 떨어져 있다.">
+  <style>
+    .jfig text { font-family: 'Noto Sans KR', 'Pretendard', system-ui, sans-serif; font-size: 17px; fill: var(--ink, #141312); }
+    .jfig .m { font-family: 'JetBrains Mono', Consolas, monospace; font-size: 16px; }
+    .jfig .q { fill: var(--muted, #6e6a63); }
+    .jfig .r { fill: var(--sch-red, #b3261e); }
+    .jfig .b { fill: var(--sch-blue, #1f5fa8); }
+    .jfig .ln { fill: none; stroke: var(--ink, #141312); stroke-width: 2; }
+    .jfig .dim { fill: none; stroke: var(--sch-red, #b3261e); stroke-width: 1.8; }
+  </style>
+  <rect class="ln" x="130" y="40" width="400" height="250" rx="6"/>
+  <rect x="131" y="41" width="398" height="44" rx="5" fill="var(--ink, #141312)" fill-opacity=".1"/>
+  <text x="150" y="68">제목 표시줄</text>
+  <rect x="146" y="85" width="368" height="189" fill="var(--sch-blue, #1f5fa8)" fill-opacity=".08" stroke="var(--sch-blue, #1f5fa8)" stroke-width="2"/>
+  <text class="b" x="330" y="258" text-anchor="middle">그림을 그릴 수 있는 안쪽 영역</text>
+  <circle cx="130" cy="40" r="6" fill="var(--sch-red, #b3261e)"/>
+  <text class="m r" x="118" y="30" text-anchor="end">(0, 0)</text>
+  <circle cx="146" cy="85" r="6" fill="var(--sch-blue, #1f5fa8)"/>
+  <text class="m b" x="160" y="110">(left, top)</text>
+  <path class="dim" d="M108 40V85M102 40H114M102 85H114"/>
+  <text class="m r" x="96" y="67" text-anchor="end">top</text>
+  <path class="dim" d="M130 306H146M130 300V312M146 300V312"/>
+  <text class="m r" x="122" y="311" text-anchor="end">left</text>
+  <path class="dim" d="M514 306H530M514 300V312M530 300V312"/>
+  <text class="m r" x="540" y="311">right</text>
+  <path class="dim" d="M552 274V290M546 274H558M546 290H558"/>
+  <text class="m r" x="566" y="287">bottom</text>
+  <rect x="226" y="140" width="120" height="70" fill="var(--sch-blue, #1f5fa8)" fill-opacity=".35"/>
+  <text class="m" x="286" y="180" text-anchor="middle">fillRect</text>
+  <path d="M146 175H222" fill="none" stroke="var(--muted, #6e6a63)" stroke-width="1.6" stroke-dasharray="5 4"/>
+  <text class="m q" x="185" y="164" text-anchor="middle">boxX</text>
+</svg>

@@ -1,0 +1,40 @@
+<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light dark"><title>A와 B 사이에 X 넣기</title>
+<style>
+:root{--ink:#1e3643;--bg:#f3f7f8;--line:#ccdadf;--a:#006c67;--b:#a94b1a;--muted:#526975;color-scheme:light}
+:root[data-theme="night"]{--ink:#e6eef2;--bg:#1e2b36;--line:#465866;--a:#69dcd1;--b:#ffa678;--muted:#bccfd9;color-scheme:dark}
+body{margin:0;background:var(--bg);color:var(--ink);padding:16px;font:15px/1.65 'Malgun Gothic',sans-serif;word-break:keep-all}
+strong{font-size:16px}svg{display:block;width:100%;max-width:660px;margin:8px auto;overflow:visible}svg text{font:600 16px 'Malgun Gothic',sans-serif;fill:var(--ink)}button{font:600 15px Consolas,monospace;background:transparent;color:var(--ink);padding:7px 10px;border:1px solid var(--line);border-radius:6px;cursor:pointer}button[aria-pressed=true]{color:var(--bg);background:var(--a);border-color:var(--a)}button:hover{border-color:var(--a)}nav{display:flex;gap:5px;flex-wrap:wrap;align-items:center;margin:8px 0}output{display:block;border-top:1px solid var(--line);padding-top:10px;font-size:14px}b{color:var(--a)}em{color:var(--b);font-style:normal;font-weight:700}small{color:var(--muted);font-size:13px}@media(max-width:480px){body{padding:10px}button{padding:6px 8px}svg text{font-size:19px}}
+.row{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:8px 0}.row span{min-width:44px;font-size:13px;color:var(--muted)}ol{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:8px}li{border-left:4px solid var(--line);padding:4px 0 4px 12px}li.ok{border-color:var(--a)}li.no{border-color:var(--b)}li.off{opacity:.55}code{font:600 14px Consolas,monospace}
+</style>
+<body><strong>A와 B 사이에 X 넣기</strong>
+<div class="row" id="mode"><span>순서</span></div><div class="row" id="step"><span>단계</span></div>
+<svg role="img" viewBox="0 0 600 215"></svg><output aria-live="polite"></output>
+<script>
+function pick(id,labels,on){const r=document.getElementById(id);labels.forEach((x,i)=>{const b=document.createElement('button');b.textContent=x;b.onclick=()=>{[...r.querySelectorAll('button')].forEach(c=>c.setAttribute('aria-pressed',String(c===b)));on(i)};r.append(b)})}
+const press=(id,i)=>document.getElementById(id).querySelectorAll('button')[i].click();
+const svg=document.querySelector('svg'),out=document.querySelector('output');
+const code=s=>'<code>'+s+'</code>';
+const zoom=innerWidth<480?1.32:1;
+const txt=(x,y,s,c,a,z)=>'<text x="'+x+'" y="'+y+'" text-anchor="'+(a||'middle')+'" style="fill:var(--'+(c||'ink')+')'+(z?';font-size:'+z*zoom+'px':'')+'">'+s+'</text>';
+const box=(x,y,w,h,c,f)=>'<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="6" fill="var(--'+c+')" fill-opacity="'+(f??.12)+'" stroke="var(--'+c+')" stroke-width="2"/>';
+const defs='<defs>'+['a','b','muted','ink'].map(c=>'<marker id="m-'+c+'" markerWidth="8" markerHeight="8" refX="6.5" refY="4" orient="auto"><path d="M0 0.5L7 4L0 7.5Z" fill="var(--'+c+')"/></marker>').join('')+'</defs>';
+const arr=(d,c,dash)=>'<path d="'+d+'" fill="none" stroke="var(--'+(c||'ink')+')" stroke-width="2.5"'+(dash?' stroke-dasharray="6 5"':'')+' marker-end="url(#m-'+(c||'ink')+')"/>';
+
+let mode=0,step=0;const X={A:90,B:330,C:500};
+const T=[['A의 다음은 B다. X는 아직 연결되지 않았다.',code('X.next = A.next')+' · X가 B를 가리킨다. A의 연결은 그대로다.',code('A.next = X')+' · <b>A → X → B → C</b>로 이어진다.'],
+ ['A의 다음은 B다. X는 아직 연결되지 않았다.',code('A.next = X')+' · A에서 B로 가는 참조가 사라진다.',code('X.next = A.next')+' · A의 다음은 이미 X이므로 <em>X가 자기 자신을 가리킨다.</em> B와 C에는 갈 수 없다.']];
+function show(){
+ const lost=mode===1&&step>=1,node=(x,y,n,c)=>box(x-38,y-22,76,44,c,.12)+txt(x,y+6,n,c==='muted'?'muted':'ink');
+ let h=defs+node(X.A,50,'A','ink')+node(X.B,50,'B',lost?'muted':'ink')+node(X.C,50,'C',lost?'muted':'ink')+node(210,160,'X','a');
+ h+=arr('M370 50H456',lost?'muted':'ink')+arr('M540 50H566','muted')+txt(584,55,'null','muted','middle',13);
+ const ax=mode===0?step>=2:step>=1,xb=mode===0&&step>=1,xx=mode===1&&step>=2;
+ h+=ax?arr('M108 76L178 132','a'):arr('M130 50H286','ink');
+ if(xb)h+=arr('M240 134L306 78','a');
+ if(xx)h+=arr('M250 150C330 120 330 200 254 172','b');
+ if(lost)h+=txt(415,100,'가리키는 참조가 없다','b','middle',14);
+ svg.innerHTML=h;svg.setAttribute('aria-label',T[mode][step].replace(/<[^>]+>/g,''));out.innerHTML=T[mode][step];
+}
+pick('mode',['① → ② (올바름)','② → ① (뒤바뀜)'],i=>{mode=i;show()});
+pick('step',['시작','첫 문장','둘째 문장'],i=>{step=i;show()});
+press('mode',0);press('step',2);
+</script></body></html>

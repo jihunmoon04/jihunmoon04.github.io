@@ -1,0 +1,38 @@
+<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light dark"><title>창의 너비와 버튼의 배치</title>
+<style>
+:root{--ink:#1e3643;--bg:#f3f7f8;--line:#ccdadf;--a:#006c67;--b:#a94b1a;--muted:#526975;color-scheme:light}
+:root[data-theme="night"]{--ink:#e6eef2;--bg:#1e2b36;--line:#465866;--a:#69dcd1;--b:#ffa678;--muted:#bccfd9;color-scheme:dark}
+body{margin:0;background:var(--bg);color:var(--ink);padding:16px;font:15px/1.65 'Malgun Gothic',sans-serif;word-break:keep-all}
+strong{font-size:16px}svg{display:block;width:100%;max-width:660px;margin:8px auto;overflow:visible}svg text{font:600 16px 'Malgun Gothic',sans-serif;fill:var(--ink)}button{font:600 15px Consolas,monospace;background:transparent;color:var(--ink);padding:7px 10px;border:1px solid var(--line);border-radius:6px;cursor:pointer}button[aria-pressed=true]{color:var(--bg);background:var(--a);border-color:var(--a)}button:hover{border-color:var(--a)}nav{display:flex;gap:5px;flex-wrap:wrap;align-items:center;margin:8px 0}output{display:block;border-top:1px solid var(--line);padding-top:10px;font-size:14px}b{color:var(--a)}em{color:var(--b);font-style:normal;font-weight:700}small{color:var(--muted);font-size:13px}@media(max-width:480px){body{padding:10px}button{padding:6px 8px}svg text{font-size:19px}}
+.row{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:8px 0}.row span{min-width:44px;font-size:13px;color:var(--muted)}ol{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:8px}li{border-left:4px solid var(--line);padding:4px 0 4px 12px}li.ok{border-color:var(--a)}li.no{border-color:var(--b)}li.off{opacity:.55}code{font:600 14px Consolas,monospace}
+</style>
+<body><strong>창의 너비와 버튼의 배치</strong>
+<div class="row" id="kind"><span>배치</span></div>
+<div class="row"><span>너비</span><input type="range" min="150" max="540" value="420" step="10" aria-label="창의 너비" style="flex:1;max-width:340px;accent-color:var(--a)"><code id="w"></code></div>
+<svg role="img" viewBox="0 0 560 232"></svg><output aria-live="polite"></output>
+<script>
+function pick(id,labels,on){const r=document.getElementById(id);labels.forEach((x,i)=>{const b=document.createElement('button');b.textContent=x;b.onclick=()=>{[...r.querySelectorAll('button')].forEach(c=>c.setAttribute('aria-pressed',String(c===b)));on(i)};r.append(b)})}
+const press=(id,i)=>document.getElementById(id).querySelectorAll('button')[i].click();
+const svg=document.querySelector('svg'),out=document.querySelector('output');
+const code=s=>'<code>'+s+'</code>';
+const zoom=innerWidth<480?1.32:1;
+const txt=(x,y,s,c,a,z)=>'<text x="'+x+'" y="'+y+'" text-anchor="'+(a||'middle')+'" style="fill:var(--'+(c||'ink')+')'+(z?';font-size:'+z*zoom+'px':'')+'">'+s+'</text>';
+const box=(x,y,w,h,c,f)=>'<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="6" fill="var(--'+c+')" fill-opacity="'+(f??.12)+'" stroke="var(--'+c+')" stroke-width="2"/>';
+const defs='<defs>'+['a','b','muted','ink'].map(c=>'<marker id="m-'+c+'" markerWidth="8" markerHeight="8" refX="6.5" refY="4" orient="auto"><path d="M0 0.5L7 4L0 7.5Z" fill="var(--'+c+')"/></marker>').join('')+'</defs>';
+const arr=(d,c,dash)=>'<path d="'+d+'" fill="none" stroke="var(--'+(c||'ink')+')" stroke-width="2.5"'+(dash?' stroke-dasharray="6 5"':'')+' marker-end="url(#m-'+(c||'ink')+')"/>';
+
+const range=document.querySelector('input'),H=170,TB=26;let kind=0;
+const T=['버튼은 선호 크기를 유지한다. 한 줄에 다 들어가지 않으면 다음 줄로 넘어간다.','위아래는 높이만, 좌우는 너비만 선호 크기를 따른다. 남는 공간은 <b>CENTER</b>가 차지한다.','2행 3열의 모든 칸이 같은 크기다. 버튼이 5개이므로 마지막 칸은 비어 있다.'];
+const N=['FlowLayout','BorderLayout','GridLayout(2, 3)'];
+function show(){
+ const w=+range.value,x0=(560-w)/2,y0=TB+10;document.getElementById('w').textContent=w+'px';
+ let h='<rect x="'+x0+'" y="10" width="'+w+'" height="'+(H+TB)+'" rx="6" fill="none" stroke="var(--ink)" stroke-width="2"/><path d="M'+x0+' '+y0+'h'+w+'" stroke="var(--ink)" stroke-width="2"/>'+txt(x0+10,28,N[kind],'muted','start',14);
+ const b=(x,y,bw,bh,s,c)=>box(x0+x+2,y0+y+2,Math.max(4,bw-4),Math.max(4,bh-4),c||'a')+(bw>34?txt(x0+x+bw/2,y0+y+bh/2+5,s,'ink','middle',bw<70&&s.length>4?11:14):'');
+ if(kind===0){const P=[64,64,64,64,64],g=6,ph=36;let rows=[[]],rw=g;P.forEach((p,i)=>{if(rw+p+g>w&&rows.at(-1).length){rows.push([]);rw=g}rows.at(-1).push(i);rw+=p+g});
+  rows.forEach((r,k)=>{let x=(w-(r.length*(64+g)-g))/2;r.forEach(i=>{h+=b(x,g+k*(ph+g),64,ph,'B'+(i+1));x+=64+g})})}
+ else if(kind===1){const s=36,e=62;h+=b(0,0,w,s,'NORTH')+b(0,H-s,w,s,'SOUTH')+b(0,s,e,H-2*s,'WEST')+b(w-e,s,e,H-2*s,'EAST')+b(e,s,w-2*e,H-2*s,'CENTER','b')}
+ else for(let i=0;i<5;i++)h+=b((i%3)*w/3,(i/3|0)*H/2,w/3,H/2,'B'+(i+1));
+ svg.innerHTML=h;svg.setAttribute('aria-label',N[kind]+', 창 너비 '+w+'픽셀');out.innerHTML=T[kind];
+}
+range.oninput=show;pick('kind',['FlowLayout','BorderLayout','GridLayout'],i=>{kind=i;show()});press('kind',0);
+</script></body></html>
