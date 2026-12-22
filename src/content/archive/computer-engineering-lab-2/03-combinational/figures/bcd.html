@@ -1,0 +1,18 @@
+<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light dark"><title>BCD 가산기의 자리올림 경로</title>
+<style>
+:root{--ink:#1e3643;--bg:#f3f7f8;--line:#ccdadf;--a:#006c67;--b:#a94b1a;--muted:#526975;color-scheme:light}
+:root[data-theme="night"]{--ink:#e6eef2;--bg:#1e2b36;--line:#465866;--a:#69dcd1;--b:#ffa678;--muted:#bccfd9;color-scheme:dark}
+body{margin:0;background:var(--bg);color:var(--ink);padding:16px;font:15px/1.65 'Malgun Gothic',sans-serif;word-break:keep-all}
+strong{font-size:16px}svg{display:block;width:100%;max-width:660px;margin:8px auto;overflow:visible}svg text{font:600 16px Consolas,monospace;fill:var(--ink)}button{font:600 15px Consolas,monospace;background:transparent;color:var(--ink);padding:7px 10px;border:1px solid var(--line);border-radius:6px;cursor:pointer}button[aria-pressed=true]{color:var(--bg);background:var(--a);border-color:var(--a)}button:hover{border-color:var(--a)}nav{display:flex;gap:5px;flex-wrap:wrap;align-items:center;margin:8px 0}output{display:block;border-top:1px solid var(--line);padding-top:10px;font-size:14px}b{color:var(--a)}em{color:var(--b);font-style:normal;font-weight:700}small{color:var(--muted);font-size:13px}@media(max-width:480px){body{padding:10px}button{padding:6px 8px}svg text{font-size:19px}}
+</style>
+<body><strong>BCD 가산기의 자리올림 경로</strong><svg role="img" aria-label="원합에서 십진 올림을 계산하고 하위 네 비트에 6 또는 0을 더한다" viewBox="0 0 500 230"></svg><small>서로 다른 경계의 덧셈을 골라 두 캐리를 비교한다.</small><nav></nav><output aria-live="polite"></output><script>
+const diagram=document.querySelector("svg"),nav=document.querySelector("nav"),out=document.querySelector("output");
+function choose(labels,initial,render){labels.forEach((x,i)=>{let btn=document.createElement('button');btn.textContent=x;btn.onclick=()=>{[...nav.children].forEach(b=>b.setAttribute('aria-pressed',String(b===btn)));render(i)};nav.append(btn)});nav.children[initial].click()}
+
+const pairs=[[4,5,0],[5,5,0],[8,7,0],[9,7,0],[9,9,1]],bits=n=>n.toString(2).padStart(4,'0');
+choose(pairs.map(([a,b,c])=>a+'+'+b+(c?'+1':'')),3,i=>{
+ let [a,b,c]=pairs[i],t=a+b+c,k=t>>4,s=t&15,co=+(t>=10),v=s+6*co;
+ const box=(x,y,w,h,t,u,col='a')=>'<g transform="translate('+x+','+y+')"><rect width="'+w+'" height="'+h+'" rx="10" fill="var(--'+col+')" fill-opacity=".07" stroke="var(--'+col+')"/><text x="'+w/2+'" y="25" text-anchor="middle">'+t+'</text><text x="'+w/2+'" y="53" text-anchor="middle" style="fill:var(--'+col+');font-size:21px">'+u+'</text></g>';
+ diagram.innerHTML='<path d="M202 43H290M105 78V142M391 78V111H153V142M202 181H290M478 78V142" stroke="var(--muted)" fill="none" stroke-width="2"/><path d="M279 36l11 7-11 7M98 132l7 10 7-10M146 132l7 10 7-10M279 174l11 7-11 7M471 132l7 10 7-10" fill="var(--muted)"/>'+box(6,8,196,70,'① 원합 K, S',k+' / '+bits(s))+box(290,8,204,70,'십진 올림','Cout = '+co,'b')+box(6,143,196,72,'② S + 보정값',bits(s)+' + '+bits(6*co))+box(290,143,204,72,'십 / 일',co+' / '+bits(v&15),'b');
+ out.innerHTML='<b>첫 캐리 '+k+' · 보정 가산기 캐리 '+(v>>4)+'</b>　<em>십진 결과 '+t+'</em><br>'+(k?'첫 합이 16 이상이다. K가 1이므로 하위 네 비트가 작아도 6을 더한다.':co?'S가 10 이상이다. 6을 더할 때 생기는 캐리는 일의 자리에서 버린다.':'원합이 9 이하라 보정값은 0이다.')
+});</script></body></html>

@@ -1,46 +1,25 @@
 ---
-title: "패리티 생성·검사와 2비트 비교기"
-course: '컴퓨터공학실험2'
-week: 'WEEK 07'
-summary: "XOR 축약과 상위 자리 우선 비교를 시뮬레이션으로 검증한다."
-updatedAt: 2026-12-03
+title: "짝수·홀수 패리티 검사기와 2비트 크기 비교기"
+course: "컴퓨터공학실험2"
+week: "NOTE 02"
+summary: "7주차 · 한 비트 오류와 두 비트 오류를 비교하고, 상위 비트가 같을 때만 하위 비트를 비교하는 회로를 설계한다."
+updatedAt: 2026-12-22
 ---
 
+데이터 1101에는 1이 세 개다. 짝수 패리티를 쓰는 송신기는 1을 붙여 네 개를 맞춘다. 수신기가 검사에 통과했다는 사실만으로 1101을 받았다고 단정할 수 있을까?
 
 ## 짝수·홀수 패리티
 
-`assign p_even = ^{a,b,c,d};`는 데이터의 1이 홀수 개일 때 1을 붙인다. 결과 전체의 XOR는 0이다. 홀수 패리티 생성은 `~^{a,b,c,d}`로 바꾸고 결과 전체 XOR는 1이다. PEC를 1=오류로 정의하면 짝수 검사는 `^{a,b,c,d,p}`, 홀수 검사는 `~^{a,b,c,d,p}`다.
+짝수 방식은 패리티를 포함한 1의 총개수를 짝수로, 홀수 방식은 홀수로 맞춘다. 검사 출력은 1일 때 오류다.
 
 ### 송신 측 생성기
 
-짝수 생성기는 네 비트를 XOR한다. 홀수 생성기는 같은 입력에 대해 그 결과를 반전한다. 생성기 출력 이름은 두 모듈에서 `p`다.
+짝수 생성기는 네 비트를 XOR한다. 홀수 생성기는 같은 입력에 대해 그 결과를 반전한다. 원본 생성기는 각각 p, 검사기는 pec를 출력으로 쓴다. 아래에서는 두 방식을 구별하려고 이름을 나누었다.
 
 ```verilog
-module parity_generator (
-    input wire a,
-    input wire b,
-    input wire c,
-    input wire d,
-
-    output wire p
-);
-
-    assign p = a ^ b ^ c ^ d;
-
-endmodule
-
-module odd_parity_generator (
-    input wire a,
-    input wire b,
-    input wire c,
-    input wire d,
-
-    output wire p
-);
-
-    assign p = ~(a ^ b ^ c ^ d);
-
-endmodule
+// 별도 생성기 두 개의 출력식
+assign p_even = ^{a,b,c,d};
+assign p_odd  = ~^{a,b,c,d};
 ```
 
 ### 수신 측 검사기
@@ -48,43 +27,19 @@ endmodule
 검사기는 받은 `p`까지 계산에 넣는다. 정상일 때 두 규격 모두 `pec=0`이 나온다.
 
 ```verilog
-module parity_checker (
-    input wire a,
-    input wire b,
-    input wire c,
-    input wire d,
-    input wire p,
-
-    output wire pec
-);
-
-    assign pec = a ^ b ^ c ^ d ^ p;
-
-endmodule
-
-module odd_parity_checker (
-    input wire a,
-    input wire b,
-    input wire c,
-    input wire d,
-    input wire p,
-
-    output wire pec
-);
-
-    assign pec = ~(a ^ b ^ c ^ d ^ p);
-
-endmodule
+assign err_even = ^{a,b,c,d,p};
+assign err_odd  = ~^{a,b,c,d,p};
 ```
 
-| 데이터 | 짝수 p | 데이터 | 짝수 p | 데이터 | 짝수 p | 데이터 | 짝수 p |
-|---|---|---|---|---|---|---|---|
-| 0000 | 0 | 0100 | 1 | 1000 | 1 | 1100 | 0 |
-| 0001 | 1 | 0101 | 0 | 1001 | 0 | 1101 | 1 |
-| 0010 | 1 | 0110 | 0 | 1010 | 0 | 1110 | 1 |
-| 0011 | 0 | 0111 | 1 | 1011 | 1 | 1111 | 0 |
-
 2비트가 함께 뒤집히면 패리티가 같아 오류를 놓칠 수 있다. 4변수 카르노맵에는 1이 서로 인접하지 않으므로 XOR 형태가 읽기 쉽다. 5입력 검사기를 맵으로 나타낼 때는 `p=0`과 `p=1` 두 4변수 층을 쓰고, 같은 칸의 출력이 반전하는 것을 확인한다.
+
+| 수신 데이터와 p | 바뀐 비트 수 | 1의 개수 | 짝수 검사 pec |
+|---|---:|---:|---:|
+| 1101 / 1 | 0 | 4 | 0 |
+| 1001 / 1 | 1 | 3 | 1 |
+| 1000 / 1 | 2 | 2 | 0 |
+
+두 번째 행에서 오류가 드러나도 어느 위치가 뒤집혔는지는 알 수 없다. 패리티를 포함한 다섯 위치 중 어디서든 한 번만 뒤집히면 검사 결과가 똑같이 1이기 때문이다.
 
 ## 2비트 무부호 비교
 
@@ -157,36 +112,22 @@ end
 endmodule
 ```
 
-4개 입력을 8:4:2:1의 시간 비율로 토글하거나 루프로 16조합을 만든다. 이진 카운트에서 MSB가 가장 천천히 바뀐다. 검사기의 `p`까지 포함해 32조합을 확인하고, 실제 보드에서는 `1101`에 `p`를 0과 1로 바꿔 오류 LED가 토글하는지 본다. 비교기 TB는 두 값을 독립 순회하며 각 비교 연산과 대조한다.
+생성기는 16조합, p까지 받는 검사기는 32조합을 검사한다. 보드에서는 데이터 1101을 고정하고 p를 바꿔 오류 LED의 변화를 본다.
 
 비교기의 TB에서도 논리식을 그대로 반복하는 대신 두 입력을 `>`, `==`, `<`로 직접 비교한다.
 
 ```verilog
-`timescale 1ns/1ps
-module comparator2_tb;
-reg a1, a2, b1, b2;
-wire f1, f2, f3;
-integer i;
-integer errors;
-reg [2:0] expected;
-comparator2 dut (.a1(a1), .a2(a2), .b1(b1), .b2(b2), .f1(f1), .f2(f2), .f3(f3));
-initial begin
-    errors = 0;
-    for (i = 0; i < 16; i = i + 1) begin
-        {a1, a2, b1, b2} = i;
-        #1;
-        expected = ({a1,a2} > {b1,b2}) ? 3'b100 : (({a1,a2} == {b1,b2}) ? 3'b010 : 3'b001);
-        if ({f1,f2,f3} !== expected) begin
-            $display("FAIL comparator2 input=%b actual=%b expected=%b", {a1, a2, b1, b2}, {f1,f2,f3}, expected);
-            errors = errors + 1;
-        end
-        #9;
-    end
-    if (errors == 0) $display("PASS comparator2: 16 cases");
-    else $display("FAILED comparator2: %0d errors", errors);
-    $finish;
-end
-endmodule
+expected = ({a1,a2} > {b1,b2}) ? 3'b100 :
+           ({a1,a2} == {b1,b2}) ? 3'b010 : 3'b001;
+if ({f1,f2,f3} !== expected)
+    $fatal(1, "comparison mismatch");
 ```
 
 [파일 다운로드와 추가 실습 버전](/archive/computer-engineering-lab-2/05-final/code/w07.html)
+
+<details>
+<summary>확인 문제 · 비교기 상위 자리가 같을 때 필요한 신호는?</summary>
+
+상위 두 비트의 XNOR가 1인 경우에만 하위 자리의 대소 판정을 사용한다. 예를 들어 10과 11에서는 상위가 같고 하위가 0과 1이므로 LT다. 10과 01에서는 상위에서 이미 GT가 결정된다.
+
+</details>

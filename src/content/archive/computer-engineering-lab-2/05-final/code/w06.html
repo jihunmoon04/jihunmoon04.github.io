@@ -31,7 +31,7 @@ pre{margin:0;padding:.9rem;overflow:auto;background:var(--well);font-size:.87rem
 <body><main>
 <div class="top-nav"><p><a href="../code-library">전체 코드 목록</a> · <a href="/archive/computer-engineering-lab-2/03-combinational/06-code-converter">6주차 실습 해설</a></p><button type="button" id="theme-toggle" class="theme-btn">야간판</button></div>
 <h1>6주차 · 1비트 연산·8421→2421</h1>
-<nav aria-label="주차별 코드"><a href="w01.html">1주</a> <a href="w02.html">2주</a> <a href="w03.html">3주</a> <a href="w04.html">4주</a> <a href="w05.html">5주</a> <a href="w06.html" aria-current="page">6주</a> <a href="w07.html">7주</a> <a href="w08.html">8주</a> <a href="w09.html">9주</a> <a href="w10.html">10주</a> <a href="w11.html">11주</a> <a href="w12.html">12주</a> <a href="w13.html">13주</a></nav>
+<nav aria-label="주차별 코드"><a href="w01.html">1주</a> <a href="w02.html">2주</a> <a href="w03.html">3주</a> <a href="w04.html">4주</a> <a href="w05.html">5주</a> <a href="w06.html" aria-current="page">6주</a> <a href="w07.html">7주</a> <a href="w08.html">8주</a> <a href="w09.html">9주</a> <a href="w10.html">10주</a> <a href="w11.html">11주</a> <a href="w12.html">12주</a> <a href="w13.html">13주</a> <a href="w14.html">14주</a></nav>
 <p>파일명을 눌러 코드를 펼칩니다. 같은 내용이 여러 위치에 있으면 한 번 표시하고 원래 파일명을 함께 표시합니다.</p>
 <p><a href="week-06-code.zip" download>이 주차 코드 ZIP 다운로드</a></p>
 <label for="search">파일명 또는 경로 검색</label><input type="search" id="search" placeholder="예: _tb.v, constraints">
@@ -522,7 +522,7 @@ set_property -dict {PACKAGE_PIN J4 IOSTANDARD LVCMOS33} [get_ports {a}]
 set_property -dict {PACKAGE_PIN L3 IOSTANDARD LVCMOS33} [get_ports {b}]
 set_property -dict {PACKAGE_PIN F15 IOSTANDARD LVCMOS33} [get_ports {bout}]
 set_property -dict {PACKAGE_PIN F13 IOSTANDARD LVCMOS33} [get_ports {d}]
-</code></pre></details></section><section><h2>실행·빌드 스크립트 <small data-count>5</small></h2><details id="src-a989a7e5ae4e" data-search="original/실습파일/build_full_adder.tcl project/week6/practice/build_full_adder.tcl"><summary><code>build_full_adder.tcl</code> <small>주차 실습·제출 폴더</small></summary><p class="path">original/실습파일/build_full_adder.tcl</p><p class="aliases">같은 코드를 확인한 위치<br>project/week6/practice/build_full_adder.tcl</p><div class="toolbar"><button type="button" class="copy">코드 복사</button><a href="#src-a989a7e5ae4e">이 파일 링크</a></div><pre><code>set root D:/vivado-workspace/week6/practice
+</code></pre></details></section><section><h2>실행·빌드 스크립트 <small data-count>5</small></h2><details id="src-a989a7e5ae4e" data-search="original/실습파일/build_full_adder.tcl project/week6/practice/build_full_adder.tcl"><summary><code>build_full_adder.tcl</code> <small>주차 실습·제출 폴더</small></summary><p class="path">original/실습파일/build_full_adder.tcl</p><p class="aliases">같은 코드를 확인한 위치<br>project/week6/practice/build_full_adder.tcl</p><div class="toolbar"><button type="button" class="copy">코드 복사</button><a href="#src-a989a7e5ae4e">이 파일 링크</a></div><pre><code>set root [file dirname [file normalize [info script]]]
 set_param general.maxThreads 1
 set_param synth.maxThreads 1
 set out [file join $root bitstreams full_adder]
@@ -540,7 +540,7 @@ write_checkpoint -force [file join $out full_adder_routed.dcp]
 write_bitstream -force [file join $out full_adder.bit]
 puts &quot;BITSTREAM_READY [file join $out full_adder.bit]&quot;
 exit
-</code></pre></details><details id="src-d44a6b60ecda" data-search="original/실습파일/build_remaining.tcl project/week6/practice/build_remaining.tcl"><summary><code>build_remaining.tcl</code> <small>주차 실습·제출 폴더</small></summary><p class="path">original/실습파일/build_remaining.tcl</p><p class="aliases">같은 코드를 확인한 위치<br>project/week6/practice/build_remaining.tcl</p><div class="toolbar"><button type="button" class="copy">코드 복사</button><a href="#src-d44a6b60ecda">이 파일 링크</a></div><pre><code>set root D:/vivado-workspace/week6/practice
+</code></pre></details><details id="src-d44a6b60ecda" data-search="original/실습파일/build_remaining.tcl project/week6/practice/build_remaining.tcl"><summary><code>build_remaining.tcl</code> <small>주차 실습·제출 폴더</small></summary><p class="path">original/실습파일/build_remaining.tcl</p><p class="aliases">같은 코드를 확인한 위치<br>project/week6/practice/build_remaining.tcl</p><div class="toolbar"><button type="button" class="copy">코드 복사</button><a href="#src-d44a6b60ecda">이 파일 링크</a></div><pre><code>set root [file dirname [file normalize [info script]]]
 set destination [file normalize [file join [file dirname [info script]] .. bitstreams]]
 file mkdir $destination
 set_param general.maxThreads 1
@@ -573,7 +573,7 @@ quit
 </code></pre></details><details id="src-5bffe54a57b1" data-search="original/실습파일/run_xsim.tcl project/week6/practice/run_xsim.tcl"><summary><code>run_xsim.tcl</code> <small>주차 실습·제출 폴더</small></summary><p class="path">original/실습파일/run_xsim.tcl</p><p class="aliases">같은 코드를 확인한 위치<br>project/week6/practice/run_xsim.tcl</p><div class="toolbar"><button type="button" class="copy">코드 복사</button><a href="#src-5bffe54a57b1">이 파일 링크</a></div><pre><code>log_wave -r /
 run all
 quit
-</code></pre></details><details id="src-19cd0df12c7b" data-search="original/실습파일/select_experiment.tcl project/week6/practice/select_experiment.tcl"><summary><code>select_experiment.tcl</code> <small>주차 실습·제출 폴더</small></summary><p class="path">original/실습파일/select_experiment.tcl</p><p class="aliases">같은 코드를 확인한 위치<br>project/week6/practice/select_experiment.tcl</p><div class="toolbar"><button type="button" class="copy">코드 복사</button><a href="#src-19cd0df12c7b">이 파일 링크</a></div><pre><code># Run inside Vivado Tcl Console: source D:/vivado-workspace/week6/practice/select_experiment.tcl
+</code></pre></details><details id="src-19cd0df12c7b" data-search="original/실습파일/select_experiment.tcl project/week6/practice/select_experiment.tcl"><summary><code>select_experiment.tcl</code> <small>주차 실습·제출 폴더</small></summary><p class="path">original/실습파일/select_experiment.tcl</p><p class="aliases">같은 코드를 확인한 위치<br>project/week6/practice/select_experiment.tcl</p><div class="toolbar"><button type="button" class="copy">코드 복사</button><a href="#src-19cd0df12c7b">이 파일 링크</a></div><pre><code># Run inside Vivado Tcl Console: source ./select_experiment.tcl
 # Then: week6_select half_adder (or full_adder, half_subtractor, full_subtractor, bcd2421)
 set week6_dir [file dirname [file normalize [info script]]]
 proc week6_select {experiment} {

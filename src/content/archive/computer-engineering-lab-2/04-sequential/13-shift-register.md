@@ -1,11 +1,12 @@
 ---
-title: "시프트 레지스터·링·업다운 카운터"
-course: '컴퓨터공학실험2'
-week: 'WEEK 13'
-summary: "비트 이동 방향, 되먹임, 동기·리플 클록과 경계값을 직접 읽는다."
-updatedAt: 2026-12-04
+title: "시프트 레지스터·링·존슨 계수기와 업다운 제어"
+course: "컴퓨터공학실험2"
+week: "NOTE 04"
+summary: "13주차 · 오른쪽 시프트에서 비는 자리에 무엇을 넣느냐에 따라 순환 길이가 어떻게 달라지는지 비교한다."
+updatedAt: 2026-12-22
 ---
 
+일반 링과 존슨 계수기의 초기값을 둘 다 0000으로 가정하자. 일반 링에서는 LED가 계속 꺼져 있지만 존슨 계수기에서는 다음 단계에 첫 LED가 켜진다. 마지막 출력에서 맨 앞 입력까지 이어진 선에 반전이 있는지가 차이를 만든다.
 
 ## 시프트와 되먹임
 
@@ -61,7 +62,7 @@ module johnson4(input wire clk, reset, step, output reg [3:0] q);
 endmodule
 ```
 
-강의 링 계수기의 본문은 직접 되먹임을 설명한다. 그림의 출력 단자에 그려진 반전 버블대로 연결하면 존슨 계수기가 된다. `0000`을 일반 링에 넣으면 영원히 0이다. 존슨은 `0000→1000→1100→1110→1111→0111→0011→0001→0000`이다. 4비트 링은 원핫 초기화 시 4클록, 존슨은 이 초기 상태에서 8클록이다.
+직접 되먹이면 링, 반전해 되먹이면 존슨 계수기다. `0000`을 일반 링에 넣으면 영원히 0이다. 존슨은 `0000→1000→1100→1110→1111→0111→0011→0001→0000`이다. 4비트 링은 원핫 초기화 시 4클록, 존슨은 이 초기 상태에서 8클록이다.
 
 | 에지 번호 | 1 | 2 | 3 | 4 | 5 | 6 | 7 |
 |---|---|---|---|---|---|---|---|
@@ -92,64 +93,14 @@ endmodule
 
 ## 실행 및 보드 검증
 
-TB는 reset이 걸린 에지를 한 번 준 뒤 입력·방향을 에지 사이에서 변경하고 위 표를 확인한다. 링에서 1개의 비트만 남는지, 업다운에서 랩어라운드와 방향 전환이 맞는지 본다. 아래 `shift_counters_tb`는 상태표를 배열에 담아 네 회로를 같은 클록에서 검사한다. `32'h84AD6310`의 왼쪽부터 4비트씩 풀면 연속한 여덟 에지의 시프트 기대값이다.
+`shift_counters_tb`는 초기화 후 네 회로를 함께 검사한다. `32'h84AD6310`을 왼쪽부터 네 비트씩 잘라 읽으면 여덟 에지의 시프트 기대값이다.
 
 ```verilog
-`timescale 1ns/1ps
-module shift_counters_tb;
-    reg clk=0, reset=1, step=0, serial_in=0, up=1;
-    wire [3:0] shifted, ring, johnson, count;
-    wire serial_out;
-    integer i;
-    reg [6:0] input_bits = 7'b1011000;
-    reg [3:0] shift_expected [0:7];
-    reg [3:0] ring_expected [0:7];
-    reg [3:0] johnson_expected [0:7];
-
-    always #5 clk=~clk;
-    shift4 s(clk,reset,step,serial_in,shifted,serial_out);
-    ring4 r(clk,reset,step,ring);
-    johnson4 j(clk,reset,step,johnson);
-    updown4 c(clk,reset,step,up,count);
-
-    initial begin
-        {shift_expected[0],shift_expected[1],shift_expected[2],shift_expected[3],
-         shift_expected[4],shift_expected[5],shift_expected[6],shift_expected[7]} =
-         32'h84AD6310;
-        {ring_expected[0],ring_expected[1],ring_expected[2],ring_expected[3],
-         ring_expected[4],ring_expected[5],ring_expected[6],ring_expected[7]} =
-         32'h42184218;
-        {johnson_expected[0],johnson_expected[1],johnson_expected[2],johnson_expected[3],
-         johnson_expected[4],johnson_expected[5],johnson_expected[6],johnson_expected[7]} =
-         32'h8CEF7310;
-        @(posedge clk); #1;
-        if ({shifted,ring,johnson,count} !== 16'h0800)
-            $fatal(1,"reset");
-        for (i=0; i<8; i=i+1) begin
-            @(negedge clk);
-            reset=0; step=1; serial_in= i<7 ? input_bits[6-i] : 1'b0;
-            @(posedge clk); #1;
-            if (shifted !== shift_expected[i] || ring !== ring_expected[i] ||
-                johnson !== johnson_expected[i] || count !== (i[3:0]+4'd1) ||
-                serial_out !== shifted[0])
-                $fatal(1,"sequence i=%0d", i);
-        end
-        @(negedge clk); step=0; up=0;
-        @(posedge clk); #1;
-        if ({shifted,ring,johnson,count} !== 16'h0808)
-            $fatal(1,"hold");
-        @(negedge clk); reset=1;
-        @(posedge clk); #1;
-        @(negedge clk); reset=0; step=1;
-        @(posedge clk); #1;
-        if (count !== 4'hf) $fatal(1,"down wraps");
-        @(negedge clk); up=1;
-        @(posedge clk); #1;
-        if (count !== 4'h0) $fatal(1,"up wraps");
-        $display("PASS shift_counters_tb");
-        $finish;
-    end
-endmodule
+// 32'h84AD6310을 에지 순서로 나눈 기대값
+{shift_expected[0], shift_expected[1],
+ shift_expected[2], shift_expected[3],
+ shift_expected[4], shift_expected[5],
+ shift_expected[6], shift_expected[7]} = 32'h84AD6310;
 ```
 
 ## FPGA에서 STEP을 한 클록 펄스로 바꾸기
@@ -159,89 +110,23 @@ endmodule
 보드 RTL의 `input_meta`와 `input_sync`는 스위치 입력을 연속한 두 클록에서 받는다. Design Sources에는 앞서 읽은 네 코어와 [8주차 `segment7`](/archive/computer-engineering-lab-2/03-combinational/08-segment)도 함께 둔다.
 
 ```verilog
-module lab13_board #(
-    parameter integer STABLE_CYCLES = 1000000
-) (
-    input wire SYS_CLK, STEP, RESET, IN, UP,
-    input wire [1:0] MODE,
-    output wire [3:0] LED,
-    output wire A, B, C, D, E, F, G, dp,
-    output wire [7:0] digit
-);
-    localparam integer WIDTH = STABLE_CYCLES > 1 ? $clog2(STABLE_CYCLES) : 1;
-    (* ASYNC_REG = "TRUE" *) reg [4:0] input_meta = 0, input_sync = 0;
-    (* ASYNC_REG = "TRUE" *) reg [1:0] step_sync = 0;
-    reg [WIDTH-1:0] count = 0;
-    reg stable = 0, prior = 0;
-    wire pulse = stable & ~prior;
-    wire [1:0] mode = input_sync[4:3];
-    wire reset = input_sync[2] & pulse;
-    wire serial_in = input_sync[1];
-    wire up = input_sync[0];
-    wire [3:0] shifted, ring, johnson, counter;
-
-    always @(posedge SYS_CLK) begin
-        step_sync <= {step_sync[0],STEP};
-        input_meta <= {MODE,RESET,IN,UP};
-        input_sync <= input_meta;
-        prior <= stable;
-        if (step_sync[1] == stable) begin
-            count <= 0;
-        end else if (count == STABLE_CYCLES-1) begin
-            stable <= step_sync[1];
-            count <= 0;
-        end else begin
-            count <= count + 1'b1;
-        end
-    end
-
-    shift4 s(.clk(SYS_CLK),.reset(reset),.step(pulse),.serial_in(serial_in),
-             .q(shifted),.serial_out());
-    ring4 r(SYS_CLK,reset,pulse,ring);
-    johnson4 j(SYS_CLK,reset,pulse,johnson);
-    updown4 c(SYS_CLK,reset,pulse,up,counter);
-    assign LED = mode[1] ? (mode[0] ? johnson : counter)
-                         : (mode[0] ? ring : shifted);
-    segment7 disp(.sw(LED),.A(A),.B(B),.C(C),.D(D),.E(E),.F(F),.G(G),
-                  .dp(dp),.digit(digit));
-endmodule
+// 동기화와 안정 시간 판정을 거친 뒤의 에지 검출 원리
+always @(posedge SYS_CLK)
+    prior <= stable;
+assign pulse = stable & ~prior;
 ```
 
-버튼을 오래 눌러 `stable`이 처음 1이 된 클록 직후에도 `prior`에는 직전 값인 0이 남는다. 따라서 `stable & ~prior`가 1이 된다. 다음 `SYS_CLK` 상승에서 각 코어가 그 1을 읽어 한 번 동작하고, 이어 `prior`도 1이 되어 `pulse`가 다시 0으로 내려간다.
+stable이 처음 1이 된 직후 prior는 0이다. 그 한 주기만 pulse가 1이다. 다음 상승 에지에서 각 코어가 한 번 진행하고 prior가 1로 갱신되면 pulse는 다시 내려간다.
 
 ### 보드 핀과 클록 제약
 
-STEP은 가운데 버튼 G21, 시스템 클록은 R4다. 뒤쪽 행은 LED·7세그먼트를 각 포트에 연결한다.
-
-```tcl
-set_property -dict {PACKAGE_PIN R4 IOSTANDARD LVCMOS33} [get_ports {SYS_CLK}]
-create_clock -name board_clk -period 10.000 [get_ports {SYS_CLK}]
-set_property -dict {PACKAGE_PIN G21 IOSTANDARD LVCMOS33} [get_ports {STEP}]
-set_property -dict {PACKAGE_PIN J4 IOSTANDARD LVCMOS33} [get_ports {RESET}]
-set_property -dict {PACKAGE_PIN L3 IOSTANDARD LVCMOS33} [get_ports {IN}]
-set_property -dict {PACKAGE_PIN K3 IOSTANDARD LVCMOS33} [get_ports {UP}]
-set_property -dict {PACKAGE_PIN M2 IOSTANDARD LVCMOS33} [get_ports {MODE[0]}]
-set_property -dict {PACKAGE_PIN K6 IOSTANDARD LVCMOS33} [get_ports {MODE[1]}]
-set_property -dict {PACKAGE_PIN F15 IOSTANDARD LVCMOS33} [get_ports {LED[0]}]
-set_property -dict {PACKAGE_PIN F13 IOSTANDARD LVCMOS33} [get_ports {LED[1]}]
-set_property -dict {PACKAGE_PIN F14 IOSTANDARD LVCMOS33} [get_ports {LED[2]}]
-set_property -dict {PACKAGE_PIN F16 IOSTANDARD LVCMOS33} [get_ports {LED[3]}]
-set_property -dict {PACKAGE_PIN D20 IOSTANDARD LVCMOS33} [get_ports {A}]
-set_property -dict {PACKAGE_PIN C20 IOSTANDARD LVCMOS33} [get_ports {B}]
-set_property -dict {PACKAGE_PIN C22 IOSTANDARD LVCMOS33} [get_ports {C}]
-set_property -dict {PACKAGE_PIN B22 IOSTANDARD LVCMOS33} [get_ports {D}]
-set_property -dict {PACKAGE_PIN B21 IOSTANDARD LVCMOS33} [get_ports {E}]
-set_property -dict {PACKAGE_PIN A21 IOSTANDARD LVCMOS33} [get_ports {F}]
-set_property -dict {PACKAGE_PIN E22 IOSTANDARD LVCMOS33} [get_ports {G}]
-set_property -dict {PACKAGE_PIN D22 IOSTANDARD LVCMOS33} [get_ports {dp}]
-set_property -dict {PACKAGE_PIN E14 IOSTANDARD LVCMOS33} [get_ports {digit[0]}]
-set_property -dict {PACKAGE_PIN E16 IOSTANDARD LVCMOS33} [get_ports {digit[1]}]
-set_property -dict {PACKAGE_PIN D16 IOSTANDARD LVCMOS33} [get_ports {digit[2]}]
-set_property -dict {PACKAGE_PIN D14 IOSTANDARD LVCMOS33} [get_ports {digit[3]}]
-set_property -dict {PACKAGE_PIN AB11 IOSTANDARD LVCMOS33} [get_ports {digit[4]}]
-set_property -dict {PACKAGE_PIN AB12 IOSTANDARD LVCMOS33} [get_ports {digit[5]}]
-set_property -dict {PACKAGE_PIN AA9 IOSTANDARD LVCMOS33} [get_ports {digit[6]}]
-set_property -dict {PACKAGE_PIN AB10 IOSTANDARD LVCMOS33} [get_ports {digit[7]}]
-```
+STEP은 가운데 버튼 G21, 시스템 클록은 R4에 연결한다. XDC의 클록 주기는 10 ns다. 100 MHz에서 한 클록 동안만 높은 pulse를 육안으로 볼 수 없으므로 한 번 누를 때 상태가 한 단계씩만 이동하는지 센다.
 
 [파일 다운로드와 추가 실습 버전](/archive/computer-engineering-lab-2/05-final/code/w13.html)
+
+<details>
+<summary>확인 문제 · 1000에서 시작한 링의 다음 네 상태는?</summary>
+
+0100 → 0010 → 0001 → 1000이다. 마지막 비트를 그대로 되먹이면 1의 개수가 변하지 않는다. 일반 링을 0000에서 시작하면 1을 만들 경로가 없다. 존슨은 마지막 비트를 반전해 넣어 0000에서도 1000으로 진행한다.
+
+</details>

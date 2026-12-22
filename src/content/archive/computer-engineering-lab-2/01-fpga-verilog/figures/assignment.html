@@ -1,0 +1,30 @@
+<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light dark"><title>네 번의 상승 에지에서 비교하기</title>
+<style>
+:root{--ink:#1e3643;--bg:#f3f7f8;--line:#ccdadf;--a:#006c67;--b:#a94b1a;--muted:#526975;color-scheme:light}
+:root[data-theme="night"]{--ink:#e6eef2;--bg:#1e2b36;--line:#465866;--a:#69dcd1;--b:#ffa678;--muted:#bccfd9;color-scheme:dark}
+body{margin:0;background:var(--bg);color:var(--ink);padding:16px;font:15px/1.65 'Malgun Gothic',sans-serif;word-break:keep-all}
+strong{font-size:16px}svg{display:block;width:100%;max-width:660px;margin:8px auto;overflow:visible}svg text{font:600 16px Consolas,monospace;fill:var(--ink)}button{font:600 15px Consolas,monospace;background:transparent;color:var(--ink);padding:7px 10px;border:1px solid var(--line);border-radius:6px;cursor:pointer}button[aria-pressed=true]{color:var(--bg);background:var(--a);border-color:var(--a)}button:hover{border-color:var(--a)}nav{display:flex;gap:5px;flex-wrap:wrap;align-items:center;margin:8px 0}output{display:block;border-top:1px solid var(--line);padding-top:10px;font-size:14px}b{color:var(--a)}em{color:var(--b);font-style:normal;font-weight:700}small{color:var(--muted);font-size:13px}@media(max-width:480px){body{padding:10px}button{padding:6px 8px}svg text{font-size:19px}}
+</style>
+<body><strong>네 번의 상승 에지에서 비교하기</strong><svg role="img" aria-label="초기값 01에서 블로킹은 11에 머물고 논블로킹은 10과 01을 오간다"></svg><small>초기화가 끝난 시점을 0 ns로 두었다. 확인할 에지를 고르자.</small><nav></nav><output aria-live="polite"></output><script>
+const diagram=document.querySelector("svg"),nav=document.querySelector("nav"),out=document.querySelector("output");
+function choose(labels,initial,render){labels.forEach((x,i)=>{let btn=document.createElement('button');btn.textContent=x;btn.onclick=()=>{[...nav.children].forEach(b=>b.setAttribute('aria-pressed',String(b===btn)));render(i)};nav.append(btn)});nav.children[initial].click()}
+function draw(series,steps,selected,period,origin){
+ const w=480/steps, h=series.length*50+44;
+ diagram.setAttribute('viewBox','0 0 590 '+h);
+ let html='';
+ for(let i=0;i<=steps;i+=2){let x=98+i*w;html+='<path d="M'+x+' 24V'+h+'" stroke="var(--line)"/><text x="'+x+'" y="16" text-anchor="middle">'+(origin+i*period)+'</text>'}
+ html+='<text x="0" y="16">ns</text>';
+ series.forEach(([name,values,color],r)=>{
+ let y=36+50*r,d='M98 '+(y+28*(1-values[0]));
+ values.forEach((bit,i)=>{d+='V'+(y+28*(1-bit))+'H'+(98+(i+1)*w);if(bit)html+='<rect x="'+(98+i*w)+'" y="'+y+'" width="'+w+'" height="28" fill="var(--'+color+')" opacity=".09"/>'});
+ html+='<text x="0" y="'+(y+20)+'" style="fill:var(--'+color+')">'+name+'</text><path d="'+d+'" stroke="var(--'+color+')" fill="none" stroke-width="3"/>'
+ });
+ let x=98+selected*w;diagram.innerHTML=html+'<path d="M'+x+' 22V'+h+'" stroke="var(--b)" stroke-dasharray="5 4" stroke-width="2"/><path d="M'+(x-6)+' 21h12l-6 8z" fill="var(--b)"/>'
+}
+
+const bits=s=>[...s].map(Number);
+const waves=[['CLK',bits('010101010'),'muted'],['a =',bits('011111111'),'b'],['b =',bits('111111111'),'b'],['a <=',bits('011001100'),'a'],['b <=',bits('100110011'),'a']];
+choose(['↑ 1','↑ 2','↑ 3','↑ 4'],0,i=>{
+ draw(waves,9,1+2*i,5,0);
+ out.innerHTML='<strong>'+ (5+10*i)+' ns</strong>　<em>=　'+(i?'11':'01')+' → 11</em>　 <b>&lt;=　'+(i%2?'10 → 01':'01 → 10')+'</b><br>'+(i?'블로킹에서는 이미 두 값이 같다. 논블로킹에서는 매 에지에 값이 교환된다.':'두 번째 문장이 읽은 a는 블로킹에서 1, 논블로킹에서 0이다.');
+});</script></body></html>

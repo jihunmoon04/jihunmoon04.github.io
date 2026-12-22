@@ -1,11 +1,12 @@
 ---
-title: "7세그먼트 HEX 표시 · 포트와 자리 선택"
-course: '컴퓨터공학실험2'
-week: 'WEEK 08'
-summary: "0~F의 세그먼트 패턴을 검산하고 XDC 순서를 확인한다."
-updatedAt: 2026-12-04
+title: "HEX 7세그먼트 디코더와 자리 선택 신호"
+course: "컴퓨터공학실험2"
+week: "NOTE 03"
+summary: "8주차 · 입력 0~F를 일곱 출력으로 변환하고 세그먼트 순서와 활성 극성을 보드 핀에 맞춘다."
+updatedAt: 2026-12-22
 ---
 
+숫자 2가 좌우로 뒤집힌 모양으로 보이면 먼저 패턴의 왼쪽 비트가 어느 획인지 확인한다. 디자인이 ABCDEFG 순서로 만들었는데 보드 연결이 GFEDCBA 순서라면 일곱 논리식이 모두 맞아도 틀린 글자가 나온다.
 
 ## 어떤 LED가 켜지는가
 
@@ -70,80 +71,32 @@ endmodule
 시뮬레이션 최상위 `segment7_tb`가 16개 입력을 10ns씩 준다. 파형 창에서 일곱 획을 `{A,B,C,D,E,F,G}` 순서로 읽고 위 표와 비교한다. `dp`와 `digit`도 함께 올려 고정값을 확인한다.
 
 ```verilog
-`timescale 1ns / 1ps
-
-module segment7_tb;
-    reg [3:0] sw;
-    wire A, B, C, D, E, F, G;
-    wire dp;
-    wire [7:0] digit;
-
-    segment7 uut (
-        .sw(sw),
-        .A(A),
-        .B(B),
-        .C(C),
-        .D(D),
-        .E(E),
-        .F(F),
-        .G(G),
-        .dp(dp),
-        .digit(digit)
-    );
-
-    initial begin
-        sw = 4'h0; #10;
-        sw = 4'h1; #10;
-        sw = 4'h2; #10;
-        sw = 4'h3; #10;
-        sw = 4'h4; #10;
-        sw = 4'h5; #10;
-        sw = 4'h6; #10;
-        sw = 4'h7; #10;
-        sw = 4'h8; #10;
-        sw = 4'h9; #10;
-        sw = 4'hA; #10;
-        sw = 4'hB; #10;
-        sw = 4'hC; #10;
-        sw = 4'hD; #10;
-        sw = 4'hE; #10;
-        sw = 4'hF; #10;
-        $finish;
-    end
-endmodule
+// segment7_tb의 자극을 반복문으로 줄인 예
+for (i = 0; i < 16; i = i + 1) begin
+    sw = i[3:0];
+    #10;
+end
 ```
 
 **숫자 2를 파형에서 읽기.** TB는 20 ns에 `sw=4'h2`를 대입한다. 출력이 갱신된 뒤 `{A,B,C,D,E,F,G}=1101101`을 확인한다. 1인 위치를 위 표의 획 이름으로 바꾸면 A·B·D·E·G가 켜지고 C·F는 꺼진다. `dp=0`, `digit[0]=1`이므로 점을 끈 상태로 첫 자리에 이 모양을 표시한다.
+
+## 숫자와 문자 패턴 대조
+
+A는 맨 아래 획 D만 꺼져 `1110111`이다. 2와 A에서 공통으로 빠진 획이 있다면 핀 배정부터 확인한다.
 
 ## 보드에서 확인하기
 
 `segment7.xdc`에서 앞의 네 줄은 입력 스위치, 다음 여덟 줄은 획과 DP, 마지막 여덟 줄은 자리 선택이다.
 
-```tcl
-set_property -dict {PACKAGE_PIN J4 IOSTANDARD LVCMOS33} [get_ports {sw[3]}]
-set_property -dict {PACKAGE_PIN L3 IOSTANDARD LVCMOS33} [get_ports {sw[2]}]
-set_property -dict {PACKAGE_PIN K3 IOSTANDARD LVCMOS33} [get_ports {sw[1]}]
-set_property -dict {PACKAGE_PIN M2 IOSTANDARD LVCMOS33} [get_ports {sw[0]}]
-set_property -dict {PACKAGE_PIN D20 IOSTANDARD LVCMOS33} [get_ports {A}]
-set_property -dict {PACKAGE_PIN C20 IOSTANDARD LVCMOS33} [get_ports {B}]
-set_property -dict {PACKAGE_PIN C22 IOSTANDARD LVCMOS33} [get_ports {C}]
-set_property -dict {PACKAGE_PIN B22 IOSTANDARD LVCMOS33} [get_ports {D}]
-set_property -dict {PACKAGE_PIN B21 IOSTANDARD LVCMOS33} [get_ports {E}]
-set_property -dict {PACKAGE_PIN A21 IOSTANDARD LVCMOS33} [get_ports {F}]
-set_property -dict {PACKAGE_PIN E22 IOSTANDARD LVCMOS33} [get_ports {G}]
-set_property -dict {PACKAGE_PIN D22 IOSTANDARD LVCMOS33} [get_ports {dp}]
-set_property -dict {PACKAGE_PIN E14 IOSTANDARD LVCMOS33} [get_ports {digit[0]}]
-set_property -dict {PACKAGE_PIN E16 IOSTANDARD LVCMOS33} [get_ports {digit[1]}]
-set_property -dict {PACKAGE_PIN D16 IOSTANDARD LVCMOS33} [get_ports {digit[2]}]
-set_property -dict {PACKAGE_PIN D14 IOSTANDARD LVCMOS33} [get_ports {digit[3]}]
-set_property -dict {PACKAGE_PIN AB11 IOSTANDARD LVCMOS33} [get_ports {digit[4]}]
-set_property -dict {PACKAGE_PIN AB12 IOSTANDARD LVCMOS33} [get_ports {digit[5]}]
-set_property -dict {PACKAGE_PIN AA9 IOSTANDARD LVCMOS33} [get_ports {digit[6]}]
-set_property -dict {PACKAGE_PIN AB10 IOSTANDARD LVCMOS33} [get_ports {digit[7]}]
-```
+DIP0(J4)은 `sw[3]`, DIP3(M2)은 `sw[0]`에 연결한다. 숫자 8로 일곱 획을 한 번에 켜 본다. 대문자 A와 소문자 a는 다른 신호다.
 
-8주차 XDC는 DIP0(J4)을 `sw[3]`에, DIP3(M2)을 `sw[0]`에 연결한다. `1`을 표시하려면 `sw[0]`에 연결된 스위치를 켠다. 숫자 `8`은 모든 획과 DP·자리 선택을 확인하기 좋다. 일부 획이 틀리면 A와 a처럼 **대소문자가 다른 신호**를 구별하고 출력 포트와 핀을 대조한다.
-
-파형에서 본 숫자 2를 보드에서 재현하려면 `sw[3:0]=0010`을 만들어야 한다. 위 XDC에서 `sw[1]`의 물리 핀은 K3이므로, 핀 맵에서 K3에 대응하는 DIP2만 켠다.
+파형에서 본 숫자 2를 보드에서 재현하려면 `sw[3:0]=0010`을 만들어야 한다. 해당 XDC에서 `sw[1]`의 물리 핀은 K3이므로, 핀 맵에서 K3에 대응하는 DIP2만 켠다.
 
 [파일 다운로드와 추가 실습 버전](/archive/computer-engineering-lab-2/05-final/code/w08.html)
+
+<details>
+<summary>확인 문제 · 10부터 15까지를 무관항으로 바꿔도 될까?</summary>
+
+입력이 한 자리 BCD로 제한되고 범위 밖 출력의 규정이 없는 회로에서만 가능하다. 여기서는 10에서 A를 표시해야 한다. [무관항의 적용 조건](/archive/computer-engineering-lab-2/logic-minimization/dont-care)처럼 먼저 입력 규격을 정한다.
+
+</details>

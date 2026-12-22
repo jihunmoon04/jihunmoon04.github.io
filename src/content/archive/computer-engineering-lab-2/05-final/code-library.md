@@ -1,60 +1,39 @@
 ---
-title: "전체 실습 코드 · RTL, 테스트벤치, 제약"
-course: '컴퓨터공학실험2'
-week: 'WEEK 20'
-summary: "주차별 코드 전문을 열고 관련 실험의 파일을 내려받는다."
-updatedAt: 2026-12-03
+title: "1~14주차 실습 자료실 · RTL·테스트벤치·XDC"
+course: "컴퓨터공학실험2"
+week: "NOTE 05"
+summary: "주차별 코드를 열람하거나 ZIP으로 받고, 설계와 시뮬레이션에 필요한 파일을 구분한다."
+updatedAt: 2026-12-22
 ---
 
-
-주차별 실습 노트에서는 동작 설명을 읽은 뒤 RTL과 테스트벤치를 바로 따라갈 수 있다. 이 자료실에서 같은 예제의 파일과 다른 실습 버전을 찾는다.
+파일명이 같아도 실습 버전마다 포트가 다를 수 있다. 한 번에 한 주차의 한 버전만 선택한다. 1주차 자료는 핀 제약이며 2주차 인버터와 연결한다. 주제 링크를 열어 파일을 검색한 뒤 이름을 누르면 전문이 열린다.
 
 ## 주차별 코드 전문
 
-| 주차 | 주제 | 브라우저에서 읽기 | 전체 파일 |
-|---|---|---|---|
-| 1 | FPGA 핀 제약 | [코드 보기](./code/w01.html) | [ZIP](./code/week-01-code.zip) |
-| 2 | Verilog·시뮬레이션 | [코드 보기](./code/w02.html) | [ZIP](./code/week-02-code.zip) |
-| 3 | AND·OR·NOT | [코드 보기](./code/w03.html) | [ZIP](./code/week-03-code.zip) |
-| 4 | NAND·NOR·XOR·AOI | [코드 보기](./code/w04.html) | [ZIP](./code/week-04-code.zip) |
-| 5 | 드모르간·비교기 | [코드 보기](./code/w05.html) | [ZIP](./code/week-05-code.zip) |
-| 6 | 1비트 연산·8421→2421 | [코드 보기](./code/w06.html) | [ZIP](./code/week-06-code.zip) |
-| 7 | 패리티·2비트 비교기 | [코드 보기](./code/w07.html) | [ZIP](./code/week-07-code.zip) |
-| 8 | 7세그먼트 | [코드 보기](./code/w08.html) | [ZIP](./code/week-08-code.zip) |
-| 9 | 디코더·인코더·MUX·DEMUX | [코드 보기](./code/w09.html) | [ZIP](./code/week-09-code.zip) |
-| 10 | 4비트 연산·BCD | [코드 보기](./code/w10.html) | [ZIP](./code/week-10-code.zip) |
-| 11 | RS·D·JK 래치와 플립플롭 | [코드 보기](./code/w11.html) | [ZIP](./code/week-11-code.zip) |
-| 12 | 2비트·8421·2421 계수기 | [코드 보기](./code/w12.html) | [ZIP](./code/week-12-code.zip) |
-| 13 | 시프트·링·존슨·업다운 | [코드 보기](./code/w13.html) | [ZIP](./code/week-13-code.zip) |
-
-코드 화면의 검색창에 파일 이름이나 `_tb.v`, `constraints`를 입력한다. 파일명을 눌러 전문을 펼치고 복사할 수 있다. 코드가 동일하면 화면에서 한 번 펼치도록 표시하고, 파일 경로는 모두 제공한다. ZIP에는 경로별 파일이 들어 있다.
-
-| ZIP 안의 폴더 | 설명 |
-|---|---|
-| `lecture/` | 강의 예시·조건을 재현하거나 교차 검증하려고 작성한 예제 |
-| `original/` | 해당 주차 실습 폴더의 RTL, TB, XDC와 작성한 실행 스크립트 |
-| `submission/` | 제출 ZIP 안에서 확인한 소스 파일 |
-| `project/` | Vivado 작업 폴더에서 확인한 코드와 제약 |
-| `workcheck/` | 결과 확인에 사용한 비교 구현, 별도 검증 코드와 제약 |
-
-강의 PDF와 보고서의 파일명에 붙은 개인정보, 설치·라이선스 파일, 자동 생성 넷리스트·시뮬레이션 로그는 코드 자료에 포함하지 않았다. 6주차 등 빌드 스크립트의 개인 폴더 경로는 상대경로로 정리했다. 일부 작업 스크립트의 설치 경로·프로젝트 이름·출력 경로는 환경에 따라 수정한다. 제출본과 작업본은 모듈명·포트가 겹치거나 다를 수 있으니 한 실험씩 짝지어 추가한다.
+| 주차 | 주제 | 시뮬레이션 최상위 예 | 다운로드 |
+|---:|---|---|---|
+| 1 | [FPGA와 핀 제약](./code/w01.html) | XDC 확인 | [ZIP](./code/week-01-code.zip) |
+| 2 | [Verilog 모듈](./code/w02.html) | inv_tb · tb_my_buf | [ZIP](./code/week-02-code.zip) |
+| 3 | [AND·OR·NOT](./code/w03.html) | lecture_and_or_tb | [ZIP](./code/week-03-code.zip) |
+| 4 | [NAND·NOR·XOR](./code/w04.html) | lecture_gates_tb | [ZIP](./code/week-04-code.zip) |
+| 5 | [드모르간 법칙](./code/w05.html) | tb_demorgan1 | [ZIP](./code/week-05-code.zip) |
+| 6 | [가감산과 2421 변환](./code/w06.html) | bcd2421_tb | [ZIP](./code/week-06-code.zip) |
+| 7 | [패리티와 비교기](./code/w07.html) | comparator2_tb · parity_checker_tb | [ZIP](./code/week-07-code.zip) |
+| 8 | [7세그먼트](./code/w08.html) | segment7_tb | [ZIP](./code/week-08-code.zip) |
+| 9 | [디코더와 MUX](./code/w09.html) | mux4to1_tb | [ZIP](./code/week-09-code.zip) |
+| 10 | [4비트·BCD 가산기](./code/w10.html) | arithmetic_check_tb | [ZIP](./code/week-10-code.zip) |
+| 11 | [래치와 FF](./code/w11.html) | d_ff_tb | [ZIP](./code/week-11-code.zip) |
+| 12 | [세 종류의 계수기](./code/w12.html) | counter_check_tb | [ZIP](./code/week-12-code.zip) |
+| 13 | [시프트와 링](./code/w13.html) | shift_counters_tb | [ZIP](./code/week-13-code.zip) |
+| 14 | [1101 검출기](./code/w14.html) | mealy_1101_tb · compare_tb | [ZIP](./code/week-14-code.zip) |
 
 ## 실행할 파일 고르기
 
-| 실험 | 함께 쓰는 소스 | Simulation Top |
-|---|---|---|
-| 2주차 NOT / BUF | `inv.v + inv_tb.v` / `buf.v + buf_tb.v` | `inv_tb` / `tb_my_buf` |
-| 3주차 AND·OR 직접형 비교 | `lecture_and_or.v + lecture_and_or_tb.v` | `lecture_and_or_tb` |
-| 4주차 NAND·NOR 연쇄 비교 | `lecture_gates.v + lecture_gates_tb.v` | `lecture_gates_tb` |
-| 6주차 NAND/NOR 8421→2421 | `실습파일/rtl/bcd2421_nand.v`, `bcd2421_nor.v` 및 `checks/bcd2421_tb.v` | `bcd2421_tb` |
-| 8주차 HEX 전수검사 | `실습파일/rtl/segment7.v`와 `checks/verify.v` | `verify` |
-| 9주차 NAND 디코더 | `project/week9/rtl/decoder2to4_nand.v`와 `sim/decoder2to4_nand_tb.v` | `decoder2to4_nand_tb` |
-| 10주차 연산 전수검사 | `실습파일/rtl`의 5개 모듈과 `lecture/arithmetic_check_tb.v` | `arithmetic_check_tb` |
-| 11주차 NOR/NAND 래치 | 같은 실습 폴더의 `sr_latch_nor.v + sr_latch_nor_tb.v` 또는 NAND 쌍 | `sr_latch_nor_tb` / `sr_latch_nand_tb` |
-| 12주차 카운터 순환 검산 | 최신 `실습파일`의 `counter2.v`, `decade8421.v`, `decade2421.v`, `lecture/counter_check_tb.v` | `counter_check_tb` |
-| 13주차 세 가지 실습과 존슨 확인 | `lecture/shift_counters.v + shift_counters_tb.v` | `shift_counters_tb` |
-
-예를 들어 13주차 ZIP의 `lecture`에서 다음 세 명령을 실행한다.
+- 2주차 인버터는 `inv.v`와 `inv_tb.v`, 버퍼는 `buf.v`와 `buf_tb.v`를 짝짓는다. 인버터 자극의 초기화 순서는 [시간 지연 예제](/archive/computer-engineering-lab-2/01-fpga-verilog/testbench)를 참고한다.
+- 6주차 `bcd2421_tb`는 NAND·NOR 버전이 모두 필요하다. 7주차는 검사기와 비교기를 각각 같은 이름의 TB와 연결한다.
+- 10주차는 `project/week10/rtl`의 `full_adder`, `full_subtractor`, `adder4`, `subtractor4`, `bcd_adder` 다섯 모듈과 `lecture/arithmetic_check_tb.v`를 함께 컴파일한다.
+- 12주차는 `workcheck/week12-build/array_version`의 `counter2`, `decade8421`, `decade2421`에 `lecture/counter_check_tb.v`를 추가한다.
+- 13주차는 `lecture` 폴더에서 아래와 같이 실행한다. 보드에서는 `shift_counters.v`, `lab13_board.v`, `segment7.v`와 `lab13_board.xdc`가 필요하다.
 
 ```text
 xvlog shift_counters.v shift_counters_tb.v
@@ -62,24 +41,17 @@ xelab shift_counters_tb -s shift_sim
 xsim shift_sim -runall
 ```
 
-보드에 올릴 때 13주차는 `shift_counters.v`, `lab13_board.v`, `segment7.v`를 Design Sources로 추가하고 `lab13_board`를 Design Top으로 고른다. `lab13_board.xdc`를 Constraints에 넣고 [1주차의 빌드 흐름](/archive/computer-engineering-lab-2/01-fpga-verilog/01-fpga)을 따르면 된다. 13주차 RTL과 보드 래퍼는 강의 실습 요구를 기준으로 재현한 학습 예제다.
+## 14주차 검출기 실행
+
+제출 파형을 재현할 때는 `submission`의 Mealy 모듈과 TB만 선택한다. 두 모델을 비교할 때는 ZIP 루트에서 아래 명령을 사용한다. `checks/compare_tb.sv`는 해설을 위해 추가한 검사 코드다.
+
+```text
+iverilog -g2012 -s compare_tb -o compare.vvp submission/mealy_1101.v original/moore_1101.v checks/compare_tb.sv
+vvp compare.vvp
+```
+
+보드용 최상위는 `original/FPGA/week14_board.v`다. 보드 래퍼에 포함된 FPGA 전용 클록 자원은 Vivado 환경에서 사용한다.
 
 ## 강의자료와 확인 범위
 
-| 확인한 PDF와 쪽수 | 코드와 실습 항목 |
-|---|---|
-| 1주차 FPGA · 26쪽 | 설치, RTL에서 비트스트림까지, Starter Kit III의 핀 |
-| 2주차 Verilog · 46쪽 | p.4~15 모듈·자료형·연산·타이밍, p.16~31 프로젝트, p.32~45 NOT·TB·시뮬레이션, p.46 BUF |
-| 3주차 AND-OR-NOT · 38쪽 | p.9~30 NOT 보드 실습·XDC, p.31~38 3·4입력 AND·OR |
-| 4주차 NAND-NOR-XOR · 17쪽 | p.6~13 NAND/NOR 3·4입력, p.14~17 XOR·AOI |
-| 5주차 드모르간 · 14쪽 | p.6~8 두 법칙, p.9~12 부울 함수 두 쌍, p.13~14 비교기 |
-| 6주차 논리 및 연산 · 10쪽 | 반·전가산/감산, 8421→2421 K-map과 NAND·NOR |
-| 7주차 패리티·비교기 · 11쪽 | 패리티 생성·조사, 2비트 비교. 홀수 패리티 실습 코드 포함 |
-| 8주차 7-Segment · 6쪽 | 0~F 진리표, A~G와 DP, 자리 선택, 보드 검증 |
-| 9주차 Decoder/MUX · 10쪽 | AND·NAND 디코더, 4→2 인코더, BCD 디코더, MUX·DEMUX |
-| 10주차 MSI 연산 · 8쪽 | 4비트 가산·감산, BCD 보정 |
-| 11주차 Flip-Flop · 13쪽 | RS와 D 래치, RS·D·JK FF, 게이트 구현과 상태·파형 |
-| 12주차 Counter · 10쪽 | 상태표·상태도, 2비트, 8421·2421 계수기 |
-| 13주차 Shift Register · 10쪽 | 시프트, 링/존슨, 동기·리플, 4비트 업다운 |
-
-예제의 입력과 출력만 보고 회로를 직접 구현한 뒤, 테스트벤치로 두 구현의 파형을 비교해 보자. 수업에서 코드를 활용할 때는 해당 강의의 제출 및 공유 규정을 확인한다.
+`original`은 실습 작업본, `submission`은 제출본, `project`는 Vivado 프로젝트, `lecture`는 강의 내용을 재현한 예제, `workcheck`와 `checks`는 비교·검증용이다. 공개용 실행 스크립트는 설치·작업 경로를 조정했다. PowerShell에서 해당 스크립트를 쓸 때는 `VIVADO_BIN` 환경 변수를 Vivado의 bin 폴더로 지정한다. 프로젝트를 여는 Tcl에는 별도로 만든 프로젝트가 필요하다. 13주차 코드는 재현 예제다. 시뮬레이션 통과 여부와 실제 보드 검증은 구분한다.

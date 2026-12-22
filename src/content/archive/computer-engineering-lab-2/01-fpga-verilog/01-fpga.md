@@ -1,13 +1,23 @@
 ---
-title: "FPGA에 올리기 · Vivado와 핀 제약"
-course: '컴퓨터공학실험2'
-week: 'WEEK 01'
-summary: "프로젝트 생성부터 FPGA Starter Kit III의 LED 검증까지 따라간다."
-updatedAt: 2026-12-04
+title: "FPGA의 LUT와 Vivado 설계 흐름·XDC 핀 제약"
+course: "컴퓨터공학실험2"
+week: "NOTE 01"
+summary: "1주차 · 인버터의 진리표를 FPGA에서 구현하고, 버튼을 눌렀을 때 LED가 꺼지는 신호 경로를 확인한다."
+updatedAt: 2026-12-22
 ---
 
+가운데 버튼을 누르면 LED0이 꺼져야 한다. 이 한 줄의 요구사항에는 세 가지 정보가 숨어 있다. 버튼을 누르면 입력이 1이고, LED는 1에서 켜지며, 회로는 입력을 반전해야 한다. 셋 중 하나만 달라도 같은 코드로 다른 동작을 보게 된다.
 
-FPGA는 구성 데이터로 내부 논리와 연결을 바꿀 수 있는 칩이다. 실습 장비는 FPGA Starter Kit III, 디바이스는 Artix-7 `xc7a75tfgg484-1`이다. 강의의 설치 흐름은 AMD 계정 생성·인증 → 설치 프로그램 실행 → Artix-7 지원과 케이블 드라이버 선택 → Vivado 시작 화면 확인이다. 수업 환경이 별도 라이선스를 제공하면 License Manager에서 불러온다.
+## LUT가 표현하는 조합논리
+
+FPGA는 내부 논리와 연결을 설정할 수 있는 칩이다. LUT(lookup table)는 입력 조합을 주소로 삼고 그 주소에 해당하는 진리표의 출력 비트를 내보낸다. 입력이 n개인 임의의 1비트 함수라면 표에 2ⁿ개 항목이 필요하다.
+
+| 입력 a | 저장할 값 y | 버튼 | LED0 |
+|---|---|---|---|
+| 0 | 1 | 놓음 | 켜짐 |
+| 1 | 0 | 누름 | 꺼짐 |
+
+`assign y = ~a;`를 1입력 LUT로 모델링하면 주소 0과 1에 각각 1과 0을 두면 된다. 실제 합성 도구는 이 기능을 다른 논리에 흡수할 수도 있다. RTL 그림에 그려진 게이트 개수와 구현 보고서의 LUT 개수가 항상 일치하지 않는 이유다. 이전 값을 기억해야 할 때는 플립플롭 같은 저장 자원이 필요하다.
 
 ## 설계부터 보드까지
 
@@ -23,10 +33,7 @@ RTL은 FPGA에서 구현할 회로의 동작을 기술하고, 테스트벤치(TB
 | Hardware Manager | 데이터용 Micro USB/JTAG와 전원을 연결하고 Open Target → Auto Connect → Program Device에서 `.bit`를 선택한다. `.ltx`는 ILA 설계의 디버그 프로브 정보다. |
 | FPGA Test | DIP·버튼 입력을 바꾸고 LED 또는 7세그먼트에서 기대값과 비교한다. |
 
-1. **Create Project → RTL Project**에서 Parts의 `xc7a75tfgg484-1`을 고른다.
-2. **Add or Create Design Sources**에 RTL, **Add or Create Simulation Sources**에 TB를 넣는다. 보드 래퍼가 있으면 Design Top은 래퍼, Simulation Top은 TB로 설정한다.
-3. **Run Simulation → Run Behavioral Simulation**에서 내부 신호, 버스 진법, 시간 커서를 설정한다. 자극을 다시 실행할 때 Restart 후 Run All 또는 지정 시간 실행을 쓴다.
-4. **Add or Create Constraints**에 XDC를 넣고 합성·구현·bitstream 순서로 실행한다.
+실습 대상은 FPGA Starter Kit III의 Artix-7 `xc7a75tfgg484-1`이다. RTL과 TB는 각각 설계 소스와 시뮬레이션 소스에 둔다.
 
 ## NOT 실습의 XDC와 핀
 
@@ -39,32 +46,15 @@ set_property -dict {PACKAGE_PIN F15 IOSTANDARD LVCMOS33} [get_ports {y}]
 
 ### XDC 한 줄 읽기
 
-첫 줄은 오른쪽의 `[get_ports {a}]`부터 읽으면 쉽다. `get_ports`가 Design Top의 `a` 포트를 찾으면, `set_property`가 `-dict` 뒤에 적힌 속성·값의 쌍을 그 포트에 적용한다.
-
-| 코드 | 의미 |
-|---|---|
-| `[get_ports {a}]` | 최상위 Verilog 모듈에서 이름이 `a`인 포트를 찾는다. |
-| `PACKAGE_PIN G21` | 그 포트를 FPGA 칩의 물리 핀 `G21`에 배정한다. 실습 보드에서 G21은 가운데 버튼에 연결되어 있다. |
-| `IOSTANDARD LVCMOS33` | 그 포트에 3.3 V LVCMOS 입출력 규격을 지정한다. |
-
-XDC는 Tcl 문법을 따른다. Tcl은 대괄호 `[ ]` 안의 명령을 먼저 실행하고, 그 결과를 바깥 명령의 인수로 넘긴다. `[get_ports {sw[0]}]`에서 바깥 대괄호는 `get_ports`를 실행한다. 안쪽 `{sw[0]}`는 이름 전체를 그대로 넘기므로 비트 인덱스인 `[0]`을 별도 명령으로 해석하지 않는다.
+`get_ports`는 설계 최상위의 포트를 찾는다. `PACKAGE_PIN`은 물리 핀, `IOSTANDARD`는 전기 규격을 지정한다. 벡터는 `[get_ports {sw[0]}]`처럼 중괄호를 써서 Tcl이 인덱스를 별도 명령으로 실행하지 않게 한다.
 
 두 XDC 줄을 적용하면 입력 `a`는 가운데 버튼, 출력 `y`는 LED0과 연결된다. 버튼을 떼면 `a=0`이고 인버터 출력 `y=1`이라 LED가 켜진다. 버튼을 누르면 `a=1`, `y=0`이라 꺼진다.
 
 ### 핀 맵으로 연결 바꾸기
 
-아래 표는 FPGA Starter Kit III의 물리 핀과 보드 부품을 대응시킨다. 예를 들어 가운데 버튼을 DIP0으로 바꾸려면 `a`의 `PACKAGE_PIN`을 G21에서 J4로 바꾼다. 표의 활성 레벨은 그 신호가 어떤 값에서 동작을 나타내는지 알려 준다. LED0의 활성 레벨은 1이다.
+이 보드에서 가운데 버튼을 DIP0으로 바꾸려면 a의 핀을 G21에서 J4로 바꾼다. 다른 보드를 쓸 때는 핀과 전압 규격을 해당 보드 자료에서 다시 확인한다.
 
-보드의 100 MHz 클록을 쓰는 회로는 입력 포트를 R4에 배정하고 `create_clock -name board_clk -period 10.000 [get_ports {SYS_CLK}]`로 주기를 정의한다. 100 MHz의 한 주기는 10 ns다.
-
-| 장치 | 핀과 활성 레벨 |
-|---|---|
-| 100 MHz, 전용 리셋 | R4, U7(활성 Low) |
-| 버튼 위·왼쪽·중앙·오른쪽·아래 | E21, D21, G21, G22, F21. 눌렀을 때 1 |
-| DIP0~7 / DIP8~15 | J4, L3, K3, M2, K6, J6, L5, L4 / Y16, AA16, AB16, AB17, AA13, AB13, AA15, AB15 |
-| LED0~7 / LED8~15 | F15, F13, F14, F16, E17, C14, C15, E13 / AA10, AA11, V10, W10, Y11, Y12, W11, W12. 1이 켜짐 |
-| 세그먼트 A~G, DP | D20, C20, C22, B22, B21, A21, E22, D22. 1이 켜짐 |
-| 자리 DIGIT1~8 | E14, E16, D16, D14, AB11, AB12, AA9, AB10. 1이 선택됨 |
+100 MHz 클록은 R4에 연결한다. 한 주기가 10 ns이므로 XDC에 `create_clock -name board_clk -period 10.000 [get_ports {SYS_CLK}]`를 쓴다.
 
 ![실습 보드 장치별 FPGA 핀 배치와 활성 레벨](./figures/starter-kit-pins.html)
 
@@ -72,4 +62,11 @@ XDC는 Tcl 문법을 따른다. Tcl은 대괄호 `[ ]` 안의 명령을 먼저 �
 
 `UCIO-1`은 포트 핀 미할당, `NSTD-1`은 I/O 규격 미지정부터 확인한다. 파형은 맞고 보드만 다르면 최신 bitstream, 물리 핀, 비트 순서, 활성 레벨을 확인한다. U7과 12주차의 활성 High `Reset`은 극성이 다르다. 버튼 한 번에 여러 번 계수되면 동기화 → 디바운스 → 한 주기 에지 펄스를 확인한다. 100 MHz에서 1,000,000클록은 10 ms다.
 
-[1주차 재현용 XDC](/archive/computer-engineering-lab-2/05-final/code/w01.html)
+<details>
+<summary>확인 문제 · 시뮬레이션은 맞는데 LED가 그대로라면 무엇부터 볼까?</summary>
+
+먼저 시뮬레이션 최상위가 TB이고 합성 최상위가 실제 핀을 가진 모듈인지 구분한다. 그다음 포트 이름, G21과 F15 배정, 활성 레벨을 대조한다. XDC를 바꿨다면 구현과 비트스트림 생성을 다시 한 뒤 새 파일을 내려받는다. 기능 시뮬레이션에는 물리 핀 연결이 들어 있지 않다.
+
+</details>
+
+[1주차 재현용 XDC](/archive/computer-engineering-lab-2/05-final/code/w01.html) · [인버터와 버퍼 RTL](/archive/computer-engineering-lab-2/01-fpga-verilog/02-verilog)

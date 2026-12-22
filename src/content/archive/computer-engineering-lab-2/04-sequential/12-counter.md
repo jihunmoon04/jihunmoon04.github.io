@@ -1,15 +1,16 @@
 ---
-title: "2비트·8421·2421 계수기"
-course: '컴퓨터공학실험2'
-week: 'WEEK 12'
-summary: "상태도에서 다음 상태 표와 x/z 출력을 읽고 리셋과 순환을 검사한다."
-updatedAt: 2026-12-03
+title: "2비트 이진 계수기와 8421·2421 십진 계수기"
+course: "컴퓨터공학실험2"
+week: "NOTE 03"
+summary: "12주차 · 같은 숫자를 다른 상태 부호로 표현하고 유지, 올림, 미사용 상태 복구를 에지 전후로 확인한다."
+updatedAt: 2026-12-22
 ---
 
+4에서 5로 넘어갈 때 8421 계수기는 0100에서 0101로 간다. 2421 계수기는 같은 순간 1011로 건너뛴다. 열 번 센다는 요구는 같아도 상태 비트에 1을 더하는 코드만으로는 두 회로를 모두 만들 수 없다.
 
 ## 상태도를 RTL로 바꾸기
 
-현재 상태 `Q`와 입력 `x`로 다음 상태 `Q+` 및 출력 `z`를 정한다. 순차회로를 분석할 때는 FF 입력의 논리식 → FF 특성으로 다음 상태식 → 상태표·상태도 순이다. 설계할 때는 반대로 요구 동작 → 상태표·상태도 → 상태 할당 → 다음 상태와 출력식 → Verilog·TB 순이다. D FF는 `D=Q+`이므로 다음 상태를 그대로 연결할 수 있다.
+현재 상태 Q와 입력 x로 다음 상태 Q⁺ 및 출력 z를 정한다. D형에서는 D=Q⁺다.
 
 | 현재 상태 | x=0의 다음 상태 / z | x=1의 다음 상태 / z |
 |---|---|---|
@@ -64,103 +65,46 @@ endmodule
 
 배열에는 0~9에 대응하는 열 개의 다음 상태만 있다. 현재 상태가 9보다 크면 배열을 읽기 전에 0으로 복구한다.
 
-```verilog
-`timescale 1ns / 1ps
-
-module decade8421 (
-    input wire CLK, Reset, x,
-    output reg [3:0] Q,
-    output wire z
-);
-    wire [3:0] next_state [0:9];
-
-    assign next_state[ 0] = 4'b0001;
-    assign next_state[ 1] = 4'b0010;
-    assign next_state[ 2] = 4'b0011;
-    assign next_state[ 3] = 4'b0100;
-    assign next_state[ 4] = 4'b0101;
-    assign next_state[ 5] = 4'b0110;
-    assign next_state[ 6] = 4'b0111;
-    assign next_state[ 7] = 4'b1000;
-    assign next_state[ 8] = 4'b1001;
-    assign next_state[ 9] = 4'b0000;
-
-    assign z = !Reset && x && (Q == 4'b1001);
-
-    always @(posedge CLK) begin
-        if (Reset) begin
-            Q <= 4'b0000;
-        end else if (Q > 4'b1001) begin
-            Q <= 4'b0000;
-        end else if (x) begin
-            Q <= next_state[Q];
-        end else begin
-            Q <= Q;
-        end
-    end
-endmodule
-```
-
 ### 2421 계수기
 
 10진수 4의 코드 `0100`에 해당하는 다음 상태를 `1011`로 지정한다. 롤오버 조건도 2421의 9인 `1111`에 맞춘다.
 
 ```verilog
-`timescale 1ns / 1ps
-
-module decade2421 (
-    input wire CLK, Reset, x,
-    output reg [3:0] Q,
-    output wire z
-);
-    wire [3:0] next_state [0:15];
-
-    assign next_state[ 0] = 4'b0001;
-    assign next_state[ 1] = 4'b0010;
-    assign next_state[ 2] = 4'b0011;
-    assign next_state[ 3] = 4'b0100;
-    assign next_state[ 4] = 4'b1011;
-    assign next_state[ 5] = 4'b0000;
-    assign next_state[ 6] = 4'b0000;
-    assign next_state[ 7] = 4'b0000;
-    assign next_state[ 8] = 4'b0000;
-    assign next_state[ 9] = 4'b0000;
-    assign next_state[10] = 4'b0000;
-    assign next_state[11] = 4'b1100;
-    assign next_state[12] = 4'b1101;
-    assign next_state[13] = 4'b1110;
-    assign next_state[14] = 4'b1111;
-    assign next_state[15] = 4'b0000;
-
-    assign z = !Reset && x && (Q == 4'b1111);
-
-    always @(posedge CLK) begin
-        if (Reset) begin
-            Q <= 4'b0000;
-        end else if (Q > 4'b0100 && Q < 4'b1011) begin
-            Q <= 4'b0000;
-        end else if (x) begin
-            Q <= next_state[Q];
-        end else begin
-            Q <= Q;
-        end
-    end
-endmodule
+// decade2421의 상태 갱신 부분
+always @(posedge CLK) begin
+    if (Reset) Q <= 4'b0000;
+    else if (Q > 4'b0100 && Q < 4'b1011) Q <= 4'b0000;
+    else if (x) Q <= next_state[Q];
+    else Q <= Q;
+end
 ```
 
 `[3:0]`은 항목의 폭, `[0:15]`는 배열 인덱스다. 작업본에서 8421의 잘못된 10~15, 2421의 `0101~1010`은 다음 에지에 0으로 복구한다. 리셋은 `always @(posedge CLK)` 안에만 있으므로 동기식이다. 이전 게이트 방식은 상태 비트를 식으로 직접 구현했다. 두 버전을 비교할 때는 정상 순환 외에 무효 상태 처리도 확인한다.
 
 `next_state[Q]`의 인덱스는 현재 비트 패턴을 이진수로 읽은 값이다. 2421에서 10진수 5를 뜻하는 `Q=1011`은 이진수로 11이므로 `next_state[11]`을 읽는다. 그 항목에 들어 있는 `1100`은 2421의 6이다.
 
+## 미사용 상태의 복구 우선순위
+
+상태 갱신 블록의 조건은 위에서부터 읽는다. 리셋이 가장 먼저이고 그다음이 미사용 상태 검사다. 그 아래에서야 x를 검사한다. 따라서 정상 상태에서의 유지 조건을 모든 비트 패턴에 적용하면 안 된다.
+
+| 현재 Q | x | 8421의 다음 Q | 2421의 다음 Q |
+|---|---:|---|---|
+| 0100 | 1 | 0101 | 1011 |
+| 0101 | 0 | 0101 | 0000 |
+| 1001 | 1 | 0000 | 0000 |
+| 1111 | 0 | 0000 | 1111 |
+
+1001에서 x가 1이면 두 구현의 다음 상태는 같아도 8421만 정상적인 십진 올림이다. 2421의 1001은 유효한 숫자가 아니므로 z가 0이다. 복구와 올림을 구별하려면 상태 출력 외에 z도 함께 기록한다.
+
 ## 파형 읽기와 보드 실험
 
-TB에서 `Reset=1`인 에지를 한 번 만들고, `x=0`으로 유지되는지 확인한 다음 4 또는 10개의 유효 에지를 준다. `z`는 마지막 상태에서 에지 전 값을, `Q`는 에지 이후 값을 읽는다. 2421에서 특히 `0100→1011`과 `1111→0000`을 확인한다. 보드 래퍼에서는 시스템 클록과 STEP 펄스로 한 번씩 진행하고 Q 비트별 LED와 롤오버 LED를 검증한다.
+Reset=1인 에지를 한 번 준 뒤 x=0의 유지와 x=1의 순환을 확인한다. 2421에서 특히 0100→1011과 1111→0000을 본다.
 
 ### 에지 전과 후를 나눠 보는 TB
 
 세 DUT를 같은 클록에 연결한다. `x`를 먼저 1로 두고 `z`를 읽은 뒤, 상승 에지 후에는 다음 상태를 검사한다. 반복 마지막에 `x=0`인 에지를 추가해 유지도 검사한다.
 
-예를 들어 2비트 계수기가 `Q=11`일 때, TB는 하강 에지에서 `x=1`을 주고 `#1` 뒤 `z=1`을 검사한다. 이때 아직 다음 상승 에지 전이라 `Q=11`이다. 상승 에지 뒤 `#1`이 지나면 `Q=00`이어야 한다. 그때 조합식은 바뀐 `Q`를 보므로 `z`도 0으로 내려간다.
+하강 에지에서 x를 준비하고 1 ns 뒤 z를 읽는다. 이어지는 상승 에지에서 다시 1 ns를 기다린 뒤 갱신된 Q를 읽는다.
 
 ```verilog
 `timescale 1ns/1ps
@@ -203,3 +147,10 @@ endmodule
 ```
 
 [파일 다운로드와 추가 실습 버전](/archive/computer-engineering-lab-2/05-final/code/w12.html)
+
+<details>
+<summary>확인 문제 · 2비트 Q=11, x=1, Reset=0일 때 상승 에지 양쪽의 Q와 z는?</summary>
+
+직전은 11과 1, 직후는 00과 0이다. 입력 x가 그대로여도 상태가 바뀌면 조합 출력이 달라진다. 마지막 상태에서 x를 0으로 바꾸면 Q는 11에 머물고 z도 0이다.
+
+</details>

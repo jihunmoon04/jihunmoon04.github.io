@@ -1,0 +1,549 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>14주차 시퀀스 검출기 | 컴퓨터공학실험2 코드</title><style>
+:root{color-scheme:light dark;--paper:#faf8f0;--ink:#20201f;--dim:#595650;--line:#c6beb0;--well:#f0ebe1;--accent:#8a3025}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.65 system-ui,sans-serif}
+main{max-width:990px;margin:auto;padding:32px 18px 60px}h1{font-size:clamp(1.8rem,5vw,3rem);line-height:1.12;margin:.7em 0 .4em}
+h2{border-bottom:1px solid var(--line);padding-bottom:3px}p{max-width:75ch}a{color:var(--accent)}
+nav{display:flex;flex-wrap:wrap;gap:.35rem;margin:0 0 1.4rem}nav a{padding:.18em .5em;border:1px solid var(--line);border-radius:4px;text-decoration:none}
+a[aria-current]{background:var(--accent);color:var(--paper);border-color:var(--accent)}label{display:block;margin-top:18px}
+input,button{font:inherit}input{width:min(100%,35rem);padding:.5rem .65rem;background:var(--paper);color:var(--ink);border:1px solid var(--line);border-radius:4px}
+details{margin:.5rem 0;border:1px solid var(--line);border-radius:5px;overflow:hidden}details:target{border-color:var(--accent)}
+summary{cursor:pointer;padding:.45rem .8rem;overflow-wrap:anywhere}small{font-size:.8rem;color:var(--dim);margin-left:.55rem;font-weight:normal}
+.path,.aliases{font-size:.85rem;color:var(--dim);padding:0 .8rem;overflow-wrap:anywhere}
+.toolbar{display:flex;gap:1rem;align-items:center;padding:0 .8rem .55rem;font-size:.83rem}.toolbar button{cursor:pointer}
+pre{margin:0;padding:.9rem;overflow:auto;background:var(--well);font-size:.87rem;line-height:1.5;tab-size:4}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.top-nav{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px}
+.top-nav p{margin:0}
+.theme-btn{padding:.22em .65em;border:1px solid var(--line);border-radius:4px;background:transparent;color:var(--ink);cursor:pointer;font-size:.85rem}
+.copy-hint{font-size:.8rem;color:var(--dim)}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+:root[data-theme="night"]{color-scheme:dark;--paper:#211f1b;--ink:#f0ece2;--dim:#c0b7a8;--line:#625a4f;--well:#171613;--accent:#f4a994}
+</style><script>
+(() => {
+  let saved = null;
+  try { saved = localStorage.getItem("site-theme"); } catch {}
+  const theme = saved === "night" || saved === "cyberpunk" ? "night" : "paper";
+  document.documentElement.dataset.theme = theme;
+})();
+</script></head>
+<body><main>
+<div class="top-nav"><p><a href="../code-library">전체 코드 목록</a> · <a href="/archive/computer-engineering-lab-2/fsm/14-sequence-detector">14주차 실습 해설</a></p><button type="button" id="theme-toggle" class="theme-btn">야간판</button></div>
+<h1>14주차 · 시퀀스 검출기</h1>
+<nav aria-label="주차별 코드"><a href="w01.html">1주</a> <a href="w02.html">2주</a> <a href="w03.html">3주</a> <a href="w04.html">4주</a> <a href="w05.html">5주</a> <a href="w06.html">6주</a> <a href="w07.html">7주</a> <a href="w08.html">8주</a> <a href="w09.html">9주</a> <a href="w10.html">10주</a> <a href="w11.html">11주</a> <a href="w12.html">12주</a> <a href="w13.html">13주</a> <a href="w14.html" aria-current="page">14주</a></nav>
+<p>파일명을 눌러 코드를 펼칩니다. 제출본과 작업본에 같은 모듈이 있다면 한 버전만 선택합니다. 1101은 본문 실습, 10101은 확장 예제입니다.</p>
+<p><a href="week-14-code.zip" download>이 주차 코드 ZIP 다운로드</a></p>
+<label for="search">파일명 또는 경로 검색</label><input type="search" id="search" placeholder="예: _tb.v, constraints">
+<p id="result" aria-live="polite">14개 표시</p>
+<section><h2>제출본 · Mealy 1101 <small data-count>2</small></h2><details id="src-ed5a1d97f245" data-search="submission/mealy_1101.v"><summary><code>mealy_1101.v</code> <small>submission</small></summary><p class="path">submission/mealy_1101.v</p><div class="toolbar"><button type="button" class="copy">코드 복사</button><a href="#src-ed5a1d97f245">이 파일 링크</a></div><pre><code>module mealy_1101 (
+    input wire CLK, Reset, Input,
+    output wire Output
+);
+    reg [1:0] CurrentState;
+    wire [1:0] NextState;
+    wire Q1, Q0;
+
+    assign {Q1, Q0} = CurrentState;
+
+    assign NextState[1] = (Q1 &amp; ~Q0)
+                        | (~Q1 &amp; Q0 &amp; Input);
+    assign NextState[0] = (~Q1 &amp; ~Q0 &amp; Input)
+                        | (Q1 &amp; ~Q0 &amp; ~Input)
+                        | (Q1 &amp; Q0 &amp; Input);
+    assign Output = Q1 &amp; Q0 &amp; Input;
+
+    always @(posedge CLK) begin
+        if (Reset)
+            CurrentState &lt;= 2&#x27;b00;
+        else
+            CurrentState &lt;= NextState;
+    end
+endmodule
+</code></pre></details>
+<details id="src-8561a0e7cb26" data-search="submission/mealy_1101_tb.v"><summary><code>mealy_1101_tb.v</code> <small>submission</small></summary><p class="path">submission/mealy_1101_tb.v</p><div class="toolbar"><button type="button" class="copy">코드 복사</button><a href="#src-8561a0e7cb26">이 파일 링크</a></div><pre><code>`timescale 1ns / 1ps
+
+module mealy_1101_tb;
+    reg CLK, Reset, Input;
+    wire Output;
+
+    mealy_1101 dut (.CLK(CLK), .Reset(Reset), .Input(Input), .Output(Output));
+
+    always #5 CLK = ~CLK;
+
+    initial begin
+        CLK = 1&#x27;b0;
+        Reset = 1&#x27;b1;
+        Input = 1&#x27;b0;
+
+        #10 Reset = 1&#x27;b0;
+        Input = 1&#x27;b1;
+        #10 Input = 1&#x27;b1;
+        #10 Input = 1&#x27;b0;
+        #10 Input = 1&#x27;b1;
+        #10 Input = 1&#x27;b1;
+        #10 Input = 1&#x27;b0;
+        #10 Input = 1&#x27;b1;
+        #10 Input = 1&#x27;b0;
+
+        #10 Input = 1&#x27;b1;
+        #10 Input = 1&#x27;b1;
+        #10 Input = 1&#x27;b0;
+        #10 Input = 1&#x27;b0;
+        #10 $finish;
+    end
+endmodule
+</code></pre></details>
+</section><section><h2>실습용 RTL과 테스트벤치 <small data-count>8</small></h2><details id="src-e42c77f75ea5" data-search="original/mealy_10101.v"><summary><code>mealy_10101.v</code> <small>original</small></summary><p class="path">original/mealy_10101.v</p><div class="toolbar"><button type="button" class="copy">코드 복사</button><a href="#src-e42c77f75ea5">이 파일 링크</a></div><pre><code>module mealy_10101 (
+    input wire CLK, Reset, Input,
+    output wire Output
+);
+    reg [2:0] CurrentState;
+    wire [2:0] NextState;
+    wire Q2, Q1, Q0;
+
+    assign {Q2, Q1, Q0} = CurrentState;
+
+    assign NextState[2] = ~Q2 &amp; Q1 &amp; Q0 &amp; ~Input;
+    assign NextState[1] = (~Q2 &amp; ~Q1 &amp; Q0 &amp; ~Input)
+                        | (~Q2 &amp; Q1 &amp; ~Q0 &amp; Input)
+                        | (Q2 &amp; ~Q1 &amp; ~Q0 &amp; Input);
+    assign NextState[0] = (~Q2 &amp; Input)
+                        | (~Q1 &amp; ~Q0 &amp; Input);
+    assign Output = Q2 &amp; ~Q1 &amp; ~Q0 &amp; Input;
+
+    always @(posedge CLK) begin
+        if (Reset)
+            CurrentState &lt;= 3&#x27;b000;
+        else
+            CurrentState &lt;= NextState;
+    end
+endmodule
+</code></pre></details>
+<details id="src-8f514bb1ef04" data-search="original/mealy_10101_tb.v"><summary><code>mealy_10101_tb.v</code> <small>original</small></summary><p class="path">original/mealy_10101_tb.v</p><div class="toolbar"><button type="button" class="copy">코드 복사</button><a href="#src-8f514bb1ef04">이 파일 링크</a></div><pre><code>`timescale 1ns / 1ps
+
+module mealy_10101_tb;
+    reg CLK, Reset, Input;
+    wire Output;
+
+    mealy_10101 dut (.CLK(CLK), .Reset(Reset), .Input(Input), .Output(Output));
+
+    always #5 CLK = ~CLK;
+
+    initial begin
+        CLK = 1&#x27;b0;
+        Reset = 1&#x27;b1;
+        Input = 1&#x27;b0;
+
+        #10 Reset = 1&#x27;b0;
+        Input = 1&#x27;b1;
+        #10 Input = 1&#x27;b0;
+        #10 Input = 1&#x27;b1;
+        #10 Input = 1&#x27;b0;
+        #10 Input = 1&#x27;b1;
+        #10 Input = 1&#x27;b0;
+        #10 Input = 1&#x27;b1;
+        #10 Input = 1&#x27;b0;
+        #10 Input = 1&#x27;b0;
+
+        #10 Input = 1&#x27;b1;
+        #10 Input = 1&#x27;b0;
+        #10 Input = 1&#x27;b1;
+        #10 Input = 1&#x27;b0;
+        #10 Input = 1&#x27;b0;
+        #10 $finish;
+    end
+endmodule
+</code></pre></details>
+<details id="src-da7d5c5b0b5b" data-search="original/mealy_1101.v"><summary><code>mealy_1101.v</code> <small>original</small></summary><p class="path">original/mealy_1101.v</p><div class="toolbar"><button type="button" class="copy">코드 복사</button><a href="#src-da7d5c5b0b5b">이 파일 링크</a></div><pre><code>module mealy_1101 (
+    input wire CLK, Reset, Input,
+    output wire Output
+);
+    reg [1:0] CurrentState;
+    wire [1:0] NextState;
+    wire Q1, Q0;
+
+    assign {Q1, Q0} = CurrentState;
+
+    assign NextState[1] = (Q1 &amp; ~Q0)
+                        | (~Q1 &amp; Q0 &amp; Input);
+    assign NextState[0] = (~Q1 &amp; ~Q0 &amp; Input)
+                        | (Q1 &amp; ~Q0 &amp; ~Input)
+                        | (Q1 &amp; Q0 &amp; Input);
+    assign Output = Q1 &amp; Q0 &amp; Input;
+
+    always @(posedge CLK) begin
+        if (Reset)
+            CurrentState &lt;= 2&#x27;b00;
+        else
+            CurrentState &lt;= NextState;
+    end
+endmodule
+</code></pre></details>
+<details id="src-ec5b585c3986" data-search="original/mealy_1101_tb.v"><summary><code>mealy_1101_tb.v</code> <small>original</small></summary><p class="path">original/mealy_1101_tb.v</p><div class="toolbar"><button type="button" class="copy">코드 복사</button><a href="#src-ec5b585c3986">이 파일 링크</a></div><pre><code>`timescale 1ns / 1ps
+
+module mealy_1101_tb;
+    reg CLK, Reset, Input;
+    wire Output;
+
+    mealy_1101 dut (.CLK(CLK), .Reset(Reset), .Input(Input), .Output(Output));
+
+    always #5 CLK = ~CLK;
+
+    initial begin
+        CLK = 1&#x27;b0;
+        Reset = 1&#x27;b1;
+        Input = 1&#x27;b0;
+
+        #10 Reset = 1&#x27;b0;
+        Input = 1&#x27;b1;
+        #10 Input = 1&#x27;b1;
+        #10 Input = 1&#x27;b0;
+        #10 Input = 1&#x27;b1;
+        #10 Input = 1&#x27;b1;
+        #10 Input = 1&#x27;b0;
+        #10 Input = 1&#x27;b1;
+        #10 Input = 1&#x27;b0;
+
+        #10 Input = 1&#x27;b1;
+        #10 Input = 1&#x27;b1;
+        #10 Input = 1&#x27;b0;
+        #10 Input = 1&#x27;b0;
+        #10 $finish;
+    end
+endmodule
+</code></pre></details>
+<details id="src-fe48491a3a4d" data-search="original/moore_10101.v"><summary><code>moore_10101.v</code> <small>original</small></summary><p class="path">original/moore_10101.v</p><div class="toolbar"><button type="button" class="copy">코드 복사</button><a href="#src-fe48491a3a4d">이 파일 링크</a></div><pre><code>module moore_10101 (
+    input wire CLK, Reset, Input,
+    output wire Output
+);
+    reg [2:0] CurrentState;
+    wire [2:0] NextState;
+    wire Q2, Q1, Q0;
+
+    assign {Q2, Q1, Q0} = CurrentState;
+
+    assign NextState[2] = (~Q2 &amp; Q1 &amp; Q0 &amp; ~Input)
+                        | (Q2 &amp; ~Q1 &amp; ~Q0 &amp; Input)
+                        | (Q2 &amp; ~Q1 &amp; Q0 &amp; ~Input);
+    assign NextState[1] = (~Q2 &amp; ~Q1 &amp; Q0 &amp; ~Input)
+                        | (~Q2 &amp; Q1 &amp; ~Q0 &amp; Input);
+    assign NextState[0] = (~Q2 &amp; Input)
+                        | (~Q1 &amp; Input);
+    assign Output = Q2 &amp; ~Q1 &amp; Q0;
+
+    always @(posedge CLK) begin
+        if (Reset)
+            CurrentState &lt;= 3&#x27;b000;
+        else
+            CurrentState &lt;= NextState;
+    end
+endmodule
+</code></pre></details>
+<details id="src-595cb961e624" data-search="original/moore_10101_tb.v"><summary><code>moore_10101_tb.v</code> <small>original</small></summary><p class="path">original/moore_10101_tb.v</p><div class="toolbar"><button type="button" class="copy">코드 복사</button><a href="#src-595cb961e624">이 파일 링크</a></div><pre><code>`timescale 1ns / 1ps
+
+module moore_10101_tb;
+    reg CLK, Reset, Input;
+    wire Output;
+
+    moore_10101 dut (.CLK(CLK), .Reset(Reset), .Input(Input), .Output(Output));
+
+    always #5 CLK = ~CLK;
+
+    initial begin
+        CLK = 1&#x27;b0;
+        Reset = 1&#x27;b1;
+        Input = 1&#x27;b0;
+
+        #10 Reset = 1&#x27;b0;
+        Input = 1&#x27;b1;
+        #10 Input = 1&#x27;b0;
+        #10 Input = 1&#x27;b1;
+        #10 Input = 1&#x27;b0;
+        #10 Input = 1&#x27;b1;
+        #10 Input = 1&#x27;b0;
+        #10 Input = 1&#x27;b1;
+        #10 Input = 1&#x27;b0;
+        #10 Input = 1&#x27;b0;
+
+        #10 Input = 1&#x27;b1;
+        #10 Input = 1&#x27;b0;
+        #10 Input = 1&#x27;b1;
+        #10 Input = 1&#x27;b0;
+        #10 Input = 1&#x27;b0;
+        #10 $finish;
+    end
+endmodule
+</code></pre></details>
+<details id="src-8b225d25b4f6" data-search="original/moore_1101.v"><summary><code>moore_1101.v</code> <small>original</small></summary><p class="path">original/moore_1101.v</p><div class="toolbar"><button type="button" class="copy">코드 복사</button><a href="#src-8b225d25b4f6">이 파일 링크</a></div><pre><code>module moore_1101 (
+    input wire CLK, Reset, Input,
+    output wire Output
+);
+    reg [2:0] CurrentState;
+    wire [2:0] NextState;
+    wire Q2, Q1, Q0;
+
+    assign {Q2, Q1, Q0} = CurrentState;
+
+    assign NextState[2] = ~Q2 &amp; Q1 &amp; Q0 &amp; Input;
+    assign NextState[1] = (~Q2 &amp; Q1 &amp; ~Q0)
+                        | (~Q2 &amp; ~Q1 &amp; Q0 &amp; Input)
+                        | (Q2 &amp; ~Q1 &amp; ~Q0 &amp; Input);
+    assign NextState[0] = (~Q2 &amp; ~Q1 &amp; ~Q0 &amp; Input)
+                        | (~Q2 &amp; Q1 &amp; ~Q0 &amp; ~Input);
+    assign Output = Q2 &amp; ~Q1 &amp; ~Q0;
+
+    always @(posedge CLK) begin
+        if (Reset)
+            CurrentState &lt;= 3&#x27;b000;
+        else
+            CurrentState &lt;= NextState;
+    end
+endmodule
+</code></pre></details>
+<details id="src-b424038b9a1c" data-search="original/moore_1101_tb.v"><summary><code>moore_1101_tb.v</code> <small>original</small></summary><p class="path">original/moore_1101_tb.v</p><div class="toolbar"><button type="button" class="copy">코드 복사</button><a href="#src-b424038b9a1c">이 파일 링크</a></div><pre><code>`timescale 1ns / 1ps
+
+module moore_1101_tb;
+    reg CLK, Reset, Input;
+    wire Output;
+
+    moore_1101 dut (.CLK(CLK), .Reset(Reset), .Input(Input), .Output(Output));
+
+    always #5 CLK = ~CLK;
+
+    initial begin
+        CLK = 1&#x27;b0;
+        Reset = 1&#x27;b1;
+        Input = 1&#x27;b0;
+
+        #10 Reset = 1&#x27;b0;
+        Input = 1&#x27;b1;
+        #10 Input = 1&#x27;b1;
+        #10 Input = 1&#x27;b0;
+        #10 Input = 1&#x27;b1;
+        #10 Input = 1&#x27;b1;
+        #10 Input = 1&#x27;b0;
+        #10 Input = 1&#x27;b1;
+        #10 Input = 1&#x27;b0;
+
+        #10 Input = 1&#x27;b1;
+        #10 Input = 1&#x27;b1;
+        #10 Input = 1&#x27;b0;
+        #10 Input = 1&#x27;b0;
+        #10 $finish;
+    end
+endmodule
+</code></pre></details>
+</section><section><h2>보드 래퍼·제약·빌드 <small data-count>3</small></h2><details id="src-ab5a6b285420" data-search="original/fpga/board.xdc"><summary><code>board.xdc</code> <small>original/FPGA</small></summary><p class="path">original/FPGA/board.xdc</p><div class="toolbar"><button type="button" class="copy">코드 복사</button><a href="#src-ab5a6b285420">이 파일 링크</a></div><pre><code>set_property -dict {PACKAGE_PIN R4 IOSTANDARD LVCMOS33} [get_ports SYS_CLK]
+set_property -dict {PACKAGE_PIN J4 IOSTANDARD LVCMOS33} [get_ports RESET_SW]
+set_property -dict {PACKAGE_PIN L3 IOSTANDARD LVCMOS33} [get_ports DATA_SW]
+set_property -dict {PACKAGE_PIN K3 IOSTANDARD LVCMOS33} [get_ports STEP_SW]
+set_property -dict {PACKAGE_PIN F16 IOSTANDARD LVCMOS33} [get_ports DETECT_LED]
+create_clock -name board_clk -period 10.000 [get_ports SYS_CLK]
+set_false_path -from [get_ports {RESET_SW DATA_SW STEP_SW}]
+set_false_path -to [get_ports DETECT_LED]
+</code></pre></details>
+<details id="src-a1043f6841b3" data-search="original/fpga/build.tcl"><summary><code>build.tcl</code> <small>original/FPGA</small></summary><p class="path">original/FPGA/build.tcl</p><div class="toolbar"><button type="button" class="copy">코드 복사</button><a href="#src-a1043f6841b3">이 파일 링크</a></div><pre><code>set board [file dirname [file normalize [info script]]]
+set root [file dirname $board]
+set output [file join $board bitstreams]
+file mkdir $output
+set part xc7a75tfgg484-1
+set_param general.maxThreads 2
+
+foreach {name mode} {mealy_1101 0 moore_1101 1} {
+    create_project -in_memory -part $part
+    read_verilog [list [file join $root mealy_1101.v] [file join $root moore_1101.v]]
+    read_verilog [file join $board week14_board.v]
+    read_xdc [file join $board board.xdc]
+    synth_design -top week14_board -part $part -generic USE_MOORE=$mode
+    opt_design
+    place_design
+    route_design
+    foreach delay {max min} {
+        set paths [get_timing_paths -delay_type $delay -max_paths 1]
+        if {[llength $paths] != 1 || [get_property SLACK $paths] &lt; 0} {
+            error &quot;Timing check failed for $name ($delay)&quot;
+        }
+    }
+    report_timing_summary -file [file join $output $name-timing.rpt]
+    write_bitstream -force [file join $output $name.bit]
+    close_project
+}
+exit
+</code></pre></details>
+<details id="src-ef691125a2db" data-search="original/fpga/week14_board.v"><summary><code>week14_board.v</code> <small>original/FPGA</small></summary><p class="path">original/FPGA/week14_board.v</p><div class="toolbar"><button type="button" class="copy">코드 복사</button><a href="#src-ef691125a2db">이 파일 링크</a></div><pre><code>module week14_board #(
+    parameter USE_MOORE = 0,
+    parameter STEP_CYCLES = 1000000
+) (
+    input wire SYS_CLK, RESET_SW, DATA_SW, STEP_SW,
+    output wire DETECT_LED
+);
+    localparam COUNT_WIDTH = (STEP_CYCLES &gt; 1) ? $clog2(STEP_CYCLES) : 1;
+
+    wire clock_in, board_clk, sample_clk;
+    (* ASYNC_REG = &quot;TRUE&quot; *) reg [2:0] inputs_meta = 0;
+    (* ASYNC_REG = &quot;TRUE&quot; *) reg [2:0] inputs_sync = 0;
+    reg [COUNT_WIDTH-1:0] stable_count = 0;
+    reg stable_step = 0, previous_step = 0;
+
+    wire reset = inputs_sync[2];
+    wire data = inputs_sync[1];
+    wire step = stable_step &amp; ~previous_step;
+    wire detected;
+
+    IBUF clock_input (.I(SYS_CLK), .O(clock_in));
+    BUFG clock_buffer (.I(clock_in), .O(board_clk));
+    BUFGCE #(.SIM_DEVICE(&quot;7SERIES&quot;)) sample_clock_buffer (.I(clock_in), .CE(reset | step), .O(sample_clk));
+
+    always @(posedge board_clk) begin
+        inputs_meta &lt;= {RESET_SW, DATA_SW, STEP_SW};
+        inputs_sync &lt;= inputs_meta;
+        previous_step &lt;= stable_step;
+
+        if (inputs_sync[0] == stable_step)
+            stable_count &lt;= 0;
+        else if (stable_count == STEP_CYCLES - 1) begin
+            stable_step &lt;= inputs_sync[0];
+            stable_count &lt;= 0;
+        end else
+            stable_count &lt;= stable_count + 1&#x27;b1;
+    end
+
+    generate
+        if (USE_MOORE) begin : moore
+            moore_1101 core (.CLK(sample_clk), .Reset(reset), .Input(data), .Output(detected));
+            assign DETECT_LED = detected;
+        end else begin : mealy
+            reg led = 0;
+            mealy_1101 core (.CLK(sample_clk), .Reset(reset), .Input(data), .Output(detected));
+            always @(posedge sample_clk) begin
+                if (reset)
+                    led &lt;= 0;
+                else
+                    led &lt;= detected;
+            end
+            assign DETECT_LED = led;
+        end
+    endgenerate
+endmodule
+</code></pre></details>
+</section><section><h2>두 검출기 비교 검사 <small data-count>1</small></h2><details id="src-f9df1c9c77b4" data-search="checks/compare_tb.sv"><summary><code>compare_tb.sv</code> <small>checks</small></summary><p class="path">checks/compare_tb.sv</p><div class="toolbar"><button type="button" class="copy">코드 복사</button><a href="#src-f9df1c9c77b4">이 파일 링크</a></div><pre><code>`timescale 1ns/1ps
+module compare_tb;
+    reg CLK = 0, Reset = 1, Input = 0;
+    reg before_edge, expected;
+    wire mealy_out, moore_out;
+    localparam [11:0] pattern = 12&#x27;b110110101100;
+    integer i;
+    mealy_1101 m1 (.CLK(CLK),.Reset(Reset),.Input(Input),.Output(mealy_out));
+    moore_1101 m2 (.CLK(CLK),.Reset(Reset),.Input(Input),.Output(moore_out));
+    always #5 CLK = ~CLK;
+
+    initial begin
+        for (i=0; i&lt;12; i=i+1) begin
+            @(negedge CLK);
+            Reset = 0;
+            Input = pattern[11-i];
+            expected = (i==3 || i==6);
+            @(posedge CLK);
+            before_edge = mealy_out;
+            #1;
+            $display(&quot;bit %0d Mealy=%b Moore=%b&quot;,i+1,before_edge,moore_out);
+            if (before_edge !== expected || moore_out !== expected)
+                $fatal(1, &quot;detection mismatch&quot;);
+        end
+        $display(&quot;PASS 12 inputs&quot;);
+        $finish;
+    end
+endmodule
+</code></pre></details>
+</section>
+</main><script>
+const search = document.querySelector('#search');
+const groups = [...document.querySelectorAll('main section')].map(section => ({
+  section,
+  counter: section.querySelector('[data-count]'),
+  files: [...section.querySelectorAll('details')],
+}));
+const result = document.querySelector('#result');
+search.addEventListener('input', () => {
+  const query = search.value.trim().toLowerCase();
+  let shown = 0;
+  for (const { section, counter, files } of groups) {
+    let count = 0;
+    for (const file of files) {
+      file.hidden = !file.dataset.search.toLowerCase().includes(query);
+      if (!file.hidden) count++;
+    }
+    section.hidden = count === 0;
+    counter.textContent = count;
+    shown += count;
+  }
+  result.textContent = shown + '개 표시';
+});
+function openFileLink() {
+  const file = document.getElementById(location.hash.slice(1));
+  if (file?.matches('details')) {
+    if (file.hidden) {
+      search.value = '';
+      search.dispatchEvent(new Event('input'));
+    }
+    file.open = true;
+    file.scrollIntoView();
+  }
+}
+window.addEventListener('hashchange', openFileLink);
+openFileLink();
+const copyLive = document.createElement('span');
+copyLive.className = 'sr-only';
+copyLive.setAttribute('role', 'status');
+copyLive.setAttribute('aria-live', 'polite');
+document.querySelector('main').appendChild(copyLive);
+for (const button of document.querySelectorAll('.copy')) {
+  button.addEventListener('click', async () => {
+    const toolbar = button.closest('.toolbar');
+    const code = button.closest('details').querySelector('pre code');
+    let msg = '';
+    try {
+      await navigator.clipboard.writeText(code.textContent);
+      button.textContent = '복사됨';
+      msg = '코드가 클립보드에 복사되었습니다.';
+    } catch {
+      let selected = false;
+      try {
+        const selection = window.getSelection();
+        if (code && selection) {
+          const range = document.createRange();
+          range.selectNodeContents(code);
+          selection.removeAllRanges();
+          selection.addRange(range);
+          selected = selection.rangeCount > 0;
+        }
+      } catch {}
+      if (selected) {
+        button.textContent = '선택됨';
+        msg = '코드가 선택되었습니다. Ctrl+C(⌘+C)로 복사하세요.';
+      } else {
+        button.textContent = '복사 실패';
+        msg = '자동 복사에 실패했습니다. 코드를 직접 선택해 복사하세요.';
+      }
+      let hint = toolbar.querySelector('.copy-hint');
+      if (!hint) {
+        hint = document.createElement('span');
+        hint.className = 'copy-hint';
+        toolbar.appendChild(hint);
+      }
+      hint.textContent = msg;
+    }
+    copyLive.textContent = msg;
+  });
+}
+const themeBtn = document.querySelector("#theme-toggle");
+const syncThemeBtn = () => { themeBtn.textContent = document.documentElement.dataset.theme === "night" ? "주간판" : "야간판"; };
+syncThemeBtn();
+themeBtn.addEventListener("click", () => {
+  const next = document.documentElement.dataset.theme === "night" ? "paper" : "night";
+  document.documentElement.dataset.theme = next;
+  try { localStorage.setItem("site-theme", next); } catch {}
+  syncThemeBtn();
+});
+</script></body></html>

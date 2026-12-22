@@ -1,0 +1,22 @@
+<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light dark"><title>출발 상태를 골라 한 클록 진행하기</title>
+<style>
+:root{--ink:#1e3643;--bg:#f3f7f8;--line:#ccdadf;--a:#006c67;--b:#a94b1a;--muted:#526975;color-scheme:light}
+:root[data-theme="night"]{--ink:#e6eef2;--bg:#1e2b36;--line:#465866;--a:#69dcd1;--b:#ffa678;--muted:#bccfd9;color-scheme:dark}
+body{margin:0;background:var(--bg);color:var(--ink);padding:16px;font:15px/1.65 'Malgun Gothic',sans-serif;word-break:keep-all}
+strong{font-size:16px}svg{display:block;width:100%;max-width:660px;margin:8px auto;overflow:visible}svg text{font:600 16px Consolas,monospace;fill:var(--ink)}button{font:600 15px Consolas,monospace;background:transparent;color:var(--ink);padding:7px 10px;border:1px solid var(--line);border-radius:6px;cursor:pointer}button[aria-pressed=true]{color:var(--bg);background:var(--a);border-color:var(--a)}button:hover{border-color:var(--a)}nav{display:flex;gap:5px;flex-wrap:wrap;align-items:center;margin:8px 0}output{display:block;border-top:1px solid var(--line);padding-top:10px;font-size:14px}b{color:var(--a)}em{color:var(--b);font-style:normal;font-weight:700}small{color:var(--muted);font-size:13px}@media(max-width:480px){body{padding:10px}button{padding:6px 8px}svg text{font-size:19px}}
+</style>
+<body><strong>출발 상태를 골라 한 클록 진행하기</strong><svg viewBox="0 0 480 184" role="img" aria-label="00은 01로, 01은 10으로, 10과 11은 00으로 이동한다">
+<defs><marker id="arrow" markerWidth="7" markerHeight="7" refX="6" refY="3" orient="auto"><path d="M0 0L6 3L0 6Z" fill="var(--muted)"/></marker></defs>
+<g marker-end="url(#arrow)" stroke="var(--muted)" stroke-width="2.5" fill="none">
+<path d="M184 67H268"/><path d="M331 67H417"/><path d="M450 98C450 173 153 173 153 99"/><path d="M62 67H121" stroke="var(--b)" stroke-dasharray="6 4"/>
+</g><g text-anchor="middle"><text x="91" y="44" style="fill:var(--b)">복구</text><text x="299" y="178">정상 순환</text></g>
+</svg><small>점선은 미사용 상태에서 복구하는 경로다. 리셋은 꺼져 있다.</small><nav></nav><output aria-live="polite"></output><script>
+const diagram=document.querySelector("svg"),nav=document.querySelector("nav"),out=document.querySelector("output");
+function choose(labels,initial,render){labels.forEach((x,i)=>{let btn=document.createElement('button');btn.textContent=x;btn.onclick=()=>{[...nav.children].forEach(b=>b.setAttribute('aria-pressed',String(b===btn)));render(i)};nav.append(btn)});nav.children[initial].click()}
+
+let original=diagram.innerHTML,labels=['00','01','10','11'];
+choose(labels,3,i=>{
+ let a=i>>1,b=i&1,n=((b&!a)<<1)|(!a&!b);
+ diagram.innerHTML=original+labels.map((q,k)=>'<circle cx="'+[153,300,450,31][k]+'" cy="67" r="28" fill="'+(k===i?'var(--a)':'var(--bg)')+'" stroke="'+(k===n?'var(--b)':'var(--a)')+'" stroke-width="'+(k===n?4:2)+'"/><text text-anchor="middle" x="'+[153,300,450,31][k]+'" y="74" style="font-size:22px;fill:'+(k===i?'var(--bg)':'var(--ink)')+'">'+q+'</text>').join('');
+ out.innerHTML='<b>현재 '+labels[i]+'</b> → <em>다음 '+labels[n]+'</em>　JA = '+b+', JB = '+(1-a)+', KA = KB = 1<br>'+['B만 0에서 1로 올라간다.','A는 1로 올라가고 B는 0으로 내려간다.','A가 0으로 내려가고 B는 0을 유지한다.','A와 B가 모두 1이다. 두 K가 1이므로 두 비트가 함께 0으로 내려간다.'][i];
+});</script></body></html>

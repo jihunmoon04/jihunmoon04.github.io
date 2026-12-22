@@ -1,0 +1,22 @@
+<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light dark"><title>8421 → 2421 변환기의 상위 비트</title>
+<style>
+:root{--ink:#1e3643;--bg:#f3f7f8;--line:#ccdadf;--a:#006c67;--b:#a94b1a;--muted:#526975;color-scheme:light}
+:root[data-theme="night"]{--ink:#e6eef2;--bg:#1e2b36;--line:#465866;--a:#69dcd1;--b:#ffa678;--muted:#bccfd9;color-scheme:dark}
+body{margin:0;background:var(--bg);color:var(--ink);padding:16px;font:15px/1.65 'Malgun Gothic',sans-serif;word-break:keep-all}
+strong{font-size:16px}svg{display:block;width:100%;max-width:660px;margin:8px auto;overflow:visible}svg text{font:600 16px Consolas,monospace;fill:var(--ink)}button{font:600 15px Consolas,monospace;background:transparent;color:var(--ink);padding:7px 10px;border:1px solid var(--line);border-radius:6px;cursor:pointer}button[aria-pressed=true]{color:var(--bg);background:var(--a);border-color:var(--a)}button:hover{border-color:var(--a)}nav{display:flex;gap:5px;flex-wrap:wrap;align-items:center;margin:8px 0}output{display:block;border-top:1px solid var(--line);padding-top:10px;font-size:14px}b{color:var(--a)}em{color:var(--b);font-style:normal;font-weight:700}small{color:var(--muted);font-size:13px}@media(max-width:480px){body{padding:10px}button{padding:6px 8px}svg text{font-size:19px}}
+</style>
+<body><strong>8421 → 2421 변환기의 상위 비트</strong><svg role="img" aria-label="8421 → 2421 변환기의 상위 비트" viewBox="0 0 430 265"></svg><small>행 AB · 열 CD　/　작은 숫자는 입력 번호다. 강조된 칸을 따라 항을 읽는다.</small><nav></nav><output aria-live="polite"></output><script>
+const diagram=document.querySelector("svg"),nav=document.querySelector("nav"),out=document.querySelector("output");
+function choose(labels,initial,render){labels.forEach((x,i)=>{let btn=document.createElement('button');btn.textContent=x;btn.onclick=()=>{[...nav.children].forEach(b=>b.setAttribute('aria-pressed',String(b===btn)));render(i)};nav.append(btn)});nav.children[initial].click()}
+
+const sets=[["10~15 무관","0000011111XXXXXX",[[8,9,10,11,12,13,14,15],[6,7,14,15],[5,7,13,15]],"<b>① A</b> + <em>② BC</em> + <b>③ BD</b>　A가 1인 여덟 칸을 한꺼번에 덮는다."],["10~15 출력 0","0000011111000000",[[8,9],[6,7],[5,7]],"<b>① AB′C′</b> + <em>② A′BC</em> + <b>③ A′BD</b>　유효한 다섯 칸만 덮는다."]],gray=[0,1,3,2],binary=n=>n.toString(2).padStart(2,'0');
+choose(sets.map(s=>s[0]),0,i=>{
+ const [label,ones,groups,caption]=sets[i];let h='<text x="4" y="26">AB / CD</text>';
+ gray.forEach((v,k)=>{h+='<text x="'+(127+k*84)+'" y="26">'+binary(v)+'</text><text x="40" y="'+(74+k*56)+'">'+binary(v)+'</text>'});
+ gray.forEach((a,r)=>gray.forEach((b,c)=>{
+ let n=4*a+b,hit=groups.map((g,k)=>g.includes(n)?k:-1).filter(k=>k>=0),x=96+c*84,y=40+56*r,col=hit[0]===1?'var(--b)':'var(--a)';
+ h+='<g transform="translate('+x+','+y+')"><rect width="78" height="50" rx="6" fill="'+col+'" fill-opacity="'+(hit.length?0.13:0)+'" stroke="'+(hit.length?col:'var(--line)')+'" stroke-width="2"/><text x="6" y="16" style="font-size:15px;fill:var(--muted)">'+n+'</text><text x="40" y="33" text-anchor="middle" style="font-size:23px">'+ones[n]+'</text>';
+ hit.forEach(k=>{h+='<text x="63" y="'+(15+15*k)+'" text-anchor="middle" style="fill:var(--'+(k===1?'b':'a')+');font-size:17px">'+['①','②','③'][k]+'</text>'});h+='</g>'
+ }));
+ diagram.innerHTML=h;out.innerHTML=caption;
+})</script></body></html>

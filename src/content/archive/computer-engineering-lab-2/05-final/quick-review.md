@@ -1,11 +1,12 @@
 ---
-title: "핵심 코드 패턴과 실습 점검표"
-course: '컴퓨터공학실험2'
-week: 'WEEK 22'
-summary: "Verilog 문법과 신호 극성, 상태 전이, 회로 검증 절차를 한곳에서 확인한다."
-updatedAt: 2026-12-02
+title: "디지털 회로 설계 공식과 FPGA 실습 점검표"
+course: "컴퓨터공학실험2"
+week: "NOTE 01"
+summary: "입력 규격부터 출력 관측 시점까지 설계와 검증 순서를 정리한다."
+updatedAt: 2026-12-22
 ---
 
+처음에는 오른쪽 열을 가리고 각 코드의 출력 폭과 동작을 말해 본다. 식을 기억해도 조건이 빠지면 아래 점검표에서 해당 회로로 돌아간다.
 
 ## 코드를 읽는 순서
 
@@ -30,13 +31,13 @@ updatedAt: 2026-12-02
 
 진리표에서 바꿀 출력 하나를 고른다. 변수 순서에 따라 10진 minterm을 이진수로 바꾼다. 축 순서 `00,01,11,10`을 쓴다. SOP는 1 묶음, POS는 0 묶음이다. 가장자리도 붙어 있다. 묶음에서 값이 바뀐 변수는 제거하고, 필수 셀이 모두 덮였는지 검사한다. 완성한 식은 유효 입력 전부를 돌리는 TB로 확인한다.
 
-## 마지막으로 직접 써 보기
+8421에서 2421로 변환하는 상위 비트 식을 구한다. 다음은 JK의 네 전이에 필요한 입력을 적고, 1101101에서 Mealy와 Moore의 출력을 언제 읽을지 표시한다.
 
-- `inv`와 `inv_tb`를 빈 화면에서 쓰고 200ns까지의 파형을 그린다.
-- 8421→2421의 `y[3]` 카르노맵을 채우고 SOP, POS, NAND 식을 각각 적는다.
-- 9주차의 AND/NAND 디코더에서 `AB=10`의 출력 순서를 적는다. MUX의 실습 선택은 `{b,a}`다.
-- 11주차의 RS 금지 입력, D 래치의 열린 구간, JK 토글을 상태표로 쓴다.
-- 12주차의 `0100→1011`, `1111→0000`과 `z`가 에지 전후에 어떻게 달라지는지 설명한다.
-- 13주차 시프트와 링, 존슨의 결합식에서 MSB가 서로 다른 이유를 설명한다.
+## 오류에서 원인으로 돌아가기
 
-[전체 코드](/archive/computer-engineering-lab-2/05-final/code-library) · [종합 연습 문제 다시 풀기](/archive/computer-engineering-lab-2/05-final/mock-exam)
+- 시뮬레이션만 맞으면 [핀과 활성 레벨](/archive/computer-engineering-lab-2/01-fpga-verilog/01-fpga), 첫 클록부터 X가 보이면 [초기화 순서](/archive/computer-engineering-lab-2/01-fpga-verilog/testbench)를 본다.
+- 15까지 맞고 16에서 틀리면 [첫 캐리를 포함한 보정](/archive/computer-engineering-lab-2/03-combinational/10-arithmetic), 1101 두 번째 검출만 놓치면 [검출 직후 상태](/archive/computer-engineering-lab-2/fsm/detector-design)를 본다.
+
+## 75분 종합 연습
+
+[개념 판단](/archive/computer-engineering-lab-2/05-final/mock-exam) 15분, [코드 완성](/archive/computer-engineering-lab-2/05-final/verilog-practice) 15분, [회로 설계](/archive/computer-engineering-lab-2/05-final/design-practice) 35분을 배정한다. 남은 10분 동안 비트 폭, 변수 순서, 클록 에지와 미사용 상태를 검산한다. 실행 결과가 다르면 [실습 자료실](/archive/computer-engineering-lab-2/05-final/code-library)에서 해당 버전의 RTL과 TB를 함께 찾는다.

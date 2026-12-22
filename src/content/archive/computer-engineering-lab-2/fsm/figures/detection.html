@@ -1,0 +1,30 @@
+<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light dark"><title>같은 입력을 두 출력으로 읽기</title>
+<style>
+:root{--ink:#1e3643;--bg:#f3f7f8;--line:#ccdadf;--a:#006c67;--b:#a94b1a;--muted:#526975;color-scheme:light}
+:root[data-theme="night"]{--ink:#e6eef2;--bg:#1e2b36;--line:#465866;--a:#69dcd1;--b:#ffa678;--muted:#bccfd9;color-scheme:dark}
+body{margin:0;background:var(--bg);color:var(--ink);padding:16px;font:15px/1.65 'Malgun Gothic',sans-serif;word-break:keep-all}
+strong{font-size:16px}svg{display:block;width:100%;max-width:660px;margin:8px auto;overflow:visible}svg text{font:600 16px Consolas,monospace;fill:var(--ink)}button{font:600 15px Consolas,monospace;background:transparent;color:var(--ink);padding:7px 10px;border:1px solid var(--line);border-radius:6px;cursor:pointer}button[aria-pressed=true]{color:var(--bg);background:var(--a);border-color:var(--a)}button:hover{border-color:var(--a)}nav{display:flex;gap:5px;flex-wrap:wrap;align-items:center;margin:8px 0}output{display:block;border-top:1px solid var(--line);padding-top:10px;font-size:14px}b{color:var(--a)}em{color:var(--b);font-style:normal;font-weight:700}small{color:var(--muted);font-size:13px}@media(max-width:480px){body{padding:10px}button{padding:6px 8px}svg text{font-size:19px}}
+</style>
+<body><strong>같은 입력을 두 출력으로 읽기</strong><svg role="img" aria-label="Mealy는 40~45 및 70~75 ns, Moore는 45~55 및 75~85 ns에서 1이다"></svg><small>예상 파형 · 첫 일곱 비트와 다음 0까지 표시했다. 상승 에지(ns)를 고르자.</small><nav></nav><output aria-live="polite"></output><script>
+const diagram=document.querySelector("svg"),nav=document.querySelector("nav"),out=document.querySelector("output");
+function choose(labels,initial,render){labels.forEach((x,i)=>{let btn=document.createElement('button');btn.textContent=x;btn.onclick=()=>{[...nav.children].forEach(b=>b.setAttribute('aria-pressed',String(b===btn)));render(i)};nav.append(btn)});nav.children[initial].click()}
+function draw(series,steps,selected,period,origin){
+ const w=480/steps, h=series.length*50+44;
+ diagram.setAttribute('viewBox','0 0 590 '+h);
+ let html='';
+ for(let i=0;i<=steps;i+=2){let x=98+i*w;html+='<path d="M'+x+' 24V'+h+'" stroke="var(--line)"/><text x="'+x+'" y="16" text-anchor="middle">'+(origin+i*period)+'</text>'}
+ html+='<text x="0" y="16">ns</text>';
+ series.forEach(([name,values,color],r)=>{
+ let y=36+50*r,d='M98 '+(y+28*(1-values[0]));
+ values.forEach((bit,i)=>{d+='V'+(y+28*(1-bit))+'H'+(98+(i+1)*w);if(bit)html+='<rect x="'+(98+i*w)+'" y="'+y+'" width="'+w+'" height="28" fill="var(--'+color+')" opacity=".09"/>'});
+ html+='<text x="0" y="'+(y+20)+'" style="fill:var(--'+color+')">'+name+'</text><path d="'+d+'" stroke="var(--'+color+')" fill="none" stroke-width="3"/>'
+ });
+ let x=98+selected*w;diagram.innerHTML=html+'<path d="M'+x+' 22V'+h+'" stroke="var(--b)" stroke-dasharray="5 4" stroke-width="2"/><path d="M'+(x-6)+' 21h12l-6 8z" fill="var(--b)"/>'
+}
+
+const input='11011010',states=['00','01','10','11','01','10','11','01','00'],step=f=>Array.from({length:16},(_,i)=>+f(i));
+let waves=[['CLK',step(i=>i%2),'muted'],['Input',step(i=>input[i>>1]),'muted'],['Mealy',step(i=>i===6||i===12),'a'],['Moore',step(i=>i===7||i===8||i===13||i===14),'b']];
+choose(Array.from({length:8},(_,i)=>15+10*i),3,i=>{
+ draw(waves,16,2*i+1,5,10);
+ let j=i*2;out.innerHTML='입력 '+input[i]+'　상태 '+states[i]+' → '+states[i+1]+'<br><b>Mealy '+waves[2][1][j]+' → '+waves[2][1][j+1]+'</b>　<em>Moore '+waves[3][1][j]+' → '+waves[3][1][j+1]+'</em>　'+(i===3||i===6?'검출한 뒤 끝의 1을 기억한다.':'이번 에지에 새로 검출된 패턴은 없다.');
+});</script></body></html>

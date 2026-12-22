@@ -1,0 +1,30 @@
+<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light dark"><title>같은 D 입력에서 서로 다른 저장 시점</title>
+<style>
+:root{--ink:#1e3643;--bg:#f3f7f8;--line:#ccdadf;--a:#006c67;--b:#a94b1a;--muted:#526975;color-scheme:light}
+:root[data-theme="night"]{--ink:#e6eef2;--bg:#1e2b36;--line:#465866;--a:#69dcd1;--b:#ffa678;--muted:#bccfd9;color-scheme:dark}
+body{margin:0;background:var(--bg);color:var(--ink);padding:16px;font:15px/1.65 'Malgun Gothic',sans-serif;word-break:keep-all}
+strong{font-size:16px}svg{display:block;width:100%;max-width:660px;margin:8px auto;overflow:visible}svg text{font:600 16px Consolas,monospace;fill:var(--ink)}button{font:600 15px Consolas,monospace;background:transparent;color:var(--ink);padding:7px 10px;border:1px solid var(--line);border-radius:6px;cursor:pointer}button[aria-pressed=true]{color:var(--bg);background:var(--a);border-color:var(--a)}button:hover{border-color:var(--a)}nav{display:flex;gap:5px;flex-wrap:wrap;align-items:center;margin:8px 0}output{display:block;border-top:1px solid var(--line);padding-top:10px;font-size:14px}b{color:var(--a)}em{color:var(--b);font-style:normal;font-weight:700}small{color:var(--muted);font-size:13px}@media(max-width:480px){body{padding:10px}button{padding:6px 8px}svg text{font-size:19px}}
+</style>
+<body><strong>같은 D 입력에서 서로 다른 저장 시점</strong><svg role="img" aria-label="CLK가 높은 7 ns에 D를 내리면 래치만 0이 되고 플립플롭은 15 ns에 0이 된다"></svg><small>초기 Q는 모두 0이다. 1 ns 간격의 예상 파형에서 관측 시각을 고르자.</small><nav></nav><output aria-live="polite"></output><script>
+const diagram=document.querySelector("svg"),nav=document.querySelector("nav"),out=document.querySelector("output");
+function choose(labels,initial,render){labels.forEach((x,i)=>{let btn=document.createElement('button');btn.textContent=x;btn.onclick=()=>{[...nav.children].forEach(b=>b.setAttribute('aria-pressed',String(b===btn)));render(i)};nav.append(btn)});nav.children[initial].click()}
+function draw(series,steps,selected,period,origin){
+ const w=480/steps, h=series.length*50+44;
+ diagram.setAttribute('viewBox','0 0 590 '+h);
+ let html='';
+ for(let i=0;i<=steps;i+=2){let x=98+i*w;html+='<path d="M'+x+' 24V'+h+'" stroke="var(--line)"/><text x="'+x+'" y="16" text-anchor="middle">'+(origin+i*period)+'</text>'}
+ html+='<text x="0" y="16">ns</text>';
+ series.forEach(([name,values,color],r)=>{
+ let y=36+50*r,d='M98 '+(y+28*(1-values[0]));
+ values.forEach((bit,i)=>{d+='V'+(y+28*(1-bit))+'H'+(98+(i+1)*w);if(bit)html+='<rect x="'+(98+i*w)+'" y="'+y+'" width="'+w+'" height="28" fill="var(--'+color+')" opacity=".09"/>'});
+ html+='<text x="0" y="'+(y+20)+'" style="fill:var(--'+color+')">'+name+'</text><path d="'+d+'" stroke="var(--'+color+')" fill="none" stroke-width="3"/>'
+ });
+ let x=98+selected*w;diagram.innerHTML=html+'<path d="M'+x+' 22V'+h+'" stroke="var(--b)" stroke-dasharray="5 4" stroke-width="2"/><path d="M'+(x-6)+' 21h12l-6 8z" fill="var(--b)"/>'
+}
+
+let bits=fn=>Array.from({length:20},(_,i)=>+fn(i));
+let signals=[['CLK = E',bits(i=>i%10>=5),'muted'],['D',bits(i=>i>=2&&i<7),'muted'],['Latch',bits(i=>i>=5&&i<7),'a'],['D FF',bits(i=>i>=5&&i<15),'b']];
+choose(['2 ns','5 ns','7 ns','10 ns','15 ns'],2,i=>{
+ let j=[2,5,7,10,15][i];draw(signals,20,j,1,0);
+ out.innerHTML='<b>래치 '+signals[2][1][j]+'</b>　<em>D FF '+signals[3][1][j]+'</em>　'+['두 소자 모두 아직 D를 전달하지 않는다.','E가 열리고 상승 에지가 발생해 둘 다 1이다.','열린 래치만 D의 변화를 반영한다.','래치가 닫히고 FF는 상승 에지를 기다린다.','둘 다 현재 D인 0을 반영한다.'][i]
+});</script></body></html>

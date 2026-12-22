@@ -1,11 +1,12 @@
 ---
-title: "NAND·NOR·XOR·AOI · 부정 위치 검증"
-course: '컴퓨터공학실험2'
-week: 'WEEK 04'
-summary: "다중입력 게이트와 연쇄 버전이 언제 다른지 완전탐색한다."
-updatedAt: 2026-12-03
+title: "NAND·NOR 연쇄 회로와 XOR·AOI 출력 비교"
+course: "컴퓨터공학실험2"
+week: "NOTE 03"
+summary: "4주차 · 모든 입력이 같은 경우에는 보이지 않는 차이를 반례로 찾고, 스위치 순서와 LED 출력을 대조한다."
+updatedAt: 2026-12-22
 ---
 
+AND는 입력의 묶는 순서를 바꿔도 값이 같다. NAND와 NOR는 묶을 때마다 한 번씩 뒤집힌다. 한편 XOR는 1의 개수가 홀수인지 계산하므로 입력을 나눠 묶어도 각 묶음의 홀짝을 다시 합칠 수 있다.
 
 ## 출력 하나로 줄이는 연산
 
@@ -16,7 +17,7 @@ updatedAt: 2026-12-03
 | XOR4 | `^v`. 1이 홀수 개면 1 |
 | AOI | `e=a&b; f=c&d; g=~(e\|f);`. 두 곱 항이 모두 0이어야 최종값 1 |
 
-직렬 NAND는 첫 단계부터 반전한다. 제출 RTL `lab4_nand4`는 `e=~(a&b)`, `f=~(e&c)`, `g=~(f&d)`다. 입력 `1111`에서 `e,f,g=0,1,0`으로 직접형과 우연히 일치한다. `0011`에서는 `1,0,1`이지만 차이를 드러내는 입력인 `1101`에서는 `0,1,0`이다. 이때 직접 NAND4는 1이다. NOR도 단계 사이에 보수가 있으면 일반 결합법칙을 적용할 수 없다. XOR는 반전에 의한 이 문제가 없어서 `((a^b)^c)^d`와 직접형의 최종값이 같다. **직접형과 동등한 2입력 NAND 구현**은 각 중간 AND가 필요할 때 NAND 출력을 한 번 더 반전하고, 최종 단계에서만 부정이 남도록 연결한다.
+NAND를 연쇄 연결하면 중간 단계마다 반전이 들어간다. 1111을 넣으면 직접형과 연쇄형이 둘 다 0이어서 차이를 발견하지 못한다. 중간 결과를 바꾸고 마지막 입력을 1로 유지하는 반례가 필요하다.
 
 **입력 1101을 계산해 보기.** 직접 NAND4는 네 입력의 AND가 0이므로 1을 출력한다. 직렬형은 앞 단계의 결과가 이미 반전되어 다음 입력으로 들어간다. `e=~(1&1)=0`, `f=~(0&0)=1`, `g=~(1&1)=0` 순서로 계산된다.
 
@@ -46,7 +47,7 @@ endmodule
 
 - `lab4_nand3/4`, `lab4_nor3/4`은 `sw[0]`부터 A, B, C, D로 배정한다. 반면 `{a,b,c,d}`에서는 맨 오른쪽의 d가 최하위 비트다.
 - `lab4_xor4`, `lab4_aoi4`에서 세 중간·최종 출력은 개별 인덱스 `led[0]`, `led[1]`, `led[2]`이고 `led[3]`은 사용하지 않으므로 0이다.
-- 재현 TB는 3입력 8개와 4입력 16개 조합을 전부 검사한다. 작업본 TB는 LED 버스를 읽으므로 중간 신호도 파형에 추가할 수 있다.
+- 재현 TB는 4비트 입력 16개를 순회하며 3비트의 8가지 조합도 포함한다. 작업본 TB는 LED 버스를 읽으므로 중간 신호도 파형에 추가할 수 있다.
 - AOI에서 `a=b=1,c=d=0`이면 `e=1,f=0,g=0`이다. 부정 기호 하나가 빠지면 같은 입력에서 `g=1`이 되어 바로 확인할 수 있다.
 
 `lecture_gates_tb.v`는 16개 입력을 순회한다. XOR와 AOI는 모든 입력에서 두 코드의 결과를 비교하고 NAND와 NOR는 차이가 드러나는 입력을 따로 확인한다. `2'b10`에서 왼쪽 비트는 직접형, 오른쪽 비트는 연쇄형이다.
@@ -103,18 +104,13 @@ module lab4_nand4 (
 endmodule
 ```
 
-```tcl
-# For the four-bit Lab 4 designs with sw[3:0] and led[3:0].
-set_property -dict {PACKAGE_PIN J4 IOSTANDARD LVCMOS33} [get_ports {sw[0]}]
-set_property -dict {PACKAGE_PIN L3 IOSTANDARD LVCMOS33} [get_ports {sw[1]}]
-set_property -dict {PACKAGE_PIN K3 IOSTANDARD LVCMOS33} [get_ports {sw[2]}]
-set_property -dict {PACKAGE_PIN M2 IOSTANDARD LVCMOS33} [get_ports {sw[3]}]
-set_property -dict {PACKAGE_PIN F15 IOSTANDARD LVCMOS33} [get_ports {led[0]}]
-set_property -dict {PACKAGE_PIN F13 IOSTANDARD LVCMOS33} [get_ports {led[1]}]
-set_property -dict {PACKAGE_PIN F14 IOSTANDARD LVCMOS33} [get_ports {led[2]}]
-set_property -dict {PACKAGE_PIN F16 IOSTANDARD LVCMOS33} [get_ports {led[3]}]
-```
+핀 제약은 자료실의 XDC에서 `sw[0]`과 `led[0]`부터 확인한다.
 
-**연습** `a,b,c,d=1,1,0,1`일 때 직접형 XOR4는 `1`, 직접형 NAND4도 `1`, 직렬 NAND4는 `0`이다. 각각 어느 중간 연산에서 다른 결과가 나오는지 적어 본다.
+<details>
+<summary>확인 문제 · 2입력 NAND만으로 정확한 NAND4를 만들려면?</summary>
+
+a와 b, c와 d를 각각 NAND한 뒤 각 출력마다 NAND 하나를 더 써서 그 두 입력에 같은 값을 넣어 반전한다. 이렇게 복원한 ab와 cd에 마지막 NAND를 적용한다. 1101에서 중간 곱은 1과 0이고 최종값은 1이다.
+
+</details>
 
 [파일 다운로드와 추가 실습 버전](/archive/computer-engineering-lab-2/05-final/code/w04.html)

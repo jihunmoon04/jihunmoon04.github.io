@@ -31,7 +31,7 @@ pre{margin:0;padding:.9rem;overflow:auto;background:var(--well);font-size:.87rem
 <body><main>
 <div class="top-nav"><p><a href="../code-library">전체 코드 목록</a> · <a href="/archive/computer-engineering-lab-2/04-sequential/11-storage">11주차 실습 해설</a></p><button type="button" id="theme-toggle" class="theme-btn">야간판</button></div>
 <h1>11주차 · RS·D·JK 래치와 플립플롭</h1>
-<nav aria-label="주차별 코드"><a href="w01.html">1주</a> <a href="w02.html">2주</a> <a href="w03.html">3주</a> <a href="w04.html">4주</a> <a href="w05.html">5주</a> <a href="w06.html">6주</a> <a href="w07.html">7주</a> <a href="w08.html">8주</a> <a href="w09.html">9주</a> <a href="w10.html">10주</a> <a href="w11.html" aria-current="page">11주</a> <a href="w12.html">12주</a> <a href="w13.html">13주</a></nav>
+<nav aria-label="주차별 코드"><a href="w01.html">1주</a> <a href="w02.html">2주</a> <a href="w03.html">3주</a> <a href="w04.html">4주</a> <a href="w05.html">5주</a> <a href="w06.html">6주</a> <a href="w07.html">7주</a> <a href="w08.html">8주</a> <a href="w09.html">9주</a> <a href="w10.html">10주</a> <a href="w11.html" aria-current="page">11주</a> <a href="w12.html">12주</a> <a href="w13.html">13주</a> <a href="w14.html">14주</a></nav>
 <p>파일명을 눌러 코드를 펼칩니다. 같은 내용이 여러 위치에 있으면 한 번 표시하고 원래 파일명을 함께 표시합니다.</p>
 <p><a href="week-11-code.zip" download>이 주차 코드 ZIP 다운로드</a></p>
 <label for="search">파일명 또는 경로 검색</label><input type="search" id="search" placeholder="예: _tb.v, constraints">
@@ -1396,7 +1396,7 @@ run all
 close_vcd
 save_wave_config d_ff.wcfg
 quit
-</code></pre></details><details id="src-40f287281919" data-search="project/week11_three_practice/register_practice.tcl"><summary><code>register_practice.tcl</code> <small>Vivado 작업본</small></summary><p class="path">project/week11_three_practice/register_practice.tcl</p><div class="toolbar"><button type="button" class="copy">코드 복사</button><a href="#src-40f287281919">이 파일 링크</a></div><pre><code>set root {D:/vivado-workspace/week11}
+</code></pre></details><details id="src-40f287281919" data-search="project/week11_three_practice/register_practice.tcl"><summary><code>register_practice.tcl</code> <small>Vivado 작업본</small></summary><p class="path">project/week11_three_practice/register_practice.tcl</p><div class="toolbar"><button type="button" class="copy">코드 복사</button><a href="#src-40f287281919">이 파일 링크</a></div><pre><code>set root [file normalize [file join [file dirname [info script]] .. week11]]
 set project_file [file join $root week11.xpr]
 open_project $project_file
 foreach name {sr_latch_nand sr_latch_nor} {
@@ -1448,7 +1448,7 @@ run all
 close_vcd
 quit
 </code></pre></details><details id="src-86844483b32c" data-search="original/실습파일/run_simulations.ps1"><summary><code>run_simulations.ps1</code> <small>주차 실습·제출 폴더</small></summary><p class="path">original/실습파일/run_simulations.ps1</p><div class="toolbar"><button type="button" class="copy">코드 복사</button><a href="#src-86844483b32c">이 파일 링크</a></div><pre><code>param(
-    [string]$VivadoBin = &#x27;D:\AMD\2026.1\Vivado\bin&#x27;,
+    [string]$VivadoBin = $env:VIVADO_BIN,
     [string]$OutputDir = (Join-Path $PSScriptRoot &#x27;simulation&#x27;)
 )
 
@@ -1512,7 +1512,7 @@ quit
     }
 }
 </code></pre></details><details id="src-83695e18f36e" data-search="original/실습파일/v2/run_simulations.ps1"><summary><code>run_simulations.ps1</code> <small>주차 실습·제출 폴더</small></summary><p class="path">original/실습파일/v2/run_simulations.ps1</p><div class="toolbar"><button type="button" class="copy">코드 복사</button><a href="#src-83695e18f36e">이 파일 링크</a></div><pre><code>param(
-    [string]$VivadoBin = &#x27;D:\AMD\2026.1\Vivado\bin&#x27;,
+    [string]$VivadoBin = $env:VIVADO_BIN,
     [string]$OutputDir = (Join-Path $PSScriptRoot &#x27;simulation&#x27;)
 )
 

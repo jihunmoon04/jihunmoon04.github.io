@@ -1,30 +1,40 @@
 ---
-title: "학습 가이드"
-course: '컴퓨터공학실험2'
-week: 'WEEK 00'
-summary: "1~13주차에 설계한 회로를 파형과 보드에서 검증하고 유형별 연습 문제를 푼다."
-updatedAt: 2026-12-03
+title: "컴퓨터공학실험2 학습 가이드와 주차별 실습 목록"
+course: "컴퓨터공학실험2"
+week: "NOTE 00"
+summary: "1~14주차 실습, 회로 설계 복습, 종합 연습으로 이어지는 학습 순서와 코드 자료를 안내한다."
+updatedAt: 2026-12-22
 ---
 
+**회로를 그린 뒤 예상 파형을 먼저 적는다.** 입력 하나를 골라 각 신호가 언제 바뀌는지 표시하고 테스트벤치를 실행한다. 두 결과가 다를 때는 처음 어긋난 신호부터 찾는다.
 
-이 과목에서는 **회로의 요구사항을 Verilog로 옮기고, 테스트벤치와 FPGA 보드에서 같은 동작을 확인**한다. 먼저 RTL의 포트와 결과를 자기 말로 설명하고, 입력을 한 줄씩 바꾸며 파형을 손으로 예측한다. 코드와 보드 제약을 확인한 뒤, 종합 연습 문제를 풀며 예상한 동작과 실제 결과를 비교한다.
+## 학습 목적에 따른 시작점
+
+- **개념부터 공부할 때** · [FPGA와 Vivado](/archive/computer-engineering-lab-2/01-fpga-verilog/01-fpga)에서 출발해 논리식, 조합회로, 저장 소자, FSM 순서로 읽는다.
+- **실습을 다시 할 때** · 아래 주차별 노트에서 입출력을 확인하고 [실습 자료실](/archive/computer-engineering-lab-2/05-final/code-library)에서 같은 버전의 RTL과 TB를 고른다.
+- **설계 과정을 복습할 때** · [대입 시점](/archive/computer-engineering-lab-2/01-fpga-verilog/assignment-timing) → [무관항](/archive/computer-engineering-lab-2/logic-minimization/dont-care) → [여기표](/archive/computer-engineering-lab-2/04-sequential/ff-tables) → [회로 분석](/archive/computer-engineering-lab-2/sequential-design/circuit-analysis) → [계수기 설계](/archive/computer-engineering-lab-2/sequential-design/mod3-jk) → [검출기 설계](/archive/computer-engineering-lab-2/fsm/detector-design) 순서로 표와 식을 직접 만든다.
 
 ## 단원과 전체 코드
 
-| 자료 | 실습에서 할 일 |
-|---|---|
-| [1주차 FPGA·Vivado](/archive/computer-engineering-lab-2/01-fpga-verilog/01-fpga) | 프로젝트부터 XDC, bitstream, 보드 검증까지 설명한다. |
-| [2주차 Verilog와 시뮬레이션](/archive/computer-engineering-lab-2/01-fpga-verilog/02-verilog) | RTL과 TB를 읽고 연산 폭, 이벤트, 에지, 할당을 해석한다. |
-| [3주차 AND·OR·NOT](/archive/computer-engineering-lab-2/02-gates/03-basic-gates) · [4주차 NAND·NOR·XOR](/archive/computer-engineering-lab-2/02-gates/04-derived-gates) · [5주차 드모르간·비교기](/archive/computer-engineering-lab-2/02-gates/05-demorgan) | 중간 신호와 최종 신호를 구별하고 두 구현을 비교한다. |
-| [6주차 1비트 연산·코드 변환](/archive/computer-engineering-lab-2/03-combinational/06-code-converter) · [7주차 패리티·비교기](/archive/computer-engineering-lab-2/03-combinational/07-parity) · [8주차 7세그먼트](/archive/computer-engineering-lab-2/03-combinational/08-segment) | 출력별 카르노맵을 작성하고 비트 순서와 극성을 검사한다. |
-| [9주차 디코더·MUX](/archive/computer-engineering-lab-2/03-combinational/09-decoder-mux) · [10주차 4비트 연산](/archive/computer-engineering-lab-2/03-combinational/10-arithmetic) | 선택, 자리올림, 빌림, BCD 보정을 코드와 파형에서 추적한다. |
-| [11주차 래치·플립플롭](/archive/computer-engineering-lab-2/04-sequential/11-storage) · [12주차 카운터](/archive/computer-engineering-lab-2/04-sequential/12-counter) · [13주차 시프트·링·업다운](/archive/computer-engineering-lab-2/04-sequential/13-shift-register) | 활성 에지에 맞춰 상태를 추적하고 리셋·유지·순환을 검증한다. |
-| [전체 코드 찾아보기](/archive/computer-engineering-lab-2/05-final/code-library) | 주차별 실습 노트에서 읽은 예제의 파일과 추가 실습 버전을 찾거나 ZIP으로 받는다. |
-| [종합 연습 문제](/archive/computer-engineering-lab-2/05-final/mock-exam) · [실습 점검표](/archive/computer-engineering-lab-2/05-final/quick-review) | O/X, 주관식, 카르노맵, Verilog 빈칸을 먼저 풀고 해설로 확인한다. |
+| 주차 | 대표 노트 | 확인할 내용 | 소스 |
+|---:|---|---|---|
+| 1 | [FPGA와 핀 제약](/archive/computer-engineering-lab-2/01-fpga-verilog/01-fpga) | 버튼과 LED 극성 | [보기](/archive/computer-engineering-lab-2/05-final/code/w01.html) |
+| 2 | [Verilog 모듈](/archive/computer-engineering-lab-2/01-fpga-verilog/02-verilog) | 시뮬레이션 시간 | [보기](/archive/computer-engineering-lab-2/05-final/code/w02.html) |
+| 3 | [AND·OR·NOT](/archive/computer-engineering-lab-2/02-gates/03-basic-gates) | 중간 출력 E·F | [보기](/archive/computer-engineering-lab-2/05-final/code/w03.html) |
+| 4 | [NAND·NOR·XOR](/archive/computer-engineering-lab-2/02-gates/04-derived-gates) | 직접형과 연쇄형 | [보기](/archive/computer-engineering-lab-2/05-final/code/w04.html) |
+| 5 | [드모르간 법칙](/archive/computer-engineering-lab-2/02-gates/05-demorgan) | 1비트 비교 | [보기](/archive/computer-engineering-lab-2/05-final/code/w05.html) |
+| 6 | [가감산과 2421 변환](/archive/computer-engineering-lab-2/03-combinational/06-code-converter) | BCD 무관항 | [보기](/archive/computer-engineering-lab-2/05-final/code/w06.html) |
+| 7 | [패리티와 비교기](/archive/computer-engineering-lab-2/03-combinational/07-parity) | 이중 오류 | [보기](/archive/computer-engineering-lab-2/05-final/code/w07.html) |
+| 8 | [7세그먼트](/archive/computer-engineering-lab-2/03-combinational/08-segment) | ABCDEFG 순서와 자리 | [보기](/archive/computer-engineering-lab-2/05-final/code/w08.html) |
+| 9 | [디코더와 MUX](/archive/computer-engineering-lab-2/03-combinational/09-decoder-mux) | 선택 비트 순서 | [보기](/archive/computer-engineering-lab-2/05-final/code/w09.html) |
+| 10 | [4비트·BCD 가산기](/archive/computer-engineering-lab-2/03-combinational/10-arithmetic) | 캐리와 빌림 | [보기](/archive/computer-engineering-lab-2/05-final/code/w10.html) |
+| 11 | [래치와 FF](/archive/computer-engineering-lab-2/04-sequential/11-storage) | 여기표 | [보기](/archive/computer-engineering-lab-2/05-final/code/w11.html) |
+| 12 | [세 종류의 계수기](/archive/computer-engineering-lab-2/04-sequential/12-counter) | 미사용 상태 복구 | [보기](/archive/computer-engineering-lab-2/05-final/code/w12.html) |
+| 13 | [시프트와 링](/archive/computer-engineering-lab-2/04-sequential/13-shift-register) | 되먹임과 초기값 | [보기](/archive/computer-engineering-lab-2/05-final/code/w13.html) |
+| 14 | [1101 검출기](/archive/computer-engineering-lab-2/fsm/14-sequence-detector) | Mealy와 Moore | [보기](/archive/computer-engineering-lab-2/05-final/code/w14.html) |
 
 ## 자료를 읽는 기준
 
-- 주차 번호는 실습 자료의 파일명을 기준으로 한다. 같은 주제의 코드와 파형은 실습 이름으로 찾을 수 있다.
-- 파일의 역할은 RTL(설계), TB(자극·검증), XDC(물리 핀·타이밍), Tcl·PowerShell(빌드·실행)이다. 코드 자료에는 제출본과 동작이 다른 작업본, 강의 예시를 재현한 코드를 함께 실었다.
-- 주차별 실습 노트는 동작을 설명한 자리에서 RTL을, 검증 단계에서 테스트벤치를 보여 준다. 실행할 때 같은 실험의 RTL·TB를 골라 추가한다. 같은 모듈 이름의 여러 버전을 한 프로젝트에 함께 추가하면 중복 정의가 생긴다.
-- 예상 파형의 표는 값을 읽는 시점을 기준으로 한다. 보드 검증에서는 같은 입력 조합을 DIP 스위치로 주거나 버튼을 한 번 눌러 LED·7세그먼트에서 비교한다.
+RTL은 설계 회로, TB는 입력과 검사를 담당한다. XDC에는 보드의 핀과 타이밍 제약이 있다. 그림의 예상 파형과 제출 시뮬레이션 캡처를 구분해 읽고, 보드에서는 신호가 켜지는 극성과 표시를 유지하는 회로도 확인한다.
+
+실습을 마쳤다면 [점검표](/archive/computer-engineering-lab-2/05-final/quick-review)에서 약한 부분을 찾고 [개념 판단](/archive/computer-engineering-lab-2/05-final/mock-exam), [코드 완성](/archive/computer-engineering-lab-2/05-final/verilog-practice), [종합 설계](/archive/computer-engineering-lab-2/05-final/design-practice)를 차례로 풀어 본다.

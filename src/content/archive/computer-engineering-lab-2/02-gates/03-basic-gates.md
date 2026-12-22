@@ -1,11 +1,12 @@
 ---
-title: "AND·OR·NOT · 중간 신호를 파형으로 읽기"
-course: '컴퓨터공학실험2'
-week: 'WEEK 03'
-summary: "다중 입력과 캐스케이드 구현을 같은 테스트 조건에서 비교한다."
-updatedAt: 2026-12-03
+title: "AND·OR·NOT 게이트와 다입력 회로의 진리표 검증"
+course: "컴퓨터공학실험2"
+week: "NOTE 02"
+summary: "3주차 · 같은 함수를 직접식과 2입력 게이트로 구현하고, 중간 출력과 최종 출력을 분리해 검사한다."
+updatedAt: 2026-12-22
 ---
 
+네 스위치 중 하나를 껐더니 최종 LED는 꺼지고 앞의 LED 두 개는 그대로 켜져 있다. 4입력 AND의 중간값까지 표시했다면 입력 1110에서 나타나는 정상 동작이다. 어느 LED가 어느 식에 해당하는지 정하고 파형을 읽어 보자.
 
 ## 회로에서 Verilog로
 
@@ -64,40 +65,16 @@ endmodule
 `tb_and4_b.v`는 `and4_b`를 연결하고 정수 `i`로 입력 네 비트를 만든다. 출력 `e,f,g`를 모두 파형 창에 올린다.
 
 ```verilog
-`timescale 1ns / 1ps
-
-module tb_and4_b;
-    reg a, b, c, d;
-    wire e, f, g;
-
-    and4_b uut (
-        .a(a),
-        .b(b),
-        .c(c),
-        .d(d),
-        .e(e),
-        .f(f),
-        .g(g)
-    );
-
-    integer i;
-
-    initial begin
-        a = 0; b = 0; c = 0; d = 0;
-        #20;
-
-        for (i = 0; i < 16; i = i + 1) begin
-            {a, b, c, d} = i;
-            #20;
-        end
-
-        #20;
-        $finish;
-    end
-endmodule
+// tb_and4_b에서 반복문을 대체하는 예
+for (i = 0; i < 16; i = i + 1) begin
+    {a,b,c,d} = i;
+    #1;
+    if (g !== (&{a,b,c,d})) $fatal(1, "AND mismatch");
+    #19;
+end
 ```
 
-`{a,b,c,d}=i;`는 `i`의 하위 4비트를 왼쪽부터 나눠 준다. `i=9`이면 `1001`이며 `a`가 MSB다. `tb_and4_b`는 초기 0000을 20ns 유지한 후, `for` 루프로 다시 0000부터 각 20ns간 준다. 따라서 파형의 첫 0000 구간이 40ns인 것은 정상이다. 입력을 전부 비교할 때는 `g !== (&{a,b,c,d})`처럼 기대 모델과 비교할 수 있다. `out1`과 `out2`를 함께 기록할 때도 같은 입력·시점의 **최종** 신호끼리 비교한다.
+`{a,b,c,d}=i;`는 `i`의 하위 4비트를 왼쪽부터 나눠 준다. `i=9`이면 `1001`이며 `a`가 MSB다. `tb_and4_b`는 초기 0000을 20ns 유지한 후, `for` 루프로 다시 0000부터 각 20ns간 준다. 따라서 파형의 첫 0000 구간이 40ns인 것은 정상이다.
 
 | A B C D | AND E F G | OR E F G |
 |---|---|---|
@@ -106,46 +83,7 @@ endmodule
 | 1 1 0 1 | 1 0 0 | 1 1 1 |
 | 1 1 1 1 | 1 1 1 | 1 1 1 |
 
-직접형도 함께 검증할 때는 다음 코드의 `direct_y`와 `cascaded_y`를 비교한다. 각 벡터는 왼쪽부터 3입력 AND, 4입력 AND, 3입력 OR, 4입력 OR의 결과를 담는다.
-
-```verilog
-module lecture_and_or (
-    input wire [3:0] v,
-    output wire [3:0] direct_y, cascaded_y
-);
-    wire and2 = v[3] & v[2];
-    wire or2 = v[3] | v[2];
-
-    assign direct_y = {(&v[3:1]), (&v), (|v[3:1]), (|v)};
-    assign cascaded_y[3] = and2 & v[1];
-    assign cascaded_y[2] = cascaded_y[3] & v[0];
-    assign cascaded_y[1] = or2 | v[1];
-    assign cascaded_y[0] = cascaded_y[1] | v[0];
-endmodule
-```
-
-이 자동 검사 TB는 같은 입력에서 두 출력 버스가 다르면 해당 벡터를 출력한다. 파형에서 확인한 등가 관계를 코드로 검사한 것이다.
-
-```verilog
-`timescale 1ns/1ps
-module lecture_and_or_tb;
-    reg [3:0] v;
-    wire [3:0] direct_y, cascaded_y;
-    integer i;
-    lecture_and_or dut(v,direct_y,cascaded_y);
-    initial begin
-        for (i=0; i<16; i=i+1) begin
-            v=i[3:0]; #1;
-            if (direct_y !== cascaded_y)
-                $fatal(1, "mismatch v=%b", v);
-        end
-        $display("PASS lecture_and_or_tb");
-        $finish;
-    end
-endmodule
-```
-
-**파형 한 구간 따라가기.** 이 TB는 처음 20 ns 동안 `0000`을 준 뒤 루프의 `i=0`에서 같은 값을 20 ns 더 유지한다. `i=1`이 대입되는 40 ns에는 `{a,b,c,d}=0001`이다. AND형에서는 `e=0, f=0, g=0`을 읽는다. 같은 입력을 OR형에 주면 앞의 세 입력은 모두 0이어서 `e=f=0`이고, 마지막 `d=1` 때문에 `g=1`이다.
+**파형 읽기.** 원본 TB에서 i=1이 되는 40 ns에는 0001이 들어온다. AND는 e, f, g가 모두 0이다. OR는 앞의 세 입력이 0이어서 e와 f는 그대로지만 마지막 d가 1이어서 g가 올라간다. 자동 검사용 전체 모듈은 자료실의 `lecture_and_or_tb`에서 확인할 수 있다.
 
 ## FPGA 핀 연결
 
@@ -164,6 +102,11 @@ set_property -dict {PACKAGE_PIN F14 IOSTANDARD LVCMOS33} [get_ports {g}]
 
 최종 논리값이 같아도 실제 전파 지연이 같다고 단정할 수 없다. 평균 전파 지연은 `(tPHL+tPLH)/2`이고, RTL Behavioral Simulation의 무지연 모델과 실제 경로의 지연을 구별한다. 구현 단계에서 LUT 최적화로 두 구현이 유사해질 수도 있다. 핀 지정과 다운로드 순서는 [1주차](/archive/computer-engineering-lab-2/01-fpga-verilog/01-fpga)에서 확인한다.
 
-**연습** 4입력 OR에 `0001`을 주면 `e=0,f=0,g=1`이다. 같은 조건을 AND에 주면 `0,0,0`이다. TB에서 이 입력이 `i=1`에 해당하는 이유를 설명해 보자.
+<details>
+<summary>확인 문제 · 1110과 1101을 AND 회로의 LED로 구별할 수 있을까?</summary>
+
+두 입력 모두 g는 0이다. 1110의 e, f는 1, 1이고 1101의 e, f는 1, 0이다. 세 번째 입력까지 계산한 f를 보면 구별할 수 있다.
+
+</details>
 
 [파일 다운로드와 추가 실습 버전](/archive/computer-engineering-lab-2/05-final/code/w03.html)

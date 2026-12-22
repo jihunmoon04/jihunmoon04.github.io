@@ -1,11 +1,12 @@
 ---
-title: "1비트 가산·감산과 8421→2421 변환"
-course: '컴퓨터공학실험2'
-week: 'WEEK 06'
-summary: "진리표에서 Verilog로 옮기고 SOP·POS와 NAND·NOR 구현을 대조한다."
-updatedAt: 2026-12-03
+title: "1비트 가감산기와 8421 BCD → 2421 코드 변환"
+course: "컴퓨터공학실험2"
+week: "NOTE 01"
+summary: "6주차 · 자리올림과 빌림을 구분하고 2421 출력 네 비트를 각각 NAND와 NOR로 구현해 유효한 열 개 입력에서 대조한다."
+updatedAt: 2026-12-22
 ---
 
+한 자리에서 1+1은 합이 0이고 올림이 1이다. 같은 두 입력으로 1−1을 계산하면 차도 0이지만 빌림은 없다. 결과 비트만 비교하면 두 회로를 구별할 수 없다. 코드 변환에서도 네 출력 비트가 각각 어떤 조건에서 켜지는지 따로 본다.
 
 ## 가산기와 감산기
 
@@ -16,118 +17,41 @@ updatedAt: 2026-12-03
 | Half Subtractor | `d=a^b` | `b_out=~a&b` |
 | Full Subtractor | `p=a^b; d=p^bin;` | `b_out=(~a&b) \| (~p&bin)` |
 
-### 반가산기와 반감산기
-
 두 모듈은 결과 비트를 XOR로 구한다. 반가산기의 자리올림은 두 입력이 모두 1일 때, 반감산기의 빌림은 `0-1`일 때 켜진다.
 
+전가산기와 전감산기는 이전 자리의 `cin` 또는 `bin`까지 받는다.
+
 ```verilog
-`timescale 1ns / 1ps
+// full_adder 내부
+assign ab = a ^ b;
+assign s = ab ^ cin;
+assign cout = (a & b) | (ab & cin);
 
-module half_adder(
-    input  wire a,
-    input  wire b,
-    output wire s,
-    output wire c
-);
-
-    assign s = a ^ b;
-    assign c = a & b;
-
-endmodule
-
-`timescale 1ns / 1ps
-
-module half_subtractor(
-    input  wire a,
-    input  wire b,
-    output wire d,
-    output wire bout
-);
-
-    assign d = a ^ b;
-    assign bout = (~a) & b;
-
-endmodule
+// full_subtractor 내부 (ab = a ^ b)
+assign d = ab ^ bin;
+assign bout = (~a & b) | (~ab & bin);
 ```
 
-### 전가산기와 전감산기
+| A B I | Sum, Carry | Diff, Borrow |
+|---|---|---|
+| 000 | 00 | 00 |
+| 001 | 10 | 11 |
+| 010 | 10 | 11 |
+| 011 | 01 | 01 |
+| 100 | 10 | 10 |
+| 101 | 01 | 00 |
+| 110 | 01 | 00 |
+| 111 | 11 | 11 |
 
-이전 자리에서 전해진 `cin`이나 `bin`을 한 비트 더 받는다. 첫 번째 XOR 결과를 다음 XOR와 자리올림·빌림 식에 재사용한다.
+I는 가산 때 `cin`, 감산 때 `bin`이다. 반가산·반감산은 I=0인 네 행으로 확인한다. TB에서는 `{a,b,cin}` 또는 `{a,b,bin}`을 0부터 7까지 바꾼다. 감산은 결과의 비트와 음수 발생 여부를 각각 검사한다. 예를 들어 `0-1-1=-2`이면 한 비트 차는 0이고 빌림은 1이다.
 
-```verilog
-`timescale 1ns / 1ps
-
-module full_adder(
-    input  wire a,
-    input  wire b,
-    input  wire cin,
-    output wire s,
-    output wire cout
-);
-
-    wire ab, c1, c2;
-
-    assign ab = a ^ b;
-    assign s = ab ^ cin;
-    assign c1 = a & b;
-    assign c2 = ab & cin;
-    assign cout = c1 | c2;
-
-endmodule
-
-`timescale 1ns / 1ps
-
-module full_subtractor(
-    input  wire a,
-    input  wire b,
-    input  wire bin,
-    output wire d,
-    output wire bout
-);
-
-    wire ab, b1, b2;
-
-    assign ab = a ^ b;
-    assign d = ab ^ bin;
-    assign b1 = (~ab) & bin;
-    assign b2 = (~a) & b;
-    assign bout = b1 | b2;
-
-endmodule
-```
-
-<table><thead><tr><th>A B I</th><th>Sum, Carry</th><th>Diff, Borrow</th></tr></thead><tbody>
-<tr><td>000</td><td>00</td><td>00</td></tr><tr><td>001</td><td>10</td><td>11</td></tr>
-<tr><td>010</td><td>10</td><td>11</td></tr><tr><td>011</td><td>01</td><td>01</td></tr>
-<tr><td>100</td><td>10</td><td>10</td></tr><tr><td>101</td><td>01</td><td>00</td></tr>
-<tr><td>110</td><td>01</td><td>00</td></tr><tr><td>111</td><td>11</td><td>11</td></tr>
-</tbody></table>
-
-표에서 I는 가산 때 `cin`, 감산 때 `bin`이다. 반가산·반감산은 I=0인 네 행으로 확인한다. TB에서는 `{a,b,cin}` 또는 `{a,b,bin}`을 0부터 7까지 바꾼다. 감산은 결과의 비트와 음수 발생 여부를 각각 검사한다. 예를 들어 `0-1-1=-2`이면 한 비트 차는 0이고 빌림은 1이다.
-
-전가산기 검증 코드는 여덟 입력에서 예상 합을 두 비트로 계산하고 자리올림과 결과를 함께 비교한다.
+출력은 {자리올림, 합} 순으로 두 비트를 함께 검사한다.
 
 ```verilog
-`timescale 1ns / 1ps
-module full_adder_tb;
-    reg cin, b, a;
-    wire s, cout;
-    reg [1:0] expected;
-    integer i;
-    full_adder dut(.cin(cin), .b(b), .a(a), .s(s), .cout(cout));
-    initial begin
-        $display("cin b a | s cout");
-        for (i=0; i<8; i=i+1) begin
-            {cin,b,a} = i;
-            #10;
-            expected = {1'b0,a} + {1'b0,b} + {1'b0,cin};
-            $display("%b | %b", {cin,b,a}, {s,cout});
-            if ({cout,s} !== expected) $fatal(1, "full_adder: input %0d mismatch", i);
-        end
-        $display("PASS full_adder: 8 combinations");
-        $finish;
-    end
-endmodule
+// 입력 a, b, cin을 바꾼 뒤
+#1;
+if ({cout,s} !== ({1'b0,a} + {1'b0,b} + cin))
+    $fatal(1, "adder mismatch");
 ```
 
 ## 8421에서 2421로
@@ -146,7 +70,7 @@ endmodule
 
 ## 카르노맵을 쓰고 NAND·NOR에 옮기기
 
-행 `ab`, 열 `cd`를 둘 다 `00,01,11,10` 순으로 쓴다. 네 모서리도 한 묶음이 될 수 있다. SOP는 1을, POS는 0을 묶는다. 2의 거듭제곱 크기의 직사각형으로 묶고, 필요할 때 X를 포함하거나 묶음을 겹친다. SOP에선 고정 1이 그대로, 고정 0은 보수다. POS에선 반대로 고정 0이 그대로, 고정 1은 보수다.
+[경계 묶기와 무관항](/archive/computer-engineering-lab-2/logic-minimization/dont-care)의 첫 번째 사양을 적용한다. 첫 출력은 y[3]이다.
 
 | `y[3]` | cd=00 | 01 | 11 | 10 |
 |---|---|---|---|---|
@@ -231,60 +155,18 @@ endmodule
 
 ### 유효 입력을 테스트벤치로 확인
 
-`case`가 기대값을 만들고 `if (i<10 && …)`에서 두 출력을 함께 검사한다. 입력 10~15도 파형에서 관찰할 수 있지만 채점 조건에 포함되지 않는다.
+`case`가 기대값을 만들고 `if (i<10 && …)`에서 두 출력을 함께 검사한다. 입력 10~15도 파형에서 관찰할 수 있지만 출력 일치 검사에 포함되지 않는다.
 
-```verilog
-`timescale 1ns / 1ps
-module bcd2421_tb;
-    reg a,b,c,d;
-    wire [3:0] y, y_nor;
-    reg [3:0] expected;
-    integer i;
-    bcd2421_nand dut(.a(a),.b(b),.c(c),.d(d),.y(y));
-    bcd2421_nor reference_nor(.a(a),.b(b),.c(c),.d(d),.y(y_nor));
-    initial begin
-        $display("Decimal | 8421 | NAND 2421 | NOR 2421");
-        for (i=0; i<16; i=i+1) begin
-            {a,b,c,d}=i;
-            #10;
-            case(i)
-                0: expected=4'b0000;
-                1: expected=4'b0001;
-                2: expected=4'b0010;
-                3: expected=4'b0011;
-                4: expected=4'b0100;
-                5: expected=4'b1011;
-                6: expected=4'b1100;
-                7: expected=4'b1101;
-                8: expected=4'b1110;
-                9: expected=4'b1111;
-                default: expected=4'bxxxx;
-            endcase
-            $display("%0d | %b | %b | %b", i, {a,b,c,d}, y, y_nor);
-            if (i<10 && (y !== expected || y_nor !== expected))
-                $fatal(1,"Converter mismatch: decimal %0d",i);
-        end
-        $display("PASS converter: all 10 valid BCD inputs, both gate forms");
-        $finish;
-    end
-endmodule
-```
 
-**검산** `0101`을 넣으면 `1011`이다. NAND·NOR 버전은 규격에 포함된 0~9에서 비교한다. 보드에서는 네 입력 스위치와 네 출력 LED의 MSB·LSB 매핑을 확인한다.
-
-### FPGA에서 0101을 입력하기
+## 보드에서 0101 검증
 
 `bcd2421.xdc`에서는 DIP0이 최상위 입력 `a`, LED0이 최상위 출력 `y[3]`이다. `0101`을 만들려면 DIP1과 DIP3을 켜고, LED0부터 읽으면 `1011`이 된다.
 
-```tcl
-set_property -dict {PACKAGE_PIN J4 IOSTANDARD LVCMOS33} [get_ports {a}]
-set_property -dict {PACKAGE_PIN L3 IOSTANDARD LVCMOS33} [get_ports {b}]
-set_property -dict {PACKAGE_PIN K3 IOSTANDARD LVCMOS33} [get_ports {c}]
-set_property -dict {PACKAGE_PIN M2 IOSTANDARD LVCMOS33} [get_ports {d}]
-set_property -dict {PACKAGE_PIN F15 IOSTANDARD LVCMOS33} [get_ports {y[3]}]
-set_property -dict {PACKAGE_PIN F13 IOSTANDARD LVCMOS33} [get_ports {y[2]}]
-set_property -dict {PACKAGE_PIN F14 IOSTANDARD LVCMOS33} [get_ports {y[1]}]
-set_property -dict {PACKAGE_PIN F16 IOSTANDARD LVCMOS33} [get_ports {y[0]}]
-```
-
 [파일 다운로드와 추가 실습 버전](/archive/computer-engineering-lab-2/05-final/code/w06.html)
+
+<details>
+<summary>확인 문제 · 2421의 0100을 모두 반전하면 어느 숫자인가?</summary>
+
+0100은 4이고 1011은 5다. 표에서 0과 9, 1과 8 등 합이 9인 쌍을 비교하면 서로의 비트 반전이다. 이 코드표의 자기보수 성질을 이용하면 다섯 쌍의 행을 빠르게 검산할 수 있다.
+
+</details>
