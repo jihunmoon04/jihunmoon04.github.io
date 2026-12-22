@@ -17,6 +17,7 @@ const MIME_TYPES = {
   '.js': 'application/javascript; charset=utf-8',
   '.json': 'application/json; charset=utf-8',
   '.java': 'text/plain; charset=utf-8',
+  '.c': 'text/plain; charset=utf-8',
   '.png': 'image/png',
   '.jpg': 'image/jpeg',
   '.jpeg': 'image/jpeg',
@@ -717,7 +718,7 @@ export function remarkContentAssets() {
               node.url = `${canonicalBase}.html${suffix}`;
               setLinkProps(node, { dataAstroReload: '' });
             }
-          } else if (ext === '.zip') {
+          } else if (ext === '.zip' || ext === '.c') {
             node.url = `${canonicalBase}${suffix}`;
             setLinkProps(node, {
               download: path.basename(decodedPath),

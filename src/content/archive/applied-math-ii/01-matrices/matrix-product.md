@@ -80,7 +80,7 @@ $A,B,C$의 크기가 차례로 $10\times 2$, $2\times 20$, $20\times 3$이다. �
 
 </details>
 
-행렬이 많을 때 괄호를 정하는 문제는 [알고리즘의 행렬 연쇄 곱셈](/archive/algorithms/04-dp/01-foundations/matrix-chain)으로 이어진다. 첫 예제의 $A$를 여러 번 곱하는 계산은 [대각화와 행렬의 거듭제곱](/archive/applied-math-ii/03-spectrum/diagonalization)에서 다시 다룬다.
+행렬이 많을 때 괄호를 정하는 문제는 [알고리즘의 행렬 연쇄 곱셈](/archive/algorithms/02-dp/interval-dp)으로 이어진다. 첫 예제의 $A$를 여러 번 곱하는 계산은 [대각화와 행렬의 거듭제곱](/archive/applied-math-ii/03-spectrum/diagonalization)에서 다시 다룬다.
 
 ---
 

@@ -1,0 +1,35 @@
+<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light dark"><title>[6, 3, 8, 2, 5]를 5로 분할하기</title>
+<style>
+:root{--ink:#1e3643;--bg:#f3f7f8;--line:#ccdadf;--a:#006c67;--b:#a94b1a;--muted:#526975;color-scheme:light}
+:root[data-theme="night"]{--ink:#e6eef2;--bg:#1e2b36;--line:#465866;--a:#69dcd1;--b:#ffa678;--muted:#bccfd9;color-scheme:dark}
+body{margin:0;background:var(--bg);color:var(--ink);padding:16px;font:15px/1.65 'Malgun Gothic',sans-serif;word-break:keep-all}
+strong{font-size:16px}svg{display:block;width:100%;max-width:660px;margin:8px auto;overflow:visible}svg text{font:600 16px 'Malgun Gothic',sans-serif;fill:var(--ink)}button{font:600 15px Consolas,monospace;background:transparent;color:var(--ink);padding:7px 10px;border:1px solid var(--line);border-radius:6px;cursor:pointer}button[aria-pressed=true]{color:var(--bg);background:var(--a);border-color:var(--a)}button:hover{border-color:var(--a)}nav{display:flex;gap:5px;flex-wrap:wrap;align-items:center;margin:8px 0}output{display:block;border-top:1px solid var(--line);padding-top:10px;font-size:14px}b{color:var(--a)}em{color:var(--b);font-style:normal;font-weight:700}small{color:var(--muted);font-size:13px}@media(max-width:480px){body{padding:10px}button{padding:6px 8px}svg text{font-size:19px}}
+.row{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:8px 0}.row span{min-width:44px;font-size:13px;color:var(--muted)}ol{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:8px}li{border-left:4px solid var(--line);padding:4px 0 4px 12px}li.ok{border-color:var(--a)}li.no{border-color:var(--b)}li.off{opacity:.55}code{font:600 14px Consolas,monospace}
+</style>
+<body><strong>[6, 3, 8, 2, 5]를 5로 분할하기</strong>
+<div class="row" id="step"><span>확인</span></div>
+<svg role="img" viewBox="0 0 600 190"></svg><output aria-live="polite"></output>
+<script>
+function pick(id,labels,on){const r=document.getElementById(id);labels.forEach((x,i)=>{const b=document.createElement('button');b.textContent=x;b.onclick=()=>{[...r.querySelectorAll('button')].forEach(c=>c.setAttribute('aria-pressed',String(c===b)));on(i)};r.append(b)})}
+const press=(id,i)=>document.getElementById(id).querySelectorAll('button')[i].click();
+const svg=document.querySelector('svg'),out=document.querySelector('output');
+const code=s=>'<code>'+s+'</code>';
+const zoom=innerWidth<480?1.32:1;
+const txt=(x,y,s,c,a,z)=>'<text x="'+x+'" y="'+y+'" text-anchor="'+(a||'middle')+'" style="fill:var(--'+(c||'ink')+')'+(z?';font-size:'+z*zoom+'px':'')+'">'+s+'</text>';
+const box=(x,y,w,h,c,f)=>'<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="6" fill="var(--'+c+')" fill-opacity="'+(f??.12)+'" stroke="var(--'+c+')" stroke-width="2"/>';
+const defs='<defs>'+['a','b','muted','ink'].map(c=>'<marker id="m-'+c+'" markerWidth="8" markerHeight="8" refX="6.5" refY="4" orient="auto"><path d="M0 0.5L7 4L0 7.5Z" fill="var(--'+c+')"/></marker>').join('')+'</defs>';
+const arr=(d,c,dash)=>'<path d="'+d+'" fill="none" stroke="var(--'+(c||'ink')+')" stroke-width="2.5"'+(dash?' stroke-dasharray="6 5"':'')+' marker-end="url(#m-'+(c||'ink')+')"/>';
+
+const en=v=>v+(v===2||v===5?'는':'은'),wa=v=>v+(v===2||v===5?'와':'과');const S=[];{const a=[6,3,8,2,5];let p=0;S.push([a.slice(),p,-1,'피벗은 마지막 원소 <b>5</b>다. 아직 작은 원소를 찾지 못해 <code>p = 0</code>이다.']);
+ for(let i=0;i<4;i++){const v=a[i],o=p;if(v<5){const q=a[o];[a[i],a[p]]=[a[p],a[i]];p++;S.push([a.slice(),p,o,en(v)+' 5보다 작다. '+(i===o?'제자리에 두고':wa(q)+' 맞바꾸고')+' <code>p = '+p+'</code>가 된다.'])}else S.push([a.slice(),p,i,en(v)+' 5보다 작지 않다. 아무것도 옮기지 않는다.'])}
+ const q=a[p];[a[p],a[4]]=[a[4],a[p]];S.push([a.slice(),p,p,'피벗을 <code>p = '+p+'</code>에 있는 '+wa(q)+' 맞바꾼다. 피벗의 왼쪽은 모두 작고, 오른쪽은 모두 크거나 같다.'])}
+pick('step',['시작','6','3','8','2','피벗 이동'],i=>{
+ const [a,p,f,t]=S[i],end=i===5;let h=defs;
+ a.forEach((v,k)=>{const x=60+k*98,piv=end?k===p:k===4,seen=end||k<i;
+  h+=box(x,58,84,56,piv?'b':seen&&k<p?'a':seen?'ink':'muted',k===f?.32:seen||piv?.13:.03)+txt(x+42,94,v,piv||seen?'ink':'muted','middle',22)+txt(x+42,136,k,'muted','middle',14)});
+ h+=arr('M'+(102+p*98)+' 26V52','b')+txt(102+p*98+(p>3?-14:14),32,'p','b',p>3?'end':'start');
+ h+=txt(60,174,'청록: 5보다 작음 · 주황: 피벗','muted','start',14);
+ svg.innerHTML=h;svg.setAttribute('aria-label','배열 '+a.join(', ')+', p는 '+p);out.innerHTML=t;
+});
+press('step',0);
+</script></body></html>

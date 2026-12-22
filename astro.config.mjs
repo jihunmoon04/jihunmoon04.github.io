@@ -13,14 +13,6 @@ import { getShikiThemes } from './src/lib/shiki-themes.mjs';
 const shikiThemes = await getShikiThemes();
 
 // 예전 주소 → 새 주소. 신문판의 /study/…(학습 노트)와 /logs/…(기록)는 /archive/…로 옮김 (2026-12-20)
-// 그 전에 옮긴 단원 폴더의 주소(2026-12-01)도 함께 이어 줌
-const MOVED = {
-  'algorithms/04-dp-foundations': 'algorithms/04-dp/01-foundations',
-  'algorithms/04-dp-sequences': 'algorithms/04-dp/02-sequences',
-  'algorithms/04-dp-knapsack': 'algorithms/04-dp/03-knapsack',
-  'algorithms/05-greedy-basics': 'algorithms/05-greedy/01-basics',
-  'algorithms/05-greedy-scheduling': 'algorithms/05-greedy/02-scheduling',
-};
 const FILE_REDIRECTS = {
   'digital-logic/half-adder': 'digital-logic/04-combinational-msi/01-adders-and-subtractors',
   'digital-logic/karnaugh-map': 'digital-logic/start',
@@ -60,8 +52,50 @@ const JAVA_MOVED = {
   '10-java-networking/04-java-security-and-signing': 'start',
 };
 
+// 알고리즘 아카이브를 여섯 단원으로 다시 쓰면서 바뀐 주소 (2026-12-22). /study/…와 /archive/… 양쪽을 모두 이어 줌
+const ALGORITHMS_MOVED = {
+  '04-dp/01-foundations/dp-overview': '02-dp/design',
+  '04-dp/01-foundations/world-series': '02-dp/design',
+  '04-dp/01-foundations/grid-dp': '02-dp/grid-paths',
+  '04-dp/01-foundations/checkerboard': '02-dp/grid-paths',
+  '04-dp/01-foundations/matrix-chain': '02-dp/interval-dp',
+  '04-dp/02-sequences/minimal-triangulation': '02-dp/interval-dp',
+  '04-dp/02-sequences/lcs': '02-dp/sequence-alignment',
+  '04-dp/02-sequences/gapped-alignment': '02-dp/sequence-alignment',
+  '04-dp/02-sequences/lis': '02-dp/ending-position',
+  '04-dp/03-knapsack/knapsack-01': '02-dp/knapsack',
+  '04-dp/03-knapsack/subset-sum': '02-dp/knapsack',
+  '04-dp/03-knapsack/knapsack-variants': '06-complexity/reductions',
+  '05-greedy/01-basics/greedy-overview': '03-greedy/exchange-argument',
+  '05-greedy/01-basics/fractional-knapsack': '03-greedy/exchange-argument',
+  '05-greedy/01-basics/huffman': '03-greedy/huffman',
+  '05-greedy/01-basics/interval-selection': '03-greedy/scheduling',
+  '05-greedy/02-scheduling/min-total-time': '03-greedy/scheduling',
+  '05-greedy/02-scheduling/min-lateness': '03-greedy/scheduling',
+  '05-greedy/02-scheduling/deadline-scheduling': '03-greedy/deadline-scheduling',
+  '05-greedy/02-scheduling/deadline-disjoint-sets': '03-greedy/deadline-scheduling',
+  '05-greedy/02-scheduling/disjoint-sets': '05-mst/kruskal',
+  '06-graphs/01-search-and-all-pairs/graph-overview': '04-graphs/representation',
+  '06-graphs/01-search-and-all-pairs/graph-representation': '04-graphs/representation',
+  '06-graphs/01-search-and-all-pairs/bfs': '04-graphs/bfs',
+  '06-graphs/01-search-and-all-pairs/dfs': '04-graphs/dfs',
+  '06-graphs/01-search-and-all-pairs/floyd-warshall': '04-graphs/floyd-warshall',
+  '06-graphs/02-mst-and-shortest-paths/dijkstra': '04-graphs/dijkstra',
+  '06-graphs/02-mst-and-shortest-paths/mst-cut-property': '05-mst/cut-property',
+  '06-graphs/02-mst-and-shortest-paths/kruskal': '05-mst/kruskal',
+  '06-graphs/02-mst-and-shortest-paths/prim': '05-mst/prim',
+};
+// 그 전에 한 번 더 옮긴 단원 폴더의 주소 (2026-12-01). /study/…에만 있었음
+const ALGORITHMS_OLD_UNITS = {
+  '04-dp-foundations': '04-dp/01-foundations',
+  '04-dp-sequences': '04-dp/02-sequences',
+  '04-dp-knapsack': '04-dp/03-knapsack',
+  '05-greedy-basics': '05-greedy/01-basics',
+  '05-greedy-scheduling': '05-greedy/02-scheduling',
+};
+
 const archiveRoot = new URL('./src/content/archive/', import.meta.url);
-/** 아카이브의 모든 노트 주소 ('algorithms/04-dp/01-foundations/grid-dp') */
+/** 아카이브의 모든 노트 주소 ('algorithms/02-dp/grid-paths') */
 function archiveSlugs(dir = archiveRoot, prefix = '') {
   if (!fs.existsSync(dir)) return [];
   return fs.readdirSync(dir, { withFileTypes: true }).flatMap((e) => {
@@ -83,8 +117,15 @@ const redirects = {
     slugs.filter((s) => s.startsWith('site-log/')).map((s) => [`/logs/${s.slice('site-log/'.length)}`, `/archive/${s}`])
   ),
   ...Object.fromEntries(
-    Object.entries(MOVED).flatMap(([from, to]) =>
-      slugs.filter((s) => s.startsWith(`${to}/`)).map((s) => [`/study/${from}/${s.slice(to.length + 1)}`, `/archive/${s}`])
+    Object.entries(ALGORITHMS_MOVED).flatMap(([from, to]) =>
+      ['study', 'archive'].map((root) => [`/${root}/algorithms/${from}`, `/archive/algorithms/${to}`])
+    )
+  ),
+  ...Object.fromEntries(
+    Object.entries(ALGORITHMS_OLD_UNITS).flatMap(([old, unit]) =>
+      Object.entries(ALGORITHMS_MOVED)
+        .filter(([from]) => from.startsWith(`${unit}/`))
+        .map(([from, to]) => [`/study/algorithms/${old}/${from.slice(unit.length + 1)}`, `/archive/algorithms/${to}`])
     )
   ),
   ...Object.fromEntries(Object.entries(FILE_REDIRECTS).map(([from, to]) => [`/study/${from}`, `/archive/${to}`])),
