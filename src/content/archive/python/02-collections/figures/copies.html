@@ -1,0 +1,44 @@
+<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light dark"><title>얕은 복사 뒤의 변경</title>
+<style>
+:root{--ink:#1e3643;--bg:#f3f7f8;--line:#ccdadf;--a:#006c67;--b:#a94b1a;--muted:#526975;color-scheme:light}
+:root[data-theme="night"]{--ink:#e6eef2;--bg:#1e2b36;--line:#465866;--a:#69dcd1;--b:#ffa678;--muted:#bccfd9;color-scheme:dark}
+body{margin:0;background:var(--bg);color:var(--ink);padding:16px;font:15px/1.65 'Malgun Gothic',sans-serif;word-break:keep-all}
+strong{font-size:16px}svg{display:block;width:100%;max-width:660px;margin:8px auto;overflow:visible}svg text{font:600 16px 'Malgun Gothic',sans-serif;fill:var(--ink)}button{font:600 15px Consolas,monospace;background:transparent;color:var(--ink);padding:7px 10px;border:1px solid var(--line);border-radius:6px;cursor:pointer}button[aria-pressed=true]{color:var(--bg);background:var(--a);border-color:var(--a)}button:hover{border-color:var(--a)}nav{display:flex;gap:5px;flex-wrap:wrap;align-items:center;margin:8px 0}output{display:block;border-top:1px solid var(--line);padding-top:10px;font-size:14px}b{color:var(--a)}em{color:var(--b);font-style:normal;font-weight:700}small{color:var(--muted);font-size:13px}@media(max-width:480px){body{padding:10px}button{padding:6px 8px}svg text{font-size:19px}}
+.row{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:8px 0}.row span{min-width:44px;font-size:13px;color:var(--muted)}ol{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:8px}li{border-left:4px solid var(--line);padding:4px 0 4px 12px}li.ok{border-color:var(--a)}li.no{border-color:var(--b)}li.off{opacity:.55}code{font:600 14px Consolas,monospace}
+</style>
+<body><strong>얕은 복사 뒤의 변경</strong>
+<div class="row" id="line"></div>
+<svg role="img" viewBox="0 0 600 240"></svg><output aria-live="polite"></output>
+<script>
+function pick(id,labels,on){const r=document.getElementById(id);labels.forEach((x,i)=>{const b=document.createElement('button');b.textContent=x;b.onclick=()=>{[...r.querySelectorAll('button')].forEach(c=>c.setAttribute('aria-pressed',String(c===b)));on(i)};r.append(b)})}
+const press=(id,i)=>document.getElementById(id).querySelectorAll('button')[i].click();
+const svg=document.querySelector('svg'),out=document.querySelector('output');
+const code=s=>'<code>'+s+'</code>';
+const zoom=innerWidth<480?1.32:1;
+const txt=(x,y,s,c,a,z)=>'<text x="'+x+'" y="'+y+'" text-anchor="'+(a||'middle')+'" style="fill:var(--'+(c||'ink')+')'+(z?';font-size:'+z*zoom+'px':'')+'">'+s+'</text>';
+const box=(x,y,w,h,c,f)=>'<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="6" fill="var(--'+c+')" fill-opacity="'+(f??.12)+'" stroke="var(--'+c+')" stroke-width="2"/>';
+const defs='<defs>'+['a','b','muted','ink'].map(c=>'<marker id="m-'+c+'" markerWidth="8" markerHeight="8" refX="6.5" refY="4" orient="auto"><path d="M0 0.5L7 4L0 7.5Z" fill="var(--'+c+')"/></marker>').join('')+'</defs>';
+const arr=(d,c,dash)=>'<path d="'+d+'" fill="none" stroke="var(--'+(c||'ink')+')" stroke-width="2.5"'+(dash?' stroke-dasharray="6 5"':'')+' marker-end="url(#m-'+(c||'ink')+')"/>';
+
+const S=[
+ [0,'[1, 2]','바깥 리스트 하나와 안쪽 리스트 둘이 있다. 칸에는 안쪽 리스트의 참조가 들어 있다.','a의 두 칸이 각각 [1, 2]와 [3]을 가리킨다.'],
+ [2,'[1, 2]','바깥 리스트가 새로 생기고 칸의 참조만 옮겨 적는다. 안쪽 리스트는 <em>함께 쓴다</em>.','a와 b의 바깥 리스트는 다르고, 칸은 같은 안쪽 리스트를 가리킨다.'],
+ [3,'[1, 2]',code('b')+'의 바깥 리스트에만 칸이 늘어난다. '+code('a')+'는 그대로 [[1, 2], [3]]이다.','b에만 세 번째 칸이 생겨 [4]를 가리킨다.'],
+ [3,'[1, 2, 9]','함께 쓰는 안쪽 리스트가 바뀐다. '+code('a[0]')+'으로 읽어도 <em>[1, 2, 9]</em>다.','a와 b가 함께 가리키는 안쪽 리스트가 [1, 2, 9]가 된다.']];
+pick('line',['① a = [[1, 2], [3]]','② b = a.copy()','③ b.append([4])','④ b[0].append(9)'],i=>{
+ const [n,p,t,al]=S[i],hot=i===3;
+ const cell=(x,y,c)=>box(x,y,46,46,c)+'<circle cx="'+(x+23)+'" cy="'+(y+23)+'" r="4" fill="var(--'+c+')"/>';
+ let h=defs+txt(45,20,'이름','muted')+txt(180,20,'바깥 리스트','muted')+txt(500,20,'안쪽 리스트','muted');
+ h+=box(20,46,50,46,'a')+txt(45,75,'a')+arr('M72 69H120','a')+cell(128,46,'a')+cell(174,46,'a');
+ h+=arr('M151 69C190 28 320 40 424 52',hot?'a':'a')+arr('M197 69C260 80 330 110 424 118','a');
+ if(n){
+  h+=box(20,160,50,46,'b')+txt(45,189,'b')+arr('M72 183H120','b');
+  for(let k=0;k<n;k++)h+=cell(128+46*k,160,'b');
+  h+=arr('M151 183C190 120 330 74 424 64','b')+arr('M197 183C250 150 330 132 424 128','b');
+  if(n>2)h+=arr('M243 183C300 190 350 192 424 192','b')+box(432,170,136,44,'ink',.08)+txt(500,198,'[4]');
+ }
+ h+=box(432,36,136,44,hot?'b':'ink',.08)+txt(500,64,p,hot?'b':'ink')+box(432,102,136,44,'ink',.08)+txt(500,130,'[3]');
+ svg.innerHTML=h;svg.setAttribute('aria-label',al);out.innerHTML=t;
+});
+press('line',3);
+</script></body></html>

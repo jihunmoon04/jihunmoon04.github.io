@@ -1,0 +1,32 @@
+<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light dark"><title>yield에서 멈추고 이어지기</title>
+<style>
+:root{--ink:#1e3643;--bg:#f3f7f8;--line:#ccdadf;--a:#006c67;--b:#a94b1a;--muted:#526975;color-scheme:light}
+:root[data-theme="night"]{--ink:#e6eef2;--bg:#1e2b36;--line:#465866;--a:#69dcd1;--b:#ffa678;--muted:#bccfd9;color-scheme:dark}
+body{margin:0;background:var(--bg);color:var(--ink);padding:16px;font:15px/1.65 'Malgun Gothic',sans-serif;word-break:keep-all}
+strong{font-size:16px}svg{display:block;width:100%;max-width:660px;margin:8px auto;overflow:visible}svg text{font:600 16px 'Malgun Gothic',sans-serif;fill:var(--ink)}button{font:600 15px Consolas,monospace;background:transparent;color:var(--ink);padding:7px 10px;border:1px solid var(--line);border-radius:6px;cursor:pointer}button[aria-pressed=true]{color:var(--bg);background:var(--a);border-color:var(--a)}button:hover{border-color:var(--a)}nav{display:flex;gap:5px;flex-wrap:wrap;align-items:center;margin:8px 0}output{display:block;border-top:1px solid var(--line);padding-top:10px;font-size:14px}b{color:var(--a)}em{color:var(--b);font-style:normal;font-weight:700}small{color:var(--muted);font-size:13px}@media(max-width:480px){body{padding:10px}button{padding:6px 8px}svg text{font-size:19px}}
+.row{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:8px 0}.row span{min-width:44px;font-size:13px;color:var(--muted)}ol{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:8px}li{border-left:4px solid var(--line);padding:4px 0 4px 12px}li.ok{border-color:var(--a)}li.no{border-color:var(--b)}li.off{opacity:.55}code{font:600 14px Consolas,monospace}
+#body{gap:2px}#body li{display:flex;justify-content:space-between;gap:12px;padding:3px 0 3px 12px}#body code{white-space:pre}#body span{font-size:13px;color:var(--muted)}#body .no span{color:var(--b);font-weight:700}
+</style>
+<body><strong>yield에서 멈추고 이어지기</strong>
+<div class="row" id="line"></div>
+<ol id="body"></ol><output aria-live="polite"></output>
+<script>
+function pick(id,labels,on){const r=document.getElementById(id);labels.forEach((x,i)=>{const b=document.createElement('button');b.textContent=x;b.onclick=()=>{[...r.querySelectorAll('button')].forEach(c=>c.setAttribute('aria-pressed',String(c===b)));on(i)};r.append(b)})}
+const press=(id,i)=>document.getElementById(id).querySelectorAll('button')[i].click();
+const out=document.querySelector('output');
+const code=s=>'<code>'+s+'</code>';
+
+const L=['def steps():','    print("A")','    yield 1','    print("B")','    yield 2','    print("C")'];
+const S=[[0,0,0,'본문은 아직 실행되지 않았다. 제너레이터 객체만 만들어졌다.'],
+ [1,2,1,'처음부터 실행해 <b>A</b>를 출력하고, '+code('yield 1')+'에서 <em>1</em>을 내주고 멈춘다.'],
+ [3,4,1,'멈춘 자리의 다음 줄부터 이어진다. <b>B</b>를 출력하고 <em>2</em>를 내주고 멈춘다.'],
+ [5,5,0,'<b>C</b>를 출력하고 본문이 끝난다. 내줄 값이 없으므로 <em>StopIteration</em>이 난다.']];
+pick('line',['① g = steps()','② next(g)','③ next(g)','④ next(g)'],i=>{
+ const [from,to,stop,t]=S[i];
+ document.getElementById('body').innerHTML=L.map((x,j)=>{
+  const run=i&&j>=from&&j<=to;
+  return '<li class="'+(run?(stop&&j===to?'no':'ok'):'off')+'"><code>'+x+'</code>'+(run?'<span>'+(stop&&j===to?'여기서 멈춤':'실행')+'</span>':'')+'</li>'}).join('');
+ out.innerHTML=t;
+});
+press('line',1);
+</script></body></html>

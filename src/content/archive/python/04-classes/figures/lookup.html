@@ -1,0 +1,29 @@
+<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light dark"><title>속성을 찾는 순서</title>
+<style>
+:root{--ink:#1e3643;--bg:#f3f7f8;--line:#ccdadf;--a:#006c67;--b:#a94b1a;--muted:#526975;color-scheme:light}
+:root[data-theme="night"]{--ink:#e6eef2;--bg:#1e2b36;--line:#465866;--a:#69dcd1;--b:#ffa678;--muted:#bccfd9;color-scheme:dark}
+body{margin:0;background:var(--bg);color:var(--ink);padding:16px;font:15px/1.65 'Malgun Gothic',sans-serif;word-break:keep-all}
+strong{font-size:16px}svg{display:block;width:100%;max-width:660px;margin:8px auto;overflow:visible}svg text{font:600 16px 'Malgun Gothic',sans-serif;fill:var(--ink)}button{font:600 15px Consolas,monospace;background:transparent;color:var(--ink);padding:7px 10px;border:1px solid var(--line);border-radius:6px;cursor:pointer}button[aria-pressed=true]{color:var(--bg);background:var(--a);border-color:var(--a)}button:hover{border-color:var(--a)}nav{display:flex;gap:5px;flex-wrap:wrap;align-items:center;margin:8px 0}output{display:block;border-top:1px solid var(--line);padding-top:10px;font-size:14px}b{color:var(--a)}em{color:var(--b);font-style:normal;font-weight:700}small{color:var(--muted);font-size:13px}@media(max-width:480px){body{padding:10px}button{padding:6px 8px}svg text{font-size:19px}}
+.row{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:8px 0}.row span{min-width:44px;font-size:13px;color:var(--muted)}ol{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:8px}li{border-left:4px solid var(--line);padding:4px 0 4px 12px}li.ok{border-color:var(--a)}li.no{border-color:var(--b)}li.off{opacity:.55}code{font:600 14px Consolas,monospace}
+</style>
+<body><strong>속성을 찾는 순서</strong>
+<div class="row" id="line"></div>
+<ol id="path"></ol><output aria-live="polite"></output>
+<script>
+function pick(id,labels,on){const r=document.getElementById(id);labels.forEach((x,i)=>{const b=document.createElement('button');b.textContent=x;b.onclick=()=>{[...r.querySelectorAll('button')].forEach(c=>c.setAttribute('aria-pressed',String(c===b)));on(i)};r.append(b)})}
+const press=(id,i)=>document.getElementById(id).querySelectorAll('button')[i].click();
+const out=document.querySelector('output');
+const code=s=>'<code>'+s+'</code>';
+
+const P=[['1. 인스턴스 d',"name = '코코'"],['2. 클래스 Dog',"sound = '멍', speak()"],['3. 부모 Animal','legs = 4, __init__(), describe()'],['4. object','모든 클래스의 부모']];
+const S=[[0,"인스턴스에 있으므로 클래스는 보지 않는다. 결과는 <em>'코코'</em>다."],
+ [1,"인스턴스에 없어 클래스에서 찾는다. 결과는 <em>'멍'</em>이다."],
+ [2,'인스턴스와 '+code('Dog')+'에 없어 부모까지 올라간다. 결과는 <em>4</em>다.'],
+ [4,'끝까지 찾아도 없다. <em>AttributeError</em>가 난다.']];
+pick('line',['d.name','d.sound','d.legs','d.color'],i=>{
+ const [at,t]=S[i];
+ document.getElementById('path').innerHTML=P.map(([a,b],j)=>'<li class="'+(j===at?'ok':j<at?'no':'off')+'"><b style="color:inherit">'+a+'</b> · '+code(b)+'<br><small>'+(j===at?'찾았다':j<at?'없다. 다음으로':'보지 않는다')+'</small></li>').join('');
+ out.innerHTML=t;
+});
+press('line',2);
+</script></body></html>
