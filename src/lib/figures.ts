@@ -26,7 +26,9 @@ function wire(f: HTMLIFrameElement, frame: HTMLElement) {
       const root = doc.documentElement;
       const fit = () => {
         const h = Math.ceil(root.getBoundingClientRect().height);
-        if (h > 40) frame.style.height = `${Math.min(h, 2400)}px`;
+        // 틀의 높이는 테두리를 포함(border-box)하므로 그만큼 더해야 그림에 스크롤바가 생기지 않음
+        const border = frame.offsetHeight - frame.clientHeight;
+        if (h > 40) frame.style.height = `${Math.min(h, 2400) + border}px`;
       };
       fit();
       const W = f.contentWindow as (Window & typeof globalThis) | null;
